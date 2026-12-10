@@ -45,6 +45,7 @@ Usage: ./osr [COMMAND] [arguments]
   verify/check      Verify the current source-bound publication
   city [slug]       Inspect retained city geography and its evaluation hold
   gis ...           Export selected cities to native RustGIS projects; install/audit the recorded backend
+  gis release-baghdad --output DIR  Export the pinned Baghdad planning and map context
   perf storage      Read-only disk and Git worktree inventory
   perf cleanup      Dry-run/apply stale Python bytecode cleanup
   perf cleanup-git-packs  Dry-run/apply stale incomplete Git fetch-pack cleanup
@@ -113,6 +114,10 @@ fi
 if [[ "${1:-}" == reference && "${2:-}" == v07 ]]; then
     shift 2
     exec tools/automation/osr-python -m engineering.v07_reference_journey "$@"
+fi
+if [[ "${1:-}" == gis && "${2:-}" == release-baghdad ]]; then
+    shift 2
+    exec tools/automation/osr-python -m cities.Baghdad.geo_release "$@"
 fi
 if [[ "${1:-}" == gis ]]; then
     shift

@@ -15,6 +15,18 @@ Initiated by **Hayder Aziz**, building on research into collaborative engineerin
 
 **For prospective partners.** Bring one local service or maintenance question to a two-week operator trial. The partnership plan explains what cities, passengers, workshops and funders can contribute, what the trial costs and how to decide whether to continue. [Stakeholder partnership plan](docs/operator-review/PARTNERSHIP-PLAN.md)
 
+## How the projects work together
+
+OpenSourceRail contributes editable city geography, transport planning and engineering methods for comparing lifecycle costs, commissioning work and manufacturing locally. Its Baghdad study gives the other projects a common planning reference. [Baghdad metropolitan study](cities/Baghdad/METROPOLITAN-NETWORK.md) · [GIS exchange](docs/gis/README.md) · [Supplier comparison](cities/Baghdad/BUYER-COMPARISON.md)
+
+- **EcoCollect** is the planned environmental service project. It can use mapped access and facility context to assess municipal routes and receiving sites, with proposed rail layers identified separately.
+- **Cylinder Seal** can use traceable engineering quantities, expenditure and service evidence when comparing investments and auditing public benefits. [Cylinder Seal](https://github.com/modernecotech/cylinder_seal)
+- **OpenSourceDataCentre** can provide controlled environments for engineering studies and approved project records, with documented deployment and recovery. [OpenSourceDataCentre](https://github.com/modernecotech/OpenSourceDataCentre)
+
+The first planned Baghdad case uses actual municipal records and existing road routes. Rail operations and safety decisions remain with the railway's qualified organisations.
+
+The Baghdad evidence run now has a repeatable GIS export. It exports mapped roads and waterways as observed context and the metropolitan railway as a separately labelled proposal. [Baghdad GIS release](docs/gis/README.md#baghdad-evidence-exchange)
+
 ## What you can do with OpenSourceRail
 
 Start with the **interactive workshop** linked above. Extract it, open **START.html** in a browser and try a route, a train model and a funding case. For a meeting or printed handout, use the [illustrated operator brief](docs/operator-review/OpenSourceRail-Operator-Brief.pdf).

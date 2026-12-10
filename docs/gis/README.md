@@ -53,6 +53,25 @@ for the desktop and CLI together, without a Rust compilation or Python GIS
 runtime. It adds a desktop menu entry and `.rgis` file association support.
 It does not replace existing commands or remove other applications automatically.
 
+## Baghdad evidence exchange
+
+```bash
+./osr gis release-baghdad --output build/baghdad-geo-release
+```
+
+The command writes `geo-release.json` and three GeoJSON layers from the latest
+committed revision of the [Baghdad metropolitan planning publication](../../cities/Baghdad/METROPOLITAN-NETWORK.md).
+It checks the published candidate, evaluation and publication IDs before
+copying the original railway geometry. It labels the railway `proposed` and
+the attributed road and water basemap `observed`. Geometry uses WGS84 longitude
+and latitude. The manifest records SHA-256 digests for the committed sources
+and each output layer. Use the generalised basemap for geographic context and
+confirm municipal route access and conditions with local operators.
+
+The release works offline with the committed files, Git and Python. The same
+source revision produces the same package. An existing output directory may be
+empty or contain an identical release.
+
 ## What each city contains
 
 - Native editable geometry and styles, plus portable relative source files.

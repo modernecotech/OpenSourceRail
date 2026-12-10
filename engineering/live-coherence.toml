@@ -671,6 +671,10 @@ path = "osr"
 required = ['baghdad-network:\*\)[^\n]*cities\.Baghdad\.metropolitan_publication']
 
 [[spec.reader]]
+path = "docs/gis/README.md"
+required = ['\./osr gis release-baghdad --output', '\]\(\.\./\.\./cities/Baghdad/METROPOLITAN-NETWORK\.md\)']
+
+[[spec.reader]]
 path = "README.md"
 required = ['\]\(cities/Baghdad/METROPOLITAN-NETWORK\.md\)']
 forbidden = ['\]\((?:cities/Baghdad/)?STRAIGHT-THROUGH-(?:NETWORK|DELIVERY)\.md\)']
