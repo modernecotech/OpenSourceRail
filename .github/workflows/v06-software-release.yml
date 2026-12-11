@@ -79,6 +79,7 @@ on:
       - "cities/catalogue/west-asia/Iraq/Baghdad/engineering/mapping/**"
       - "cities/catalogue/west-asia/Iraq/Baghdad/map-context.json.gz"
       - "tools/automation/check-airport-install.py"
+      - "tools/automation/check_baghdad_metropolitan_publication.py"
       - "engineering/design_search/storage.py"
       - "docs/reference-v07/integration/timetable.py"
       - "docs/reference-v07/integration/test_timetable.py"
@@ -202,6 +203,7 @@ on:
       - "cities/catalogue/west-asia/Iraq/Baghdad/engineering/mapping/**"
       - "cities/catalogue/west-asia/Iraq/Baghdad/map-context.json.gz"
       - "tools/automation/check-airport-install.py"
+      - "tools/automation/check_baghdad_metropolitan_publication.py"
       - "engineering/design_search/storage.py"
       - "docs/reference-v07/integration/timetable.py"
       - "docs/reference-v07/integration/test_timetable.py"
@@ -293,6 +295,7 @@ jobs:
             /control-electronics/reference-v07.toml
             /cities/Baghdad/**
             /tools/automation/check-airport-install.py
+            /tools/automation/check_baghdad_metropolitan_publication.py
             /cities/catalogue/west-asia/Iraq/Baghdad/map-context.json.gz
             /cities/catalogue/west-asia/Iraq/Baghdad/engineering/mapping/**
             /LICENSE.md
@@ -414,7 +417,7 @@ jobs:
           python -m pip install --disable-pip-version-check matplotlib==3.11.2 Pillow==13.0.0
           python -m pytest -q --import-mode=importlib cities/Baghdad/test_holistic_*.py cities/Baghdad/test_residential_*.py cities/Baghdad/test_rail_*.py cities/Baghdad/test_network_*.py
           OPENBLAS_NUM_THREADS=1 python -m cities.Baghdad.straight_network_publication --legacy --check
-          OPENBLAS_NUM_THREADS=1 python -m cities.Baghdad.metropolitan_publication --check
+          OPENBLAS_NUM_THREADS=1 python -m tools.automation.check_baghdad_metropolitan_publication --check
           python -m pytest -q --import-mode=importlib \
             cities/Baghdad/test_straight_through_layout.py cities/Baghdad/test_third_ring_study.py \
             cities/Baghdad/test_coverage_orbitals.py cities/Baghdad/test_coverage_trunks.py cities/Baghdad/test_coverage_extensions.py \
