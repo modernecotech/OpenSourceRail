@@ -21,9 +21,11 @@ def test_published_city_pages_have_the_actual_map_and_city_calculations():
     for row in index['cities']:
         folder=ROOT/row['path'];front=(folder/'README.md').read_text()
         if row['city']['slug']=='baghdad':
-            assert '[OpenSourceRail Baghdad proposal](../../../../Baghdad/PROPOSAL.md)' in front
+            assert '[current Baghdad network](../../../../Baghdad/NETWORK.md)' in front
+            assert '[Baghdad proposal](../../../../Baghdad/PROPOSAL.md)' in front
+            assert '[earlier estimates](../../../../Baghdad/COST-AND-DELIVERY.md)' in front
             assert '[Planning workspace]' in front
-            assert '[Current city packet](engineering/current/README.md)' in front
+            assert '[Research city packet](engineering/current/README.md)' in front
             assert '$18.0bn' not in front and '$69.6bn' not in front
         else:
             for section in ('## City and network','### Lines, service and fleet','## Energy and propulsion',
@@ -83,10 +85,17 @@ def test_catalogue_generator_uses_city_dossiers_and_relative_targets():
     module.ROOT=ROOT;module.SOURCE=ROOT/'docs/design-engine/current/cities.json'
     text=module.generate()
     baghdad = next(row for row in text.splitlines() if row.startswith('| IQ | [Baghdad city planning]'))
-    assert '](../Baghdad/README.md) | 148.2 / 605.65 |' in baghdad
-    assert '[Current central route map](../Baghdad/maps/baghdad-central-service.png)' in baghdad
-    assert '[Earlier comparison costs](../Baghdad/COST-AND-DELIVERY.md)' in baghdad
-    assert '$7.866bn / $31.018bn' in baghdad
+    published = json.loads((ROOT/'cities/Baghdad/metropolitan-network.json').read_bytes())
+    quantities = published['civil']['quantities']
+    cost = published['cost']['cost_cases']['base']['installed_planning_usd_m']
+    assert [cell.strip() for cell in baghdad.split('|')][2:8] == [
+        '[Baghdad city planning](../Baghdad/README.md)', f"{quantities['service_route_km']:.2f}",
+        str(len(published['network']['lines'])), str(quantities['station_line_platform_packages']),
+        f"{published['cost']['service']['fleet_trainsets']:,}", f"${cost / 1000:.2f}bn",
+    ]
+    assert '[Current connected network](../Baghdad/METROPOLITAN-NETWORK.md)' in baghdad
+    assert '[Layout comparisons](../Baghdad/THREE-RING-STUDY.md)' in baghdad
+    assert '[Research outline](west-asia/Iraq/Baghdad/engineering/current/README.md)' in baghdad
     assert 'includes the first programme' not in text
     assert '](cities/catalogue/' not in text
     assert 'Base installed US$' in text

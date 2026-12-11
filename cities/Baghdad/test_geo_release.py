@@ -11,10 +11,10 @@ from cities.Baghdad import geo_release
 
 def test_pinned_baghdad_release_is_repeatable(tmp_path):
     first = geo_release.export(geo_release.ROOT, tmp_path / "first")
-    second = geo_release.export(geo_release.ROOT, tmp_path / "second")
+    manifest = json.loads(first.read_bytes())
+    second = geo_release.export(geo_release.ROOT, tmp_path / "second", manifest["source_revision"])
     assert geo_release.export(geo_release.ROOT, first.parent) == first
     assert first.read_bytes() == second.read_bytes()
-    manifest = json.loads(first.read_bytes())
     assert (manifest["schema"], manifest["city"], manifest["crs"]) == ("geo.release.v1", "Baghdad", "OGC:CRS84")
 
     def committed(path):
@@ -40,6 +40,12 @@ def test_pinned_baghdad_release_is_repeatable(tmp_path):
         else:
             assert bundle["features"] == context["layers"][layer["kind"]]
             assert bundle["attribution"] == layer["attribution"] == context["attribution"]
+
+
+def test_source_revision_requires_a_full_commit_sha(tmp_path):
+    with pytest.raises(ValueError, match="exact Git commit SHA"):
+        geo_release.export(geo_release.ROOT, tmp_path, "HEAD")
+    assert not list(tmp_path.iterdir())
 
 
 def test_existing_baghdad_file_is_never_overwritten(tmp_path):

@@ -125,7 +125,7 @@ jobs:
       - name: Install the small Workbench runtime
         run: |
           python -m venv .venv
-          .venv/bin/python -m pip install --disable-pip-version-check scipy==1.16.3
+          .venv/bin/python -m pip install --disable-pip-version-check scipy==1.16.3 shapely==2.2.0
           npm ci
           npx playwright install --with-deps chromium
       - name: Run the Workbench frontend contract

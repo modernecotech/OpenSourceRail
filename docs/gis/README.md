@@ -70,7 +70,9 @@ confirm municipal route access and conditions with local operators.
 
 The release works offline with the committed files, Git and Python. The same
 source revision produces the same package. An existing output directory may be
-empty or contain an identical release.
+empty or contain an identical release. For a shallow checkout, pass
+`--source-revision COMMIT` after fetching the exact data commit. The command
+checks that all four source files at that commit match `HEAD` byte for byte.
 
 ## What each city contains
 

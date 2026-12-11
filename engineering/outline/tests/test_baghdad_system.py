@@ -204,29 +204,29 @@ def test_construction_cashflow_reconciles_without_assuming_a_loan_or_opening():
         assert cash["interest_fees_premium_exchange_and_revenue_modelled"] is False
 
 
-def test_current_public_baghdad_costs_match_the_selected_calculation():
+def test_published_baghdad_comparison_costs_match_their_calculation():
     summary = release_summary()
-    pages = [(ROOT / path).read_text() for path in (
-        "cities/Baghdad/PROPOSAL.md", "cities/Baghdad/COST-AND-DELIVERY.md",
-        "cities/Baghdad/README.md")]
+    comparison = (ROOT / "cities/Baghdad/COST-AND-DELIVERY.md").read_text()
     baseline = (ROOT / "docs/COST-BASELINE.md").read_text()
-    cost_schedule = pages[1].split("## Fourteen installed capital scopes", 1)[0]
-    summary_rows = [line.replace("**", "") for line in cost_schedule.splitlines()]
-    grid_row = next(line for line in summary_rows if line.startswith("| Annual delivered grid energy |"))
-    life_row = next(line for line in summary_rows if line.startswith("| 30-year present cost, 4% real |"))
-    for name in ("first", "metropolitan"):
+    cost_schedule = comparison.split("## Fourteen installed capital scopes", 1)[0]
+    summary_rows = {}
+    for line in cost_schedule.splitlines():
+        if line.startswith("|"):
+            label, *values = (cell.strip() for cell in line.replace("**", "")[1:-1].split("|"))
+            summary_rows[label] = values
+    for column, name in enumerate(("first", "metropolitan")):
         selected = summary["networks"][name]
         case = selected["power_cases"][selected["digital_cost_leader"]]
         life = f"${case['whole_life_30y_present_usd_m'] / 1000:,.3f}bn"
         annual_km = f"{selected['selected_service_allowance']['annual_train_km'] / 1e6:,.3f}"
         annual_cost = f"${selected['selected_annual_opex_usd_m']['total']:,.3f}m"
-        assert all(life in page and annual_km in page and annual_cost in page for page in pages)
+        assert summary_rows["Annual train distance, declared hourly service offer"][column] == f"{annual_km} million km"
+        assert summary_rows["Annual operations, energy and maintenance"][column] == annual_cost
         assert life in baseline
-        assert f"{case['annual_grid_gwh']:,.3f} GWh" in grid_row
-        assert f"${case['whole_life_30y_present_usd_m']:,.3f}m" in life_row
+        assert summary_rows["Annual delivered grid energy"][column] == f"{case['annual_grid_gwh']:,.3f} GWh"
+        assert summary_rows["30-year present cost, 4% real"][column] == f"${case['whole_life_30y_present_usd_m']:,.3f}m"
         present = selected["selected_construction_cashflow"]["construction_start_present_cost_usd_m"]
-        assert f"${present / 1000:,.3f}bn" in pages[0] and f"${present / 1000:,.3f}bn" in pages[2]
-        assert f"${present:,.3f}m" in pages[1]
+        assert f"${present:,.3f}m" in comparison
 
 
 def test_power_price_margin_and_single_power_calculation(monkeypatch):

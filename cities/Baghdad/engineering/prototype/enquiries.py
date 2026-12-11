@@ -20,6 +20,8 @@ from engineering.performance import check_disk_reservation, disk_reservation
 HERE = Path(__file__).resolve().parent
 ROOT = sourcing_estimates.ROOT
 ISSUE = HERE / "airport-enquiries.zip"
+WORKSHOP_GUIDE = "guides/workshop.md"
+WORKSHOP_GUIDE_SHA256 = "970a4b858845a18a9e94080060d2adfb1081d93d961fe1cc8c44b8824c85b84c"
 
 # Every supporting guide has a deliberate place in the offline issue. The
 # sealed technical packet itself is included verbatim for independent readback.
@@ -31,7 +33,7 @@ GUIDES = {
     HERE / "PROCUREMENT-PLAN.md": "guides/buyer.md",
     HERE.parent / "controls/README.md": "guides/control-interfaces.md",
     HERE.parents[1] / "station-interface.svg": "guides/station-interface.svg",
-    ROOT / "docs/operator-review/delivery/README.md": "guides/workshop.md",
+    ROOT / "docs/operator-review/delivery/README.md": WORKSHOP_GUIDE,
     ROOT / "docs/operator-review/delivery/precast-yard.svg": "guides/precast-yard.svg",
     ROOT / "docs/operator-review/delivery/vehicle-works.svg": "guides/vehicle-works.svg",
     ROOT / "docs/operator-review/delivery/workforce.png": "guides/workforce.png",
@@ -159,6 +161,12 @@ def contents():
     files = {"drawings/" + k: v for k, v in members.items()}
     files.update({"airport-prototype.zip": drawings, "sourcing-estimate.json": raw_estimate,
                   "START.html": landing(estimate)})
+    # The original issue preserves the workshop guide for the 12 km schematic.
+    with ZipFile(ISSUE) as archive:
+        workshop_guide = archive.read(WORKSHOP_GUIDE)
+    if sha256(workshop_guide).hexdigest() != WORKSHOP_GUIDE_SHA256:
+        raise ValueError("Retained workshop guide differs from the published Airport enquiry")
+    files[WORKSHOP_GUIDE] = workshop_guide
     cam_files = cam.artifacts(members)
     paths = {HERE / name: name for name in SCHEDULES}
     paths.update({HERE / "cam" / name: "cam/" + name for name in cam_files})

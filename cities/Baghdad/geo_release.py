@@ -5,6 +5,7 @@ import gzip
 from hashlib import sha256
 import json
 from pathlib import Path
+import re
 import subprocess
 from tempfile import TemporaryDirectory
 import tomllib
@@ -25,12 +26,24 @@ def git(root, *args):
                           capture_output=True, timeout=15).stdout
 
 
-def release_files(root):
+def source_files(root, revision):
+    return {path: git(root, "show", f"{revision}:{path.as_posix()}") for path in SOURCES}
+
+
+def release_files(root, source_revision=None):
     # A code-only commit or unrelated workspace edit must not change the data revision.
-    revision = git(root, "log", "-1", "--format=%H", "HEAD", "--", *map(str, SOURCES)).decode().strip()
-    if not revision:
-        raise ValueError("No committed Baghdad publication found")
-    raw = {path: git(root, "show", f"{revision}:{path.as_posix()}") for path in SOURCES}
+    if source_revision is None:
+        revision = git(root, "log", "-1", "--format=%H", "HEAD", "--", *map(str, SOURCES)).decode().strip()
+        if not revision:
+            raise ValueError("No committed Baghdad publication found")
+        raw = source_files(root, revision)
+    else:
+        revision = source_revision
+        if not re.fullmatch(r"[0-9a-f]{40}", revision) or git(root, "cat-file", "-t", revision).strip() != b"commit":
+            raise ValueError("Source revision must be an exact Git commit SHA")
+        raw = source_files(root, revision)
+        if raw != source_files(root, "HEAD"):
+            raise ValueError("Pinned Baghdad sources differ from the checked-out commit")
     source_hashes = {path.as_posix(): sha256(data).hexdigest() for path, data in raw.items()}
     record = json.loads(raw[NETWORK])
     publication_id = record.pop("publication_id")
@@ -79,8 +92,8 @@ def release_files(root):
     return files
 
 
-def export(root, output):
-    files = release_files(root)
+def export(root, output, source_revision=None):
+    files = release_files(root, source_revision)
     if output.is_symlink() or (output.exists() and not output.is_dir()):
         raise ValueError("Output must be an ordinary directory")
     existing = tuple(output.iterdir()) if output.exists() else ()
@@ -104,9 +117,10 @@ def export(root, output):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True, help="Release directory")
+    parser.add_argument("--source-revision", help="Exact data commit with sources identical to HEAD")
     args = parser.parse_args(argv)
     try:
-        print(export(ROOT, args.output))
+        print(export(ROOT, args.output, args.source_revision))
     except (OSError, KeyError, ValueError, subprocess.SubprocessError) as error:
         parser.exit(2, f"Baghdad GIS release: {error}\n")
 
