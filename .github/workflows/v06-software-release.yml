@@ -256,9 +256,9 @@ jobs:
   release-fast-tests:
     name: Selected v0.6 software and resource contracts
     runs-on: ubuntu-24.04
-    # The selected tests and the independent clean install share this runner.
-    # Cold checkout and both replays together can exceed ten minutes.
-    timeout-minutes: 20
+    # The selected and connected-network checks used almost 18 minutes on
+    # the hosted runner. The clean install also runs two bounded audits.
+    timeout-minutes: 30
     env:
       PYTHONDONTWRITEBYTECODE: "1"
       OPENBLAS_NUM_THREADS: "1"
@@ -408,6 +408,8 @@ jobs:
             export OPENBLAS_CORETYPE=Nehalem
           fi
           OPENBLAS_VERBOSE=2 python -m tools.automation.check_baghdad_metropolitan_publication --check
+      - name: Check the Airport compact install and simulation export from the tested commit
+        run: python tools/automation/check-airport-install.py --revision HEAD
       - name: Run the versioned selected-test manifest
         shell: bash
         run: |
@@ -456,8 +458,6 @@ jobs:
           python cities/Baghdad/iraq_budget.py --check
           python cities/Baghdad/iraq_power.py --check
           python cities/Baghdad/localisation.py --check
-      - name: Check the Airport compact install and simulation export from the tested commit
-        run: python tools/automation/check-airport-install.py --revision HEAD
       - name: Check the selected v0.7 digital production handoff
         run: python -O docs/reference-v07/digital/production/generate.py --check
       - name: Replay historical source contracts on request
