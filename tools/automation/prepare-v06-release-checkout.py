@@ -34,6 +34,8 @@ BASE_PATTERNS = (
     "/campaigns/mass-reserve-sensitivity.toml",
     "/LICENSES/**",
     "/engineering/*.py",
+    "/engineering/city_maps/__init__.py",
+    "/engineering/city_maps/basemap.py",
     "/engineering/compact_drive/**",
     "/engineering/development_baseline/**",
     "/engineering/design_search/*.py",
