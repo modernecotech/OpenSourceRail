@@ -19,7 +19,7 @@ Initiated by **Hayder Aziz**, building on research into collaborative engineerin
 
 OpenSourceRail contributes editable city geography, transport planning and engineering methods for comparing lifecycle costs, commissioning work and manufacturing locally. Its Baghdad study gives the other projects a common planning reference. [Baghdad metropolitan study](cities/Baghdad/METROPOLITAN-NETWORK.md) · [GIS exchange](docs/gis/README.md) · [Supplier comparison](cities/Baghdad/BUYER-COMPARISON.md)
 
-- **EcoCollect** is the planned environmental service project. It can use mapped access and facility context to assess municipal routes and receiving sites, with proposed rail layers identified separately.
+- **EcoCollect** is the planned environmental service project. It can use mapped access and facility context to assess municipal routes and receiving sites, with proposed rail layers identified separately. [EcoCollect](https://github.com/modernecotech/EcoCollect)
 - **Cylinder Seal** can use traceable engineering quantities, expenditure and service evidence when comparing investments and auditing public benefits. [Cylinder Seal](https://github.com/modernecotech/cylinder_seal)
 - **OpenSourceDataCentre** can provide controlled environments for engineering studies and approved project records, with documented deployment and recovery. [OpenSourceDataCentre](https://github.com/modernecotech/OpenSourceDataCentre)
 
