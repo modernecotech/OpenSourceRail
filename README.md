@@ -23,7 +23,7 @@ OpenSourceRail contributes editable city geography, transport planning and engin
 - **Cylinder Seal** can use traceable engineering quantities, expenditure and service evidence when comparing investments and auditing public benefits. [Cylinder Seal](https://github.com/modernecotech/cylinder_seal)
 - **OpenSourceDataCentre** can provide controlled environments for engineering studies and approved project records, with documented deployment and recovery. [OpenSourceDataCentre](https://github.com/modernecotech/OpenSourceDataCentre)
 
-The first planned Baghdad case uses actual municipal records and existing road routes. Rail operations and safety decisions remain with the railway's qualified organisations.
+The [Karrada collection case](https://github.com/modernecotech/EcoCollect/blob/main/docs/Baghdad_Collection_Case.md) connects the mapped context to municipal evidence. Its street-level work order and receiving record are still pending. Rail operations and safety decisions remain with the railway's qualified organisations.
 
 The Baghdad evidence run now has a repeatable GIS export. It exports mapped roads and waterways as observed context and the metropolitan railway as a separately labelled proposal. [Baghdad GIS release](docs/gis/README.md#baghdad-evidence-exchange)
 
