@@ -396,20 +396,23 @@ jobs:
           subprocess.run(['git', 'sparse-checkout', 'add', '--stdin'], input='\n'.join(selected) + '\n', text=True, check=True)
           PYCODE
           python tools/automation/generate-doc-index.py --check
-      - name: Install the small Python test environment
-        run: python -m pip install --disable-pip-version-check pytest==9.2.0 scipy==1.16.3 shapely==2.2.0
+      - name: Install the Python test environment
+        run: python -m pip install --disable-pip-version-check pytest==9.2.0 scipy==1.16.3 shapely==2.2.0 matplotlib==3.11.2 Pillow==13.0.0
+      - name: Verify the active Baghdad metropolitan publication
+        run: |
+          git status --porcelain --untracked-files=no | sed -n '1,30p'
+          lscpu | sed -n '/^Architecture:/p; /^Model name:/p; /^Vendor ID:/p; /^Hypervisor vendor:/p'
+          # The retained beam geometry uses separately rounded dot products.
+          if grep -qw sse4_2 /proc/cpuinfo; then
+            export OPENBLAS_CORETYPE=Nehalem
+          fi
+          OPENBLAS_VERBOSE=2 python -m tools.automation.check_baghdad_metropolitan_publication --check
       - name: Run the versioned selected-test manifest
         shell: bash
         run: |
           mapfile -t selected < <(sed '/^[[:space:]]*#/d; /^[[:space:]]*$/d' .github/release-smoke-tests.txt)
           test "${#selected[@]}" -gt 0
           python -B -m pytest -q --import-mode=importlib -p no:cacheprovider "${selected[@]}"
-      - name: Verify the active Baghdad metropolitan publication
-        run: |
-          git status --porcelain --untracked-files=no | sed -n '1,30p'
-          lscpu | sed -n '/^Architecture:/p; /^Model name:/p; /^Vendor ID:/p; /^Hypervisor vendor:/p'
-          python -m pip install --disable-pip-version-check matplotlib==3.11.2 Pillow==13.0.0
-          OPENBLAS_NUM_THREADS=1 python -m tools.automation.check_baghdad_metropolitan_publication --check
       - name: Check the published Baghdad timetable and offline station replay
         run: |
           python -m engineering.outline.baghdad_diagrams --check
