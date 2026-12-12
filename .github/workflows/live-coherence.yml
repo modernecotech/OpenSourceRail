@@ -14,3 +14,5 @@ jobs:
         run: python3 -m engineering.live_coherence
       - name: Test rejection of obsolete or mismatched claims
         run: python3 -m unittest discover -s tests -p test_live_coherence.py
+      - name: Verify the full Baghdad case used in Iraq's national accounts
+        run: python3 -m unittest discover -s tests -p test_baghdad_national_reference.py
