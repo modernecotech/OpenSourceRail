@@ -31,6 +31,19 @@ def reference(raw):
         raise ValueError("Invalid planning quantity")
     if not isclose(gwh, power["annual_grid_gwh"], rel_tol=1e-10):
         raise ValueError("Inconsistent annual grid allowance")
+    base = cost["cost_cases"]["base"]
+    operations = sum(base["annual_operations_usd_m"].values())
+    if not isclose(operations, base["annual_operations_total_usd_m"], rel_tol=1e-10):
+        raise ValueError("Annual cost components do not reconcile")
+    years, rate = cost["years"], cost["discount_rate"]
+    # The city owns opening dates and fares. Retain all components due at the same age.
+    renewals = base["renewals"]
+    if any(not 1 <= r["year"] <= years or r["usd_m"] < 0 for r in renewals):
+        raise ValueError("Invalid renewal age or cost")
+    present = capital + sum(operations / (1 + rate) ** y for y in range(1, years + 1))
+    present += sum(r["usd_m"] / (1 + rate) ** r["year"] for r in renewals)
+    if not isclose(present, base["whole_life_present_usd_m"], rel_tol=1e-10):
+        raise ValueError("Whole-life cost does not reconcile")
     return {
         "contract": "iraq.transition/1",
         "status": "assumed",
@@ -43,6 +56,10 @@ def reference(raw):
         "route_km": round(km, 6),
         "costed_headway_s": service["directional_headway_s"],
         "annual_grid_gwh": gwh,
+        "annual_train_km": service["running_train_km_year"],
+        "annual_operations_usd_m": operations,
+        "renewals_by_operating_year": renewals,
+        "operating_years": years,
         "installed_planning_usd_m": capital,
     }
 

@@ -27,3 +27,19 @@ class NationalReference(unittest.TestCase):
                 case["cost"]["power"]["annual_grid_gwh"] *= 2
             with self.subTest(key=key), self.assertRaises(ValueError):
                 reference(json.dumps(case).encode())
+
+    def test_lifecycle_preserves_simultaneous_renewals(self):
+        result = reference(NETWORK.read_bytes())
+        self.assertAlmostEqual(result["annual_operations_usd_m"], 486.17537906156394)
+        events = result["renewals_by_operating_year"]
+        self.assertEqual(min(row["year"] for row in events), 15)
+        self.assertAlmostEqual(sum(r["usd_m"] for r in events if r["year"] == 15), 766.7735870661111)
+        for field in ("renewals", "annual_operations_usd_m"):
+            case = json.loads(NETWORK.read_bytes())
+            items = case["cost"]["cost_cases"]["base"][field]
+            if field == "renewals":
+                items.pop(0)
+            else:
+                items.popitem()
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                reference(json.dumps(case).encode())
