@@ -74,6 +74,13 @@ empty or contain an identical release. For a shallow checkout, pass
 `--source-revision COMMIT` after fetching the exact data commit. The command
 checks that all four source files at that commit match `HEAD` byte for byte.
 
+For [Iraq’s national accounts](../../cities/Baghdad/README.md#how-baghdad-enters-the-national-accounts),
+compare the SHA-256 of `cities/Baghdad/metropolitan-network.json` with the
+[study’s pinned sources](https://github.com/modernecotech/cylinder_seal/blob/main/national/inputs/snapshots.json).
+A new GIS release can come from a later commit. Matching the source digest
+lets readers connect the map to the exact network used for fares, electricity
+and workshop demand in the city study.
+
 ## What each city contains
 
 - Native editable geometry and styles, plus portable relative source files.

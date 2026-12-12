@@ -22,6 +22,28 @@ The active proposal has three rings, four cross-Tigris trunks and one urban serv
 | Service and supply | The network estimate uses a six-minute costing offer. The **17.46 km Airport** screening case has its own timetable, power alternatives and electrical duty. The paired 30-minute comparison completes 72 scheduled trips. [Airport route and power results](engineering/simulation/AUDIT-RESULTS.md) · [Digital reference and controls replay](engineering/simulation/PROJECT-REFERENCE.md) |
 | Procurement and cost | Request matching scope, local content, installed prices, inspected capacity and lifecycle prices. The metropolitan estimate includes annual operation and renewals. Construction funding dates and bridge prices require project evidence. [Delivery and lifecycle accounts](METROPOLITAN-DELIVERY.md) · [Matching supplier returns](PROCUREMENT.md) |
 
+## How Baghdad enters the national accounts
+
+[Iraq’s national study](https://github.com/modernecotech/cylinder_seal/tree/main/national) uses the full eight-service proposal in every portfolio. The [city catalogue](../catalogue/README.md) counts 278 line platform packages across 256 distinct station sites. Several services can share a site. The Airport opening experiment and earlier layout comparisons are separate studies.
+
+| Period | Assumed commitments in the twelve-year construction case |
+|---|---|
+| 2027–2038 | Spread the installed allowance equally over twelve years. [Each year’s local orders](https://github.com/modernecotech/EcoCollect/blob/main/studies/city-twins-r2/metropolitan/results/annual.csv) use 13,580 workshop hours. At [1,600 hours per worker-year](https://github.com/modernecotech/cylinder_seal/blob/main/national/industry.py), that leaves about 8.5 fewer full-time equivalents for other projects. |
+| 2039–2046 | Allow 46.02 million train-km, 978.28 GWh of grid electricity and US$486.18m in operations per year before fares and renewals. |
+| 2047–2051 | [EcoCollect extends the city account](https://github.com/modernecotech/EcoCollect/blob/main/national/extend_city.py) using each year’s metropolitan schedule. The current district keeps its 2046 assumptions. |
+| 2053 | Two renewals fall due in operating year 15. Signalling and brake systems plus grid electronics cost US$766.77m together. This first renewal falls beyond the national comparison ending in 2051. |
+
+**Count the railway once.** In [EcoCollect’s integrated account](https://github.com/modernecotech/EcoCollect/blob/main/studies/city-twins-r2/results/baghdad-integrated.csv), select `metro_12y` and `current`. [Cylinder Seal](https://github.com/modernecotech/cylinder_seal/blob/main/national/finance.py) assigns rail capital to public investment and the remaining city cash to services. Adding the railway estimate again would double the capital charge. The [power allocation](https://github.com/modernecotech/EcoCollect/blob/main/national/physical.py) includes trains and records hosting in essential demand. The annual grid allowance alone cannot establish that trains run on time during shortages.
+
+**Check the figures.** From the OpenSourceRail root, run the following commands. The first reads the [published case](metropolitan-network.json) and reports costs in millions of US dollars. City cash columns ending in `_usd` use dollars.
+
+```bash
+python3 -B cities/Baghdad/national_reference.py
+python3 -B -m unittest discover -s tests -p test_baghdad_national_reference.py
+```
+
+With all five repositories side by side and the [pinned commits](https://github.com/modernecotech/cylinder_seal/blob/main/national/inputs/snapshots.json) available locally, run `python3 -B ../cylinder_seal/national/sync_inputs.py` to verify the shared inputs without refreshing them.
+
 ## Check a proposed change
 
 The route reader accepts an edited GeoJSON. Change or withdraw any line and compare walking access, transfers, fleet and spending against the active proposal. Before publishing a changed specification, run the repository coherence check and regenerate the affected outputs.

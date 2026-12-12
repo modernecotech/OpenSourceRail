@@ -8,6 +8,8 @@ The figures use the exact selected calculated outline and explicit Class C estim
 
 Station groups are line platform packages. Shared access sites and interchanges are reported separately inside each dossier. Baghdad uses the active three-ring through-service proposal and its six-minute costing basis. Other rows use the selected calculated outline's base installed estimate. Programme totals do not assume shared factories or verified local prices.
 
+**Reading Baghdad’s row.** The 278 platform packages serve 256 distinct station sites. [Follow this network into Iraq’s national accounts](../Baghdad/README.md#how-baghdad-enters-the-national-accounts). The research outline and earlier layouts are alternatives. Adding their costs would count several proposals for the same city.
+
 | Country | City dossier and map | Route km | Lines | Station groups | Trainsets incl. reserve | Base installed US$ | Physical evidence |
 |---|---|---:|---:|---:|---:|---:|---|
 | AF | [Herat](south-asia/Afghanistan/Herat/README.md) | 48.5 | 4 | 19 | 67 | $800.3m | [Review](south-asia/Afghanistan/Herat/engineering/current/README.md) |

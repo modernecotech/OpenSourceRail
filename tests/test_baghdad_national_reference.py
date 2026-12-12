@@ -16,6 +16,26 @@ class NationalReference(unittest.TestCase):
         self.assertAlmostEqual(result["installed_planning_usd_m"], 17532.28493529193)
         self.assertAlmostEqual(result["annual_grid_gwh"], 978.2819567920683)
 
+    def test_national_reader_matches_costed_service_and_first_renewal(self):
+        result = reference(NETWORK.read_bytes())
+        reader = NETWORK.with_name("README.md").read_text(encoding="utf-8")
+        section = reader.split("## How Baghdad enters the national accounts", 1)[1].split("\n## ", 1)[0]
+        events = result["renewals_by_operating_year"]
+        first = min(row["year"] for row in events)
+        renewal = sum(row["usd_m"] for row in events if row["year"] == first)
+        # The twelve-year build starts in 2027. Operations begin in 2039.
+        for value in (
+            f"{result['unique_stations']} distinct station sites",
+            f"{result['annual_train_km'] / 1e6:.2f} million train-km",
+            f"{result['annual_grid_gwh']:.2f} GWh",
+            f"US${result['annual_operations_usd_m']:.2f}m",
+            f"| {2038 + first} |",
+            f"operating year {first}",
+            f"US${renewal:.2f}m",
+        ):
+            with self.subTest(value=value):
+                self.assertIn(value, section)
+
     def test_reject_mixed_costs_and_energy(self):
         for key in ("identity", "service", "power"):
             case = json.loads(NETWORK.read_bytes())
