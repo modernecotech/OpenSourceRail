@@ -12,6 +12,8 @@ The active proposal has three rings, four cross-Tigris trunks and one urban serv
 
 [Illustrated proposal](Baghdad-Metro-Proposal.pdf) · [Proposal source](PROPOSAL.md) · [Route and station GIS](maps/baghdad-metropolitan-network.geojson) · [Passenger and layout comparisons](THREE-RING-STUDY.md)
 
+[Iraqi Railway Company investment proposal](../Iraq/Iraqi-Railway-Company/Investment-plan.pdf) · [Private concession costs across Iraq](../Iraq/README.md) · [Mid-Euphrates plan](../Iraq/Mid-Euphrates/README.md)
+
 ## Building and operating the railway
 
 | Review | Live evidence |

@@ -809,3 +809,25 @@ uses = ["city_metropolitan.search"]
 [[spec.reader]]
 path = "docs/workbench/planning/README.md"
 required = ['\]\(\.\./\.\./design-engine/current/METROPOLITAN-NETWORKS\.md\)']
+
+[[spec]]
+id = "iraq-private-concessions"
+source = "cities/Iraq/plan.toml"
+key = "years"
+
+[[spec.code]]
+path = "cities/Iraq/finance.py"
+symbol = "YEARS"
+reference = 'P["years"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.years"]
+
+[[spec.reader]]
+path = "cities/Iraq/README.md"
+required = ['{value}-year', 'Iraqi-Railway-Company/Investment-plan\.pdf', 'Mid-Euphrates/README\.md']
+
+[[spec.reader]]
+path = "cities/Baghdad/README.md"
+required = ['Iraq/Iraqi-Railway-Company/Investment-plan\.pdf']

@@ -1,0 +1,22 @@
+# Mid-Euphrates regional concession
+
+One Iraqi Railway Company ticket would cover the three city systems and two regional services. The plan retains [Karbala](../../catalogue/west-asia/Iraq/Karbala/README.md), [Hilla (Hillah)](../../catalogue/west-asia/Iraq/Hillah/README.md) and [Najaf](../../catalogue/west-asia/Iraq/Najaf/README.md) as urban distributors. Passengers change at the three city hubs without another entry charge. Coordinate arrivals in Karbala and Najaf, allow step-free interchange and through-check airport luggage only after security approval.
+
+| Proposed calling order | Route km | One way | Active trains | End fare |
+|---|---:|---:|---:|---:|
+| Karbala → Karbala Airport → Najaf → Najaf Airport | 99.5 | 109 min | 16 | $1.60 |
+| Karbala → Al Hindiyah → Hilla → Al Kifl → Najaf | 113.1 | 123 min | 18 | $1.80 |
+
+The [Iraqi investment commission corridor](https://investpromo.gov.iq/wp-content/uploads/2024/03/1.-Najaf-Karbala-Rev.-8.2.2024.pdf#page=3) identifies the four airport-line destinations. The second line is a project proposal. The new Karbala airport and [existing Najaf airport](https://www.alnajafairport.iq/en/about/) need separate terminal interface agreements. Confirm future terminals, airport opening dates and transfer paths before design. No other airport site is assumed.
+
+[Concept map](connections.geojson) · [Inputs](design.toml) · [Calculated legs, train-km and costs](network.json) · [Investment paper, page 4](../Iraqi-Railway-Company/Investment-plan.pdf)
+
+## Incremental scope
+
+City centroids come from each city.json. The other provisional points use [Al Hindiyah](https://www.geonames.org/99344), [Al Kifl](https://en.wikipedia.org/wiki/Al-Kifl), [Karbala airport](https://en.wikipedia.org/wiki/Karbala_International_Airport) and [Najaf airport](https://en.wikipedia.org/wiki/Al_Najaf_International_Airport). Coordinates identify search areas. Add 20% to spherical straight-line distances for alignment. Survey roads, farms, river and canal crossings, shrines, airport limits, utilities, grades, flood risk and accessible interchange sites. The lines on the map are chords.
+
+Test elevated twin track, 55 km/h commercial speed including dwell, eight minutes at each end, 15-minute headways each way for 18 hours daily and 15% pooled reserve. This gives 34 active plus six spare 276-place sets and 11.17m train-km/year. At 85% planning occupancy and 99% availability the offer is 929 places/h/direction against an assumed peak of 800. Validate acceleration, energy supply, rescue, luggage space, event crowds, turnbacks and fleet sharing. No timetable or traction design is approved.
+
+The central addition prices $18m/km including track, systems and power, nine $18m platform packages including transfer works, 40 trains at $9m and $100m depot provision. Add 10% design and 20% risk on direct cost. For procurement assume trains, 15% of infrastructure equipment and the design allowance. Allow $9/train-km including energy and crews plus 1.5% of infrastructure for station operation and upkeep, 10% infrastructure renewal in operating year 15, train replacement in year 25 and 3% handback in year 30. These are unquoted December 2026 allowances. The low and high inputs are sensitivities. No shared factory credit is taken.
+
+**Hold the combined bid.** The incremental installation is $5.81bn including UK uplift. All five systems together cost $13.09bn and lose $1.68 per mature paid trip after reserves and debt. The entry fee dominates short journeys and is collected only once on long regional trips. The current demand approximation pools boardings with one transfer factor, without an origin-destination survey. Measure substitution, airport staff shifts and pilgrimage peaks before deciding whether to pursue the airport line first.
