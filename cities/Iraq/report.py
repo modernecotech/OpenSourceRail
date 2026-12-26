@@ -1,403 +1,633 @@
-"""Render the investment committee reader from the same scenarios as the CSV."""
+"""Investment book. The company mandates precede the individual bids."""
 
-from reportlab.pdfgen.canvas import Canvas
-from reportlab.lib.colors import HexColor
-from reportlab.lib.utils import simpleSplit
+import tomllib, csv
+from collections import defaultdict
+from .inputs import HERE, ROOT
+from .book import Book, SEA, SLATE, INK, WHITE, MIST, money, price, num
+from .dossiers import network
 from .finance import P, fare
-from .regional import CITIES
+from .annex import annex
+from .chapters import engineering_pages
 
-NAVY = "#102f42"
-TEAL = "#006f6b"
-GOLD = "#e9ad48"
-PAPER = "#f6f5ef"
-RED = "#a23e27"
-WHITE = "#ffffff"
+COMPANY = "Iraqi Railway Company"
+ORIGIN = HERE / "origin.toml"
+UKEF = "https://www.gov.uk/government/publications/ukefs-approach-to-foreign-content/ukefs-approach-to-foreign-content"
+BUYER = "https://www.gov.uk/guidance/buyer-credit-facility"
+COVER = "https://www.gov.uk/guidance/country-cover-policy-and-indicators"
 
 
-def report(path, base, bids, results, detail):
-    c = Canvas(str(path), pagesize=(595, 842), invariant=1)
-    c.setTitle("Iraqi Railway Company | Private concession investment plan")
-    c.setAuthor("OpenSourceRail | Iraq planning study")
+def allocation(a, weights):
+    for group, items in weights.items():
+        for label, pct in items.items():
+            yield dict(
+                network=a["name"],
+                origin_target=group,
+                package=label,
+                percent=pct,
+                budget_usd_m=a["contract"] * pct / 100,
+                verified_origin="Pending",
+            )
 
-    def rect(x, y, w, h, color):
-        c.setFillColor(HexColor(color))
-        c.rect(x, 842 - y - h, w, h, stroke=0, fill=1)
 
-    def text(x, y, s, size=11, color=NAVY, bold=False, right=False):
-        font = "Helvetica-Bold" if bold else "Helvetica"
-        w = c.stringWidth(s, font, size)
-        if (x - w if right else x) < 0 or (x if right else x + w) > 594:
-            raise ValueError(s)
-        c.setFillColor(HexColor(color))
-        c.setFont(font, size)
-        (c.drawRightString if right else c.drawString)(x, 842 - y, s)
+def funding(b, a):
+    fee = a["loan"] * P["fee"]
+    b.table(
+        ["Capital at financial close", "USD millions"],
+        [
+            ["Equipment and advisory package", money(a["contract"])],
+            ["Other installed works", money(a["installed"] - a["contract"])],
+            ["Financing fee allowance", money(fee)],
+            ["Total uses before construction interest", money(a["installed"] + fee)],
+            ["Loan draws against the package", money(a["loan"])],
+            ["Buyer contribution within equity", money(a["contract"] - a["loan"])],
+            [
+                "Total construction equity incl. contribution",
+                money(a["construction_equity"]),
+            ],
+            [
+                "Total sources before construction interest",
+                money(a["construction_equity"] + a["loan"]),
+            ],
+        ],
+        [355, 154],
+        24,
+    )
 
-    def para(y, s, width=501, x=46, size=11, color=NAVY):
-        for line in simpleSplit(s, "Helvetica", size, width):
-            text(x, y, line, size, color)
-            y += size * 1.4
-        return y
 
-    def title(y, s):
-        text(46, y, s, 15, TEAL, True)
-
-    def page(i, section, heading):
-        if i > 1:
-            c.showPage()
-        rect(0, 0, 595, 842, PAPER)
-        text(
-            46, 42, "IRAQI RAILWAY COMPANY     /     " + section.upper(), 9, TEAL, True
-        )
-        rect(46, 56, 503, 1, TEAL)
-        text(46, 101, heading, 25, NAVY, True)
-        rect(46, 788, 503, 1, NAVY)
-        text(
-            46,
-            808,
-            "OPENSOURCERAIL     /     INVESTMENT STUDY                                      26 DEC 2026",
-            9,
-        )
-        text(549, 808, f"{i:02d}   /   07", 9, TEAL, True, True)
-
-    def table(y, cols, rows, h=23, size=10):
-        for i, row in enumerate(rows):
-            rect(46, y, 503, h, NAVY if not i else WHITE if i % 2 else "#e4edeb")
-            for j, (x, v) in enumerate(zip(cols, row, strict=True)):
-                text(
-                    x,
-                    y + h * 0.68,
-                    v,
-                    size,
-                    WHITE if not i else NAVY,
-                    not i or j == 0,
-                    j > 0,
-                )
-            y += h
-        return y
-
-    def money(x):
-        return f"${x:,.1f}m".replace("$-", "-$")
-
-    def bn(x):
-        return f"${x/1000:,.2f}bn"
+def opening(b, base, results, weights, files):
+    names = [a["name"] for a in base] + ["Mid-Euphrates"]
 
     def total(k):
         return sum(a[k] for a in base)
 
-    def row(name, key="central"):
-        return results[name, key]
+    def page(title):
+        b.page("Company and mandate", title)
 
-    d = row("Diwaniyah")
-    b = bids["Diwaniyah"]
-    bad = row("Diwaniyah", "bid downside")
-    m = row("Mid-Euphrates")
-    page(1, "Decision paper", "Iraqi Railway Company")
-    rect(46, 126, 503, 222, NAVY)
-    text(65, 167, "A 35-year private rail concession", 23, WHITE, True)
-    text(
-        65,
-        194,
-        "One entry charge across connected services. A separate bid for each network.",
-        12,
-        WHITE,
+    b.page(COMPANY, COMPANY, "company", True)
+    b.p(
+        "A proposed Iraqi private company for urban rail development, construction management and passenger service.",
+        14,
     )
-    for x in range(80, 550, 85):
-        rect(x, 279, 9, 69, "#608792")
-        rect(x - 12, 276, 33, 10, "#608792")
-    rect(46, 269, 503, 8, GOLD)
-    for x in (85, 188, 291, 394):
-        c.setFillColor(HexColor(WHITE))
-        c.roundRect(x, 577, 99, 36, 8, fill=1, stroke=0)
-        for n in range(5):
-            rect(x + 7 + n * 18, 236, 13, 13, TEAL)
-        rect(x + 5, 256, 89, 3, TEAL)
-    title(387, "Decision requested")
-    para(
-        412,
-        "Fund a limited demand survey and supplier enquiry in Diwaniyah. Withhold construction equity. At central prices, none of the 18 city proposals meets both the 12% pre-tax equity hurdle and 1.30 times minimum debt coverage.",
+    image = ROOT / "docs/images/v06/v06-hero-elevated-station.webp"
+    files.add(image)
+    b.image(image, 282)
+    b.p(
+        "OpenSourceRail v0.6 architectural illustration    /    Concept only, city fleets differ",
+        9.5,
     )
-    for x, v, label in [
-        (46, bn(total("installed")), "18 city installations"),
-        (224, money(b["ceiling"]), "Diwaniyah cost ceiling"),
-        (406, f"${b['ticket']:.2f}", "Mean pilot fare"),
-    ]:
-        text(x, 509, v, 22, TEAL, True)
-        text(x, 530, label, 10)
-    title(580, "The investment question")
-    para(
-        606,
-        f"Can contractors deliver the same five Diwaniyah lines below {money(b['ceiling'])} while cutting operating and replacement costs too? The central estimate is {bn(d['installed'])}. The ceiling depends on about 76 million paying trips a year and a loan that has yet to be negotiated.",
+    b.kpis(
+        ("18", "City proposals"),
+        ("35 years", "Concession term"),
+        ("1", "Regional alternative"),
     )
-    para(
-        704,
-        "The proposed Iraqi operator would take demand risk. A proposed UK OpenSourceRail company would manage design and export procurement. Land rights, finance, fares, supplier origin and physical acceptance all require independent confirmation.",
-        size=10,
+    b.h("Mandate for the founding investors")
+    b.p(
+        "Establish an Iraqi operator that can bid for individual railway concessions, raise capital for each network and maintain trains and stations through handback. Start with the cost and demand studies needed to decide which bids deserve equity."
     )
-    page(2, "First procurement", "What would make Diwaniyah pay?")
-    para(
-        134,
-        "Diwaniyah allows the largest relative move from the low estimate toward central costs before the investment test fails. Seek prices for 61.7 route-km, five lines and 84 trainsets. Retain the full service, accessible stations and safety scope.",
+    b.call(
+        "Authorise development enquiries only. None of the 18 central cases currently meets both investment tests. The company, concessions and credit facilities are proposed."
     )
-    items = [
-        ("Installed cost", "installed"),
-        ("Construction equity incl. fee", "construction_equity"),
-        ("Annual fare receipts", "fares"),
-        ("Annual operations", "opex"),
-        ("Annual renewal deposit", "reserve"),
-        ("Annual loan payment", "annual_payment"),
-        ("Equity present value at 12%", "equity_npv"),
-        ("Minimum debt cover", "min_dscr"),
-        ("Cash per paid trip", "steady_cash_per_trip"),
-    ]
-
-    def val(x, k):
-        if k == "min_dscr":
-            return f"{x[k]:.2f}x"
-        if k == "steady_cash_per_trip":
-            return f"${x[k]:.2f}"
-        return money(x[k])
-
-    table(
-        203,
-        [54, 337, 436, 541],
-        [["USD", "Central", "Target bid", "Lower traffic"]]
-        + [[label, *[val(x, k) for x in (d, b, bad)]] for label, k in items],
-        24,
+    page("An Iraqi operator for the full concession")
+    b.p(
+        "The founders would form an Iraqi holding company. Each winning bid would have a separate Iraqi project company, asset register, bank accounts and financing agreements. A city would receive one accountable operator for service quality, maintenance and passenger complaints."
     )
-    para(
-        467,
-        "The target and lower-traffic cases both use 7.5% debt and exclude all rent. The target uses 75% of the assumed trip profile. Lower traffic uses 50%. Cash per trip is measured after operating costs, reserves and debt in a mature repayment year, before tax and equity recovery.",
-        size=10,
-    )
-    title(552, "A bid price is only half the test")
-    para(
-        578,
-        f"The trial uses {b['bid_weight']:.1%} of the distance from low to central costs across capital, operations and each renewal year. It leaves a margin below the ceiling. No contractor has offered these terms. Mature traffic must reach {b['required_paid_daily']:,.0f} paid journeys per day to clear both tests.",
-    )
-    para(
-        684,
-        "Commission household and station interviews, count ordinary and pilgrimage days separately, and compare door-to-door travel cost with taxis and cars. Require independent ridership review before a binding offer. The trial cash surplus per passenger does not represent a dividend.",
-    )
-    page(3, "Network selection", "Eighteen city concessions")
-    para(
-        132,
-        "Central cases use a 7.25% loan and illustrative rents. The last column shows the installed ceiling at 7.5% without rents as all costs move together. A dash means even the low case fails that test.",
-        size=10,
-    )
-    table(
-        187,
-        [54, 214, 293, 368, 461, 541],
-        [["City", "Route km", "Cost $m", "Ticket", "Cash / trip", "Limit $m"]]
-        + [
+    b.h("Who carries each obligation")
+    b.table(
+        ["Party", "Proposed responsibility"],
+        [
+            ["Iraqi sponsor board", "Capital limits, conflicts and investment votes"],
             [
-                a["name"],
-                f"{a['km']:.1f}",
-                f"{a['installed']:,.0f}",
-                f"${a['ticket']:.2f}",
-                f"${a['steady_cash_per_trip']:.2f}".replace("$-", "-$"),
-                f"{bids[a['name']]['ceiling']:,.0f}" if a["name"] in bids else "-",
-            ]
-            for a in base
+                "City project company",
+                "Build, insure, collect fares and maintain assets",
+            ],
+            ["Public grantor", "Land access, fare rules, oversight and handback"],
+            ["OpenSourceRail UK", "Platform stewardship and export coordination"],
+            ["Iraqi delivery partners", "Civil works, local assembly and field repair"],
+            ["Independent reviewers", "Check design, test evidence and readiness"],
+            ["Banks and investors", "Review security, cash controls and loan coverage"],
         ],
-        23,
+        [180, 329],
+        28,
     )
-    title(665, "Baghdad sets the largest funding challenge")
-    a = row("Baghdad")
-    para(
-        689,
-        f"The eight-service network has 256 sites and 227 trainsets. Its six-minute service uses the city's 700-place train. The model assumes {a['stops']:.1f} intervals per journey. Validate long-trip demand before relying on a ${a['ticket']:.2f} average fare. The combined land and utility allowance stays in the estimate pending a split.",
-        size=10,
+    b.h("Terms to negotiate with each authority")
+    b.p(
+        "Seek rent-free use of the right of way for 35 years including construction. Attach a parcel register, rights to commercial use, diversion costs, station access and a dispute process. Agree public-service obligations, tariff reviews and the remedy for delayed land delivery."
     )
-    page(4, "Regional alternative", "Mid-Euphrates railway")
-    para(
-        132,
-        "Join Karbala, Hilla (Hillah) and Najaf under one timetable and ticket. Replace the three standalone bids in any portfolio that takes this option. Through passengers pay the entry charge once.",
+    b.p(
+        "Specify who owns improvements at expiry. Agree asset condition surveys, renewal reserves, step-in rights, early termination compensation and transfer of the maintenance records. No land sale or residual property proceeds enter the study."
     )
-    rect(46, 196, 503, 249, WHITE)
-
-    def xy(n):
-        lat, lon = detail["points"][n]
-        return 85 + (lon - 44) * 460, 225 + (32.63 - lat) * 290
-
-    for route, color in zip(detail["routes"], [TEAL, "#b65b2b"]):
-        c.setStrokeColor(HexColor(color))
-        c.setLineWidth(4)
-        for start, end in zip(route["stops"], route["stops"][1:]):
-            x, y = xy(start)
-            u, v = xy(end)
-            c.line(x, 842 - y, u, 842 - v)
-    for name in detail["points"]:
-        x, y = xy(name)
-        c.setFillColor(HexColor(NAVY))
-        c.circle(x, 842 - y, 5, fill=1, stroke=0)
-        dx, dy = {
-            "Karbala": (-36, -10),
-            "Karbala Airport": (-94, 4),
-            "Najaf": (-36, 13),
-            "Al Hindiyah": (2, -13),
-        }.get(name, (11, 4))
-        text(x + dx, y + dy, name, 10, NAVY, True)
-    text(364, 228, "AIRPORT LINE", 10, TEAL, True)
-    text(364, 250, "TOWNS LINE", 10, "#b65b2b", True)
-    para(
-        307,
-        "Indicative links only. North is up. Survey the terminal entrances, river crossings and transfer walks.",
-        148,
-        364,
+    b.call(
+        "Ring-fence city risks. Any cross-guarantee or public contribution requires a separate investment vote and disclosure in the city accounts."
+    )
+    page("The UK partner and Iraqi industry")
+    b.p(
+        "A proposed UK OpenSourceRail company would manage the shared engineering platform, coordinate suppliers and contract for technical services. The Iraqi company would remain responsible to passengers and the grantor."
+    )
+    b.h("Three connected products")
+    for i, (label, body) in enumerate(
+        [
+            (
+                "Engineering and planning",
+                "Maintain mapped routes, service calculations, drawings, cost ledgers and controlled configurations. Give Iraqi engineers editable files and the means to reproduce each result.",
+            ),
+            (
+                "Railway equipment",
+                "Package trains, track, civil components, workshop tooling and interfaces for competitive procurement. Train local teams to inspect incoming stock, assemble, test and repair each family.",
+            ),
+            (
+                "Operating and maintenance software",
+                "Connect asset records, work orders, staffing and supervised equipment status. Keep protected train control and movement authority independent of business systems.",
+            ),
+        ]
+    ):
+        b.call(f"0{i+1}     {label}")
+        b.p(body)
+    b.h("Contract safeguards")
+    b.p(
+        "Price UK management and engineering within defined work packages. Disclose related-party fees, obtain competing quotations and maintain independent acceptance. Secure drawings, source access, licences, diagnostics, training and rights to change suppliers before award."
+    )
+    b.link("OpenSourceRail platform, contributors and licensing", "README.md")
+    page("An origin budget for procurement")
+    b.p(
+        "Allocate each $100 of equipment, machinery and advice across two sourcing pools. The table shows proposed enquiry limits for the 18 city packages together. Iraqi and other suppliers would compete for the remaining 80%. The exercise excludes works outside the export package."
+    )
+    b.kpis(
+        (money(total("contract")), "Combined package"),
+        (money(total("uk_target")), "UK target"),
+        (money(total("contract") - total("uk_target")), "Iraq or other"),
+    )
+    for group, items in weights.items():
+        b.table(
+            [group + " origin target", "Share", "Budget"],
+            [
+                [t, f"{pct}%", money(total("contract") * pct / 100)]
+                for t, pct in items.items()
+            ],
+            [309, 70, 130],
+            24,
+        )
+    b.p(
+        "For workshop machinery seek priced calibration benches, brake and door test rigs, gauges and training. Reconcile every item to its existing equipment or tooling account before accepting a bid. Exclude any duplicate civil or factory allowance."
+    )
+    b.link(
+        "Download all city and regional origin budgets",
+        "cities/Iraq/Iraqi-Railway-Company/origin-budget.csv",
+    )
+    b.call(
+        "No supplier origin has been verified. Require material origin, transformation, UK work hours, imported inputs, serial numbers and delivered cost for every lot."
+    )
+    page("How a project would be funded")
+    a = results["Diwaniyah", "bid"]
+    b.p(
+        "Use the Diwaniyah lower-cost trial to size a first financing enquiry. A buyer-credit lender would finance up to 85% of an eligible export contract. The sponsor funds the buyer contribution and all remaining capital and fees in this exercise."
+    )
+    funding(b, a)
+    b.h("Two different percentages")
+    b.p(
+        f"At the trial price, UK supply would be {money(a['uk_target'])} and Iraqi or other supply {money(a['contract']-a['uk_target'])}. The 15% buyer payment sits within the same package. It does not change the country of origin of any component."
+    )
+    b.p(
+        f"UKEF applies its usual 80:20 test to support requested. A simple 20% comparison on loan draws gives {money(a['indicative_uk_on_support'])}. Confirm the actual support basis, permitted local costs, private borrower security, construction interest and content declarations before relying on cover."
+    )
+    b.call(
+        "The Iraqi project company would owe the loan. No UKEF allocation, interest rate, sovereign guarantee or credit commitment has been obtained."
+    )
+    b.link("UKEF  /  Foreign content policy", UKEF)
+    b.link("UKEF  /  Buyer Credit Facility", BUYER)
+    page("Passenger revenue and the station estate")
+    b.p(
+        "Collect $1 at entry and $0.20 per station interval travelled, including the destination. Charge one entry across a linked transfer. Provide accessible gates, cash reloads, exit reconciliation and a process for missed taps."
+    )
+    b.table(
+        ["Example journey", "Intervals", "One way", "22 return days"],
+        [
+            [s, str(k), price(fare(k)), price(44 * fare(k))]
+            for s, k in [
+                ("Next station", 1),
+                ("Short journey", 3),
+                ("Three plus two after transfer", 5),
+                ("Longer commute", 10),
+                ("Cross-city trip", 15),
+            ]
+        ],
+        [200, 88, 95, 126],
+        25,
+    )
+    b.h("Commercial rights to request")
+    b.p(
+        "Tender a chain of 24-hour convenience shops, coffee counters and fast-food outlets. Reserve separate parcels for parcel collection, sheltered cycle storage and other services. License viaduct signs only where access, visibility, structural loads and clearances allow."
+    )
+    b.table(
+        ["18 networks at 70% occupancy", "Net rate per year", "Annual total"],
+        [
+            ["Advertising faces", "$6,000 each", money(total("ads"))],
+            ["Shops and food units", "$12,000 each", money(total("shops"))],
+            ["Other lettable space", "$40 per m²", money(total("other"))],
+        ],
+        [230, 150, 129],
+        27,
+    )
+    b.p(
+        "Assume tenant-funded fit-out. Protect emergency routes and inspection access. Ask for guaranteed net rents after utilities, staffing, vacancy, reinstatement and any public revenue share."
+    )
+    b.call(
+        "Benchmark the complete household journey against car and taxi costs. Test discounts and any public reimbursement before committing to fare levels."
+    )
+    b.page("Investment book", "City proposals and technical annex", "contents", True)
+    b.p(
+        "Select a network below. Each chapter includes its route plan, operating assumptions, origin budgets, financing, cash flows and conditions for proceeding.",
+        10.5,
+    )
+    for i, n in enumerate(names + ["Technical annex"]):
+        y = b.y
+        j = 9 + 10 * i
+        b.box(43, y, 509, 23, MIST if i % 2 else WHITE)
+        b.txt(54, y + 16, f"{i+1:02}    {n}", 11, INK, True)
+        label = (
+            "City proposal"
+            if i < 18
+            else "Regional alternative" if i == 18 else "System and evidence"
+        )
+        b.txt(410, y + 16, label, 10, SLATE, False, True)
+        b.txt(540, y + 16, str(j), 11, SEA, True, True)
+        b.c.linkRect(
+            n,
+            "chapter" + str(i),
+            (43, 842 - y - 23, 552, 842 - y),
+            relative=0,
+            thickness=0,
+        )
+        b.y += 24
+    b.y += 12
+    b.p(
+        "Pages 1-6 cover the company and commercial structure. Page 8 compares portfolio funding. The regional alternative replaces the Karbala, Hillah and Najaf proposals. All values are planning assumptions in flat US dollars.",
         10,
     )
-    table(
-        462,
-        [54, 275, 369, 458, 541],
-        [["Regional service", "Route km", "One way", "Running sets", "End fare"]]
-        + [
-            [
-                label,
-                f"{r['km']:.1f}",
-                f"{r['minutes']:.0f} min",
-                str(r["active"]),
-                f"${fare(len(r['legs_km'])):.2f}",
+    b.link(
+        "Supporting schedules, assumptions and model files",
+        "https://github.com/modernecotech/OpenSourceRail/tree/main/cities/Iraq",
+    )
+    b.page("Investment book", "Portfolio funding and priorities")
+    b.p(
+        "Start with independent city bids. Substitute the regional proposal for its three urban networks only if the combined case merits further work. Neither column assumes shared factory savings."
+    )
+
+    def compare(k):
+        v = total(k)
+        return [
+            money(v),
+            money(
+                v
+                + results["Mid-Euphrates", "central"][k]
+                - sum(results[n, "central"][k] for n in ("Karbala", "Hillah", "Najaf"))
+            ),
+        ]
+
+    b.table(
+        ["Central estimate", "18 cities", "With regional bid"],
+        [
+            [t, *compare(k)]
+            for t, k in [
+                ("Installed capital", "installed"),
+                ("Export package", "contract"),
+                ("Target UK supply", "uk_target"),
+                ("Loan draws", "loan"),
+                ("Construction equity", "construction_equity"),
+                ("Mature annual fares", "fares"),
+                ("Annual operations", "opex"),
+                ("Annual reserves", "reserve"),
+                ("Annual debt in overlap", "annual_payment"),
+                ("Equity NPV at 12%", "equity_npv"),
             ]
-            for label, r in zip(["Airport line", "Towns line"], detail["routes"])
         ],
-    )
-    para(
-        561,
-        f"Every 15 minutes in each direction for 18 hours. Allow {detail['fleet']} regional sets including spare trains. The additions need {bn(detail['increment']['base']['capital'])} before UK sourcing adjustments. Including the three city systems gives {bn(m['installed'])} installed and {money(m['opex'])} annual operations.",
-    )
-    title(650, "Keep the regional option in development")
-    para(
-        676,
-        f"Annual fare receipts of {money(m['fares'])} leave too little for the {money(m['reserve'])} reserve and {money(m['annual_payment'])} loan payment. Count connecting passengers once in a regional survey. Test an airport-first phase against the existing road journey before reserving land.",
-    )
-    page(5, "Commercial plan", "One ticket and a station business")
-    para(
-        135,
-        "Charge $1 on entry and $0.20 for every station interval travelled. A passenger travelling three stops, changing trains and travelling two more pays $2.00. Record the linked trip at exit. Offer cash reloads and accessible gates.",
-    )
-    for i, n in enumerate([1, 3, 5, 10, 15]):
-        y = 219 + i * 30
-        text(46, y, str(n) + (" stop" if n == 1 else " stops"), 11)
-        rect(124, y - 11, 86, 13, NAVY)
-        rect(210, y - 11, 86 * (fare(n) - 1), 13, TEAL)
-        text(540, y, f"${fare(n):.2f}", 11, NAVY, True, True)
-    para(
-        373,
-        "Dark blue shows entry. Green shows distance charged by stops. A five-stop return on 22 workdays costs $88 per month before feeder travel. Test this against local disposable income and shared taxi fares. Price any concessionary pass and identify its funding.",
-        size=10,
-    )
-    title(466, "Lease commercial rights for the concession term")
-    table(
-        488,
-        [54, 396, 541],
-        [
-            ["Net income assumption", "Annual unit rate", "18 cities / year"],
-            ["Viaduct advertising", "$6,000 per route-km", money(total("ads"))],
-            ["Two kiosks per access site", "$12,000 per unit", money(total("shops"))],
-            ["150 m² under each site", "$40 per m²", money(total("other"))],
-        ],
-        26,
-    )
-    para(
-        625,
-        "Assume 70% occupancy and tenant-funded fit-out. Tender 24-hour convenience shops, coffee and fast food as a chain. Lease separate space for lockers, parcels and cycle parking. Survey footfall and obtain minimum rents before pledging income.",
-    )
-    para(
-        718,
-        "Require public consent for subleases and signs. Protect sight lines, structural inspection, emergency access, fire separation and step-free passenger routes. No land sale or residual property value is assumed.",
-        size=10,
-    )
-    page(6, "Capital and procurement", "How the money would move")
-    para(
-        133,
-        "An Iraqi project company would sign each concession, collect fares, maintain the assets and return them at expiry. OpenSourceRail UK would coordinate design, training, supplier competitions and export documentation. Iraqi firms would build, assemble and maintain locally.",
-    )
-    title(219, "Diwaniyah target bid")
-    table(
-        241,
-        [54, 410, 540],
-        [
-            ["Source or use", "Calculation", "USD"],
-            ["Equipment and advice", "Proposed export contract", money(b["contract"])],
-            ["UK sourcing target", "20% of that package", money(b["uk_target"])],
-            [
-                "Buyer contribution (15%)",
-                "Included in equity",
-                money(0.15 * b["contract"]),
-            ],
-            ["Loan draws", "85% of contract", money(b["loan"])],
-            [
-                "Balance at opening",
-                "Draws plus accrued interest",
-                money(b["opening_debt"]),
-            ],
-            [
-                "Construction equity",
-                "All residual costs and fee",
-                money(b["construction_equity"]),
-            ],
-        ],
+        [205, 144, 160],
         24,
     )
-    para(
-        437,
-        "Obtain UK bids for traction converters, signalling, brake controls, test equipment and engineering services. Request bills of material, origin declarations, UK hours, imported inputs and delivered prices. Compare equivalent local bids and preserve repair rights.",
+    b.h("First 90 days after a development mandate")
+    b.p(
+        "Days 1-30. Secure access for surveys and obtain lender feedback on the proposed borrower. Days 31-60. Count trips and invite matched quotations in Diwaniyah. Days 61-90. Reconcile scope with manufacturers and obtain an independent review of the ridership and credit case."
     )
-    title(527, "Check eligibility before relying on credit")
-    para(
-        553,
-        "UKEF applies its usual 80:20 content test to the support requested. UK invoicing alone cannot establish origin. Buyer credit can cover up to 85% of the contract, subject to review. Obtain written confirmation of eligible content, borrower security, location, environmental and social review, fees and currency protection.",
+    b.p(
+        "Diwaniyah provides the greatest room to move from low toward central costs. Its trial needs about 194,375 mature paid journeys a day. Test that threshold before commissioning detailed design."
     )
-    para(
-        671,
-        f"The 18 city cases imply {bn(total('loan'))} in loan draws. UKEF lists £1bn to £2bn of Iraq market risk appetite. This is country-wide, with no allocation to this proposal. Seek a pilot mandate only and refinance or resize each subsequent bid separately.",
-        size=10,
+    b.call(
+        "UKEF lists £1bn to £2bn of country-wide appetite for Iraq, subject to location review. Seek support project by project. The portfolio totals do not represent available financing."
     )
-    page(7, "Underwriting", "Conditions for an investment vote")
-    title(146, "1   Secure the concession")
-    para(
-        172,
-        "Before bidding, Iraqi counsel should confirm the awarding authority, 35-year term including construction, rent-free land schedule, utility and relocation responsibilities, commercial rights, fare indexation, early termination, lender step-in and handback standards.",
+    b.link("UKEF  /  Country cover and market risk appetite", COVER)
+
+
+def proposal(b, i, r, results, detail, annual, weights, files):
+    n = r["name"]
+
+    def case(k):
+        return results[n, k]
+
+    a = case("central")
+    lines, points, d = network(r, detail, files)
+    engineering_pages(b, i, r, a, lines, points, d, results)
+
+    def page(t):
+        b.page(n, t)
+
+    page("Passenger market and fares")
+    b.kpis(
+        (f"{a['stops']:.2f}", "Mean intervals"),
+        (price(a["ticket"]), "Mean fare"),
+        (num(a["annual_paid_m"] * 1e6 / 365), "Paid trips / day"),
     )
-    title(263, "2   Verify the price and traffic together")
-    para(
-        289,
-        "Within 90 days of a study mandate, obtain an origin-audited tender, a ground and utilities investigation plan, airport agreements, independent traffic counts and a priced service timetable. Obtain separate safety and accessibility assessments. Do not reduce operating scope to meet the ceiling.",
+    b.p(
+        f"The service profile implies {r['trips']/1e6:.1f} million linked journeys annually at full assumed traffic. The central calculation takes 75% of this and collects 95% of fares. One entry charge covers a transfer."
     )
-    title(380, "3   Test debt and equity independently")
-    para(
-        406,
-        "Use equal year-end draws over five construction years, nine for Baghdad. Capitalise interest, then amortise over 15 years. Allow a 2% loan fee and 10% uplift on the UK share. First and second operating years earn 60% and 80% of mature receipts. Reserve cash ahead of renewals and release any surplus at expiry.",
+    b.table(
+        ["Mature profile", "Paid trips / year", "Fares / year", "Cash / trip"],
+        [
+            [
+                label,
+                f"{x['annual_paid_m']:.2f}m",
+                money(x["fares"]),
+                price(x["steady_cash_per_trip"]),
+            ]
+            for label, x in [
+                ("50%", case("half demand")),
+                ("75%", a),
+                ("100%", case("full demand")),
+            ]
+        ],
+        [133, 127, 132, 117],
+        28,
     )
-    para(
-        503,
-        "Reject any bid with negative equity present value at 12% or annual cash available below 1.30 times debt service. Model tax, working capital, insurance, financing premium, dinar depreciation, delays and lender reserves before approval. All study figures use flat US dollars and pre-tax cash.",
+    b.h("Revenue during opening")
+    cash = annual[n]
+    build = a["build"]
+    b.table(
+        ["Concession year", "Traffic ramp", "Paid trips", "Fares"],
+        [
+            [
+                str(t + build),
+                f"{ramp:.0%}",
+                f"{cash[build+t-1]['paid_m']:.1f}m",
+                money(cash[build + t - 1]["fares"]),
+            ]
+            for t, ramp in enumerate([*P["ramp"], 1], 1)
+        ],
+        [150, 123, 111, 125],
     )
-    title(607, "Evidence and supporting schedules")
-    links = [
-        (
-            "UKEF   /   Foreign content policy",
-            "https://www.gov.uk/government/publications/ukefs-approach-to-foreign-content/ukefs-approach-to-foreign-content",
-        ),
-        (
-            "UKEF   /   Buyer Credit Facility",
-            "https://www.gov.uk/guidance/buyer-credit-facility",
-        ),
-        (
-            "UKEF   /   Iraq country cover",
-            "https://www.gov.uk/guidance/country-cover-policy-and-indicators",
-        ),
-        (
-            "Iraq National Investment Commission   /   Najaf to Karbala corridor",
-            "https://investpromo.gov.iq/wp-content/uploads/2024/03/1.-Najaf-Karbala-Rev.-8.2.2024.pdf",
-        ),
-        (
-            "OpenSourceRail   /   Iraq cost inputs, city comparisons and annual cash flows",
-            "https://github.com/modernecotech/OpenSourceRail/tree/main/cities/Iraq",
-        ),
-    ]
-    for i, (label, url) in enumerate(links):
-        y = 637 + i * 24
-        text(46, y, label, 10, TEAL, True)
-        c.linkURL(url, (46, 842 - y - 3, 542, 842 - y + 10))
-    c.save()
+    if n not in ("Baghdad", "Mid-Euphrates"):
+        pop = d["city"]["population_retained_unaccepted"]
+        b.p(
+            f"The retained planning population is {num(pop)}. Mature paid trips equal {a['annual_paid_m']*1e6/pop:.0f} per resident per year before accounting for visitors. Verify local population, competing modes and actual willingness to pay."
+        )
+    else:
+        b.p(
+            "Separate residents, airport staff, visitors and exceptional events in the survey. Match entry and exit data across services before counting any passenger as an additional fare."
+        )
+    b.call(
+        f"At unchanged trip volume the average fare needed for zero equity NPV is {price(a['hurdle_fare'])}. This sensitivity ignores how riders might respond to a price increase."
+    )
+    page("Stations and commercial income")
+    ads = r["ad_km"] * P["ad_per_km"]
+    shops = r["sites"] * P["shop_per_site"]
+    area = r["sites"] * P["under_per_site_m2"]
+    rent = a["shops"] + a["ads"] + a["other"]
+    b.kpis(
+        (str(r["sites"]), "Access sites"),
+        (num(shops), "Proposed outlets"),
+        (money(rent), "Net annual rent"),
+    )
+    b.table(
+        ["Use", "Potential scale", "Unit / year", "Net at 70%"],
+        [
+            ["Viaduct advertising", f"{ads:.1f} km", "$6,000/km", money(a["ads"])],
+            ["Shop and food leases", f"{shops} units", "$12,000", money(a["shops"])],
+            ["Other commercial area", f"{area:,} m²", "$40/m²", money(a["other"])],
+        ],
+        [170, 122, 104, 113],
+        28,
+    )
+    b.p(
+        "Use one advertising face per eligible kilometre as a planning average. Test two outlets and a separate 150 m² parcel per site. Obtain signed access and lease boundaries before accepting these quantities."
+    )
+    b.h("Test occupancy before borrowing")
+    b.table(
+        ["Occupied share", "Net rent", "Fares plus rent"],
+        [
+            [
+                f"{x:.0%}",
+                money(rent * x / P["occupancy"]),
+                money(a["fares"] + rent * x / P["occupancy"]),
+            ]
+            for x in (0, 0.35, 0.7, 1.0)
+        ],
+        [165, 151, 193],
+        23,
+    )
+    b.p(
+        f"Commercial income covers {rent/a['opex']:.1%} of annual railway operations. Removing it changes equity present value by {money(a['equity_npv']-case('no leases')['equity_npv'])}. Test utility bills and tenancy demand independently of ridership."
+    )
+    b.call(
+        "Ask tenants to price 24-hour operation, waste collection, separate fire access and reinstatement. Keep maintenance routes and accessible exits outside every lease."
+    )
+    page("Equipment, machinery and UK content")
+    b.p(
+        f"The central procurement exercise allocates {money(a['contract'])} of the {money(a['installed'])} installed estimate. It leaves {money(a['installed']-a['contract'])} outside the export contract. Seek origin evidence for each item before assigning it to a supplier."
+    )
+    for group, items in weights.items():
+        b.table(
+            [group + " enquiry", "Share", "Allowance"],
+            [
+                [label, f"{pct}%", money(a["contract"] * pct / 100)]
+                for label, pct in items.items()
+            ]
+            + [
+                [
+                    "Subtotal",
+                    f"{sum(items.values())}%",
+                    money(a["contract"] * sum(items.values()) / 100),
+                ]
+            ],
+            [310, 65, 134],
+            23,
+        )
+    b.h("Credit evidence")
+    b.p(
+        f"The procurement target is {money(a['uk_target'])} UK origin. A preliminary 20% calculation on {money(a['loan'])} in loan draws gives {money(a['indicative_uk_on_support'])}. Obtain UKEF confirmation of recognised content and support scope."
+    )
+    b.call(
+        "Require comparable delivered prices, machine capacity, service tooling, software rights, training hours and imported input declarations. These budgets are provisional allocations."
+    )
+    page("Construction capital and borrowing")
+    b.kpis(
+        (str(build) + " years", "Construction"),
+        (str(P["years"] - build) + " years", "Service"),
+        ("15 years", "Debt repayment"),
+    )
+    funding(b, a)
+    b.p(
+        f"Draw {money(a['loan']/build)} at each year end. Construction interest adds {money(a['opening_debt']-a['loan'])} to the balance at opening. Repayment starts in concession year {build+1} and finishes in year {build+P['term']}. Confirm separate cover or funding for interest."
+    )
+    b.h("Rate sensitivity at the central price")
+    b.table(
+        ["Rate", "Opening loan", "Payment / year", "Equity NPV"],
+        [
+            [
+                f"{x['rate']:.2%}",
+                money(x["opening_debt"]),
+                money(x["annual_payment"]),
+                money(x["equity_npv"]),
+            ]
+            for x in (case("7%"), a, case("7.5%"))
+        ],
+        [83, 136, 145, 145],
+        23,
+    )
+    b.call(
+        "Construction equity excludes later cash shortfalls. Obtain commitments for operating losses, debt reserves and working capital before drawing the loan."
+    )
+    page("The 35-year cash schedule")
+    b.p(
+        "USD millions. Net equity cash includes draws, fees, debt service and any final reserve release. Negative values are calls on investors. Receipts combine tickets and net leases.",
+        10,
+    )
+    b.table(
+        [
+            "Year",
+            "Build",
+            "Draw",
+            "Receipts",
+            "Opex",
+            "Reserve",
+            "Debt pay",
+            "Net cash",
+        ],
+        [
+            [
+                x["year"],
+                *[
+                    f"{v:,.1f}"
+                    for v in [
+                        x["capital"],
+                        x["draw"],
+                        x["fares"] + x["commercial"],
+                        x["opex"],
+                        x["reserve"],
+                        x["debt_service"],
+                        x["equity_cash"],
+                    ]
+                ],
+            ]
+            for x in cash
+        ],
+        [41, 67, 65, 71, 60, 65, 66, 74],
+        14.6,
+        9,
+    )
+    b.p(
+        f"Annual deposits pay renewal and exit bills of {money(sum(x['renewal_or_exit'] for x in cash))} in total. The model releases {money(cash[-1]['release'])} at expiry. No land or asset sale is credited.",
+        10,
+    )
+    b.link(
+        "Annual ledger including interest, reserve balances and renewal payments",
+        "cities/Iraq/Iraqi-Railway-Company/annual.csv",
+    )
+    page("Investment decision and next enquiry")
+    b.kpis(
+        (money(a["equity_npv"]), "Equity NPV at 12%"),
+        (f"{a['min_dscr']:.2f}x", "Lowest debt cover"),
+        (price(a["steady_cash_per_trip"]), "Mature cash / trip"),
+    )
+    b.table(
+        ["Scenario", "Installed", "Annual cost", "Cover", "Equity NPV"],
+        [
+            [
+                label,
+                money(case(k)["installed"]),
+                money(case(k)["opex"]),
+                f"{case(k)['min_dscr']:.2f}x",
+                money(case(k)["equity_npv"]),
+            ]
+            for k, label in [
+                ("low cost", "Low costs"),
+                ("central", "Central"),
+                ("high cost", "High costs"),
+                ("no leases", "No rent"),
+                ("stress", "Combined stress"),
+                ("opportunity", "Low cost, full use"),
+            ]
+        ],
+        [127, 107, 95, 72, 108],
+        23,
+        10,
+    )
+    b.p(
+        "Annual cost is operating expenditure. Stress uses high prices, half traffic, 7.5% and no rent. Low cost with full use also excludes rent at 7.5%. Coverage is the lowest annual cash after operations and reserves divided by debt service.",
+        10,
+    )
+    if (n, "bid") in results:
+        bid = case("bid")
+        bad = case("bid downside")
+        b.h("Conditional price enquiry")
+        b.p(
+            f"At 7.5% with zero rent the installed ceiling is {money(bid['ceiling'])} if associated costs fall together. The {money(bid['installed'])} trial also needs annual operations at {money(bid['opex'])} and deposits at {money(bid['reserve'])}."
+        )
+        b.p(
+            f"At {num(bid['required_paid_daily'])} mature paid journeys a day both minimum tests hold. The 75% case yields {money(bid['equity_npv'])} equity NPV and {bid['min_dscr']:.2f}x minimum cover. Half traffic takes NPV to {money(bad['equity_npv'])}."
+        )
+        b.call(
+            "Seek costed evidence for the same service and a downside funding plan. Withhold the construction bid until traffic, land and the full cost path have independent support."
+        )
+    else:
+        b.h("Hold the full concession")
+        b.p(
+            f"The low estimate still fails at 75% traffic, 7.5% borrowing and zero rents. The central price requires {a['required_profile']:.1%} of the assumed full demand profile to clear both tests. This exceeds the modelled envelope."
+        )
+        b.p(
+            {
+                "Baghdad": "Price one connected opening phase with its own depot, airport interfaces and protected crossings. Recheck network access and demand before allocating shared costs.",
+                "Basra": "Compare a smaller opening service with a full network. Obtain separate bridge and utility bids and recalculate fleet and passenger transfers.",
+                "Mosul": "Reprice crossing works and station access individually. Rebuild the alternative service graph before assigning any fare income to a smaller phase.",
+                "Mid-Euphrates": "Test the airport line first and compare through ticket revenue with three independent networks. Reprice the depot and interchange works for that case.",
+            }[n]
+        )
+        b.call(
+            "No supported tender ceiling emerged within the tested range. Require revised evidence before committing private capital."
+        )
+    b.link(
+        "Review all cost, demand and rate scenarios",
+        "cities/Iraq/Iraqi-Railway-Company/scenarios.csv",
+    )
+
+
+def report(path, base, results, detail, rows, annual):
+    weights = tomllib.loads(ORIGIN.read_text())
+    if [sum(x.values()) for x in weights.values()] != [
+        100 * P["uk_share"],
+        100 * (1 - P["uk_share"]),
+    ]:
+        raise ValueError("Origin budget drift")
+    files = {ORIGIN}
+    b = Book(path)
+    opening(b, base, results, weights, files)
+    cash = defaultdict(list)
+    for x in annual:
+        if x["scenario"] == "central":
+            cash[x["name"]].append(x)
+    with path.with_name("origin-budget.csv").open("w") as f:
+        writer = None
+        for i, r in enumerate(rows):
+            if b.n != 8 + 10 * i:
+                raise ValueError("Chapter pagination")
+            for line in allocation(results[r["name"], "central"], weights):
+                if writer is None:
+                    writer = csv.DictWriter(
+                        f, fieldnames=list(line), lineterminator="\n"
+                    )
+                    writer.writeheader()
+                writer.writerow(line)
+            proposal(b, i, r, results, detail, cash, weights, files)
+    annex(b, files)
+    if b.y > 784:
+        raise ValueError(("Final page overflow", b.y))
+    b.c.save()
+    if b.n != 213:
+        raise ValueError("Check book pagination")
+    return sorted(files)

@@ -2,7 +2,28 @@
 
 [Investment plan (PDF)](Investment-plan.pdf) · [Iraq comparison](../README.md) · [Regional option](../Mid-Euphrates/README.md) · [Scenarios](scenarios.csv) · [Annual cash flows](annual.csv) · [Model inputs and totals](accounts.json)
 
-Seek a survey and procurement mandate only. The proposed company would hold each concession through an Iraqi project company with separate debt and reporting. The public authority would provide land use during the concession, regulate fares and inspect handback. Agree termination compensation, performance standards, timetable, affordability, lender rights and revenue sharing before financial close. No concession award, public guarantee, land grant or incorporation is assumed to have occurred.
+The proposed company would hold each concession through an Iraqi project company with separate debt and reporting. The public authority would provide land use during the concession, regulate fares and inspect handback. Agree termination compensation, performance standards, timetable, affordability, lender rights and revenue sharing before financial close. No concession award, public guarantee, land grant or incorporation is assumed to have occurred.
+
+## Investment book
+
+The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 7 or the PDF bookmarks. Each ten-page proposal includes a route map, fleet, civil and operating quantities, passenger market, commercial estate, procurement budget, loan, annual cash schedule and investment decision.
+
+| Proposal | Pages | Proposal | Pages |
+|---|---:|---|---:|
+| Amarah | 9–18 | Baghdad | 19–28 |
+| Baqubah | 29–38 | Basra | 39–48 |
+| Diwaniyah | 49–58 | Duhok | 59–68 |
+| Erbil | 69–78 | Fallujah | 79–88 |
+| Hillah | 89–98 | Karbala | 99–108 |
+| Kirkuk | 109–118 | Kut | 119–128 |
+| Mosul | 129–138 | Najaf | 139–148 |
+| Nasiriyah | 149–158 | Ramadi | 159–168 |
+| Samawah | 169–178 | Sulaymaniyah | 179–188 |
+| Mid-Euphrates | 189–198 | Technical annex | 199–213 |
+
+The annex covers system boundaries, guideways, stations, vehicles, running gear, traction, service power, electronics, train protection, operating procedures, workshop controls and acceptance evidence. Each component example retains its original application. Unverified dimensions and test cases require separate review for the proposed site.
+
+The [origin exercise](origin-budget.csv) allocates each central equipment and advisory package using [December 2026 enquiry weights](../origin.toml). The UK target of 20% includes 4 percentage points for test rigs, metrology and tooling. Iraqi and other supply together account for 80%. No unverified share is assigned exclusively to Iraq. Record machinery and test equipment against existing cost lines before placing any order. The package allocations are suggestions for quotation, with every origin declaration pending. The 85% loan and 15% buyer payment describe a separate funding calculation.
 
 ## First enquiry in Diwaniyah
 

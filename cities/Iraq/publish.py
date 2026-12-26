@@ -57,8 +57,9 @@ def save(folder, rows):
     for name, items in [("scenarios", list(results.values())), ("annual", annual)]:
         with (out / (name + ".csv")).open("w") as f:
             writer = csv.DictWriter(
-                f, lineterminator="\n",
-                fieldnames=list(dict.fromkeys(k for a in items for k in a))
+                f,
+                lineterminator="\n",
+                fieldnames=list(dict.fromkeys(k for a in items for k in a)),
             )
             writer.writeheader()
             for a in items:
@@ -104,9 +105,12 @@ def save(folder, rows):
             )
         )
     )
-    report(out / "Investment-plan.pdf", base, bids, results, detail)
+    book_sources = report(
+        out / "Investment-plan.pdf", base, results, detail, rows + [mid], annual
+    )
     files = [
         *HERE.glob("*.py"),
+        *book_sources,
         HERE / "plan.toml",
         MID / "design.toml",
         ROOT / "engineering/city_reports/planning-policy.json",

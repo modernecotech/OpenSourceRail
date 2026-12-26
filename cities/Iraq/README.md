@@ -2,6 +2,8 @@
 
 [Investment plan (PDF)](Iraqi-Railway-Company/Investment-plan.pdf) · [Company and funding](Iraqi-Railway-Company/README.md) · [Mid-Euphrates](Mid-Euphrates/README.md) · [City scenarios](Iraqi-Railway-Company/scenarios.csv) · [Annual cash](Iraqi-Railway-Company/annual.csv)
 
+The [213-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens with the company and financing exercise. Use the linked contents on page 7 for the 18 city proposals, the Mid-Euphrates alternative and the technical annex. [Origin budgets by network](Iraqi-Railway-Company/origin-budget.csv) give the proposed UK and Iraqi or other supplier allocations.
+
 The proposed Iraqi Railway Company would seek a **35-year** concession for each network, including construction. A proposed UK OpenSourceRail company would manage the platform and source equipment and consultancy. The Iraqi company would operate trains, collect fares, lease approved space and hand back the assets. This private proposal replaces public financing for the same works in any comparison. Do not add it to the public investment account.
 
 **Seek prices and passenger evidence in Diwaniyah first.** A $1 entry plus $0.20 per stop leaves a mature cash loss of $0.19 per paid journey there at central costs during repayment. At an illustrative $426.3m installed, with correspondingly lower operations and renewals, the same service could leave $0.71 per journey. The trial requires 194,375 paid trips per day at maturity to clear both tests. No local survey or binding offer supports that case yet.
@@ -29,7 +31,7 @@ The 26 December 2026 rebuild uses only the [active eight-service Baghdad](../Bag
 
 For 17 cities the engine replays alignment and service identities, checks the original price identity, then sets the land acquisition rate to zero and recalculates the cost ledger including indirect costs. Land saving includes these effects. In Baghdad the indivisible land, utilities and disruption provision stays as a risk allowance. Assume rent-free use through expiry in all cases. Survey title, relocation, easements and utilities separately. There is no land resale.
 
-From the project root with Python 3.13, project dependencies and ReportLab 4.5.1, run the following. The publisher uses a monitored 128 MiB reservation with a 20 GiB floor. Check mode replays all 18 and compares every generated file.
+From the project root with Python 3.13, project dependencies, ReportLab 4.5.1, CairoSVG 2.9.0 and Poppler, run the following. The publisher uses a monitored 128 MiB reservation with a 20 GiB floor. Check mode replays all 18 and compares every generated file.
 
 ```sh
 python3 -m cities.Iraq.publish

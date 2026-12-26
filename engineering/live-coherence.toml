@@ -831,3 +831,41 @@ required = ['{value}-year', 'Iraqi-Railway-Company/Investment-plan\.pdf', 'Mid-E
 [[spec.reader]]
 path = "cities/Baghdad/README.md"
 required = ['Iraq/Iraqi-Railway-Company/Investment-plan\.pdf']
+
+[[spec]]
+id = "iraq-uk-origin-exercise"
+source = "cities/Iraq/plan.toml"
+key = "uk_share"
+
+[[spec.code]]
+path = "cities/Iraq/report.py"
+uses = ["weights.values"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.uk_share"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['origin-budget\.csv', 'Investment-plan\.pdf', 'origin\.toml']
+values = ['UK target of (?P<value>[0-9]+)%']
+scale = 0.01
+
+[[spec]]
+id = "iraq-workshop-procurement"
+source = "cities/Iraq/origin.toml"
+key = "UK.Workshop test rigs, metrology and tooling"
+unit = "percentage points of the export package"
+
+[[spec.code]]
+path = "cities/Iraq/report.py"
+uses = ["ORIGIN.read_text", "weights.items"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/origin.toml", "cities/Iraq/report.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['origin-budget\.csv', 'includes {value} percentage points for test rigs']

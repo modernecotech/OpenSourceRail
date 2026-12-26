@@ -74,6 +74,50 @@ class Concessions(unittest.TestCase):
                 self.assertAlmostEqual(fund, 0, 5)
             self.assertIsNone(next(reader, None))
 
+    def test_origin_exercise(self):
+        with (OUT / "origin-budget.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 190)
+        for r in self.data["inputs"]:
+            a = evaluate(r)[0]
+            selected = [x for x in rows if x["network"] == r["name"]]
+            self.assertEqual(len(selected), 10)
+            self.assertTrue(all(x["verified_origin"] == "Pending" for x in selected))
+            for group, share in (("UK", 0.2), ("Iraq or other", 0.8)):
+                subtotal = sum(
+                    float(x["budget_usd_m"])
+                    for x in selected
+                    if x["origin_target"] == group
+                )
+                self.assertAlmostEqual(subtotal, a["contract"] * share)
+            self.assertAlmostEqual(
+                a["construction_equity"] + a["loan"],
+                a["installed"] + a["loan"] * P["fee"],
+            )
+
+    def test_book(self):
+        import subprocess
+
+        pages = (
+            subprocess.check_output(
+                ["pdftotext", "-layout", str(OUT / "Investment-plan.pdf"), "-"]
+            )
+            .decode()
+            .split("\f")
+        )
+        pages = [p for p in pages if p.strip()]
+        self.assertEqual(len(pages), 213)
+        self.assertIn("Iraqi Railway Company", pages[0])
+        self.assertIn("An origin budget", pages[3])
+        for i, r in enumerate(self.data["inputs"]):
+            first = 8 + 10 * i
+            self.assertIn(r["name"], pages[first])
+            self.assertIn(r["name"], pages[6])
+            self.assertIn("UK content", pages[first + 6])
+            self.assertIn("35-year cash", pages[first + 8])
+            self.assertIn("Investment decision", pages[first + 9])
+        self.assertIn("System boundaries", pages[198])
+
     def test_sources(self):
         receipt = json.loads((OUT / "manifest.json").read_text())
         for key, root in [("inputs", HERE.parents[1]), ("outputs", HERE)]:
