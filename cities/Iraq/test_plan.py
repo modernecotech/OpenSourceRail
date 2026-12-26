@@ -106,17 +106,110 @@ class Concessions(unittest.TestCase):
             .split("\f")
         )
         pages = [p for p in pages if p.strip()]
-        self.assertEqual(len(pages), 213)
+        self.assertEqual(len(pages), 218)
         self.assertIn("Iraqi Railway Company", pages[0])
-        self.assertIn("An origin budget", pages[3])
+        self.assertIn("An origin budget", pages[8])
         for i, r in enumerate(self.data["inputs"]):
-            first = 8 + 10 * i
+            first = 13 + 10 * i
             self.assertIn(r["name"], pages[first])
-            self.assertIn(r["name"], pages[6])
+            self.assertIn(r["name"], pages[11])
             self.assertIn("UK content", pages[first + 6])
             self.assertIn("35-year cash", pages[first + 8])
             self.assertIn("Investment decision", pages[first + 9])
-        self.assertIn("System boundaries", pages[198])
+        self.assertIn("System boundaries", pages[203])
+
+    def test_pitch(self):
+        with (OUT / "investor-capital.csv").open() as f:
+            terms = {
+                (x["network"], x["case"], x["structure"]): x for x in csv.DictReader(f)
+            }
+        self.assertEqual(len(terms), 147)
+        with (OUT / "investor-cash.csv").open() as f:
+            cash = csv.DictReader(f)
+            for key, x in terms.items():
+                flows = []
+                for year in range(36):
+                    item = next(cash)
+                    self.assertEqual(
+                        (item["network"], item["case"], item["structure"]), key
+                    )
+                    self.assertEqual(int(item["year"]), year)
+                    flows.append(float(item["net_equity_usd_m"]))
+
+                def pv(rate):
+                    return sum(v / (1 + rate) ** i for i, v in enumerate(flows))
+
+                self.assertAlmostEqual(pv(0.12), float(x["npv"]), 5)
+                if x["irr"]:
+                    self.assertAlmostEqual(pv(float(x["irr"])), 0, 5)
+                self.assertAlmostEqual(
+                    float(x["through_opening"]),
+                    sum(
+                        float(x[k])
+                        for k in (
+                            "construction_equity",
+                            "formation",
+                            "working",
+                            "debt_reserve",
+                        )
+                    ),
+                    6,
+                )
+            self.assertIsNone(next(cash, None))
+        pilot = terms["Diwaniyah", "bid", "buyer"]
+        self.assertAlmostEqual(float(pilot["irr"]), 0.136064, 5)
+        self.assertAlmostEqual(float(pilot["through_opening"]), 273.8504, 3)
+        self.assertAlmostEqual(
+            float(terms["Diwaniyah", "bid", "full debt"]["min_dscr"]), 0.6076, 3
+        )
+        with (OUT / "land-concession.csv").open() as f:
+            land = list(csv.DictReader(f))
+        self.assertEqual(len(land), 19)
+        self.assertTrue(
+            all(
+                r["annual_land_rent_usd"] == "0"
+                and "depots" in r["rights"]
+                and "factories" in r["rights"]
+                for r in land
+            )
+        )
+        self.assertEqual(float(land[4]["depot_m2"]), 59280.0)
+        self.assertEqual(land[1]["depot_m2"], "")
+
+    def test_parallel_cash(self):
+        deals = json.loads((OUT / "pilot-financing.json").read_text())["cases"]
+        self.assertEqual(
+            deals["target"]["payments"], deals["lower traffic"]["payments"]
+        )
+        for k, d in deals.items():
+            balance = 0
+            pv = -d["seed"]
+            covers = []
+            for x in d["annual"]:
+                balance = (
+                    balance * (1 + d["rate"]) + x["partner_draw"] - x["partner_service"]
+                )
+                self.assertAlmostEqual(x["partner_balance"], balance, 5)
+                self.assertAlmostEqual(
+                    x["partner_draw"] + x["buyer_draw"], x["capital"], 5
+                )
+                service = x["partner_service"] + x["buyer_service"]
+                if service:
+                    covers.append(x["available"] / service)
+                net = (
+                    x["available"]
+                    - service
+                    + x["exit_release"]
+                    - x["fee"]
+                    - x["liquidity_deposit"]
+                )
+                self.assertAlmostEqual(x["equity_cash"], net)
+                pv += net / (1 + d["irr"]) ** x["year"]
+            self.assertAlmostEqual(pv, 0, 5)
+            self.assertAlmostEqual(min(covers), d["minimum"])
+            self.assertEqual(min(covers) >= 1.3, k == "target")
+            self.assertAlmostEqual(balance, 0, 5)
+        self.assertAlmostEqual(deals["target"]["through_opening"], 44.46, 2)
 
     def test_sources(self):
         receipt = json.loads((OUT / "manifest.json").read_text())

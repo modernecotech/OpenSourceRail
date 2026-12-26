@@ -79,7 +79,7 @@ class Book:
         self.box(0, 0, 595, 842, PAPER)
         self.box(0, 0, 595, 7, SEA)
         self.txt(43, 40, section.upper(), 10, SEA, True, width=380)
-        self.txt(552, 40, "CONTENTS    /    07", 9, SLATE, True, True)
+        self.txt(552, 40, "CONTENTS    /    12", 9, SLATE, True, True)
         self.c.linkRect(
             "Contents", "contents", (448, 790, 554, 819), relative=0, thickness=0
         )

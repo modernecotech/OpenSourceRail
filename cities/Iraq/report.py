@@ -6,6 +6,8 @@ from .inputs import HERE, ROOT
 from .book import Book, SEA, SLATE, INK, WHITE, MIST, money, price, num
 from .dossiers import network
 from .finance import P, fare
+from .pitch import pitch
+from .capital import REQUEST, SOURCE, SEED, investor_cases, parallel
 from .annex import annex
 from .chapters import engineering_pages
 
@@ -54,7 +56,8 @@ def funding(b, a):
     )
 
 
-def opening(b, base, results, weights, files):
+def opening(b, base, results, weights, files, offers, deals):
+    trial = offers["Diwaniyah", "bid", "buyer"]
     names = [a["name"] for a in base] + ["Mid-Euphrates"]
 
     def total(k):
@@ -65,7 +68,7 @@ def opening(b, base, results, weights, files):
 
     b.page(COMPANY, COMPANY, "company", True)
     b.p(
-        "A proposed Iraqi private company for urban rail development, construction management and passenger service.",
+        "Found a private Iraqi railway company. Start in Diwaniyah and build a local industry that can serve cities across Iraq.",
         14,
     )
     image = ROOT / "docs/images/v06/v06-hero-elevated-station.webp"
@@ -76,17 +79,18 @@ def opening(b, base, results, weights, files):
         9.5,
     )
     b.kpis(
-        ("18", "City proposals"),
+        (money(SEED), "Founding budget"),
+        (f"{trial['irr']:.1%}", "Trial equity IRR"),
         ("35 years", "Concession term"),
-        ("1", "Regional alternative"),
     )
-    b.h("Mandate for the founding investors")
+    b.h("A first concession, then a national business")
     b.p(
-        "Establish an Iraqi operator that can bid for individual railway concessions, raise capital for each network and maintain trains and stations through handback. Start with the cost and demand studies needed to decide which bids deserve equity."
+        "Build the company around passenger fares, station retail and local maintenance. Start with one competitive bid. The book presents 18 city opportunities and a regional alternative for the Mid-Euphrates."
     )
     b.call(
-        "Authorise development enquiries only. None of the 18 central cases currently meets both investment tests. The company, concessions and credit facilities are proposed."
+        "The pre-tax return requires a lower-cost bid and verified traffic. No central estimate clears both investment tests. Fund the first enquiry before committing to construction."
     )
+    pitch(b, results, offers, deals)
     page("An Iraqi operator for the full concession")
     b.p(
         "The founders would form an Iraqi holding company. Each winning bid would have a separate Iraqi project company, asset register, bank accounts and financing agreements. A city would receive one accountable operator for service quality, maintenance and passenger complaints."
@@ -111,7 +115,7 @@ def opening(b, base, results, weights, files):
     )
     b.h("Terms to negotiate with each authority")
     b.p(
-        "Seek rent-free use of the right of way for 35 years including construction. Attach a parcel register, rights to commercial use, diversion costs, station access and a dispute process. Agree public-service obligations, tariff reviews and the remedy for delayed land delivery."
+        "Seek 35 years of rent-free rights for routes, stations, depots, workshops, factories and yards including construction. Attach a parcel register, rights to commercial use, diversion costs, station access and a dispute process. Agree public-service obligations, tariff reviews and the remedy for delayed land delivery."
     )
     b.p(
         "Specify who owns improvements at expiry. Agree asset condition surveys, renewal reserves, step-in rights, early termination compensation and transfer of the maintenance records. No land sale or residual property proceeds enter the study."
@@ -179,7 +183,7 @@ def opening(b, base, results, weights, files):
     page("How a project would be funded")
     a = results["Diwaniyah", "bid"]
     b.p(
-        "Use the Diwaniyah lower-cost trial to size a first financing enquiry. A buyer-credit lender would finance up to 85% of an eligible export contract. The sponsor funds the buyer contribution and all remaining capital and fees in this exercise."
+        "Diwaniyah lower-cost trial before formation and liquidity reserves. A buyer-credit lender would finance up to 85% of an eligible export contract. Here sponsors fund the buyer contribution and all remaining capital and fees. See page 6 for the co-lending alternative."
     )
     funding(b, a)
     b.h("Two different percentages")
@@ -240,7 +244,7 @@ def opening(b, base, results, weights, files):
     )
     for i, n in enumerate(names + ["Technical annex"]):
         y = b.y
-        j = 9 + 10 * i
+        j = 14 + 10 * i
         b.box(43, y, 509, 23, MIST if i % 2 else WHITE)
         b.txt(54, y + 16, f"{i+1:02}    {n}", 11, INK, True)
         label = (
@@ -260,7 +264,7 @@ def opening(b, base, results, weights, files):
         b.y += 24
     b.y += 12
     b.p(
-        "Pages 1-6 cover the company and commercial structure. Page 8 compares portfolio funding. The regional alternative replaces the Karbala, Hillah and Najaf proposals. All values are planning assumptions in flat US dollars.",
+        "Pages 1-6 present the investment offer. Pages 7-11 explain the company and its contracts. Page 13 compares project funding. The regional alternative replaces the Karbala, Hillah and Najaf proposals. All values are planning assumptions in flat US dollars.",
         10,
     )
     b.link(
@@ -269,7 +273,7 @@ def opening(b, base, results, weights, files):
     )
     b.page("Investment book", "Portfolio funding and priorities")
     b.p(
-        "Start with independent city bids. Substitute the regional proposal for its three urban networks only if the combined case merits further work. Neither column assumes shared factory savings."
+        "These central project accounts exclude company formation and liquidity. Use the investor schedule for the cost of starting with any one proposal. The regional option replaces three urban bids."
     )
 
     def compare(k):
@@ -316,7 +320,7 @@ def opening(b, base, results, weights, files):
     b.link("UKEF  /  Country cover and market risk appetite", COVER)
 
 
-def proposal(b, i, r, results, detail, annual, weights, files):
+def proposal(b, i, r, results, detail, annual, weights, files, offers):
     n = r["name"]
 
     def case(k):
@@ -480,8 +484,9 @@ def proposal(b, i, r, results, detail, annual, weights, files):
         [83, 136, 145, 145],
         23,
     )
+    launch = offers[n, "central", "buyer"]
     b.call(
-        "Construction equity excludes later cash shortfalls. Obtain commitments for operating losses, debt reserves and working capital before drawing the loan."
+        f"If launched first, this central case needs {money(launch['through_opening'])} through opening including company formation and liquidity. Later calls total {money(launch['later_calls'])}. Add the founding budget only once across a portfolio."
     )
     page("The 35-year cash schedule")
     b.p(
@@ -570,10 +575,11 @@ def proposal(b, i, r, results, detail, annual, weights, files):
             f"At 7.5% with zero rent the installed ceiling is {money(bid['ceiling'])} if associated costs fall together. The {money(bid['installed'])} trial also needs annual operations at {money(bid['opex'])} and deposits at {money(bid['reserve'])}."
         )
         b.p(
-            f"At {num(bid['required_paid_daily'])} mature paid journeys a day both minimum tests hold. The 75% case yields {money(bid['equity_npv'])} equity NPV and {bid['min_dscr']:.2f}x minimum cover. Half traffic takes NPV to {money(bad['equity_npv'])}."
+            f"The project test needs {num(bid['required_paid_daily'])} paid trips a day at maturity. The 75% case yields {money(bid['equity_npv'])} equity NPV and {bid['min_dscr']:.2f}x minimum cover. Half traffic takes NPV to {money(bad['equity_npv'])}."
         )
+        launch = offers[n, "bid", "buyer"]
         b.call(
-            "Seek costed evidence for the same service and a downside funding plan. Withhold the construction bid until traffic, land and the full cost path have independent support."
+            f"As the first project, this trial needs {money(launch['through_opening'])} by opening. Including formation and liquidity gives {launch['irr']:.1%} pre-tax equity IRR and {money(launch['npv'])} NPV. Verify price and demand before award."
         )
     else:
         b.h("Hold the full concession")
@@ -604,9 +610,11 @@ def report(path, base, results, detail, rows, annual):
         100 * (1 - P["uk_share"]),
     ]:
         raise ValueError("Origin budget drift")
-    files = {ORIGIN}
+    files = {ORIGIN, SOURCE}
+    offers = investor_cases(path.parent, results, annual, rows)
+    deals = parallel(path.parent, results, annual)
     b = Book(path)
-    opening(b, base, results, weights, files)
+    opening(b, base, results, weights, files, offers, deals)
     cash = defaultdict(list)
     for x in annual:
         if x["scenario"] == "central":
@@ -614,7 +622,7 @@ def report(path, base, results, detail, rows, annual):
     with path.with_name("origin-budget.csv").open("w") as f:
         writer = None
         for i, r in enumerate(rows):
-            if b.n != 8 + 10 * i:
+            if b.n != 13 + 10 * i:
                 raise ValueError("Chapter pagination")
             for line in allocation(results[r["name"], "central"], weights):
                 if writer is None:
@@ -623,11 +631,11 @@ def report(path, base, results, detail, rows, annual):
                     )
                     writer.writeheader()
                 writer.writerow(line)
-            proposal(b, i, r, results, detail, cash, weights, files)
+            proposal(b, i, r, results, detail, cash, weights, files, offers)
     annex(b, files)
     if b.y > 784:
         raise ValueError(("Final page overflow", b.y))
     b.c.save()
-    if b.n != 213:
+    if b.n != 218:
         raise ValueError("Check book pagination")
     return sorted(files)

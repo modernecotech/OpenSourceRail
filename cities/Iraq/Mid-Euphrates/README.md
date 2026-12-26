@@ -1,5 +1,7 @@
 # Mid-Euphrates regional concession
 
+The same rent-free concession would cover all three cities’ depot, workshop and factory sites plus the new regional depot, yards and any additional manufacturing sites. Survey the incremental parcels before commitment.
+
 One Iraqi Railway Company ticket would cover the three city systems and two regional services. The plan retains [Karbala](../../catalogue/west-asia/Iraq/Karbala/README.md), [Hilla (Hillah)](../../catalogue/west-asia/Iraq/Hillah/README.md) and [Najaf](../../catalogue/west-asia/Iraq/Najaf/README.md) as urban distributors. Passengers change at the three city hubs without another entry charge. Coordinate arrivals in Karbala and Najaf, allow step-free interchange and through-check airport luggage only after security approval.
 
 | Proposed calling order | Route km | One way | Active trains | End fare |
@@ -9,7 +11,7 @@ One Iraqi Railway Company ticket would cover the three city systems and two regi
 
 The [Iraqi investment commission corridor](https://investpromo.gov.iq/wp-content/uploads/2024/03/1.-Najaf-Karbala-Rev.-8.2.2024.pdf#page=3) identifies the four airport-line destinations. The second line is a project proposal. The new Karbala airport and [existing Najaf airport](https://www.alnajafairport.iq/en/about/) need separate terminal interface agreements. Confirm future terminals, airport opening dates and transfer paths before design. No other airport site is assumed.
 
-[Concept map](connections.geojson) · [Inputs](design.toml) · [Calculated legs, train-km and costs](network.json) · [Investment book, pages 189–198](../Iraqi-Railway-Company/Investment-plan.pdf)
+[Concept map](connections.geojson) · [Inputs](design.toml) · [Calculated legs, train-km and costs](network.json) · [Investment book, pages 194–203](../Iraqi-Railway-Company/Investment-plan.pdf)
 
 ## Incremental scope
 

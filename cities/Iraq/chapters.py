@@ -165,7 +165,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             "Replace straight stock with the curved and closure families on the actual alignment. About 34.68 km remains subject to geometry or interface holds. River crossings, turnouts and station transitions need individually priced designs."
         )
         b.call(
-            "The combined land, utility and disruption allowance is retained in full. Negotiate a separate valuation before reducing it for rent-free land."
+            "Seek the same rent-free grant for three depots, factories and 28.3 ha of casting yards. Keep the combined land and utility allowance pending separation."
         )
     elif mid:
         b.p(
@@ -250,14 +250,14 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             f"Walk the longest continuous civil segment on {longest['line_id']}. Its {longest['class']} section covers {longest['length_m']/1000:.2f} km. Record support access, utilities, ground conditions and emergency routes before accepting the span schedule."
         )
         b.call(
-            f"Free land use reduces installed allowances by {money(r['base']['land_saved'])} including indirect effects. The authority must confirm access rights and utility obligations."
+            f"Free land use reduces installed allowances by {money(r['base']['land_saved'])} including indirect effects. Cover depots, workshops, factories and yards in the same grant. Confirm access and utility obligations."
         )
     page("Manufacture, staffing and power")
     if mid:
         x = d["increment"]
         b.h("Additional regional assets")
         b.p(
-            "The two regional lines require 40 six-car trains, including six spare sets. Obtain a matched quotation for 240 cars with luggage provision and step-free interchange. Confirm propulsion, depot access and train rescue before ordering."
+            "Request rent-free factory sites, yards and the regional depot in the same grant as the three city networks. Allow 40 six-car trains with six spares. Obtain a matched quotation for 240 cars with luggage provision and step-free interchange. Confirm propulsion, depot access and train rescue before ordering."
         )
         b.table(
             ["Connector allowance", "Low", "Central", "High"],

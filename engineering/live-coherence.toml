@@ -869,3 +869,21 @@ dependencies = ["cities/Iraq/origin.toml", "cities/Iraq/report.py"]
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 required = ['origin-budget\.csv', 'includes {value} percentage points for test rigs']
+
+[[spec]]
+id = "iraq-parallel-bank-term"
+source = "cities/Iraq/mandate.toml"
+key = "partner_years"
+unit = "operating years"
+
+[[spec.code]]
+path = "cities/Iraq/capital.py"
+uses = ["SOURCE.read_text"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/pilot-financing.json"
+keys = ["assumptions.partner_years"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['over {value} operating years', 'land-concession\.csv', 'investor-capital\.csv', 'pilot-financing\.json']
