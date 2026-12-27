@@ -1001,3 +1001,41 @@ keys = ["policy.automation.cover_hours"]
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 required = ['{value} hours','staffing\.csv']
+
+[[spec]]
+id = "iraq-baghdad-demand"
+source = "cities/Iraq/plan.toml"
+key = "baghdad.peak"
+unit = "passengers per hour in the peak direction per line"
+
+[[spec.code]]
+path = "cities/Iraq/independent.py"
+symbol = "B"
+reference = 'P["baghdad"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.baghdad.peak"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} passengers','matched outline']
+
+[[spec]]
+id = "iraq-operating-inflation"
+source = "cities/Iraq/plan.toml"
+key = "inflation"
+unit = "annual fraction after opening"
+
+[[spec.code]]
+path = "cities/Iraq/independent.py"
+symbol = "INDEX"
+reference = 'P["inflation"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.inflation"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} per year','matched frozen fares']

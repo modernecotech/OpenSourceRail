@@ -15,16 +15,16 @@ def pitch(b, results, offers):
     parcels = land("Diwaniyah")
 
     def page(t):
-        b.page("Founding proposal   /   Diwaniyah", t)
+        b.page("Worked example   /   Diwaniyah", t)
 
     page("Found an Iraqi urban rail operator")
     b.p(
-        "We invite an Iraqi lead investor to form the company, appoint its first board and negotiate the first city contract. A successful first network would give the company a trained workforce, supplier contracts and an operating record for subsequent bids."
+        "We invite an Iraqi lead investor to form the company, appoint its first board and negotiate the first city contract. Choose the first city together after checking demand, land and funding. Diwaniyah illustrates the process."
     )
     b.kpis(
         (money(SEED), "Development cap"),
         ("90 days", "First board review"),
-        ("5 lines", "Pilot network"),
+        ("5 lines", "Example network"),
     )
     b.h("The first investment decision")
     b.p(
@@ -82,11 +82,11 @@ def pitch(b, results, offers):
     )
     page("A concession offer to Iraqi authorities")
     b.p(
-        "Offer Diwaniyah a 61.7 km network for a 35-year term including five construction years. We propose to raise capital, train Iraqi staff, maintain the assets and return a working railway. The authority would retain tariff oversight and enforceable service rights."
+        "For example, Diwaniyah could seek a 61.7 km network for a 35-year term including five construction years. We propose to raise capital, train Iraqi staff, maintain the assets and return a working railway. The authority would retain tariff oversight and enforceable service rights."
     )
     b.h("One land grant for the whole railway")
     b.table(
-        ["Sites to include at zero rent", "Pilot planning basis"],
+        ["Sites to include at zero rent", "Example land needs"],
         [
             [
                 "Guideway, stations, access and utilities",
@@ -129,7 +129,7 @@ def pitch(b, results, offers):
     )
     b.h("Why start with a single city")
     b.p(
-        "A pilot would create demand for UK protection electronics, traction converters, test equipment and engineering. Require supplier declarations, traceable UK value, acceptance tests and training for local technicians. Follow-on orders would depend on measured reliability and competitive prices."
+        "A concession would create demand for UK protection electronics, traction converters, test equipment and engineering. Require supplier declarations, traceable UK value, acceptance tests and training for local technicians. Follow-on orders would depend on measured reliability and competitive prices."
     )
     b.table(
         ["Loan discussion", "Proposed position"],

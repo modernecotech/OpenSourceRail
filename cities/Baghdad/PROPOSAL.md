@@ -94,7 +94,7 @@ The [Iraqi Railway Company bid](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.
 
 At the same timetable, annual operating costs are estimated at **$486.18m** against **$514.55m** with longer shop coverage and twice the security and office staffing. Both include automation. The bid retains the full $256m annual station allowance because its payroll share is unknown. Require separate quotes and test accessible assistance, emergency exits and response times.
 
-The operator would seek rent-free use of depots, factories and commercial space. Station shops lose an estimated $4.6m a year at the assumed sales. Pilot smaller outlets. The proposed shareholder return of 12.46% requires an unapproved **$1,919m annual service payment**. Keep the concession on hold pending a review of smaller phases, public affordability and supplier prices. The [national comparison](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) treats this as an alternative to public delivery of the same works.
+The bid assumes rent-free depots, factories and trading sites. At a $7.75 mean fare, test 1,025,945 paid trips daily against a minimum of 925,927. The original 273,041 fall short. Raising fares and operating prices by 3% annually after opening gives **17.11% nominal equity IRR** without public payments, against 13.31% at flat prices and 11.78% if fares freeze. Verify demand and quotes. The [national comparison](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) keeps public delivery separate.
 
 ### What changes with more staff?
 
@@ -104,9 +104,9 @@ The operator would seek rent-free use of depots, factories and commercial space.
 | Railway shops | One attendant for eight hours, then vending | One attendant for 18 hours |
 | Office | 15 full-time roles | 30 full-time roles |
 | Annual operations | $486.18m | $514.55m |
-| Loan coverage | 1.30 times at its lowest | 1.28 times at its lowest |
+| Loan coverage | 1.49 times at its lowest | 1.47 times at its lowest |
 
-Both cases include the same service payment and automation. The $28.37m annual difference compares two staffing plans. The earlier budget already included station costs, so it would be misleading to deduct this difference from the public estimate.
+Both cases include automation and assume no service payment. The $28.37m annual difference compares two staffing plans. The earlier budget already included station costs, so it would be misleading to deduct this difference from the public estimate.
 
 ### What the city would need to pay
 

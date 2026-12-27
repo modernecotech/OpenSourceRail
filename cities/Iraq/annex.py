@@ -4,6 +4,7 @@ from io import BytesIO
 from reportlab.lib.utils import ImageReader
 from cairosvg import svg2png
 from .inputs import ROOT
+from .finance import P
 
 
 def annex(b, files):
@@ -405,17 +406,17 @@ def annex(b, files):
     page("Demand, valuation and calculation notes")
     b.h("Paid journeys")
     b.p(
-        "Apply four hours at peak flow, eight hours at 45% and six hours at 15%. Add reverse flow at 60% of peak and a mean section load of 50%. Multiply by service days and station intervals. Divide the resulting passenger intervals by 35% of each line length in intervals, with a one-interval minimum."
+        "Except for the Baghdad trial on page 41, apply four hours at peak flow, eight hours at 45% and six hours at 15%. Add reverse flow at 60% of peak and a mean section load of 50%. Multiply by service days and station intervals. Divide the resulting passenger intervals by 35% of each line length in intervals, with a one-interval minimum."
     )
     b.p(
         "Divide boardings by 1.25 for linked journeys. Scale the resulting trips by the demand case and 95% collection. Add the stop charges and distance charge to one entry. Estimate passenger-km using each line’s mean distance between stops. This is a service-based sensitivity. A measured origin and destination matrix is still needed."
     )
     b.h("Financial model")
     b.p(
-        "Use constant dollars, zero inflation and pre-tax cash. Add 10% on one fifth of the preliminary procurement package. Assume an 85% loan on the adjusted package, a 2% fee on draws, equal year-end construction draws and a 15-year level payment after capitalised interest."
+        "Use nominal pre-tax cash. Add 10% on one fifth of the preliminary procurement package. Assume an 85% loan on the adjusted package, a 2% fee on draws, equal year-end construction draws and a 15-year level payment after capitalised interest."
     )
     b.p(
-        "Set annual reserve deposits to the largest cumulative replacement and exit bill divided by its operating year. The reserve earns no interest. Release any surplus at expiry. Discount equity cash at 12% and require at least 1.30 times annual debt coverage."
+        f"After opening, raise fares, trading income, costs and renewals by {P['inflation']:.0%} annually. Keep trips unchanged. Size rising deposits to cover every indexed bill. Release unused funds at expiry. Discount at 12% nominal and require 1.30 times loan cover."
     )
     b.p(
         "At 7.5% with no rents, move capital, operating and renewal costs together from low to central until a test fails. Use 80% of the distance to that ceiling or the low estimate if none passes. Add commercial works, then test the fares and loans. No probability attaches to the trial. Price tax, insurance, foreign exchange, working capital and delays separately."

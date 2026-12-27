@@ -82,7 +82,7 @@ def opening(b, base, results, weights, files, offers, rows):
 
     b.page(COMPANY, COMPANY, "company", True)
     b.p(
-        "A proposal for a private Iraqi company to open driverless railways after 2030, starting in Diwaniyah.",
+        "A private Iraqi company for driverless railways after 2030. Each city has its own investment proposal.",
         14,
     )
     image = ROOT / "docs/images/v06/v06-hero-elevated-station.webp"
@@ -94,16 +94,16 @@ def opening(b, base, results, weights, files, offers, rows):
     )
     b.kpis(
         (money(SEED), "Founding budget"),
-        (f"{trial['irr']:.1%}", "Diwaniyah trial IRR"),
+        (f"{trial['irr']:.1%}", "Example IRR"),
         ("35 years", "Concession term"),
     )
     higher = results["Diwaniyah", "matched more staff"]
     b.h("Why combine trains, shops and automation?")
     b.p(
-        f"Diwaniyah could run the same timetable at {1-pilot['opex']/higher['opex']:.1%} lower operating cost than our higher staffing case. Pages 2 and 3 compare four metros and show what driverless trains, automated shops and an AI-assisted office could deliver."
+        f"Diwaniyah is a worked example. It could run the same timetable at {1-pilot['opex']/higher['opex']:.1%} lower operating cost than our higher staffing case. Pages 2 and 3 compare four metros and show what driverless trains, automated shops and an AI-assisted office could deliver."
     )
     b.call(
-        "This pre-tax return depends on a lower construction price, two loans and unverified traffic and sales. The central cost estimate still falls short. Start with surveys, tenant offers and binding quotes."
+        "No first city has been chosen. Investors and authorities would compare surveys, land rights and binding quotes. The example return needs lower costs, two loans and unverified sales."
     )
     comparison(b, rows, results, offers, files)
     passenger(b, files, pilot["km_rate"])
@@ -299,7 +299,7 @@ def opening(b, base, results, weights, files, offers, rows):
         b.y += 24
     b.y += 12
     b.p(
-        "Pages 1-12 present the investment offer. Pages 13-17 explain the company and its contracts. Page 19 explains the individual bids. The regional alternative replaces the Karbala, Hillah and Najaf proposals. All values are planning assumptions in flat US dollars.",
+        "Pages 1-12 present the investment offer. Pages 13-17 explain the company and its contracts. Page 19 explains the individual bids. The regional alternative replaces the Karbala, Hillah and Najaf proposals. Operating budgets use opening prices. Returns use nominal dollars.",
         10,
     )
     b.link(
@@ -338,11 +338,11 @@ def opening(b, base, results, weights, files, offers, rows):
         "Test $1 plus $0.20 per stop and 5, 10, 15 or 20 cents per km. Assume 75% of trips, 95% collection and about 4% fewer trips for a 10% fare increase. Check actual journeys and taxi prices."
     )
     b.p(
-        "Prefer the lowest charge that earns 18% on investor cash and leaves $1.30 for each dollar due to lenders. If needed, test a 12% return with the same loan protection."
+        "Prefer the lowest charge that earns 18% on investor cash and leaves $1.30 for each dollar due to lenders. Below 18%, prefer a fare that also clears 12% and the loan test at flat prices."
     )
-    b.h("Where private revenue falls short")
+    b.h("What needs to be proven?")
     b.p(
-        f"Baghdad and Mid-Euphrates remain on hold. Even at the highest fare, the model needs annual service payments of {money(results['Baghdad',PRIMARY]['availability'])} and {money(results['Mid-Euphrates',PRIMARY]['availability'])} respectively from opening. Neither is agreed. Test smaller phases before award."
+        f"Baghdad needs at least {num(results['Baghdad', PRIMARY]['investor_minimum_daily'])} paid trips daily at the trial fare. Mid-Euphrates needs a public payment of {money(results['Mid-Euphrates', PRIMARY]['availability'])} each year. No payment is agreed. Test smaller phases if either condition fails."
     )
     b.call(
         "Do not award a concession until independent reviewers confirm the price, passenger counts, safety case, land rights and funding. A positive calculation alone cannot establish a viable business."
@@ -369,7 +369,11 @@ def investment(b, i, n, a, original, e, without, higher):
     b.p(
         f"A private Iraqi operator proposes {a['km']:,.1f} km of driverless rail under a 35-year concession. Allow {a['build']} years to build and {years} years to carry passengers. No other city guarantees the debt."
     )
-    if fee:
+    if n == "Baghdad" and not fee:
+        b.call(
+            f"High demand trial. No public operating payment. Test {num(a['annual_paid_m']*1e6/365)} paid trips daily at {price(a['ticket'])} on average. With 10% fewer trips, debt cover falls below 1.30. Verify demand before committing funds."
+        )
+    elif fee:
         b.call(
             f"On hold. This bid depends on the authority paying {money(fee)} each operating year for reliable service. Fares alone leave a shortfall of {money(-without['npv'])} against the investor target. No payment has been agreed."
         )
@@ -378,7 +382,7 @@ def investment(b, i, n, a, original, e, without, higher):
             f"Seek quotes and tenant commitments. The fare adds {price(a['km_rate'])} per km. Shops, rents and signs could contribute {money(a['commercial']-a['shop_fixed']-a['upkeep'])} a year. No public operating payment is included."
         )
     b.kpis(
-        (f"{e['irr']:.2%}", "Pre-tax annual IRR"),
+        (f"{e['irr']:.2%}", "Nominal pre-tax IRR"),
         (money(e["through_opening"]), "Investor cash to open"),
         (f"Year {e['payback_year']}", "Cash recovered"),
     )
@@ -392,7 +396,7 @@ def investment(b, i, n, a, original, e, without, higher):
         10.5,
     )
     b.table(
-        ["Annual cash after traffic settles", "USD millions"],
+        ["Full traffic at opening prices", "USD millions"],
         [
             [
                 f"Tickets at $1 + $0.20 per stop + {price(a['km_rate'])}/km",
@@ -482,7 +486,11 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         21,
     )
     b.p(
-        "These prices assume the same train service and shop plan with no public payments. They use an estimated average journey length. Test actual trip lengths and willingness to pay before bidding.",
+        (
+            f"Test {P['baghdad']['peak']:,} passengers per hour per line in the busier direction for four hours, 75% for eight hours and 45% for six. Assume 85% reverse traffic and 75% average section load before deductions. Verify with counts."
+            if n == "Baghdad"
+            else "These prices assume the same train service and shop plan with no public payments. They use an estimated average journey length. Test actual trip lengths and willingness to pay before bidding."
+        ),
         10,
     )
     b.h("Ticket sales as passenger numbers grow")
@@ -498,7 +506,13 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
             for t, ramp in enumerate([*P["ramp"], 1], 1)
         ],
     )
-    if n not in ("Baghdad", "Mid-Euphrates"):
+    if n == "Baghdad":
+        old = case("matched outline")
+        b.p(
+            f"At the same fare, the old pattern sold {num(old['annual_paid_m']*1e6/365)} trips daily. Annual fares of {money(old['fares'])} fell far short of {money(a['annual_payment'])} in peak loan payments. The new target needs busy trains all day.",
+            10,
+        )
+    elif n != "Mid-Euphrates":
         pop = d["city"]["population_retained_unaccepted"]
         b.p(
             f"The population estimate is {num(pop)}. Once travel settles, the plan assumes {a['annual_paid_m']*1e6/pop:.0f} paid trips per resident a year before accounting for visitors. Verify local population, competing modes and actual willingness to pay."
@@ -708,7 +722,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
     city_chart(b, n, a, cash)
     page("The 35-year cash schedule")
     b.p(
-        "US$ millions. Negative cash is paid by investors. Net includes fees, opening reserves and releases. Add $1.5m at year zero. Receipts include fares, shop margin, rents, signs and any service fee.",
+        f"Nominal US$ millions. After opening, fares, trading, operating costs and renewal prices rise {P['inflation']:.0%} yearly. Debt and any public fee follow fixed schedules. Net includes fees and reserves. Investors also pay $1.5m at year zero.",
         10,
     )
     b.table(
@@ -773,14 +787,24 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
             ]
             for label, k in [
                 ("Proposed terms", PRIMARY),
-                ("50% demand", "matched lower"),
+                (
+                    ("10% fewer trips", "matched ten percent fewer")
+                    if n == "Baghdad"
+                    else ("50% demand", "matched lower")
+                ),
                 ("No trading or rents", "matched no rent"),
                 ("More staff", "matched more staff"),
                 *(
                     ([("No public fee", "matched private")])
                     if a["availability"]
-                    else [("Old fare", "matched base")]
+                    else (
+                        [("Old demand", "matched outline")]
+                        if n == "Baghdad"
+                        else [("Old fare", "matched base")]
+                    )
                 ),
+                ("Flat prices", "matched flat"),
+                ("Frozen fares", "matched frozen fares"),
                 ("Price response", "matched response"),
                 ("Single lender", "matched buyer"),
                 ("Build +10%", "matched overrun"),
@@ -789,14 +813,14 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
             for e in [offers[n, k, "buyer"]]
         ],
         [129, 103, 86, 65, 126],
-        24,
+        19,
     )
     b.p(
-        "IRR includes formation and opening reserves. NPV measures how much investors gain or lose against a 12% return in today’s dollars. Cover compares cash after operating costs and renewals with bank payments. The minimum target is 1.30.",
+        f"At {P['inflation']:.0%} annual inflation, the nominal return equals {(1+launch['irr'])/(1+P['inflation'])-1:.2%} in purchasing power. Flat prices remove inflation. Frozen fares keep other prices rising. Require $1.30 of available cash per $1 due.",
         10.5,
     )
     b.p(
-        "More staff doubles security and office teams and covers shops for 18 hours. Central costs exclude public payments. Investors fund overruns. Figures exclude tax and inflation.",
+        "More staff doubles security and office teams and covers shops for 18 hours. Central costs exclude public payments. Investors fund overruns. Figures exclude tax.",
         10.5,
     )
     b.h("How much is at risk?")

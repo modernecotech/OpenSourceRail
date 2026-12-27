@@ -118,7 +118,9 @@ def test_iraqi_concessions_follow_the_investor_schedules():
     assert "Arithmetic sum" not in national
     assert "active eight-service Baghdad" in national
     assert "Mid-Euphrates" in national
-    assert "Baghdad and Mid-Euphrates are on hold" in national
+    assert "Mid-Euphrates remains on hold" in national
+    assert "1,025,945 paid trips daily against a minimum of 925,927" in national
+    assert "3% annually after opening" in national
     with (ROOT / iraq.COMPANY / "staffing.csv").open() as f:
         costs = {(r["network"], r["scenario"]): float(r["annual_opex"]) for r in csv.DictReader(f)}
     with (ROOT / iraq.COMPANY / "independent.csv").open() as f:

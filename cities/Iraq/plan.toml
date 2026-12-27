@@ -1,10 +1,12 @@
 # Sponsor brief, 2026-12-26. USD, one entry fee per linked journey.
 years = 35
+# Independent bids only. Illustrative nominal USD index after opening, 27 Dec 2026.
+inflation = 0.03
 entry = 1.00
 stop = 0.20
 uk_share = 0.20
 rates = [0.07, 0.0725, 0.075]
-# Illustrative underwriting. Flat dollars, no inflation or escalation.
+# Fixed nominal loan terms. Legacy stop-only comparisons stay at flat prices.
 loan_share = 0.85
 term = 15
 fee = 0.02
@@ -83,3 +85,12 @@ integration = 1000000
 station_systems = 75000
 station_support = 12000
 digital_support = 60000
+
+# 2026-12-27 sponsor sensitivity for Baghdad only. Unsurveyed utilisation
+# before the common 75% demand, fare response and collection deductions.
+[baghdad]
+peak = 5800 # passengers/hour/direction per service, within planning capacity
+shoulder = 0.75 # eight hours relative to peak
+quiet = 0.45 # six hours relative to peak
+reverse = 0.85
+section = 0.75

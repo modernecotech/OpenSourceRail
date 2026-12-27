@@ -52,6 +52,8 @@ def offers(root):
         base = float(plan["annual_opex"])
         higher = float(more["annual_opex"])
         result[name] = dict(
+            demand=f"{float(bid['paid_daily']):,.0f} paid trips daily against a minimum of {int(bid['minimum_paid_daily']):,}",
+            index=f"{float(bid['inflation']):.0%}",
             year=plan["first_service_year"],
             sites=plan["sites"],
             office=plan["admin_fte"],
@@ -66,7 +68,7 @@ def offers(root):
             status=(
                 f"**On hold.** The return requires an unapproved annual service payment of ${fee:,.0f}m."
                 if fee
-                else "The bid assumes no public operating payment."
+                else f"The bid assumes no public operating payment. Test {float(bid['paid_daily']):,.0f} paid trips daily against a minimum of {int(bid['minimum_paid_daily']):,}."
             ),
         )
     return result
@@ -86,8 +88,8 @@ def city(root, name):
         f"The roster allows {a['security']} full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. "
         f"AI would help {a['office']} office staff prepare orders, schedules and accounts. People approve payments and supervise operations.",
         "",
-        f"Annual operating cost is estimated at **{a['budget']}**, compared with {a['alternative']} for more staff on the same timetable, a **{a['saving']}** reduction. "
-        f"Both cases include automation. The private bid requires {a['equity']} of shareholder cash and models a pre-tax equity IRR of {a['irr']}. {a['status']}",
+        f"Opening annual operating cost is estimated at **{a['budget']}**, compared with {a['alternative']} for more staff on the same timetable, a **{a['saving']}** reduction. "
+        f"Both cases include automation. The private bid requires {a['equity']} of shareholder cash and models a nominal pre-tax equity IRR of {a['irr']} with fares and operating prices rising {a['index']} annually after opening. {a['status']}",
         "",
         "These projections depend on lower construction prices, unverified passenger and shop demand, land rights and independent approval. The engineering estimates below retain their original assumptions.",
         "",
@@ -135,13 +137,14 @@ def national(root, cities):
             "Retain controllers, mobile response, maintenance and rescue. Require trials of accessible assistance, emergency exits and service recovery before award.",
             "",
             "Both staffing cases include the same trains, fares and technology. The higher case doubles station security and office staffing and covers shops for 18 hours. "
-            "Savings compare these two annual operating budgets in flat US dollars. These are local projections. "
+            f"Savings compare opening budgets in US dollars. Fares and operating prices rise {data['Baghdad']['index']} annually after opening. "
             "Pages 2 and 3 of the book compare practices in London, Sydney, Dubai and Tokyo.",
             "",
             "## Independent bids",
             "",
-            "Equity includes every shareholder contribution. IRR is the projected pre-tax annual return on that cash. "
-            "**Baghdad and Mid-Euphrates are on hold.** Their returns include the annual payments shown. No authority has approved them.",
+            "Equity includes every shareholder contribution. IRR is the projected nominal pre-tax annual return on that cash. "
+            f"Baghdad tests high demand with {data['Baghdad']['demand']}. Validate traffic before committing funds. "
+            "**Mid-Euphrates remains on hold.** Its annual service payment has no approval.",
             "",
             table(
                 [

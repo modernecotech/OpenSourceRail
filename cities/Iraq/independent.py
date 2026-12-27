@@ -1,11 +1,14 @@
-"""Independent project companies. Cash flows in flat USD millions."""
+"""Independent project companies. Cash flows in nominal USD millions."""
 
 from math import ceil
 from .capital import equity, REQUEST, present
 from .finance import evaluate, priced, P, YEARS, fare
+from .inputs import BAGHDAD_PEAK, PROFILE, market
 from .estate import C
 from .automation import roster
 
+INDEX = P["inflation"]
+B = P["baghdad"]
 R = P["retail"]
 PRIMARY = "independent"
 DEBT_SHARE = C["debt_share"]
@@ -33,6 +36,8 @@ def commercial(
     operate=True,
     takeup=1,
     mode="lean",
+    inflation=INDEX,
+    freeze=False,
 ):
     """Keep buyer debt confined to its eligible package. Size the private loan separately."""
     if rate is None:
@@ -133,7 +138,19 @@ def commercial(
     income = a["ads"] + a["shops"] + a["other"] + retail + services + margin
     upkeep = area * C["owner_upkeep_m2"] / 1e6
     opex = a["opex"] + upkeep + total("fixed") + plan["rail_change"]
-    balance = 0
+    # Fund every indexed replacement by its due date without assuming
+    # interest on the sinking fund. Contributions rise with costs.
+    spent = weights_sum = reserve = 0
+    for x in cash:
+        t = x["year"] - build
+        index = (1 + inflation) ** max(0, t - 1)
+        x.update(cost_index=index, fare_index=1 if freeze else index)
+        x["renewal_or_exit"] *= index
+        if t > 0:
+            spent += x["renewal_or_exit"]
+            weights_sum += index
+            reserve = max(reserve, spent / weights_sum)
+    balance = fund = 0
     for x in cash:
         t = x["year"] - build
         draw = extra / build if t <= 0 else 0
@@ -158,16 +175,23 @@ def commercial(
         x["capital"] = installed / build if t <= 0 else 0
         x["fees"] = debt * P["fee"] if x["year"] == 1 else 0
         x["paid_m"] *= retention
-        x["fares"] = ticket * x["paid_m"]
+        index = x["cost_index"]
+        x["reserve"] = reserve * index if t > 0 else 0
+        fund += x["reserve"] - x["renewal_or_exit"]
+        if fund < -1e-6:
+            raise ValueError("Unfunded renewal")
+        x["release"] = fund if x["year"] == YEARS else 0
+        x["fund"] = fund - x["release"]
+        x["fares"] = ticket * x["paid_m"] * x["fare_index"]
         ramp = x["paid_m"] / trips
         x.update(
-            shop_sales=total("sales") * ramp,
-            shop_variable=total("variable") * ramp,
-            shop_fixed=total("fixed") if t > 0 else 0,
-            property_income=(income - margin) * ramp,
+            shop_sales=total("sales") * ramp * index,
+            shop_variable=total("variable") * ramp * index,
+            shop_fixed=total("fixed") * index if t > 0 else 0,
+            property_income=(income - margin) * ramp * index,
         )
-        x["commercial"] = income * ramp
-        x["opex"] = opex if t > 0 else 0
+        x["commercial"] = income * ramp * index
+        x["opex"] = opex * index if t > 0 else 0
         x["available"] = (
             x["fares"] + x["commercial"] + x["service_fee"] - x["reserve"] - x["opex"]
         )
@@ -182,18 +206,25 @@ def commercial(
     cover = min(x["available"] / x["debt_service"] for x in cash if x["debt_service"])
     peak = max(x["debt_service"] for x in cash)
     npv = present([0] + [x["equity_cash"] for x in cash], P["hurdle"])
-    hurdle = ticket - npv / present([0] + [x["paid_m"] for x in cash], P["hurdle"])
-    # A passenger lost also removes the expected margin on a station purchase.
-    yield_per_trip = ticket + (a["station_sales"] - a["station_variable"]) / trips
-    needed = max(
-        hurdle,
-        max(
-            ticket + (P["coverage"] * x["debt_service"] - x["available"]) / x["paid_m"]
-            for x in cash
-            if x["debt_service"]
-        ),
+    hurdle = ticket - npv / present(
+        [0] + [x["paid_m"] * x["fare_index"] for x in cash], P["hurdle"]
     )
+    # A lost passenger removes an indexed fare and expected shop margin.
+    margin_per_trip = (a["station_sales"] - a["station_variable"]) / trips
+    linked = [
+        x["fares"] + x["paid_m"] * margin_per_trip * x["cost_index"] for x in cash
+    ]
+    pv_linked = present([0] + linked, P["hurdle"])
+    coverage_ratio = max(
+        1 + (P["coverage"] * x["debt_service"] - x["available"]) / amount
+        for x, amount in zip(cash, linked)
+        if x["debt_service"]
+    )
+    needed = max(0, 1 - npv / pv_linked, coverage_ratio)
     a.update(
+        cost_inflation=inflation,
+        fare_inflation=0 if freeze else inflation,
+        reserve=reserve,
         loan=debt,
         buyer_loan=buyer,
         partner=extra,
@@ -224,41 +255,52 @@ def commercial(
         services=services,
         commercial=income,
         opex=opex,
-        steady_cash_per_trip=(
-            trips * ticket + income + fee - opex - a["reserve"] - peak
-        )
+        steady_cash_per_trip=(trips * ticket + income + fee - opex - reserve - peak)
         / trips,
         min_dscr=cover,
         equity_npv=npv,
         hurdle_fare=hurdle,
-        required_paid_daily=trips
-        * 1e6
-        / 365
-        * (1 + (needed - ticket) / yield_per_trip),
-        required_profile=load * (1 + (needed - ticket) / yield_per_trip),
+        required_paid_daily=trips * 1e6 / 365 * needed,
+        required_profile=load * needed,
         screen=npv >= 0 and cover >= P["coverage"],
     )
     e = equity(a, cash)
     a["investor_minimum_daily"] = ceil(
-        max(
-            0,
-            a["required_paid_daily"],
-            trips
-            * 1e6
-            / 365
-            * (
-                1
-                - e["npv"]
-                / present(
-                    [0] + [x["paid_m"] * yield_per_trip for x in cash], P["hurdle"]
-                )
-            ),
-        )
+        trips * 1e6 / 365 * max(needed, 1 - e["npv"] / pv_linked)
     )
     return a, cash
 
 
+def baghdad_market(r):
+    """Test all-day use of the existing eight services. Keep the outline intact."""
+    factors = (1, B["shoulder"], B["quiet"])
+    if not all(0 < x <= 1 for x in (*factors, B["reverse"], B["section"])):
+        raise ValueError("Baghdad utilisation outside service envelope")
+    profile = dict(
+        PROFILE,
+        time_profile=[
+            dict(row, peak_flow_fraction=f)
+            for row, f in zip(PROFILE["time_profile"], factors, strict=True)
+        ],
+        reverse_direction_peak_fraction=B["reverse"],
+        mean_section_to_peak_section_load_ratio=B["section"],
+    )
+    lines = r["service_limits"]
+    if len(lines) != r["lines"] or any(line[0] != BAGHDAD_PEAK for line in lines):
+        raise ValueError("Review Baghdad service assumptions")
+    trial = market([(B["peak"], *line[1:]) for line in lines], profile)
+    ratio = trial["trips"] / r["trips"]
+    return dict(
+        r,
+        **trial,
+        markets=[dict(m, trips=m["trips"] * ratio) for m in r["markets"]],
+    )
+
+
 def options(r, tender):
+    outline = r
+    if r["name"] == "Baghdad":
+        r = baghdad_market(r)
     matched = priced(r, tender["bid_weight"] if tender else 0)
     grid = [commercial(matched, "matched km " + str(rate), rate) for rate in PRICES]
 
@@ -267,7 +309,12 @@ def options(r, tender):
 
     acceptable = [p for p in grid if passes(p)]
     target = [p for p in acceptable if returns(p) >= C["return_target"]]
-    selected = (target or acceptable or grid[-1:])[0]
+    robust = [
+        p
+        for p in acceptable
+        if passes(commercial(matched, "flat check", p[0]["km_rate"], inflation=0))
+    ]
+    selected = (target or robust or acceptable or grid[-1:])[0]
     rate = selected[0]["km_rate"]
     fee = 0
     if not acceptable:
@@ -287,6 +334,15 @@ def options(r, tender):
     if not passes(primary):
         raise ValueError(r["name"])
     yield primary
+    yield run("matched flat", inflation=0)
+    yield run("matched frozen fares", freeze=True)
+    if r["name"] == "Baghdad":
+        yield commercial(
+            priced(outline, tender["bid_weight"] if tender else 0),
+            "matched outline",
+            rate,
+        )
+        yield run("matched ten percent fewer", load=0.75 * 0.90)
     yield from grid
     yield commercial(matched, "matched private", rate)
     yield commercial(matched, "fares alone", rate, leases=False)
@@ -311,6 +367,8 @@ def options(r, tender):
 def summary(a, e, baseline, unassisted):
     return dict(
         network=a["name"],
+        inflation=a["cost_inflation"],
+        real_irr=(1 + e["irr"]) / (1 + a["cost_inflation"]) - 1,
         first_service_year=a["first_service_year"],
         automation_usd_m=a["automation_capex"],
         basis="service contract required" if a["availability"] else "private bid",
@@ -335,5 +393,5 @@ def summary(a, e, baseline, unassisted):
         fee_years=YEARS - a["build"],
         annual_surplus_usd_m=a["steady_cash_per_trip"] * a["annual_paid_m"],
         fares_only_npv_usd_m=unassisted["npv"],
-        **{k: v for k, v in e.items() if k not in ("network", "flows")}
+        **{k: v for k, v in e.items() if k not in ("network", "flows")},
     )

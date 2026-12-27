@@ -24,9 +24,11 @@ PROFILE = json.loads(
 )["finance"]
 
 
-def market(lines):
+BAGHDAD_PEAK = 4000
+
+
+def market(lines, p=PROFILE):
     """Annual linked trips and passenger intervals at full assumed demand."""
-    p = PROFILE
     hours = sum(
         t["fraction_of_service_hours"] * t["peak_flow_fraction"]
         for t in p["time_profile"]
@@ -171,7 +173,7 @@ def baghdad():
         raise ValueError("Review active Baghdad scope")
     demand = [
         (
-            4000,
+            BAGHDAD_PEAK,
             s["nominal_places_per_hour_direction"] * 0.85 * 0.99,
             s["operating_hours_day"],
             s["running_train_km_year"] / s["running_train_km_day"],
@@ -189,6 +191,7 @@ def baghdad():
         build=9,
         source=cost["candidate_id"],
         evaluation=record["publication_id"],
+        service_limits=[list(row) for row in demand],
         **market(demand),
     )
     for c, row in cost["cost_cases"].items():

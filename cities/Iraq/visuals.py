@@ -175,7 +175,7 @@ def funding_guide(b, results, offers):
         23,
     )
     b.call(
-        f"At the proposed fare, a year of settled demand during peak debt payments leaves {money(e['annual_cash_yield']*e['total_equity_calls'])}. That is {e['annual_cash_yield']:.1%} of investor contributions. The annualised return over the full 35 years is {e['irr']:.2%}."
+        f"At the proposed fare, full demand at opening prices with peak debt payments leaves {money(e['annual_cash_yield']*e['total_equity_calls'])}. That is {e['annual_cash_yield']:.1%} of investor contributions. The annualised return over the full 35 years is {e['irr']:.2%}."
     )
     b.page("Diwaniyah   /   Money back", "When could investors recover their cash?")
     b.p(
@@ -300,7 +300,7 @@ def context(b, n, d, files):
 def city_chart(b, n, a, cash):
     b.page(n, "Would this contract cover the bills?")
     b.p(
-        "The chart shows one year at the proposed price after passenger numbers settle, while the bank is still being repaid. Figures are in millions of US dollars. Include shop margin, rents and signs. Costs include shop overhead."
+        "The bars compare full traffic at opening prices with peak repayments in US$ millions. If fares and running costs rise together, fixed loan payments take a smaller share of sales. The lower chart includes inflation."
     )
     revenue = a["fares"] + a["availability"] + a["commercial"]
     cost = a["opex"] + a["reserve"] + a["annual_payment"]

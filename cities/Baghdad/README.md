@@ -20,7 +20,7 @@ The active proposal has three rings, four cross-Tigris trunks and one urban serv
 
 The 2036 scenario covers the eight active services and 256 station sites. It tests driverless operation, electronic gates, one security officer at each station during service and 15 office roles with AI assistance. Annual operating cost is projected at $486.18m against $514.55m with more staff. The original $256m annual station allowance has no payroll breakdown. Check for overlap before using these estimates.
 
-**On hold.** The return depends on an unapproved $1,919m annual service payment. Compare a smaller opening phase and obtain a separate station operating quote. Use either the private bid or the public account for the same works.
+**Conditional private bid.** At a $7.75 average opening fare, the original 273,041 daily paid trips cannot support the loans. The alternative tests 1,025,945 paid trips daily, with a minimum of 925,927 for the return and debt tests. At 3% annual increases in fares and operating prices, $3.665bn of shareholder cash could earn 17.11% nominal pre-tax IRR without a public operating payment. Flat prices yield 13.31%. Frozen fares with rising costs yield 11.78%. Verify demand, staffing, tariff approval and lower supplier prices. Use either the private bid or the public account for the same works.
 
 ## Building and operating the railway
 

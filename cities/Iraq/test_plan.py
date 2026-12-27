@@ -105,9 +105,7 @@ class Concessions(unittest.TestCase):
             self.assertAlmostEqual(
                 cases["matched overrun"][0]["installed"], 1.1 * a["installed"]
             )
-            self.assertEqual(
-                a["availability"], {"Baghdad": 1919, "Mid-Euphrates": 67}.get(n, 0)
-            )
+            self.assertEqual(a["availability"], {"Mid-Euphrates": 60}.get(n, 0))
             self.assertAlmostEqual(a["loan"], 0.80 * a["installed"])
             self.assertAlmostEqual(e["construction_cash"], 0.20 * a["installed"])
             self.assertAlmostEqual(
@@ -134,6 +132,40 @@ class Concessions(unittest.TestCase):
             )
             self.assertEqual(a["load"], 0.75)
             self.assertEqual(passes(cases["matched private"]), not a["availability"])
+            if n == "Baghdad":
+                old, _ = cases["matched outline"]
+                self.assertFalse(passes(cases["matched outline"]))
+                self.assertFalse(passes(cases["matched ten percent fewer"]))
+                self.assertAlmostEqual(old["annual_paid_m"] * 1e6 / 365, 273041, 0)
+                for key in ("annual_payment", "installed", "opex", "ticket", "loan"):
+                    self.assertAlmostEqual(old[key], a[key])
+                self.assertEqual(a["investor_minimum_daily"], 925927)
+                self.assertAlmostEqual(e["irr"], 0.171062, 5)
+                self.assertGreater(equity(*cases["fares alone"])["npv"], 0)
+                from .independent import baghdad_market
+
+                trial = baghdad_market(r)
+                self.assertEqual(trial["capacity"], r["capacity"])
+                self.assertLess(trial["intervals"], r["capacity"])
+                with self.assertRaises(ValueError):
+                    baghdad_market(
+                        dict(
+                            r,
+                            service_limits=[
+                                [peak, 5700, *rest]
+                                for peak, _, *rest in r["service_limits"]
+                            ],
+                        )
+                    )
+            flat = cases["matched flat"][1]
+            frozen = cases["matched frozen fares"][1]
+            for row, fixed, capped in zip(c, flat, frozen):
+                factor = 1.03 ** max(0, row["year"] - a["build"] - 1)
+                for key in ("fares", "opex", "commercial", "renewal_or_exit"):
+                    self.assertAlmostEqual(row[key], fixed[key] * factor)
+                self.assertAlmostEqual(row["debt_service"], fixed["debt_service"])
+                self.assertAlmostEqual(capped["fares"], fixed["fares"])
+                self.assertAlmostEqual(capped["opex"], row["opex"])
             lease = cases["matched leases"][0]
             half = cases["matched half orders"][0]
             prev = cases["matched previous"][0]
@@ -186,7 +218,8 @@ class Concessions(unittest.TestCase):
                     x["shop_sales"] - x["shop_variable"] + x["property_income"],
                 )
                 self.assertEqual(
-                    x["shop_fixed"], a["shop_fixed"] if x["year"] > a["build"] else 0
+                    x["shop_fixed"],
+                    a["shop_fixed"] * x["cost_index"] if x["year"] > a["build"] else 0,
                 )
             self.assertEqual(a["area"], r["blocks"] * 480)
             self.assertEqual(cases["matched station"][0]["area"], 0)
@@ -211,14 +244,20 @@ class Concessions(unittest.TestCase):
                 daily = a["investor_minimum_daily"] + offset
                 ratio = daily * 365 / 1e6 / a["annual_paid_m"]
                 net = [
-                    v + (x["fares"] + x["paid_m"] * 0.05 * 3.25 * 0.45) * (ratio - 1)
+                    v
+                    + (x["fares"] + x["paid_m"] * x["cost_index"] * 0.05 * 3.25 * 0.45)
+                    * (ratio - 1)
                     for v, x in zip(e["flows"][1:], c)
                 ]
                 pv = e["flows"][0] + sum(v / 1.12**t for t, v in enumerate(net, 1))
                 cover = min(
                     (
                         x["available"]
-                        + (x["fares"] + x["paid_m"] * 0.05 * 3.25 * 0.45) * (ratio - 1)
+                        + (
+                            x["fares"]
+                            + x["paid_m"] * x["cost_index"] * 0.05 * 3.25 * 0.45
+                        )
+                        * (ratio - 1)
                     )
                     / x["debt_service"]
                     for x in c
@@ -360,6 +399,7 @@ class Concessions(unittest.TestCase):
         pages = [p for p in pages if p.strip()]
         self.assertEqual(len(pages), 337)
         self.assertIn("Iraqi Railway Company", pages[0])
+        self.assertIn("No first city", pages[0])
         for operator in (
             "London Underground",
             "Sydney Metro",
@@ -371,9 +411,9 @@ class Concessions(unittest.TestCase):
             "70 simultaneous",
             "$3.74m",
             "$308,000",
-            "$34.9m",
-            "23.52%",
-            "23.57%",
+            "$46.7m",
+            "26.70%",
+            "26.74%",
         ):
             self.assertIn(phrase, pages[2])
         self.assertIn("An origin budget", pages[14])
@@ -425,7 +465,7 @@ class Concessions(unittest.TestCase):
             terms = {
                 (x["network"], x["case"], x["structure"]): x for x in csv.DictReader(f)
             }
-        self.assertEqual(len(terms), 147 + 19 * 23)
+        self.assertEqual(len(terms), 147 + 19 * 25 + 2)
         with (OUT / "investor-cash.csv").open() as f:
             cash = csv.DictReader(f)
             for key, x in terms.items():
