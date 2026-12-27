@@ -56,7 +56,7 @@ def annex(b, files):
         "Civil drawings define planning dimensions. The mechanical studies show parts that can be priced or tested. Electronic interfaces describe the intended handover between equipment. Operational calculations describe the service and the evidence still needed before anyone can run it."
     )
     b.p(
-        "Baghdad uses eight services, 350.25 route-km and a six-minute costing interval. Earlier component work supplies design questions and planning allowances. Its construction totals, service interval and hardware cannot be applied wholesale to this network."
+        "Baghdad retains eight services and 350.25 route-km. Six minutes was the original gap. The bid tests shorter gaps on individual routes. Earlier component work supplies design questions and planning allowances. Its construction totals, service interval and hardware cannot be applied wholesale to this network."
     )
     b.call(
         "A costed outline, a simulation and a verified manufacturing drawing answer different questions. No chapter authorises fabrication, passenger operation or a safety release."
@@ -406,10 +406,10 @@ def annex(b, files):
     page("Demand, valuation and calculation notes")
     b.h("Paid journeys")
     b.p(
-        "Except for the priority trials on pages 41 and 296, apply four hours at peak flow, eight hours at 45% and six hours at 15%. Add reverse flow at 60% of peak and a mean section load of 50%. Multiply by service days and station intervals. Divide the resulting passenger intervals by 35% of each line length in intervals, with a one-interval minimum."
+        "Grow catalogue population 2% annually from 2026 to opening. Test 2.4 journeys daily per person, 80% reach adjusted for destinations, 5% induced travel and 3% visitors (10% regionally). Apply rail share, fare response and 95% collection. No event surge is included."
     )
     b.p(
-        "Divide boardings by 1.25 for linked journeys. Scale the resulting trips by the demand case and 95% collection. Add the stop charges and distance charge to one entry. Estimate passenger-km using each line’s mean distance between stops. This is a service-based sensitivity. A measured origin and destination matrix is still needed."
+        "Use 1.25 boardings per journey. Size trains before price losses for four peak hours, eight at 65% and six at 30%. Assume 80% reverse flow and 60% mean section load. Keep existing service as a floor. Check short headways, station flows and electricity with operators."
     )
     b.h("Financial model")
     b.p(

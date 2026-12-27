@@ -92,9 +92,9 @@ Request local tenders for civil stock, carbody work, stations, installation, ins
 
 The [Iraqi Railway Company bid](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) tests a separate 35-year concession, including nine years of construction. Its 2036 opening assumes driverless trains under protected control. Electronic gates, cameras and passenger help points support one officer per station during service. Allow 935 full-time security roles to cover 256 sites, plus control and response teams. A 15-person office would use AI to prepare records for human approval.
 
-At the same timetable, annual operating costs are estimated at **$486.18m** against **$514.55m** with longer shop coverage and twice the security and office staffing. Both include automation. The bid retains the full $256m annual station allowance because its payroll share is unknown. Require separate quotes and test accessible assistance, emergency exits and response times.
+At the same timetable, annual operating costs are estimated at **$691.80m** against **$720.17m** with longer shop coverage and twice the security and office staffing. Both include automation. The bid retains the full $256m annual station allowance because its payroll share is unknown. Require separate quotes and test accessible assistance, emergency exits and response times.
 
-Study Baghdad and the Mid-Euphrates first. With rent-free depots, factories and trading sites, test 1,942,967 paid trips daily at $4.31 against a minimum of 1,651,011. Shorter rides allow more passengers per train over its route. At 3% annual fare and cost growth, the full network could earn **18.43% nominal equity IRR** without public payments. Check trip lengths and supplier bids. See the [national comparison](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md).
+Study Baghdad and the Mid-Euphrates first. With rent-free depots, factories and trading sites, test 4,432,766 paid trips daily at $3.16 against a minimum of 3,318,406. Test 492 trains with 65 spares and up to 25 departures per hour each way. At 3% annual fare and cost growth, the full network could earn **22.31% nominal equity IRR** without public payments. Check trip lengths and supplier bids. See the [national comparison](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md).
 
 ### What changes with more staff?
 
@@ -103,8 +103,8 @@ Study Baghdad and the Mid-Euphrates first. With rent-free depots, factories and 
 | Station security | One officer per station during service | Two officers per station during service |
 | Railway shops | One attendant for eight hours, then vending | One attendant for 18 hours |
 | Office | 15 full-time roles | 30 full-time roles |
-| Annual operations | $486.18m | $514.55m |
-| Loan coverage | 1.61 times at its lowest | 1.59 times at its lowest |
+| Annual operations | $691.80m | $720.17m |
+| Loan coverage | 2.00 times at its lowest | 1.97 times at its lowest |
 
 Both cases include automation and assume no service payment. The $28.37m annual difference compares two staffing plans. The earlier budget already included station costs, so it would be misleading to deduct this difference from the public estimate.
 

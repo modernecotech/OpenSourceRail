@@ -6,6 +6,7 @@ from .finance import evaluate, priced, P, YEARS, fare
 from .inputs import BAGHDAD_PEAK, PROFILE, market
 from .estate import C
 from .automation import roster
+from .mobility import D, plan as service_plan, scale_for
 
 INDEX = P["inflation"]
 B = P["baghdad"]
@@ -20,14 +21,19 @@ PRICES = C["km_prices"]
 def passes(pair):
     a, cash = pair
     e = equity(a, cash)
-    return e["npv"] > 0 and e["min_dscr"] >= P["coverage"] and e["later_calls"] < 1e-6
+    return (
+        not a.get("frequency_hold")
+        and e["npv"] > 0
+        and e["min_dscr"] >= P["coverage"]
+        and e["later_calls"] < 1e-6
+    )
 
 
 def commercial(
     r,
     label,
     km_rate,
-    load=0.75,
+    load=1.0,
     rate=None,
     fee=0,
     leases=True,
@@ -63,6 +69,7 @@ def commercial(
     fitout = sum(n * v for n, v in zip(counts, R["fitout"])) / 1e6
     plan, shop_staff = roster(r, counts, mode)
     a.update(plan)
+    a.update(r.get("mobility", {}))
     base = a["installed"] + works + fitout + plan["automation_capex"]
     installed = base * (1 + overrun)
     buyer = a["loan"]
@@ -270,7 +277,7 @@ def commercial(
         hurdle_fare=hurdle,
         required_paid_daily=trips * 1e6 / 365 * needed,
         required_profile=load * needed,
-        screen=npv >= 0 and cover >= P["coverage"],
+        screen=npv >= 0 and cover >= P["coverage"] and not a.get("frequency_hold"),
     )
     e = equity(a, cash)
     a["investor_minimum_daily"] = ceil(
@@ -340,13 +347,15 @@ def regional_market(r):
 
 
 def options(r, tender):
-    outline = previous = r
+    previous = r
     if r["name"] == "Baghdad":
-        previous = baghdad_market(r, PROFILE["average_trip_fraction_of_line_length"])
-        r = baghdad_market(r)
+        previous = baghdad_market(r)
     elif r["name"] == "Mid-Euphrates":
-        r = regional_market(r)
-    matched = priced(r, tender["bid_weight"] if tender else 0)
+        previous = regional_market(r)
+    weight = tender["bid_weight"] if tender else 0
+    matched = service_plan(r, weight)
+    if matched["mobility"]["frequency_hold"]:
+        raise ValueError("Redesign required for " + r["name"])
     grid = [commercial(matched, "matched km " + str(rate), rate) for rate in PRICES]
 
     def returns(pair):
@@ -381,21 +390,25 @@ def options(r, tender):
     yield primary
     yield run("matched flat", inflation=0)
     yield run("matched frozen fares", freeze=True)
-    if r["name"] in PRIORITIES:
-        yield commercial(priced(previous, 0), "matched prior bid", 0.20)
-        yield commercial(
-            priced(outline, tender["bid_weight"] if tender else 0),
-            "matched outline",
-            rate,
-        )
-        yield run("matched ten percent fewer", load=0.75 * 0.90)
+    yield commercial(
+        priced(previous, weight),
+        "matched prior bid",
+        0.15 if r["name"] == "Baghdad" else 0.05,
+        load=0.75,
+    )
+    yield run("matched ten percent fewer", load=0.90)
+    for label, target in zip(
+        ("range low", "range high"), D["targets"].get(r["name"], [])
+    ):
+        scale = scale_for(matched, rate, target)
+        yield commercial(service_plan(r, weight, scale), "matched " + label, rate)
     yield from grid
     yield commercial(matched, "matched private", rate)
     yield commercial(matched, "fares alone", rate, leases=False)
     yield commercial(matched, "matched base", 0)
-    yield commercial(priced(r, 1), "matched central", rate)
+    yield commercial(service_plan(r, 1), "matched central", rate)
     yield run("matched lower", load=0.5)
-    yield run("matched strong", load=P.get("strong_demand"))
+    yield commercial(service_plan(r, weight, D["upside"]), "matched strong", rate)
     yield run("matched response", elasticity=-1)
     yield run("matched overrun", overrun=0.10)
     yield run("matched no rent", leases=False)
@@ -413,6 +426,15 @@ def options(r, tender):
 def summary(a, e, baseline, unassisted):
     return dict(
         network=a["name"],
+        opening_population=a["opening_population"],
+        rail_share=a["rail_share"],
+        fleet=a["fleet"],
+        original_fleet=a["original_fleet"],
+        max_tph=a["max_tph"],
+        extra_stock=a["extra_stock"],
+        extra_infrastructure=a["extra_infrastructure"],
+        extra_operations=a["extra_operations"],
+        annual_train_km=a["annual_train_km"],
         inflation=a["cost_inflation"],
         real_irr=(1 + e["irr"]) / (1 + a["cost_inflation"]) - 1,
         first_service_year=a["first_service_year"],

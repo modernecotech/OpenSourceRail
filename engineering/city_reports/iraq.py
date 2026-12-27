@@ -54,6 +54,12 @@ def offers(root):
         result[name] = dict(
             demand=f"{float(bid['paid_daily']):,.0f} paid trips daily against a minimum of {int(bid['minimum_paid_daily']):,}",
             index=f"{float(bid['inflation']):.0%}",
+            population=f"{float(bid['opening_population']):,.0f}",
+            share=f"{float(bid['rail_share']):.0%}",
+            fleet=bid["fleet"],
+            original=bid["original_fleet"],
+            tph=f"{float(bid['max_tph']):.0f}",
+            daily=f"{float(bid['paid_daily']):,.0f}",
             year=plan["first_service_year"],
             sites=plan["sites"],
             office=plan["admin_fte"],
@@ -88,6 +94,10 @@ def city(root, name):
         f"The roster allows {a['security']} full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. "
         f"AI would help {a['office']} office staff prepare orders, schedules and accounts. People approve payments and supervise operations.",
         "",
+        f"Test {a['population']} residents by opening and {a['share']} rail use for accessible journeys before distance pricing. "
+        f"The [service study]({company}/service.csv) sizes {a['fleet']} trains including spares against {a['original']} originally. "
+        f"The busiest line needs {a['tph']} departures an hour in each direction. Validate loads, junctions, power and depot capacity.",
+        "",
         f"Opening annual operating cost is estimated at **{a['budget']}**, compared with {a['alternative']} for more staff on the same timetable, a **{a['saving']}** reduction. "
         f"Both cases include automation. The private bid requires {a['equity']} of shareholder cash and models a nominal pre-tax equity IRR of {a['irr']} with fares and operating prices rising {a['index']} annually after opening. {a['status']}",
         "",
@@ -111,7 +121,7 @@ def national(root, cities):
         return [
             f"[{name}]({study}/README.md)",
             f"[PDF]({company}/Proposals/{name}.pdf)",
-            a["year"],
+            a["year"],a["daily"],a["fleet"],
             a["budget"],
             a["alternative"],
             a["saving"],
@@ -140,6 +150,13 @@ def national(root, cities):
             f"Savings compare opening budgets in US dollars. Fares and operating prices rise {data['Baghdad']['index']} annually after opening. "
             "Pages 2 and 3 of the book compare practices in London, Sydney, Dubai and Tokyo.",
             "",
+            "## From daily journeys to train orders",
+            "",
+            f"[Demand and cost ranges]({company}/demand.csv) · [Service by line]({company}/service.csv)",
+            "",
+            "Project population to opening and test 2.4 one-way journeys per resident per day. Estimate access from mapped destinations, then test rail share, visitors, induced trips and price response. "
+            "Allow extra trains, power, depot and station works when demand rises. The three-million Mid-Euphrates test needs 34 departures per hour on its busiest line and exceeds the 30-train planning limit.",
+            "",
             "## Independent bids",
             "",
             "Equity includes every shareholder contribution. IRR is the projected nominal pre-tax annual return on that cash. "
@@ -152,7 +169,7 @@ def national(root, cities):
                 [
                     "Plan",
                     "Bid",
-                    "Opening",
+                    "Opening","Paid trips/day","Fleet",
                     "Annual cost",
                     "More staff",
                     "Saving",

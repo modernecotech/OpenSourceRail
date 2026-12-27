@@ -6,7 +6,8 @@ from collections import defaultdict
 from .inputs import HERE, ROOT
 from .book import Book, SEA, SLATE, INK, WHITE, MIST, money, price, num
 from .dossiers import network
-from .finance import P, fare
+from .finance import P, fare, PROFILE
+from .mobility import plan as service_plan, D, REGION
 from .independent import PRIMARY, PRIORITIES, summary
 from .capital import write_csv
 from .pitch import pitch
@@ -336,7 +337,7 @@ def opening(b, base, results, weights, files, offers, rows):
     )
     b.h("Compare ticket prices on the same railway")
     b.p(
-        "Test $1 plus $0.20 per stop and 5, 10, 15 or 20 cents per km. Assume 75% of trips, 95% collection and about 4% fewer trips for a 10% fare increase. Check actual journeys and taxi prices."
+        "Test $1 plus $0.20 per stop and 5, 10, 15 or 20 cents per km. Use population, destinations and daily travel. Allow 95% collection and 4% fewer trips per 10% fare rise. Check actual journeys and taxi prices."
     )
     b.p(
         "Prefer the lowest charge that earns 18% on investor cash and leaves $1.30 for each dollar due to lenders. Below 18%, prefer a fare that also clears 12% and the loan test at flat prices."
@@ -349,8 +350,8 @@ def opening(b, base, results, weights, files, offers, rows):
         "Do not award a concession until independent reviewers confirm the price, passenger counts, safety case, land rights and funding. A positive calculation alone cannot establish a viable business."
     )
     b.link(
-        "Compare passenger targets and financing risks",
-        "cities/Iraq/Iraqi-Railway-Company/README.md",
+        "Open the demand ranges and service costs",
+        "cities/Iraq/Iraqi-Railway-Company/demand.csv",
     )
     b.link(
         "Open the national brief and the separate city investment plans",
@@ -447,12 +448,18 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         i,
         n,
         a,
-        case("central"),
+        case("matched central"),
         launch,
         offers[n, "fares alone", "buyer"],
         case("matched more staff"),
     )
     lines, points, d = network(r, detail, files)
+    plan = service_plan(r, a["capital_weight"])
+    work = [x for x in plan["service"] if n != REGION or x["group"] == "Connectors"]
+    for l, x in zip(lines, work, strict=True):
+        if l["code"].lower() != x["line"].replace("line-", "L").lower():
+            raise ValueError("Mixed service identity")
+        l.update(active=x["active"], seconds=x["seconds"], km_year=x["train_km"])
     engineering_pages(b, i, r, a, lines, points, d, results, files)
 
     def page(t):
@@ -465,7 +472,8 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         (num(a["annual_paid_m"] * 1e6 / 365), "Paid trips / day"),
     )
     b.p(
-        f"Pay $1 once, $0.20 per stop and {price(a['km_rate'])} per km. We estimate {a['stops']:.2f} stops per journey. Start with 75% of planned demand, retain {a['retention']:.1%} after the price increase and collect 95% of fares."
+        f"Project {num(a['opening_population'])} residents by opening. Test {D['journeys']} journeys per person daily and {a['rail_share']:.0%} rail use among trips within reach. At $1 plus $0.20 per stop and {price(a['km_rate'])}/km, retain {a['retention']:.1%} of demand and collect 95% of fares.",
+        11,
     )
     b.h("How would passengers respond to a higher fare?")
     b.table(
@@ -486,16 +494,9 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         [95, 95, 95, 115, 109],
         21,
     )
+    old = case("matched prior bid")
     b.p(
-        (
-            f"Test {P['baghdad']['peak']:,} passengers/hour per line for four hours, 75% for eight and 45% for six. Assume 85% reverse flow and 75% mean section load. Shorter rides cover 20% of each line per boarding, down from 35%."
-            if n == "Baghdad"
-            else (
-                "Test eight hours at 65% of peak and six at 30%, alongside four peak hours. Urban reverse flow reaches 80% and mean section load 60%. Keep the original regional profile. Exclude pilgrimage surges."
-                if n == "Mid-Euphrates"
-                else "These prices assume the same train service and shop plan with no public payments. They use an estimated average journey length. Test actual trip lengths and willingness to pay before bidding."
-            )
-        ),
+        f"The previous bid sold {num(old['annual_paid_m']*1e6/365)} paid journeys daily at {price(old['ticket'])}. This trial assigns trips using station calls, route length and nearby destinations. Check both estimates against local counts.",
         10,
     )
     b.h("Ticket sales as passenger numbers grow")
@@ -511,20 +512,20 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
             for t, ramp in enumerate([*P["ramp"], 1], 1)
         ],
     )
-    if n == "Baghdad":
-        old = case("matched outline")
+    if n in D["targets"]:
+        lo, hi = [case("matched range " + k) for k in ("low", "high")]
         b.p(
-            f"At the same fare, the old pattern sold {num(old['annual_paid_m']*1e6/365)} trips daily. Annual fares of {money(old['fares'])} fell far short of {money(a['annual_payment'])} in peak loan payments. The new target needs busy trains all day.",
+            f"At {num(lo['annual_paid_m']*1e6/365)} and {num(hi['annual_paid_m']*1e6/365)} paid trips daily, test {lo['rail_share']:.1%} and {hi['rail_share']:.1%} rail use. Allow {lo['fleet']} and {hi['fleet']} trains respectively. Peak service reaches {hi['max_tph']:.0f} trains per hour. "
+            + (
+                "Upper trial on hold above 30 per hour."
+                if hi["frequency_hold"]
+                else "Verify power and turnbacks."
+            ),
             10,
-        )
-    elif n != "Mid-Euphrates":
-        pop = d["city"]["population_retained_unaccepted"]
-        b.p(
-            f"The population estimate is {num(pop)}. Once travel settles, the plan assumes {a['annual_paid_m']*1e6/pop:.0f} paid trips per resident a year before accounting for visitors. Verify local population, competing modes and actual willingness to pay."
         )
     else:
         b.p(
-            f"Daily paid journeys by market include {num(a['karbala_paid_daily'])} in Karbala, {num(a['hillah_paid_daily'])} in Hillah, {num(a['najaf_paid_daily'])} in Najaf and {num(a['connectors_paid_daily'])} on the two regional lines. Test ordinary weekdays first.",
+            f"Test {a['annual_paid_m']*1e6/a['opening_population']:.0f} paid trips per resident each year including visitors. Validate ordinary weekday, weekend and seasonal travel separately.",
             10,
         )
     b.call(
@@ -800,15 +801,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
                 ),
                 ("No trading or rents", "matched no rent"),
                 ("More staff", "matched more staff"),
-                *(
-                    ([("No public fee", "matched private")])
-                    if a["availability"]
-                    else (
-                        [("Old demand", "matched outline")]
-                        if n in PRIORITIES
-                        else [("Old fare", "matched base")]
-                    )
-                ),
+                ("Previous bid", "matched prior bid"),
                 ("Flat prices", "matched flat"),
                 ("Frozen fares", "matched frozen fares"),
                 ("Price response", "matched response"),
@@ -864,13 +857,81 @@ def report(path, base, results, detail, rows, annual):
             summary(
                 results[n, PRIMARY],
                 offers[n, PRIMARY, "buyer"],
-                results[n, "central"],
+                results[n, "matched central"],
                 offers[n, "fares alone", "buyer"],
             )
             for r in rows
             for n in [r["name"]]
         ],
     )
+    service_rows = []
+    checks = []
+    for r in rows:
+        n = r["name"]
+        for k in (PRIMARY, "matched strong", "matched range low", "matched range high"):
+            if (n, k) not in results:
+                continue
+            a = results[n, k]
+            e = offers[n, k, "buyer"]
+            plan = service_plan(r, a["capital_weight"], a["market_scale"])
+            checks.append(
+                dict(
+                    network=n,
+                    scenario=k,
+                    opening_population=a["opening_population"],
+                    mapped=sum(g["mapped"] for g in r["travel"]),
+                    near=sum(g["near"] for g in r["travel"]),
+                    rail_share=a["rail_share"],
+                    before_price_daily=plan["trips"] / 365,
+                    paid_daily=a["annual_paid_m"] * 1e6 / 365,
+                    km_rate=a["km_rate"],
+                    ticket=a["ticket"],
+                    prior_paid_daily=results[n, "matched prior bid"]["annual_paid_m"]
+                    * 1e6
+                    / 365,
+                    original_fleet=r["fleet"],
+                    active=a["active_trains"],
+                    spares=a["fleet"] - a["active_trains"],
+                    fleet=a["fleet"],
+                    max_tph=a["max_tph"],
+                    train_km=a["annual_train_km"],
+                    gates=a["extra_gates"],
+                    extra_stock_m=a["extra_stock"],
+                    extra_infrastructure_m=a["extra_infrastructure"],
+                    extra_opex_m=a["extra_operations"],
+                    installed_m=a["installed"],
+                    opex_m=a["opex"],
+                    equity_m=e["total_equity_calls"],
+                    irr=e["irr"],
+                    dscr=e["min_dscr"],
+                    review=(
+                        "Frequency hold"
+                        if a["frequency_hold"]
+                        else "Financial hold" if not a["screen"] else "Survey required"
+                    ),
+                )
+            )
+            for line, m in zip(plan["service"], plan["markets"], strict=True):
+                base_fare = fare(m["stops"])
+                ticket = base_fare + a["km_rate"] * m["km"]
+                paid = (
+                    line["daily"]
+                    * (ticket / base_fare) ** a["elasticity"]
+                    * PROFILE["collection_fraction"]
+                )
+                service_rows.append(
+                    dict(
+                        network=n,
+                        scenario=k,
+                        **line,
+                        km_per_trip=m["km"],
+                        stops_per_trip=m["stops"],
+                        ticket=ticket,
+                        paid_daily=paid,
+                    )
+                )
+    write_csv(path.parent / "demand.csv", checks)
+    write_csv(path.parent / "service.csv", service_rows)
     staffing = []
     for r in rows:
         n = r["name"]

@@ -95,7 +95,7 @@ In Samawah, the 2032 trial would use driverless trains, electronic gates and one
 
 Annual operating costs in this trial are $23.38m against $26.53m with more staff. Both cases include technology. The earlier budget was already close to $23.38m. A staffing comparison alone cannot show that the equipment pays for itself.
 
-The [national brief](../../cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) uses Baghdad’s active eight services. With 3% annual increases in fares and operating costs, its private bid needs at least 1,651,011 paid trips daily. Check demand and payroll overlap. Treat the Mid-Euphrates proposal as an alternative to separate Karbala, Hillah and Najaf concessions.
+The [national brief](../../cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) uses Baghdad’s active eight services. With 3% annual increases in fares and operating costs, its private bid needs at least 3,318,406 paid trips daily. Check demand and payroll overlap. Treat the Mid-Euphrates proposal as an alternative to separate Karbala, Hillah and Najaf concessions.
 
 ## What the pair teaches
 

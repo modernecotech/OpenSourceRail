@@ -14,7 +14,9 @@
 
 The proposed Iraqi Railway Company would open driverless service in 2032 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 20 stations during 18 hours of service. The roster allows 73 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 6 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
 
-Opening annual operating cost is estimated at **$28.60m**, compared with $32.34m for more staff on the same timetable, a **11.6%** reduction. Both cases include automation. The private bid requires $129.4m of shareholder cash and models a nominal pre-tax equity IRR of 26.70% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 193,989 paid trips daily against a minimum of 172,500.
+Test 495,511 residents by opening and 21% rail use for accessible journeys before distance pricing. The [service study](../../../../Iraq/Iraqi-Railway-Company/service.csv) sizes 84 trains including spares against 84 originally. The busiest line needs 18 departures an hour in each direction. Validate loads, junctions, power and depot capacity.
+
+Opening annual operating cost is estimated at **$28.60m**, compared with $32.34m for more staff on the same timetable, a **11.6%** reduction. Both cases include automation. The private bid requires $129.3m of shareholder cash and models a nominal pre-tax equity IRR of 24.18% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 168,051 paid trips daily against a minimum of 161,759.
 
 These projections depend on lower construction prices, unverified passenger and shop demand, land rights and independent approval. The engineering estimates below retain their original assumptions.
 

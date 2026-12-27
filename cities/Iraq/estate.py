@@ -108,6 +108,9 @@ def city(name, files):
 
 def prepare(rows, detail, files):
     from math import isclose
+    from .mobility import prepare_travel
+
+    prepare_travel(rows, detail, files)
 
     cities = {
         r["name"]: city(r["name"], files) for r in rows if r["name"] != "Mid-Euphrates"

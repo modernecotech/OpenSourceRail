@@ -889,22 +889,80 @@ path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 required = ['over {value} operating years', 'land-concession\.csv', 'investor-capital\.csv', 'pilot-financing\.json']
 
 [[spec]]
-id = "iraq-independent-demand-test"
+id = "iraq-mobility-journeys"
 source = "cities/Iraq/plan.toml"
-key = "strong_demand"
-unit = "fraction of model trips"
+key = "mobility.journeys"
+unit = "linked journeys per resident per day"
 
 [[spec.code]]
-path = "cities/Iraq/independent.py"
-uses = ["P.get"]
+path = "cities/Iraq/mobility.py"
+symbol = "D"
+reference = 'P["mobility"]'
 
 [[spec.record]]
 path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
-keys = ["policy.strong_demand"]
+keys = ["policy.mobility.journeys"]
 
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
-values = ['demand fraction of (?P<value>[0-9]+\.[0-9]+)']
+required = ['{value} journeys per resident','demand\.csv']
+
+[[spec]]
+id = "iraq-mobility-max_tph"
+source = "cities/Iraq/plan.toml"
+key = "mobility.max_tph"
+unit = "departures per hour per direction"
+
+[[spec.code]]
+path = "cities/Iraq/mobility.py"
+symbol = "D"
+reference = 'P["mobility"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.mobility.max_tph"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} trains per hour','demand\.csv']
+
+[[spec]]
+id = "iraq-mobility-destination_radius_m"
+source = "cities/Iraq/plan.toml"
+key = "mobility.destination_radius_m"
+unit = "metres"
+
+[[spec.code]]
+path = "cities/Iraq/mobility.py"
+symbol = "D"
+reference = 'P["mobility"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.mobility.destination_radius_m"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} metres','demand\.csv']
+
+[[spec]]
+id = "iraq-mobility-upside"
+source = "cities/Iraq/plan.toml"
+key = "mobility.upside"
+unit = "multiple of demand"
+
+[[spec.code]]
+path = "cities/Iraq/mobility.py"
+symbol = "D"
+reference = 'P["mobility"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.mobility.upside"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} times demand','demand\.csv']
 
 [[spec]]
 id = "iraq-commercial-equity"
@@ -1019,7 +1077,7 @@ keys = ["policy.baghdad.peak"]
 
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
-required = ['{value} passengers','matched outline']
+required = ['{value} passengers','matched prior bid']
 
 [[spec]]
 id = "iraq-operating-inflation"
@@ -1057,7 +1115,7 @@ keys = ["policy.baghdad.trip_fraction"]
 
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
-required = ['{value} of a line','matched outline']
+required = ['{value} of a line','matched prior bid']
 
 [[spec]]
 id = "iraq-regional-demand"
@@ -1076,4 +1134,4 @@ keys = ["policy.mid_euphrates.shoulder"]
 
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
-required = ['{value} of peak','matched outline']
+required = ['{value} of peak','matched prior bid']

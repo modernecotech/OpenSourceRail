@@ -31,6 +31,10 @@ QUESTIONS = {
 
 def engineering_pages(b, i, r, a, lines, points, d, results, files):
     n = r["name"]
+    from .mobility import plan as service_plan
+
+    schedule = service_plan(r, a["capital_weight"])["service"]
+    fleet_by_group = {x["group"]: x["group_fleet"] for x in schedule}
     bag = n == "Baghdad"
     mid = n == "Mid-Euphrates"
 
@@ -44,7 +48,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
     b.kpis(
         (f"{r['km']:,.1f} km", "Service routes"),
         (str(r["sites"]), "Station sites"),
-        (str(r["fleet"]), "Trains incl. spares"),
+        (str(a["fleet"]), "Trains incl. spares"),
         (money(a["installed"]), "Cost to build"),
     )
     b.map(lines, points, list(contexts(n, files)), mid)
@@ -57,7 +61,12 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
         + " © OpenStreetMap contributors, Natural Earth and Protomaps.",
         9.5,
     )
-    b.h("What should the city check first?")
+    b.h("What changes at the proposed demand?")
+    b.p(
+        f"The bid needs {a['fleet']} trains including spares against {r['fleet']} originally. Allow {money(a['extra_stock'])} for extra trains and {money(a['extra_infrastructure'])} for works and installation. Extra annual cost is {money(a['extra_operations'])}. Verify the allowance for {a['extra_gates']} extra gates.",
+        10,
+    )
+
     b.p(QUESTIONS[n])
     b.link(
         "Open the mapped proposal and supporting data",
@@ -74,7 +83,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
     context(b, n, d, files)
     page("Routes, journey times and fleet")
     active = sum(x["active"] for x in lines)
-    fleet = d["fleet"] if mid else r["fleet"]
+    fleet = fleet_by_group["Connectors"] if mid else a["fleet"]
     km = sum(x["km_year"] for x in lines)
     b.kpis(
         (str(active), "Trains in service"),
@@ -113,7 +122,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             "This page covers the additional regional trains only. The overall budget also includes the three city fleets. Allow eight minutes to turn at each terminal, 55 km/h including stops, 15% reserve and 18 service hours per day."
         )
         b.call(
-            "Four trains per hour each way provide about 929 planning places per hour per direction against an assumed peak of 800. Verify luggage space, timetable recovery and local connections."
+            f"Allow {fleet} connector trains including spares. Test luggage, transfer walks, power and recovery at these service intervals. Regional travel is drawn from the same pool of journeys as the urban routes."
         )
     else:
         longest = max(lines, key=lambda l: l["km"])
@@ -127,7 +136,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
         )
         if bag:
             b.p(
-                "M09, M15 and M16 are the middle, central and outer rings. Four T services cross the city. U01 serves an urban coverage gap. The service costs assume 700 places per train and 7,000 nominal places per hour per direction."
+                "M09, M15 and M16 are the middle, central and outer rings. Four T services cross the city. U01 serves an urban coverage gap. Each train has 700 nominal places. Verify every shorter interval, traction supply, bridge approach and station exit."
             )
         else:
             axle = ", ".join(x["code"] for x in lines if x["drive"] == "Axle")
@@ -135,7 +144,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
                 f"On {axle}, motors would drive the wheels. On lines marked Launch, equipment at stations would push trains up to speed. Check what each type needs for maintenance, spare parts and rescue."
             )
             b.p(
-                f"At {lines[0]['seconds']:.0f} seconds the first line offers {d['lines'][0]['planning_usable_capacity_pphpd']:,.0f} usable places per hour per direction. The outline assumes 276 places per train.",
+                f"At {lines[0]['seconds']:.0f} seconds the first line offers {schedule[0]['usable']:,.0f} usable places per hour per direction. The outline assumes 276 places per train.",
                 10,
             )
     page("Civil works and station access")
@@ -174,13 +183,13 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             "Replace the three city proposals with one concession. Keep their access networks and add two regional services, sharing passenger hubs at Karbala and Najaf. Hilla provides the eastern urban connection."
         )
         b.table(
-            ["Component", "Route km", "Cost to build", "Fleet"],
+            ["Component", "Route km", "Bid scope", "Fleet"],
             [
                 [
                     k,
                     f"{results[k,'central']['km']:.1f}",
-                    money(results[k, "low cost"]["installed"]),
-                    results[k, "central"]["fleet"],
+                    "Urban",
+                    fleet_by_group[k],
                 ]
                 for k in CITIES
             ]
@@ -188,16 +197,13 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
                 [
                     "Connectors",
                     f"{d['km']:.1f}",
-                    money(
-                        a["installed"]
-                        - sum(results[k, "low cost"]["installed"] for k in CITIES)
-                    ),
-                    d["fleet"],
+                    "Regional",
+                    fleet_by_group["Connectors"],
                 ]
             ],
             [159, 100, 165, 85],
         )
-        b.h("What would the extra structures cost?")
+        b.h("Where do the regional trains stop?")
         b.p(
             "Allow twin elevated track, nine line platform packages at seven locations, station transfer works and one depot. Three existing hubs leave four additional commercial sites. Airport access depends on terminal agreements and secure pedestrian routes."
         )
@@ -259,10 +265,10 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
         x = d["increment"]
         b.h("Additional regional assets")
         b.p(
-            "Request rent-free factory sites, yards and the regional depot in the same grant as the three city networks. Allow 40 six-car trains with six spares. Obtain a matched quotation for 240 cars with luggage provision and step-free interchange. Confirm propulsion, depot access and train rescue before ordering."
+            "Request rent-free factory sites, yards and the regional depot in the same grant as the three city networks. The original allowance covers 40 six-car trains. Reprice the revised fleet with luggage provision and step-free interchange. Confirm propulsion, depot access and train rescue before ordering."
         )
         b.table(
-            ["Connector allowance", "Low", "Central", "High"],
+            ["Original connector cost", "Low", "Central", "High"],
             [
                 [label, *[money(x[k][v]) for k in ("low", "base", "high")]]
                 for label, v in [
@@ -286,9 +292,9 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
     elif bag:
         p = d["cost"]["power"]
         b.kpis(
-            ("1,362", "Cars"),
-            (str(p["nominal_supply_sites"]), "Grid sites"),
-            (f"{p['annual_grid_gwh']:.1f}", "Annual GWh"),
+            (num(6 * a["fleet"]), "Cars"),
+            (str(p["nominal_supply_sites"]), "Original grid sites"),
+            (f"{p['annual_grid_gwh']:.1f}", "Original GWh"),
         )
         b.table(
             ["Original low estimate before automation", "USD millions"],
@@ -308,19 +314,19 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             "The standard deck comparison reaches handover day 2,612. The concession model allows nine construction years. Confirm special structures and integrated testing before relying on that date."
         )
         b.call(
-            f"Service energy averages {p['operating_mean_grid_mw']:.1f} MW over operating hours. The model transfers {p['grid_kwh_per_train_km_allowance']:.2f} kWh/train-km from a protected-conductor comparison. Check hourly peaks and failed feeds separately."
+            f"Original energy averages {p['operating_mean_grid_mw']:.1f} MW over operating hours. The model transfers {p['grid_kwh_per_train_km_allowance']:.2f} kWh/train-km from a protected-conductor comparison. Check hourly peaks and failed feeds separately."
         )
     else:
         f = d["delivery"]["factory_quantities"]
         w = {v["domain"]: v for v in d["workforce"] if v["case"] == "base"}
         e = d["energy"]["priced_supply_scenarios"]["cases"]["base"]
         b.kpis(
-            (num(f["committed_cars"]), "Cars"),
+            (num(6 * a["fleet"]), "Cars"),
             (num(f["committed_spans"]), "Span programme"),
-            (num(f["assembly_bays"][1]), "Assembly bays"),
+            (num(f["assembly_bays"][1]), "Original bays"),
         )
         b.table(
-            ["Production requirement", "Central allowance"],
+            ["Original factory plan", "Central allowance"],
             [
                 ["Vehicle floor", num(f["vehicle_floor_m2"][1]) + " m²"],
                 [
