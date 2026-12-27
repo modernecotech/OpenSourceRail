@@ -1,6 +1,7 @@
 """Explanatory graphics using the same accounts and route files as the book."""
 
 from io import BytesIO
+from functools import lru_cache
 from itertools import accumulate
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
@@ -18,6 +19,11 @@ ASSET = "docs/assets/assembly-animations/"
 BAG = "cities/Baghdad/"
 
 
+@lru_cache(maxsize=1)
+def raster(source):
+    return svg2png(bytestring=source, output_width=1800, background_color="white")
+
+
 def image(b, files, path, h):
     path = ROOT / path
     files.add(path)
@@ -25,11 +31,7 @@ def image(b, files, path, h):
     if path.suffix == ".svg":
         # CairoSVG cannot infer a height from CSS "auto". Retain the explicit viewBox.
         source = path.read_bytes().replace(b'style="max-width:100%;height:auto"', b"")
-        art = ImageReader(
-            BytesIO(
-                svg2png(bytestring=source, output_width=1800, background_color="white")
-            )
-        )
+        art = ImageReader(BytesIO(raster(source)))
     b.image(art, h)
 
 
@@ -302,17 +304,17 @@ def context(b, n, d, files):
 
 
 def city_chart(b, n, a, cash):
-    b.page(n, "Would fares and rent cover the bills?")
+    b.page(n, "Would this contract cover the bills?")
     b.p(
-        "The chart uses the current cost estimate in a normal year after passenger numbers have settled and while the company is still paying the loan. Amounts are in millions of US dollars."
+        "The chart shows one year at the proposed price after passenger numbers settle, while the bank is still being repaid. Figures are in millions of US dollars. No shop or advertising income is needed."
     )
-    revenue = a["fares"] + a["shops"] + a["ads"] + a["other"]
+    revenue = a["fares"] + a["availability"]
     cost = a["opex"] + a["reserve"] + a["annual_payment"]
     b.h("Money coming in and going out each year")
     bar_rows(
         b,
         [
-            ("Fares, rent and advertising", revenue),
+            ("Fares and service payment" if a["availability"] else "Fares", revenue),
             ("Operating costs", a["opex"]),
             ("Replacement fund", a["reserve"]),
             ("Loan payments", a["annual_payment"]),

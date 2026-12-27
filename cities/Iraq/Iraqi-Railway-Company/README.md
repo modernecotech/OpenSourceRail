@@ -1,8 +1,46 @@
 # Iraqi Railway Company
 
-[Investment plan (PDF)](Investment-plan.pdf) · [Iraq comparison](../README.md) · [Regional option](../Mid-Euphrates/README.md) · [Scenarios](scenarios.csv) · [Annual cash flows](annual.csv) · [Model inputs and totals](accounts.json)
+[Investment plan (PDF)](Investment-plan.pdf) · [Iraq comparison](../README.md) · [Regional option](../Mid-Euphrates/README.md) · [Scenarios](scenarios.csv) · [Annual cash flows](annual.csv) · [Model inputs and individual bids](accounts.json)
 
 The proposed company would hold each concession through an Iraqi project company with separate debt and reporting. The public authority would provide land use during the concession, regulate fares and inspect handback. Agree termination compensation, performance standards, timetable, affordability, lender rights and revenue sharing before financial close. No concession award, public guarantee, land grant or incorporation is assumed to have occurred.
+
+## Individual proposals
+
+Open any proposal independently. Each Iraqi project company carries its own construction risk, debt, start-up costs and operating reserves. No other city contributes. The proposed fare remains $1 plus $0.20 per stop. These are conditional bid prices. No central construction estimate meets both investment tests.
+
+**Stress test.** [Ramadi](Proposals/Ramadi.pdf) and [Diwaniyah](Proposals/Diwaniyah.pdf) still meet the return and debt tests if construction costs exceed the bid by 10% and investors fund the difference. Neither passes if demand falls to half the planned trips. Ask for firm prices and local passenger surveys before investment.
+
+Each row shows the proposed installation price, the investor cash needed by opening day, annual cash left once traffic settles while loans are being repaid, and the pre-tax annual investor return. Money is in US$ millions. A service payment is counted only in the two cases marked **On hold**.
+
+| Individual PDF | Build | Cash to open | Annual surplus | Annual IRR | What must be verified |
+|---|---:|---:|---:|---:|---|
+| [Amarah](Proposals/Amarah.pdf) | 415.7 | 305.6 | 51.8 | 12.164% | Price and 75% demand |
+| [Baghdad](Proposals/Baghdad.pdf) | 12,362.3 | 9,147.6 | 1,832.2 | 12.003% | **On hold** · needs $2,405m/year |
+| [Baqubah](Proposals/Baqubah.pdf) | 420.1 | 278.0 | 48.4 | 12.428% | Price and 75% demand |
+| [Basra](Proposals/Basra.pdf) | 1,731.7 | 1,205.4 | 224.0 | 13.058% | Price and 95% demand |
+| [Diwaniyah](Proposals/Diwaniyah.pdf) | 426.3 | 273.9 | 54.0 | 13.606% | Price and 75% demand |
+| [Duhok](Proposals/Duhok.pdf) | 382.5 | 249.2 | 45.9 | 12.950% | Price and 75% demand |
+| [Erbil](Proposals/Erbil.pdf) | 681.1 | 433.7 | 79.1 | 12.865% | Price and 75% demand |
+| [Fallujah](Proposals/Fallujah.pdf) | 378.7 | 258.9 | 46.4 | 12.686% | Price and 75% demand |
+| [Hillah](Proposals/Hillah.pdf) | 427.8 | 285.5 | 50.2 | 12.511% | Price and 75% demand |
+| [Karbala](Proposals/Karbala.pdf) | 866.5 | 548.6 | 101.6 | 13.028% | Price and 75% demand |
+| [Kirkuk](Proposals/Kirkuk.pdf) | 797.2 | 504.9 | 91.8 | 12.854% | Price and 75% demand |
+| [Kut](Proposals/Kut.pdf) | 401.6 | 301.7 | 51.4 | 12.204% | Price and 75% demand |
+| [Mosul](Proposals/Mosul.pdf) | 1,255.2 | 898.4 | 170.0 | 13.234% | Price and 95% demand |
+| [Najaf](Proposals/Najaf.pdf) | 1,027.9 | 660.7 | 111.7 | 12.206% | Price and 75% demand |
+| [Nasiriyah](Proposals/Nasiriyah.pdf) | 400.5 | 287.9 | 49.9 | 12.359% | Price and 75% demand |
+| [Ramadi](Proposals/Ramadi.pdf) | 396.3 | 245.2 | 48.2 | 13.615% | Price and 75% demand |
+| [Samawah](Proposals/Samawah.pdf) | 382.6 | 246.6 | 43.3 | 12.529% | Price and 75% demand |
+| [Sulaymaniyah](Proposals/Sulaymaniyah.pdf) | 590.4 | 386.6 | 64.2 | 12.017% | Price and 75% demand |
+| [Mid-Euphrates](Proposals/Mid-Euphrates.pdf) | 5,272.3 | 3,912.6 | 616.6 | 12.004% | **On hold** · needs $502m/year |
+
+[Separate investment terms](independent.csv) · [Cash by year including reserves and start-up costs](investor-cash.csv) · [Model assumptions](../plan.toml)
+
+The bid test uses 7.5% borrowing, no rent, and a minimum of $1.30 available for every $1 due on the loan. The investor cash flows must exceed a 12% return without additional calls after opening. At 75% of planned trips, seek the lower prices described below. Where this fails, test the low cost estimate with greater ridership. The stronger demand test uses 95% of the modelled trips in Basra and Mosul. The model input is a demand fraction of 0.95. The separate 95% fare collection factor still applies. Confirm both with fieldwork. The minimum daily passenger count in each proposal is rounded up and includes opening reserves and formation.
+
+Baghdad and Mid-Euphrates fail on fares alone even at full demand and low costs. Their conditional alternatives restore demand to 75% and price a [payment for reliable service](https://ppp.worldbank.org/structuring-ppp-contract) from the authority. Calculate the annual amount needed to close the investor present-value gap over the operating years and the largest annual shortfall against minimum debt cover. Use the higher amount, rounded up to a whole million dollars. These are required payments assuming full service, with no funding commitment. Require independent fiscal, legal and performance review. If the authority declines, stop and redesign. No grant or guarantee is assumed for the other bids.
+
+Use the **independent** case in the financial schedules. **Matched** demand and interest cases keep the bid price and service payment fixed. **Matched overrun** adds 10% of installation to construction costs outside the export contract with no extra borrowing. The **central** case keeps original costs and rent for comparison. A proposal can fail even with positive annual operating cash if investors cannot earn their required return. Taxes, currency movements, insurance gaps and delays need separate quotes.
 
 ## Founding offer
 
@@ -37,26 +75,26 @@ The investor schedules assume the selected city is the first and charge the foun
 
 ## Investment book
 
-The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 16 or the PDF bookmarks. Each twelve-page proposal includes a route diagram, a street map or regional connections, charts of ticket sales and investor cash, station layout, fleet, civil and operating quantities, passenger market, commercial estate, procurement budget, loan, annual cash schedule and investment decision.
+The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 16 or the PDF bookmarks. Each thirteen-page proposal includes a route diagram, a street map or regional connections, charts of ticket sales and investor cash, station layout, fleet, civil and operating quantities, passenger market, commercial estate, procurement budget, loan, annual cash schedule and investment decision.
 
 | Proposal | Pages | Proposal | Pages |
 |---|---:|---|---:|
-| Amarah | 18–29 | Baghdad | 30–41 |
-| Baqubah | 42–53 | Basra | 54–65 |
-| Diwaniyah | 66–77 | Duhok | 78–89 |
-| Erbil | 90–101 | Fallujah | 102–113 |
-| Hillah | 114–125 | Karbala | 126–137 |
-| Kirkuk | 138–149 | Kut | 150–161 |
-| Mosul | 162–173 | Najaf | 174–185 |
-| Nasiriyah | 186–197 | Ramadi | 198–209 |
-| Samawah | 210–221 | Sulaymaniyah | 222–233 |
-| Mid-Euphrates | 234–245 | Technical annex | 246–260 |
+| Amarah | 18–30 | Baghdad | 31–43 |
+| Baqubah | 44–56 | Basra | 57–69 |
+| Diwaniyah | 70–82 | Duhok | 83–95 |
+| Erbil | 96–108 | Fallujah | 109–121 |
+| Hillah | 122–134 | Karbala | 135–147 |
+| Kirkuk | 148–160 | Kut | 161–173 |
+| Mosul | 174–186 | Najaf | 187–199 |
+| Nasiriyah | 200–212 | Ramadi | 213–225 |
+| Samawah | 226–238 | Sulaymaniyah | 239–251 |
+| Mid-Euphrates | 252–264 | Technical annex | 265–279 |
 
-Pages 261–278 show how the railway would be built, assembled and operated. Earlier Baghdad and airport designs illustrate specific tasks. Follow the links beneath each view for the full-size original.
+Pages 280–297 show how the railway would be built, assembled and operated. Earlier Baghdad and airport designs illustrate specific tasks. Follow the links beneath each view for the full-size original.
 
 The annex covers system boundaries, guideways, stations, vehicles, running gear, traction, service power, electronics, train protection, operating procedures, workshop controls and acceptance evidence. Each component example retains its original application. Unverified dimensions and test cases require separate review for the proposed site.
 
-The [origin exercise](origin-budget.csv) allocates each central equipment and advisory package using [December 2026 enquiry weights](../origin.toml). The UK target of 20% includes 4 percentage points for test rigs, metrology and tooling. Iraqi and other supply together account for 80%. No unverified share is assigned exclusively to Iraq. Record machinery and test equipment against existing cost lines before placing any order. The package allocations are suggestions for quotation, with every origin declaration pending. The 85% loan and 15% buyer payment describe a separate funding calculation.
+The [origin exercise](origin-budget.csv) allocates each proposed equipment and advisory package using [December 2026 enquiry weights](../origin.toml). The UK target of 20% includes 4 percentage points for test rigs, metrology and tooling. Iraqi and other supply together account for 80%. No unverified share is assigned exclusively to Iraq. Record machinery and test equipment against existing cost lines before placing any order. The package allocations are suggestions for quotation, with every origin declaration pending. The 85% loan and 15% buyer payment describe a separate funding calculation.
 
 ## Diwaniyah project account before formation and liquidity
 

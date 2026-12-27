@@ -27,7 +27,7 @@ class Concessions(unittest.TestCase):
             detail["fleet"] + sum(a["fleet"] for a in self.rows if a["name"] in CITIES),
         )
         self.assertAlmostEqual(
-            self.data["regional_substitution"]["km"] - self.data["standalone"]["km"],
+            m["km"] - sum(a["km"] for a in self.rows if a["name"] in CITIES),
             detail["km"],
         )
 
@@ -50,6 +50,58 @@ class Concessions(unittest.TestCase):
         self.assertTrue(tender(d)[0]["screen"])
         self.assertFalse(tender(d, 0.5)[0]["screen"])
         self.assertAlmostEqual(tender(d)[0]["equity_npv"], 47.34613, 4)
+
+    def test_independent(self):
+        from .capital import equity
+        from .independent import options, passes
+
+        self.assertNotIn("standalone", self.data)
+        with (OUT / "independent.csv").open() as f:
+            terms = {r["network"]: r for r in csv.DictReader(f)}
+        self.assertEqual(len(terms), 19)
+        for r in self.data["inputs"]:
+            n = r["name"]
+            trial = tender(r)
+            cases = {
+                a["scenario"]: (a, c)
+                for a, c in options(r, trial[0] if trial else None)
+            }
+            a, c = cases["independent"]
+            e = equity(a, c)
+            self.assertEqual(a, self.data["independent"][n])
+            self.assertGreater(e["irr"], P["hurdle"])
+            self.assertGreater(a["steady_cash_per_trip"], 0)
+            self.assertAlmostEqual(e["npv"], float(terms[n]["npv"]))
+            self.assertAlmostEqual(e["later_calls"], 0)
+            self.assertAlmostEqual(e["loan"], equity(*cases["matched overrun"])["loan"])
+            self.assertAlmostEqual(
+                cases["matched overrun"][0]["installed"], 1.1 * a["installed"]
+            )
+            self.assertEqual(
+                a["availability"], {"Baghdad": 2405, "Mid-Euphrates": 502}.get(n, 0)
+            )
+            self.assertEqual(a["load"], 0.95 if n in ("Mosul", "Basra") else 0.75)
+            self.assertEqual(passes(cases["fares alone"]), not a["availability"])
+            for x in c:
+                self.assertEqual(x["commercial"], 0)
+                self.assertEqual(
+                    x["service_fee"], a["availability"] if x["year"] > a["build"] else 0
+                )
+                self.assertAlmostEqual(
+                    x["available"],
+                    x["fares"] + x["service_fee"] - x["opex"] - x["reserve"],
+                )
+            for offset in (-1, 0):
+                daily = a["investor_minimum_daily"] + offset
+                ratio = daily * 365 / 1e6 / a["annual_paid_m"]
+                net = [v + x["fares"] * (ratio - 1) for v, x in zip(e["flows"][1:], c)]
+                pv = e["flows"][0] + sum(v / 1.12**t for t, v in enumerate(net, 1))
+                cover = min(
+                    (x["available"] + x["fares"] * (ratio - 1)) / x["debt_service"]
+                    for x in c
+                    if x["debt_service"]
+                )
+                self.assertEqual(pv >= 0 and cover >= 1.30, offset == 0)
 
     def test_annual(self):
         with (OUT / "scenarios.csv").open() as f:
@@ -79,7 +131,7 @@ class Concessions(unittest.TestCase):
             rows = list(csv.DictReader(f))
         self.assertEqual(len(rows), 190)
         for r in self.data["inputs"]:
-            a = evaluate(r)[0]
+            a = self.data["independent"][r["name"]]
             selected = [x for x in rows if x["network"] == r["name"]]
             self.assertEqual(len(selected), 10)
             self.assertTrue(all(x["verified_origin"] == "Pending" for x in selected))
@@ -106,30 +158,48 @@ class Concessions(unittest.TestCase):
             .split("\f")
         )
         pages = [p for p in pages if p.strip()]
-        self.assertEqual(len(pages), 278)
+        self.assertEqual(len(pages), 297)
         self.assertIn("Iraqi Railway Company", pages[0])
         self.assertIn("An origin budget", pages[12])
         for i, r in enumerate(self.data["inputs"]):
-            first = 17 + 12 * i
+            first = 17 + 13 * i
             self.assertIn(r["name"], pages[first])
-            self.assertIn(r["name"], pages[15])
-            self.assertIn("bills?", pages[first + 9])
-            self.assertIn(
-                "regional lines" if i == 18 else "railway go?", pages[first + 1]
+            single = (
+                subprocess.check_output(
+                    [
+                        "pdftotext",
+                        "-layout",
+                        str(OUT / "Proposals" / (r["name"] + ".pdf")),
+                        "-",
+                    ]
+                )
+                .decode()
+                .split("\f")
             )
-            self.assertIn("UK content", pages[first + 7])
-            self.assertIn("35-year cash", pages[first + 10])
-            self.assertIn("Investment decision", pages[first + 11])
-        self.assertIn("Where would the work start?", pages[260])
-        self.assertIn("How do you read a railway timetable?", pages[276])
-        self.assertIn("System boundaries", pages[245])
+            self.assertEqual(len([p for p in single if p.strip()]), 13)
+            for j in range(13):
+                self.assertEqual(
+                    " ".join(single[j].splitlines()[2:-4]).split(),
+                    " ".join(pages[first + j].splitlines()[2:-4]).split(),
+                )
+            self.assertIn(r["name"], pages[15])
+            self.assertIn("bills?", pages[first + 10])
+            self.assertIn(
+                "regional lines" if i == 18 else "railway go?", pages[first + 2]
+            )
+            self.assertIn("UK content", pages[first + 8])
+            self.assertIn("35-year cash", pages[first + 11])
+            self.assertIn("Investment decision", pages[first + 12])
+        self.assertIn("Where would the work start?", pages[279])
+        self.assertIn("How do you read a railway timetable?", pages[295])
+        self.assertIn("System boundaries", pages[264])
 
     def test_pitch(self):
         with (OUT / "investor-capital.csv").open() as f:
             terms = {
                 (x["network"], x["case"], x["structure"]): x for x in csv.DictReader(f)
             }
-        self.assertEqual(len(terms), 147)
+        self.assertEqual(len(terms), 147 + 19 * 8)
         with (OUT / "investor-cash.csv").open() as f:
             cash = csv.DictReader(f)
             for key, x in terms.items():

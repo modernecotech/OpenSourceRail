@@ -887,3 +887,21 @@ keys = ["assumptions.partner_years"]
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 required = ['over {value} operating years', 'land-concession\.csv', 'investor-capital\.csv', 'pilot-financing\.json']
+
+[[spec]]
+id = "iraq-independent-demand-test"
+source = "cities/Iraq/plan.toml"
+key = "strong_demand"
+unit = "fraction of model trips"
+
+[[spec.code]]
+path = "cities/Iraq/independent.py"
+uses = ["P.get"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.strong_demand"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+values = ['demand fraction of (?P<value>[0-9]+\.[0-9]+)']

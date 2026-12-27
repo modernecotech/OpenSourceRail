@@ -39,8 +39,6 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
     b.page(
         n,
         n + "  /  " + ("Regional concession" if mid else "City concession"),
-        "chapter" + str(i),
-        True,
     )
     b.kpis(
         (f"{r['km']:,.1f} km", "Service routes"),
@@ -179,7 +177,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
                 [
                     k,
                     f"{results[k,'central']['km']:.1f}",
-                    money(results[k, "central"]["installed"]),
+                    money(results[k, "low cost"]["installed"]),
                     results[k, "central"]["fleet"],
                 ]
                 for k in CITIES
@@ -190,7 +188,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
                     f"{d['km']:.1f}",
                     money(
                         a["installed"]
-                        - sum(results[k, "central"]["installed"] for k in CITIES)
+                        - sum(results[k, "low cost"]["installed"] for k in CITIES)
                     ),
                     d["fleet"],
                 ]
@@ -252,7 +250,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             f"Walk the longest continuous civil segment on {longest['line_id']}. Its {longest['class']} section covers {longest['length_m']/1000:.2f} km. Record support access, utilities, ground conditions and emergency routes before accepting the span schedule."
         )
         b.call(
-            f"Free land use reduces installed allowances by {money(r['base']['land_saved'])} including indirect effects. Cover depots, workshops, factories and yards in the same grant. Confirm access and utility obligations."
+            f"At central prices, free land use reduces costs by {money(r['base']['land_saved'])} including indirect effects. Cover depots, workshops, factories and yards in the same grant. Confirm access and utility obligations."
         )
     page("Manufacture, staffing and power")
     if mid:
@@ -294,7 +292,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             ["Annual operating scope", "USD millions"],
             [
                 [k.replace("_", " ").title(), money(v)]
-                for k, v in d["cost"]["cost_cases"]["base"][
+                for k, v in d["cost"]["cost_cases"]["low"][
                     "annual_operations_usd_m"
                 ].items()
             ],
@@ -344,7 +342,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             [330, 179],
             23,
         )
-        b.h("Electricity needed each year")
+        b.h("Electricity at the original planning assumptions")
         b.table(
             ["Supply account", "GWh / year"],
             [
@@ -361,7 +359,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             22,
         )
         b.p(
-            f"At ${e['electricity_usd_per_kwh']:.3f}/kWh the electricity allowance is {money(e['annual_cost_usd']/1e6)} a year, already included in operations. Verify utility capacity at the busiest station and the reserve fleet charging plan."
+            f"At ${e['electricity_usd_per_kwh']:.3f}/kWh the electricity allowance is {money(e['annual_cost_usd']/1e6)} a year, in the central operating estimate. Reprice power for the bid. Verify utility capacity at the busiest station and the reserve fleet charging plan."
         )
         b.call(
             f"Test the {f['production_years']}-year production assumption with mould release, shifts and supplier lead times. Staff figures cover declared positions only."

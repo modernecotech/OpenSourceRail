@@ -14,14 +14,17 @@ def fare(stops):
     return P["entry"] + P["stop"] * stops
 
 
-def evaluate(r, case="base", rate=None, load=0.75, rents=True, scenario=BASE):
+def evaluate(
+    r, case="base", rate=None, load=0.75, rents=True, scenario=BASE, availability=0
+):
     if rate is None:
         rate = P["rates"][1]
     b = r[case]
     build = r["build"]
     life = YEARS - build
     if (
-        not 0 < load <= 1
+        availability < 0
+        or not 0 < load <= 1
         or not 0 < P["loan_share"] <= 0.85
         or not 0 < P["uk_share"] <= 1
         or not 0 < rate < 1
@@ -76,7 +79,10 @@ def evaluate(r, case="base", rate=None, load=0.75, rents=True, scenario=BASE):
         fund += contribution - spent
         release = fund if y == YEARS else 0
         fund -= release
-        available = paid * ticket + commercial * ramp - operating - contribution
+        service_fee = availability if t > 0 else 0
+        available = (
+            service_fee + paid * ticket + commercial * ramp - operating - contribution
+        )
         if service:
             minimum = min(minimum, available / service)
         fees = fee if y == 1 else 0
@@ -103,6 +109,7 @@ def evaluate(r, case="base", rate=None, load=0.75, rents=True, scenario=BASE):
                 renewal_or_exit=spent,
                 release=release,
                 fund=fund,
+                service_fee=service_fee,
                 available=available,
                 equity_cash=equity,
             )
@@ -110,7 +117,13 @@ def evaluate(r, case="base", rate=None, load=0.75, rents=True, scenario=BASE):
     target = ticket - npv / pv_trips
     needed = max(
         target,
-        (P["coverage"] * payment + b["opex"] + reserve - commercial * P["ramp"][0])
+        (
+            P["coverage"] * payment
+            + b["opex"]
+            + reserve
+            - availability
+            - commercial * P["ramp"][0]
+        )
         / (trips * P["ramp"][0]),
     )
     return (
@@ -141,8 +154,9 @@ def evaluate(r, case="base", rate=None, load=0.75, rents=True, scenario=BASE):
             other=other * occ,
             opex=b["opex"],
             reserve=reserve,
+            availability=availability,
             steady_cash_per_trip=ticket
-            + (commercial - b["opex"] - reserve - payment) / trips,
+            + (availability + commercial - b["opex"] - reserve - payment) / trips,
             min_dscr=minimum,
             equity_npv=npv,
             hurdle_fare=target,
@@ -170,17 +184,22 @@ def scenarios(r):
         yield evaluate(r, scenario=label, **kwargs)
 
 
+def priced(r, x):
+    """Keep the quoted scope and replacement dates together at one cost weight."""
+    a, b = r["low"], r["base"]
+    bid = {k: a[k] * (1 - x) + b[k] * x for k in ("capital", "package", "opex")}
+    bid["events"] = [
+        [t, c * w] for row, w in ((a, 1 - x), (b, x)) for t, c in row["events"]
+    ]
+    return dict(r, bid=bid)
+
+
 def tender(r, load=0.75):
     """Interpolate full cost paths, including renewals. Require a margin at 7.5%."""
 
     def trial(x, demand=0.75):
-        a, b = r["low"], r["base"]
-        bid = {k: a[k] * (1 - x) + b[k] * x for k in ("capital", "package", "opex")}
-        bid["events"] = [
-            [t, c * w] for row, w in ((a, 1 - x), (b, x)) for t, c in row["events"]
-        ]
         return evaluate(
-            dict(r, bid=bid),
+            priced(r, x),
             case="bid",
             rate=P["rates"][-1],
             rents=False,

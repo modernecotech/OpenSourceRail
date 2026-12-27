@@ -41,9 +41,12 @@ def num(v):
 
 
 class Book:
-    def __init__(self, path):
+    def __init__(self, path, city=None):
+        self.city = city
         self.c = Canvas(str(path), pagesize=(595, 842), invariant=1, pageCompression=1)
-        self.c.setTitle("Iraqi Railway Company | Urban railway concessions")
+        self.c.setTitle(
+            "Iraqi Railway Company | " + (city or "Urban railway concessions")
+        )
         self.c.setAuthor("OpenSourceRail / Iraq")
         self.c.setCreator("Iraqi Railway Company planning study")
         self.n = 0
@@ -79,9 +82,21 @@ class Book:
         self.box(0, 0, 595, 842, PAPER)
         self.box(0, 0, 595, 7, SEA)
         self.txt(43, 40, section.upper(), 10, SEA, True, width=380)
-        self.txt(552, 40, "CONTENTS    /    16", 9, SLATE, True, True)
+        self.txt(
+            552,
+            40,
+            "INVESTMENT   /   01" if self.city else "CONTENTS    /    16",
+            9,
+            SLATE,
+            True,
+            True,
+        )
         self.c.linkRect(
-            "Contents", "contents", (448, 790, 554, 819), relative=0, thickness=0
+            "Contents",
+            "chapter0" if self.city else "contents",
+            (448, 790, 554, 819),
+            relative=0,
+            thickness=0,
         )
         self.box(43, 55, 509, 1, SEA)
         self.txt(43, 98, title, 25, INK, True, width=509)

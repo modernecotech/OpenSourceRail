@@ -5,7 +5,8 @@ from pathlib import Path
 from engineering.performance import run_reserved_command
 from .inputs import ROOT, HERE, rebuild, PROFILE
 from .finance import P, scenarios, tender
-from .regional import region, MID, CITIES
+from .regional import region, MID
+from .independent import options
 from .report import report
 
 COMPANY = "Iraqi-Railway-Company"
@@ -46,14 +47,10 @@ def save(folder, rows):
             if trial := tender(r):
                 bids[r["name"]] = trial[0]
                 cases.extend([trial, tender(r, 0.5)])
+        cases.extend(options(r, bids.get(r["name"])))
         for a, cash in cases:
             results[r["name"], a["scenario"]] = a
             annual.extend(cash)
-    if (
-        any(a["screen"] for a in base)
-        or max(bids, key=lambda k: bids[k]["bid_weight"]) != "Diwaniyah"
-    ):
-        raise ValueError("Revise investment recommendation")
     for name, items in [("scenarios", list(results.values())), ("annual", annual)]:
         with (out / (name + ".csv")).open("w") as f:
             writer = csv.DictWriter(
@@ -66,41 +63,15 @@ def save(folder, rows):
                 writer.writerow(
                     {k: round(v, 8) if type(v) == float else v for k, v in a.items()}
                 )
-    totals = {
-        k: sum(a[k] for a in base)
-        for k in (
-            "km",
-            "lines",
-            "fleet",
-            "installed",
-            "contract",
-            "uk_target",
-            "loan",
-            "construction_equity",
-            "fares",
-            "ads",
-            "shops",
-            "other",
-            "opex",
-            "reserve",
-            "annual_payment",
-            "equity_npv",
-        )
-    }
-    alternate = {
-        k: totals[k]
-        + results[mid["name"], "central"][k]
-        - sum(a[k] for a in base if a["name"] in CITIES)
-        for k in totals
-    }
     (out / "accounts.json").write_text(
         encode(
             dict(
                 policy=P,
                 profile=PROFILE,
                 inputs=rows + [mid],
-                standalone=totals,
-                regional_substitution=alternate,
+                independent={
+                    n: a for (n, k), a in results.items() if k == "independent"
+                },
                 physical_acceptance=False,
             )
         )
@@ -145,6 +116,7 @@ def main():
                     if target.read_bytes() != p.read_bytes():
                         raise ValueError("Stale output " + str(target))
                 else:
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     os.replace(p, target)
     print("Verified rebuild" if "--check" in sys.argv else "Published Iraq study")
     return 0

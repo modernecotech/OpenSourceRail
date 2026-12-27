@@ -134,6 +134,9 @@ def investor_cases(folder, results, annual, rows):
         scenarios.setdefault((x["name"], x["scenario"]), []).append(x)
     offers = {}
     for key, a in results.items():
+        if key[1] in ("independent", "fares alone") or key[1].startswith("matched "):
+            offers[key + ("buyer",)] = equity(a, scenarios[key])
+            continue
         if key[1] not in ("central", "bid", "bid downside"):
             continue
         for mode in ("buyer", "unlevered", "full debt"):
