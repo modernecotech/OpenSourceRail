@@ -11,7 +11,7 @@ Regenerate from the repository root with:
 python3 tools/automation/generate-doc-index.py
 ```
 
-Indexed Markdown files: **259**.
+Indexed Markdown files: **262**.
 
 ## Sections
 
@@ -20,7 +20,7 @@ Indexed Markdown files: **259**.
 | [.github](#.github) | 1 |
 | [LICENSES](#licenses) | 1 |
 | [Repository Root](#repository-root) | 6 |
-| [cities](#cities) | 86 |
+| [cities](#cities) | 89 |
 | [crates](#crates) | 2 |
 | [deployment](#deployment) | 3 |
 | [docs](#docs) | 140 |
@@ -139,6 +139,9 @@ Indexed Markdown files: **259**.
 | [`cities/Baghdad/engineering/simulation/vehicle-audit-guide.md`](../cities/Baghdad/engineering/simulation/vehicle-audit-guide.md) | Airport vehicle mass, stopping and fit review |
 | [`cities/Baghdad/maps/README.md`](../cities/Baghdad/maps/README.md) | Baghdad railway maps |
 | [`cities/Baghdad/maps/STATION-PRICING.md`](../cities/Baghdad/maps/STATION-PRICING.md) | Baghdad station sites and prices |
+| [`cities/Iraq/Iraqi-Railway-Company/README.md`](../cities/Iraq/Iraqi-Railway-Company/README.md) | Iraqi Railway Company |
+| [`cities/Iraq/Mid-Euphrates/README.md`](../cities/Iraq/Mid-Euphrates/README.md) | Mid-Euphrates regional concession |
+| [`cities/Iraq/README.md`](../cities/Iraq/README.md) | Iraq private railway concessions |
 | [`cities/catalogue/README.md`](../cities/catalogue/README.md) | City railway designs and maps |
 
 ## crates

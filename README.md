@@ -17,6 +17,16 @@ Initiated by **Hayder Aziz**, building on research into collaborative engineerin
 
 **For prospective partners.** Bring one local service or maintenance question to a two-week operator trial. The partnership plan explains what cities, passengers, workshops and funders can contribute, what the trial costs and how to decide whether to continue. [Stakeholder partnership plan](docs/operator-review/PARTNERSHIP-PLAN.md)
 
+## A private railway for Iraq
+
+**[Read the Iraqi Railway Company investment plan (PDF)](cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf)** · [Compare the city bids](cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) · [Mid-Euphrates network](cities/Iraq/Mid-Euphrates/README.md) · [Investor cash flows](cities/Iraq/Iraqi-Railway-Company/investor-cash.csv)
+
+An Iraqi operator could bid for individual **35-year concessions** with land rights for stations, depots, factories and shops. The proposal combines driverless trains, electronic gates, one security officer per station during service and railway-run shops with automated checkout. A small office would use AI to prepare orders, invoices and staff schedules. People would approve payments and supervise operations.
+
+In [Diwaniyah](cities/Iraq/Iraqi-Railway-Company/Proposals/Diwaniyah.pdf), the same timetable costs an estimated **$28.60m a year** with the proposed staff and **$32.34m** with more staff. Both include automation. The projected **23.52% pre-tax equity IRR** is based on $129.4m of shareholder contributions. It depends on lower construction prices, unverified demand and shop sales. Pages 2–3 compare practices in London, Sydney, Dubai and Tokyo. The 11.6% saving is a local staffing comparison.
+
+[OpenSourceRail UK’s proposed role](cities/Iraq/Iraqi-Railway-Company/README.md#export-and-commercial-strategy) includes sourcing 20% UK content in the equipment and advisory package. Export credit, land and operating approvals remain open. Baghdad and Mid-Euphrates also need public service agreements. The regional bid would replace the three individual city bids for Karbala, Hillah and Najaf.
+
 ## How the projects work together
 
 **Where does Baghdad compete with other investments for power, people and money?** Start with the [Baghdad metropolitan study](cities/Baghdad/METROPOLITAN-NETWORK.md) and [follow the railway into Iraq’s national accounts](cities/Baghdad/README.md#how-baghdad-enters-the-national-accounts). The eight-service proposal is common to all national portfolios. Its construction cost enters public investment once, through the integrated city account.

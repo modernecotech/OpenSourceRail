@@ -17,6 +17,8 @@ The proposed company would hold each concession through an Iraqi project company
 
 At the same Diwaniyah service level, the proposed staffing costs **$28.60m per year** including railway and shop operations, compared with **$32.34m** for more staff. The **11.6%** difference comes from staffing hours and post counts. Both cases include the technology. The earlier budget was $28.91m, and the new systems require $2.5m up front. These comparisons separate the value of lean staffing from the decision to invest in automation.
 
+[The national brief](../../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) links each city’s engineering study and investment PDF. Page 19 of the book compares five examples on the same staffing assumptions. For each bid the first page gives the annual cost difference, page 8 explains the roster, page 10 tests the retail income and page 15 shows the effect on investor returns.
+
 ## Individual proposals
 
 Each concession has its own borrowings, land agreement and investor accounts. The figures below test low bid prices and unverified retail sales and rents. No construction, land, tenant or financing commitments have been obtained. **At central railway costs the proposed fares and commercial income miss the investor target in every case.** Confirm the entire service, staffing, safety, maintenance and renewal scope before accepting any lower quote.

@@ -120,7 +120,7 @@ def category(name):
         return 'current-development-dossier'
     if name == 'docs/design-engine/sourcing/README.md':
         return 'sourcing-evidence-and-economics'
-    if name.startswith('cities/Baghdad/'):
+    if name.startswith(('cities/Baghdad/', 'cities/Iraq/')):
         return 'strategic-planning-proposal'
     if name.startswith('docs/operator-review/'):
         return 'operator-design-and-delivery-guide'

@@ -21,7 +21,7 @@ def test_published_city_pages_have_the_actual_map_and_city_calculations():
     for row in index['cities']:
         folder=ROOT/row['path'];front=(folder/'README.md').read_text()
         if row['city']['slug']=='baghdad':
-            assert '[current Baghdad network](../../../../Baghdad/NETWORK.md)' in front
+            assert '[current Baghdad network](../../../../Baghdad/METROPOLITAN-NETWORK.md)' in front
             assert '[Baghdad proposal](../../../../Baghdad/PROPOSAL.md)' in front
             assert '[earlier estimates](../../../../Baghdad/COST-AND-DELIVERY.md)' in front
             assert '[Planning workspace]' in front
@@ -108,3 +108,57 @@ def test_existing_outline_inputs_remain_bound_to_their_source_receipts():
     held=json.loads((ROOT/'docs/design-engine/current/cities.json').read_bytes())
     for name in ('engineering/station_rail/cities.py','engineering/development_baseline/cities.py'):
         assert sha256((ROOT/name).read_bytes()).hexdigest()==held['source_sha256'][name]
+
+
+def test_iraqi_concessions_follow_the_investor_schedules():
+    import csv
+    from engineering.city_reports import iraq
+    country = ROOT / iraq.COUNTRY
+    national = (country / "NATIONAL-BRIEF.md").read_text()
+    assert "Arithmetic sum" not in national
+    assert "active eight-service Baghdad" in national
+    assert "Mid-Euphrates" in national
+    assert "Baghdad and Mid-Euphrates are on hold" in national
+    with (ROOT / iraq.COMPANY / "staffing.csv").open() as f:
+        costs = {(r["network"], r["scenario"]): float(r["annual_opex"]) for r in csv.DictReader(f)}
+    with (ROOT / iraq.COMPANY / "independent.csv").open() as f:
+        bids = list(csv.DictReader(f))
+    assert len(bids) == 19
+    for bid in bids:
+        name = bid["network"]
+        link = f"Proposals/{name}.pdf"
+        saving = 1 - costs[name, "independent"] / costs[name, "matched more staff"]
+        assert link in national and f"{saving:.1%}" in national
+        if name != iraq.REGION:
+            page = (country / name / "README.md").read_text()
+            assert link in page and f"{saving:.1%}" in page
+            assert f"{float(bid['irr']):.2%}" in page
+            assert ("**On hold.**" in page) == bool(float(bid["annual_service_fee_usd_m"]))
+    for target in re.findall(r'\]\(([^)]+)\)', national):
+        parts = urlsplit(target)
+        if not parts.scheme and parts.path:
+            assert (country / unquote(parts.path)).is_file(), target
+
+
+def test_iraq_publication_rejects_changed_staffing(tmp_path):
+    from engineering.city_reports import iraq
+    country = tmp_path / iraq.COUNTRY
+    country.mkdir(parents=True)
+    brief = country / "NATIONAL-BRIEF.md"
+    brief.write_text("test")
+    company = tmp_path / iraq.COMPANY
+    company.mkdir(parents=True)
+    for name in ("independent.csv", "staffing.csv"):
+        (company / name).write_text("test")
+    (tmp_path / "engineering/city_reports").mkdir(parents=True)
+    manifest = dict(schema=reports.SCHEMA+"/publication", source_sha256={},
+                    iraq_schedules=iraq.sources(tmp_path),
+                    files_sha256={str(brief.relative_to(tmp_path)): reports.digest(brief)}, **FLAGS)
+    manifest["manifest_id"] = identity(manifest)
+    path = tmp_path / reports.OUTPUT / "manifest.json"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(encoded(manifest))
+    assert reports._manifest(tmp_path) == manifest
+    (company / "staffing.csv").write_text("changed")
+    with pytest.raises(ValueError, match="concession schedules changed"):
+        reports._manifest(tmp_path)

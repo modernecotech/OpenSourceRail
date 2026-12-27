@@ -6,6 +6,10 @@ The 2032 trial assumes driverless operation, 104 station security posts during s
 
 One Iraqi Railway Company ticket would cover the three city systems and two regional services. The plan retains [Karbala](../../catalogue/west-asia/Iraq/Karbala/README.md), [Hilla (Hillah)](../../catalogue/west-asia/Iraq/Hillah/README.md) and [Najaf](../../catalogue/west-asia/Iraq/Najaf/README.md) as urban distributors. Passengers change at the three city hubs without another entry charge. Coordinate arrivals in Karbala and Najaf, allow step-free interchange and through-check airport luggage only after security approval.
 
+[National comparison](../../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) · [Regional bid and staffing tests (PDF)](../Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf)
+
+The regional model budgets $223.21m per year for operations against $245.48m with more staff. The 9.1% difference assumes the same service and equipment. Even with the proposed annual payment, extra staffing reduces minimum debt coverage from 1.30 to 1.26. Validate the timetable and emergency coverage at peak pilgrimage demand.
+
 | Proposed calling order | Route km | One way | Active trains | End fare |
 |---|---:|---:|---:|---:|
 | Karbala → Karbala Airport → Najaf → Najaf Airport | 99.5 | 109 min | 16 | $21.50 |

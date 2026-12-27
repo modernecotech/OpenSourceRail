@@ -377,6 +377,8 @@ class Concessions(unittest.TestCase):
         ):
             self.assertIn(phrase, pages[2])
         self.assertIn("An origin budget", pages[14])
+        self.assertIn("How should Iraq compare the bids?", pages[18])
+        self.assertIn("11.6%", pages[18])
         for i, r in enumerate(self.data["inputs"]):
             first = 19 + 15 * i
             self.assertIn(r["name"], pages[first])

@@ -14,6 +14,7 @@ import json
 import os
 import zipfile
 
+from . import iraq
 from engineering.station_rail import ROOT, FLAGS
 from engineering.station_rail import cities
 from engineering.station_rail.common import digest, encoded, identity
@@ -259,6 +260,8 @@ def _publish(root):
         atlas_manifest_id=am['manifest_id'],outline_manifest_id=cm['manifest_id'],
         city_count=len(index),files_sha256=files,
         numerical_sources_changed=False,source_register_sha256=digest(root/cities.INDEX),**FLAGS)
+    if (iraq.COUNTRY/'NATIONAL-BRIEF.md').as_posix() in files:
+        manifest['iraq_schedules']=iraq.sources(root)
     manifest['manifest_id']=identity(manifest)
     _write(root/OUTPUT/'manifest.json', encoded(manifest))
     return manifest
@@ -269,6 +272,8 @@ def _manifest(root):
     if (m.get('schema')!=SCHEMA+'/publication' or m.get('manifest_id')!=identity({k:v for k,v in m.items() if k!='manifest_id'})
             or any(m.get(k) is not False for k in FLAGS) or m.get('source_sha256')!=_sources(root)):
         raise ValueError('City dossier publication source/identity differs')
+    if (iraq.COUNTRY/'NATIONAL-BRIEF.md').as_posix() in m['files_sha256'] and m.get('iraq_schedules')!=iraq.sources(root):
+        raise ValueError('Iraq concession schedules changed')
     for name, sha in m['files_sha256'].items():
         p=Path(name)
         if p.is_absolute() or '..' in p.parts or digest(root/p)!=sha:
@@ -338,6 +343,11 @@ def verify_all(output=None, baseline=None, root=ROOT, civil=None, replay=True):
             rel=row['path']+'/'+PACKAGE+'/'+name
             if m['files_sha256'].get(rel)!=sha or digest(root/rel)!=sha:
                 raise ValueError('City dossier artifact coverage differs')
+    if replay:
+        from . import render
+        for path, text in render.nations(_read(root/OUTPUT/'index.json')['cities'], root).items():
+            if (root/path).read_text()!=text:
+                raise ValueError('National dossier replay differs: '+path)
     expected={OUTPUT+'/index.json'}
     for row in rows.values():
         dossier=_read(root/row['path']/PACKAGE/'manifest.json')

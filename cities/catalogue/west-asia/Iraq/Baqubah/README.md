@@ -8,6 +8,16 @@
 
 [Open full-size map](engineering/outline/network.svg) · [Download GIS bundle](engineering/outline/gis.zip) · [Complete dossier data](engineering/outline/summary.json)
 
+## Private railway concession
+
+[Baqubah investment proposal (PDF)](../../../../Iraq/Iraqi-Railway-Company/Proposals/Baqubah.pdf) · [National comparison](../NATIONAL-BRIEF.md) · [Operating assumptions](../../../../Iraq/Iraqi-Railway-Company/README.md#driverless-service-after-2030)
+
+The proposed Iraqi Railway Company would open driverless service in 2032 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 18 stations during 18 hours of service. The roster allows 66 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 6 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
+
+Annual operating cost is estimated at **$28.50m**, compared with $32.58m for more staff on the same timetable, a **12.5%** reduction. Both cases include automation. The private bid requires $128.3m of shareholder cash and models a pre-tax equity IRR of 22.75%. The bid assumes no public operating payment.
+
+These projections depend on lower construction prices, unverified passenger and shop demand, land rights and independent approval. The engineering estimates below retain their original assumptions.
+
 ## City and network
 
 This city programme uses its exact selected mapped alignment, vehicle reference, service calculation and cost ledger. Demand, site and unit-rate assumptions support a complete outline for comparison; they do not substitute for surveys, detailed engineering or operational approval.

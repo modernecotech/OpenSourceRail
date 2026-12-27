@@ -35,6 +35,8 @@ def test_v06_release_readme_has_an_explicit_inventory_class():
 
 
 def test_baghdad_proposal_readmes_have_a_planning_class():
+    for path in ("README.md", "Mid-Euphrates/README.md", "Iraqi-Railway-Company/README.md"):
+        assert context.category("cities/Iraq/" + path) == "strategic-planning-proposal"
     assert context.category('cities/Baghdad/README.md') == 'strategic-planning-proposal'
     assert context.category('cities/Baghdad/PROPOSAL.md') == 'strategic-planning-proposal'
 

@@ -1,5 +1,7 @@
 # Iraq railway plans
 
-Use the [rebuilt 18-city concession comparison](../../../Iraq/README.md) for the private railway programme. It uses the [eight-service Baghdad plan](../../../Baghdad/METROPOLITAN-NETWORK.md) once. The generated general catalogue national brief retains an earlier research layout and does not apply to this investment decision.
+[Compare the 18 city bids and the Mid-Euphrates alternative](NATIONAL-BRIEF.md) · [Investment plan (PDF)](../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf) · [Source data and rebuild](../../../Iraq/README.md) · [Planning workspace](../../../../docs/workbench/planning/index.html?city=baghdad)
 
-[Mid-Euphrates network](../../../Iraq/Mid-Euphrates/README.md) · [Iraqi Railway Company investment plan (PDF)](../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf)
+The proposed Iraqi Railway Company would seek separate 35-year concessions. Each city page compares staffing costs for the same driverless service. The national brief uses the [active eight-service Baghdad plan](../../../Baghdad/METROPOLITAN-NETWORK.md). Baghdad and [Mid-Euphrates](../../../Iraq/Mid-Euphrates/README.md) remain on hold pending public service agreements.
+
+Use the city engineering estimates for their original scope. The [earlier national outline](https://github.com/modernecotech/OpenSourceRail/blob/a2680811a26a72bcb273a9fabf09d8ed0e9bbfd3/cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) includes an older Baghdad layout.

@@ -1,32 +1,45 @@
-# Iraq — city railway outline programme
+# Iraq railway concessions
 
-18 calculated city programmes · 2,487.5 route-km · 2,909 trainsets including reserves.
+[Investment book](../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf) · [Company and financing](../../../Iraq/Iraqi-Railway-Company/README.md) · [Staffing schedule](../../../Iraq/Iraqi-Railway-Company/staffing.csv) · [Investor cash flows](../../../Iraq/Iraqi-Railway-Company/investor-cash.csv)
 
-| Standalone city capital total | Low | Base | High |
-|---|---|---|---|
-| Arithmetic sum | $12.117bn | $45.417bn | $284.180bn |
+Assess each 35-year concession independently. Each Iraqi borrower pays its own development costs and debt. The Mid-Euphrates option connects Karbala, Hillah and Najaf with towns and airports. Choose it in place of the three urban concessions.
 
-These are standalone city outlines with explicit estimates. Shared factories, inter-city connections, overlapping catchments, national demand and funding must be co-designed before treating this sum as an optimised national programme. Physical approvals remain separate.
+## What changes after 2030
 
-| City | Route km | Lines | Platform groups | Trainsets | Base installed US$ |
-|---|---|---|---|---|---|
-| [Amarah](Amarah/README.md) | 53.5 | 5 | 21 | 71 | $1.517bn |
-| [Baghdad](Baghdad/README.md) | 494.4 | 14 | 157 | 533 | $8.355bn |
-| [Baqubah](Baqubah/README.md) | 74.0 | 5 | 28 | 87 | $1.220bn |
-| [Basra](Basra/README.md) | 341.4 | 11 | 120 | 369 | $6.822bn |
-| [Diwaniyah](Diwaniyah/README.md) | 61.7 | 5 | 27 | 84 | $1.031bn |
-| [Duhok](Duhok/README.md) | 68.4 | 4 | 24 | 79 | $1.032bn |
-| [Erbil](Erbil/README.md) | 145.2 | 8 | 56 | 168 | $2.274bn |
-| [Fallujah](Fallujah/README.md) | 58.1 | 5 | 21 | 71 | $1.059bn |
-| [Hillah](Hillah/README.md) | 72.2 | 5 | 26 | 94 | $1.262bn |
-| [Karbala](Karbala/README.md) | 179.3 | 9 | 65 | 211 | $2.709bn |
-| [Kirkuk](Kirkuk/README.md) | 174.0 | 8 | 62 | 205 | $2.523bn |
-| [Kut](Kut/README.md) | 53.1 | 5 | 19 | 65 | $1.457bn |
-| [Mosul](Mosul/README.md) | 224.1 | 9 | 78 | 254 | $5.150bn |
-| [Najaf](Najaf/README.md) | 189.7 | 9 | 73 | 244 | $3.484bn |
-| [Nasiriyah](Nasiriyah/README.md) | 56.5 | 5 | 21 | 73 | $1.319bn |
-| [Ramadi](Ramadi/README.md) | 54.4 | 5 | 27 | 79 | $1.095bn |
-| [Samawah](Samawah/README.md) | 57.9 | 5 | 25 | 81 | $1.141bn |
-| [Sulaymaniyah](Sulaymaniyah/README.md) | 129.5 | 6 | 39 | 141 | $1.967bn |
+Driverless trains run under protected control. Each station has electronic gates, help points and one security officer throughout service. Railway shops have one attendant for eight hours, then automated vending. AI assists a small office with stock, invoices and staffing. Retain controllers, mobile response, maintenance and rescue. Require trials of accessible assistance, emergency exits and service recovery before award.
 
-[All cities](../../README.md) · [Calculation and scenario methods](../../../../docs/design-engine/city-dossiers/README.md) · [Project introduction](../../../../README.md)
+Both staffing cases include the same trains, fares and technology. The higher case doubles station security and office staffing and covers shops for 18 hours. Savings compare these two annual operating budgets in flat US dollars. These are local projections. Pages 2 and 3 of the book compare practices in London, Sydney, Dubai and Tokyo.
+
+## Independent bids
+
+Equity includes every shareholder contribution. IRR is the projected pre-tax annual return on that cash. **Baghdad and Mid-Euphrates are on hold.** Their returns include the annual payments shown. No authority has approved them.
+
+| Plan | Bid | Opening | Annual cost | More staff | Saving | Equity | IRR | Annual public payment |
+|---|---|---|---|---|---|---|---|---|
+| [Amarah](Amarah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Amarah.pdf) | 2032 | $18.48m | $20.72m | 10.8% | $122.4m | 20.68% | None |
+| [Baghdad](Baghdad/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) | 2036 | $486.18m | $514.55m | 5.5% | $3,663.9m | 12.46% | $1,919m |
+| [Baqubah](Baqubah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Baqubah.pdf) | 2032 | $28.50m | $32.58m | 12.5% | $128.3m | 22.75% | None |
+| [Basra](Basra/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Basra.pdf) | 2032 | $104.95m | $120.81m | 13.1% | $519.4m | 22.32% | None |
+| [Diwaniyah](Diwaniyah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) | 2032 | $28.60m | $32.34m | 11.6% | $129.4m | 23.52% | None |
+| [Duhok](Duhok/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Duhok.pdf) | 2032 | $26.47m | $30.15m | 12.2% | $116.8m | 23.31% | None |
+| [Erbil](Erbil/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Erbil.pdf) | 2032 | $51.34m | $59.09m | 13.1% | $209.2m | 24.15% | None |
+| [Fallujah](Fallujah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Fallujah.pdf) | 2032 | $23.33m | $26.57m | 12.2% | $114.7m | 22.61% | None |
+| [Hillah](Hillah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Hillah.pdf) | 2032 | $27.88m | $31.77m | 12.2% | $129.8m | 22.41% | None |
+| [Karbala](Karbala/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Karbala.pdf) | 2032 | $63.57m | $72.93m | 12.8% | $265.1m | 24.54% | None |
+| [Kirkuk](Kirkuk/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Kirkuk.pdf) | 2032 | $59.80m | $69.19m | 13.6% | $245.4m | 24.71% | None |
+| [Kut](Kut/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Kut.pdf) | 2032 | $17.71m | $19.88m | 10.9% | $118.3m | 20.88% | None |
+| [Mosul](Mosul/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Mosul.pdf) | 2032 | $67.76m | $77.32m | 12.4% | $372.6m | 21.68% | None |
+| [Najaf](Najaf/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Najaf.pdf) | 2032 | $65.00m | $73.91m | 12.1% | $308.7m | 22.33% | None |
+| [Nasiriyah](Nasiriyah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Nasiriyah.pdf) | 2032 | $20.76m | $23.52m | 11.7% | $119.5m | 21.60% | None |
+| [Ramadi](Ramadi/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Ramadi.pdf) | 2032 | $23.60m | $26.52m | 11.0% | $118.8m | 22.76% | None |
+| [Samawah](Samawah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Samawah.pdf) | 2032 | $23.38m | $26.53m | 11.9% | $115.4m | 21.65% | None |
+| [Sulaymaniyah](Sulaymaniyah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Sulaymaniyah.pdf) | 2032 | $44.53m | $52.12m | 14.6% | $183.2m | 23.79% | None |
+| [Mid-Euphrates](../../../Iraq/Mid-Euphrates/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) | 2032 | $223.21m | $245.48m | 9.1% | $1,524.1m | 12.11% | $67m |
+
+## What the authority and lenders would need
+
+Seek rent-free use of routes, stations, depots, factories and yards for the concession term. The company would trade at stations and under viaducts and lease other units. Compare net margins with rents and test half sales. Confirm fares, land, passenger demand and supplier quotes before relying on the lower bid prices.
+
+OpenSourceRail UK would target 20% UK equipment and advice and 80% Iraqi or other supply within the proposed export package. The separate borrowing plan combines buyer credit and bank debt for 80% of construction. Shareholders cover the balance, fees and reserves. No financing is committed.
+
+The [active eight-service Baghdad plan](../../../Baghdad/METROPOLITAN-NETWORK.md) replaces the earlier catalogue layout for this exercise. Keep the [historical outline programme](https://github.com/modernecotech/OpenSourceRail/blob/a2680811a26a72bcb273a9fabf09d8ed0e9bbfd3/cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) separate from these bids. The [public planning case](../../../Baghdad/README.md#how-baghdad-enters-the-national-accounts) and private concession cover overlapping works.

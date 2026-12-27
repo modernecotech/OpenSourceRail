@@ -16,7 +16,7 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import Flowable, Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+from reportlab.platypus import CondPageBreak, Flowable, Image, PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -111,6 +111,8 @@ def render():
         if kind == "heading":
             level = node["attrs"]["level"]
             style = {1: "TitleOSR", 2: "SectionOSR"}.get(level, "SubsectionOSR")
+            if level == 3:
+                story.append(CondPageBreak(65 * mm))
             story.append(Paragraph(inline(node["children"]), styles[style]))
         elif kind == "paragraph":
             children = node["children"]

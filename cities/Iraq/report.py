@@ -306,23 +306,43 @@ def opening(b, base, results, weights, files, offers, rows):
         "Supporting schedules, assumptions and model files",
         "https://github.com/modernecotech/OpenSourceRail/tree/main/cities/Iraq",
     )
-    b.page("Investment book", "What would make a bid worth signing?")
+    b.page("Iraq   /   National planning brief", "How should Iraq compare the bids?")
     b.p(
-        "Each proposal has its own Iraqi borrower, loan and bank account. Each pays the full cost of starting the company. Investors can choose one project without committing to any other railway."
+        "Assess each city on its own. Each borrower pays its own start-up costs and services its own loans. Choose the regional network or its three constituent city bids. Grant land for depots, factories, stations and commercial use for the same 35 years."
+    )
+    b.h("Annual operating cost for the same service")
+    b.table(
+        ["Independent bid", "Proposed staff", "More staff", "Difference", "Equity IRR"],
+        [
+            [
+                name,
+                money(a["opex"]),
+                money(alt["opex"]),
+                f"{1-a['opex']/alt['opex']:.1%}",
+                f"{offers[name,PRIMARY,'buyer']['irr']:.2%}",
+            ]
+            for name in ("Diwaniyah", "Basra", "Karbala", "Baghdad", "Mid-Euphrates")
+            for a, alt in [
+                (results[name, PRIMARY], results[name, "matched more staff"])
+            ]
+        ],
+        [124, 105, 92, 93, 95],
+        20,
+    )
+    b.p(
+        "Both cases use driverless trains. The higher staffing case doubles station security and office roles and extends shop staffing from eight to 18 hours. Returns use proposed staffing and include any required public payments.",
+        10,
     )
     b.h("Compare ticket prices on the same railway")
     b.p(
-        "Test an extra 5, 10, 15 or 20 cents per kilometre, keeping the original entry and stop charges. Start with 75% of the planned trips. A 10% rise in the average fare reduces that number by about 4% in this trial. We collect 95% of fares. Survey actual journeys and compare taxi costs before setting prices."
+        "Test $1 plus $0.20 per stop and 5, 10, 15 or 20 cents per km. Assume 75% of trips, 95% collection and about 4% fewer trips for a 10% fare increase. Check actual journeys and taxi prices."
     )
     b.p(
-        "Choose the lowest tested distance charge that gives investors an 18% annual return and leaves $1.30 for every dollar due to lenders. If that fails, look for a return above 12% with the same loan protection. Include commercial costs and income in both tests."
+        "Prefer the lowest charge that earns 18% on investor cash and leaves $1.30 for each dollar due to lenders. If needed, test a 12% return with the same loan protection."
     )
     b.h("Where private revenue falls short")
     b.p(
-        "Baghdad and Mid-Euphrates remain on hold. At the highest tested fare we show the annual payment for reliable service that would close the shortfall against 12% and the bank test. The figures assume full performance from opening. No authority has approved a payment."
-    )
-    b.p(
-        "The alternative is to redesign the scope and request new quotes. Any smaller phase would need its own stations, depot, timetable and passenger study."
+        f"Baghdad and Mid-Euphrates remain on hold. Even at the highest fare, the model needs annual service payments of {money(results['Baghdad',PRIMARY]['availability'])} and {money(results['Mid-Euphrates',PRIMARY]['availability'])} respectively from opening. Neither is agreed. Test smaller phases before award."
     )
     b.call(
         "Do not award a concession until independent reviewers confirm the price, passenger counts, safety case, land rights and funding. A positive calculation alone cannot establish a viable business."
@@ -332,8 +352,8 @@ def opening(b, base, results, weights, files, offers, rows):
         "https://ppp.worldbank.org/structuring-ppp-contract",
     )
     b.link(
-        "Download the separate financial terms for each proposal",
-        "cities/Iraq/Iraqi-Railway-Company/independent.csv",
+        "Open the national brief and the separate city investment plans",
+        "cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md",
     )
 
 
@@ -368,7 +388,7 @@ def investment(b, i, n, a, original, e, without, higher):
     )
     b.h("What automation changes")
     b.p(
-        f"With electronic gates, one officer per station, automated shops and AI-assisted administration, annual costs could fall by {money(higher['opex']-a['opex'])} ({1-a['opex']/higher['opex']:.1%}) against our higher staffing case on the same timetable. Both cases include the technology.",
+        f"With electronic gates, one officer per station, automated shops and AI-assisted administration, annual costs could fall by {money(higher['opex']-a['opex'])} ({1-a['opex']/higher['opex']:.1%}) against our higher staffing case on the same timetable. Both cases fund the technology. The office team has {a['admin_fte']} roles.",
         10.5,
     )
     b.table(

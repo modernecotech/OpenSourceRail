@@ -87,6 +87,16 @@ cost from the larger outline cannot be divided by kilometres and called
 the price of that pilot: a short stage may carry depot, power or factory
 costs that the network total spreads across many lines.
 
+## Who would operate the railway?
+
+The [Iraqi Railway Company proposal](../../cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf) tests each city as a separate 35-year concession. Its opening pages compare practices in London, Sydney, Dubai and Tokyo. The investment question is whether a smaller team can deliver the same timetable, reliable passenger assistance and enough commercial income to justify the equipment.
+
+In Samawah, the 2032 trial would use driverless trains, electronic gates and one officer at each of 17 stations for 18 hours daily. Allowing for shifts and absence takes 63 full-time security roles. Each station shop has one attendant for eight hours, then automated vending. Six office staff would review AI-assisted purchasing, invoices and schedules. People remain responsible for train supervision, rescue and financial approvals.
+
+Annual operating costs in this trial are $23.38m against $26.53m with more staff. Both cases include technology. The earlier budget was already close to $23.38m. A staffing comparison alone cannot show that the equipment pays for itself.
+
+The [national brief](../../cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) uses Baghdad’s active eight services. Its private bid depends on an unapproved annual service payment. Check the original operating allowance for payroll overlap. Treat the Mid-Euphrates proposal as an alternative to separate Karbala, Hillah and Najaf concessions.
+
 ## What the pair teaches
 
 Samawah rewards a detailed before-and-after examination of one stop. Baghdad

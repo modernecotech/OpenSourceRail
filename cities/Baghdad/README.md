@@ -14,6 +14,14 @@ The active proposal has three rings, four cross-Tigris trunks and one urban serv
 
 [Iraqi Railway Company investment proposal](../Iraq/Iraqi-Railway-Company/Investment-plan.pdf) · [Private concession costs across Iraq](../Iraq/README.md) · [Mid-Euphrates plan](../Iraq/Mid-Euphrates/README.md)
 
+## Private concession alternative
+
+[Baghdad’s 35-year bid (PDF)](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) · [Compare Iraqi concessions](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
+
+The 2036 scenario covers the eight active services and 256 station sites. It tests driverless operation, electronic gates, one security officer at each station during service and 15 office roles with AI assistance. Annual operating cost is projected at $486.18m against $514.55m with more staff. The original $256m annual station allowance has no payroll breakdown. Check for overlap before using these estimates.
+
+**On hold.** The return depends on an unapproved $1,919m annual service payment. Compare a smaller opening phase and obtain a separate station operating quote. Use either the private bid or the public account for the same works.
+
 ## Building and operating the railway
 
 | Review | Live evidence |

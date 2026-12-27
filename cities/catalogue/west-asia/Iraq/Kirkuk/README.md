@@ -8,6 +8,16 @@
 
 [Open full-size map](engineering/outline/network.svg) · [Download GIS bundle](engineering/outline/gis.zip) · [Complete dossier data](engineering/outline/summary.json)
 
+## Private railway concession
+
+[Kirkuk investment proposal (PDF)](../../../../Iraq/Iraqi-Railway-Company/Proposals/Kirkuk.pdf) · [National comparison](../NATIONAL-BRIEF.md) · [Operating assumptions](../../../../Iraq/Iraqi-Railway-Company/README.md#driverless-service-after-2030)
+
+The proposed Iraqi Railway Company would open driverless service in 2032 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 35 stations during 18 hours of service. The roster allows 128 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 9 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
+
+Annual operating cost is estimated at **$59.80m**, compared with $69.19m for more staff on the same timetable, a **13.6%** reduction. Both cases include automation. The private bid requires $245.4m of shareholder cash and models a pre-tax equity IRR of 24.71%. The bid assumes no public operating payment.
+
+These projections depend on lower construction prices, unverified passenger and shop demand, land rights and independent approval. The engineering estimates below retain their original assumptions.
+
 ## City and network
 
 This city programme uses its exact selected mapped alignment, vehicle reference, service calculation and cost ledger. Demand, site and unit-rate assumptions support a complete outline for comparison; they do not substitute for surveys, detailed engineering or operational approval.

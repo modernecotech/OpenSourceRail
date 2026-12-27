@@ -10,6 +10,10 @@ The proposed Iraqi Railway Company would seek a **35-year** concession for each 
 
 Assume construction begins in 2027 and passengers start travelling in 2032, or 2036 in Baghdad. The [staffing comparison](Iraqi-Railway-Company/staffing.csv) tests one security officer per station throughout service, one attendant per shop for eight hours daily and AI-assisted office work. It includes relief and a higher staffing trial. Unattended operation requires independent approval before opening.
 
+[National planning brief](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) · [City and regional comparisons in the book](Iraqi-Railway-Company/Investment-plan.pdf#page=19)
+
+The national brief links each technical study to its own investment proposal. Compare annual costs with the same technology and timetable under two staffing levels. Establish whether trials support the smaller team before relying on the projected returns.
+
 ## Choose one project
 
 [Individual proposals and financial terms](Iraqi-Railway-Company/README.md#individual-proposals) · [Download the independent calculations](Iraqi-Railway-Company/independent.csv)

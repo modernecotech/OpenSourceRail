@@ -1,5 +1,6 @@
 """Readable current city and national dossiers from one authenticated outline."""
 from collections import defaultdict
+from . import iraq
 from math import atan2, degrees, fsum
 from pathlib import Path
 from urllib.parse import quote
@@ -170,17 +171,19 @@ def _civil_price_comparison(model):
 
 def city(model,packet,detail,row,root):
     directory=Path(row['path']);city=packet['city'];name=city['name'];slug=city['slug']
+    concession=iraq.city(root,name) if directory.parent==iraq.COUNTRY else []
     if slug == 'baghdad':
         proposal=link(directory,'cities/Baghdad/PROPOSAL.md')
-        network=link(directory,'cities/Baghdad/NETWORK.md')
-        network_map=link(directory,'cities/Baghdad/maps/baghdad-network.png')
-        gis=link(directory,'cities/Baghdad/maps/baghdad-network.geojson')
+        network=link(directory,'cities/Baghdad/METROPOLITAN-NETWORK.md')
+        network_map=link(directory,'cities/Baghdad/maps/baghdad-metropolitan-network.png')
+        gis=link(directory,'cities/Baghdad/maps/baghdad-metropolitan-network.geojson')
         costs=link(directory,'cities/Baghdad/COST-AND-DELIVERY.md')
         planning=link(directory,'docs/workbench/planning/index.html?city=baghdad')
         return '\n'.join([
             '# Baghdad railway planning data','',
+            *concession,
             'The [current Baghdad network]('+network+') connects the Airport approach, central routes and outer districts. '
-            'The map shows end-to-end services, proposed interchanges and the remaining walking-access gaps.','',
+            'The active proposal has eight services. The [earlier layout](../../../../Baghdad/NETWORK.md) is retained for comparison.','',
             '[Full-size Baghdad rail map]('+network_map+') · [Network GIS]('+gis+') · [Baghdad proposal]('+proposal+')','',
             'The [earlier estimates]('+costs+') retain their 148.2 km and 605.65 km comparison scopes. '
             'The calculated outline in `engineering/outline/` is a separate research scenario.','',
@@ -199,6 +202,7 @@ def city(model,packet,detail,row,root):
         f"[Methods and assumptions]({rel('docs/design-engine/city-dossiers/README.md')})",'',
         f'![{name} current calculated railway network with operational platforms and geographic context]({p}network.svg)','',
         f'[Open full-size map]({p}network.svg) · [Download GIS bundle]({p}gis.zip) · [Complete dossier data]({p}summary.json)','',
+        *concession,
         '## City and network','',
         'This city programme uses its exact selected mapped alignment, vehicle reference, service calculation and cost ledger. '
         'Demand, site and unit-rate assumptions support a complete outline for comparison; they do not substitute for surveys, detailed engineering or operational approval.','']
@@ -377,6 +381,9 @@ def nations(rows,root):
     for row in rows:groups[Path(row['path']).parent].append(row)
     output={}
     for directory,cities in groups.items():
+        if directory==iraq.COUNTRY:
+            output[(directory/'NATIONAL-BRIEF.md').as_posix()]=iraq.national(root,cities)
+            continue
         country=directory.name;linkto=lambda path:link(directory,path)
         totals={c:fsum(z['installed_capital_usd'][c] for z in cities) for c in CASES}
         out=[f'# {country} — city railway outline programme','',

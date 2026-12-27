@@ -4,7 +4,7 @@ Explore **266 city network outlines**. Each city dossier brings together its vis
 
 The figures use the exact selected calculated outline and explicit Class C estimates. A complete outline supports comparison and development; engineering verification and manufacturing or operating approval remain separate.
 
-[Baghdad city planning](../Baghdad/README.md) · [Samawah](west-asia/Iraq/Samawah/README.md) · [Interactive city atlas](../../docs/workbench/current/index.html?outlineCity=baghdad) · [Dossier methods](../../docs/design-engine/city-dossiers/README.md) · [Planning workspace](../../docs/workbench/planning/index.html) · [Project introduction](../../README.md)
+[Iraq concession plans](west-asia/Iraq/NATIONAL-BRIEF.md) · [Baghdad city planning](../Baghdad/README.md) · [Samawah](west-asia/Iraq/Samawah/README.md) · [Interactive city atlas](../../docs/workbench/current/index.html?outlineCity=baghdad) · [Dossier methods](../../docs/design-engine/city-dossiers/README.md) · [Planning workspace](../../docs/workbench/planning/index.html) · [Project introduction](../../README.md)
 
 Station groups are line platform packages. Shared access sites and interchanges are reported separately inside each dossier. Baghdad uses the active three-ring through-service proposal and its six-minute costing basis. Other rows use the selected calculated outline's base installed estimate. Programme totals do not assume shared factories or verified local prices.
 
