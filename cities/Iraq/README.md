@@ -2,19 +2,19 @@
 
 [Investment plan (PDF)](Iraqi-Railway-Company/Investment-plan.pdf) · [Company and funding](Iraqi-Railway-Company/README.md) · [Mid-Euphrates](Mid-Euphrates/README.md) · [City scenarios](Iraqi-Railway-Company/scenarios.csv) · [Annual cash](Iraqi-Railway-Company/annual.csv)
 
-The [316-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens with the company and financing exercise. Use the linked contents on page 16 for the 18 city proposals, the Mid-Euphrates alternative and the technical annex with an illustrated guide. [Origin budgets by network](Iraqi-Railway-Company/origin-budget.csv) give the proposed UK and Iraqi or other supplier allocations.
+The [335-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens with the company and financing exercise. Use the linked contents on page 16 for the 18 city proposals, the Mid-Euphrates alternative and the technical annex with an illustrated guide. [Origin budgets by network](Iraqi-Railway-Company/origin-budget.csv) give the proposed UK and Iraqi or other supplier allocations.
 
 **Founding invitation.** Release $150,000 for formation within a $1.5m development budget. Each concession would borrow 80% of its construction cost through two banks. Shareholders pay the remaining 20%, fees and reserves. [Read the conditions and returns](Iraqi-Railway-Company/README.md) · [Land for depots, factories and yards](Iraqi-Railway-Company/land-concession.csv)
 
-The proposed Iraqi Railway Company would seek a **35-year** concession for each network, including construction. A proposed UK OpenSourceRail company would manage the platform and source equipment and consultancy. The Iraqi company would operate trains, collect fares, lease approved space and hand back the assets. This private proposal replaces public financing for the same works in any comparison. Do not add it to the public investment account.
+The proposed Iraqi Railway Company would seek a **35-year** concession for each network, including construction. A proposed UK OpenSourceRail company would manage the platform and source equipment and consultancy. The Iraqi company would operate trains, collect fares, operate station and neighbourhood shops, lease other approved units and hand back the assets. This private proposal replaces public financing for the same works in any comparison. Do not add it to the public investment account.
 
 ## Choose one project
 
 [Individual proposals and financial terms](Iraqi-Railway-Company/README.md#individual-proposals) · [Download the independent calculations](Iraqi-Railway-Company/independent.csv)
 
-Each concession has its own company, bank debt, development budget and land agreement. The $1 entry and $0.20 per stop are supplemented by a distance charge of $0.05 to $0.20 per km. Transfers carry one entry fee. Each proposal tests rents along the viaduct against station-only development, with a site plan and survey strips.
+Each concession has its own company, bank debt, development budget and land agreement. The $1 entry and $0.20 per stop are supplemented by a distance charge of $0.05 to $0.20 per km. Transfers carry one entry fee. Pages 8–10 of each proposal show the automated station shop, a mix of railway businesses and leased space below the viaduct, and returns if sales fall by half.
 
-The [Diwaniyah proposal](Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) needs $124.8m of investor cash for a $432.9m build. Its illustrated pre-tax equity IRR is 21.69%. This relies on much lower prices than the central estimate, prospective rental income and unverified trips. Baghdad and Mid-Euphrates depend on separately negotiated public payments. The regional option replaces the three urban concessions in its area.
+The [Diwaniyah proposal](Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) needs a projected $128.7m of investor cash for a $437.9m build. Its illustrated pre-tax equity IRR is 23.57% against 21.69% with leasing alone and 21.07% with half the planned orders. This relies on much lower prices than the central estimate, assumed retail sales and rents and unverified trips. Baghdad and Mid-Euphrates depend on separately negotiated public payments. The regional option replaces the three urban concessions in its area.
 
 ## Railway scope and rebuild
 

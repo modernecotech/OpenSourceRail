@@ -300,7 +300,7 @@ def context(b, n, d, files):
 def city_chart(b, n, a, cash):
     b.page(n, "Would this contract cover the bills?")
     b.p(
-        "The chart shows one year at the proposed price after passenger numbers settle, while the bank is still being repaid. Figures are in millions of US dollars. Receipts include proposed leases and advertising."
+        "The chart shows one year at the proposed price after passenger numbers settle, while the bank is still being repaid. Figures are in millions of US dollars. Include shop margin, rents and signs. Costs include shop overhead."
     )
     revenue = a["fares"] + a["availability"] + a["commercial"]
     cost = a["opex"] + a["reserve"] + a["annual_payment"]
@@ -309,7 +309,7 @@ def city_chart(b, n, a, cash):
         b,
         [
             (
-                "Fares, leases and fee" if a["availability"] else "Fares and leases",
+                "Income with fee" if a["availability"] else "Fares and trading",
                 revenue,
             ),
             ("Operating costs", a["opex"]),
@@ -364,8 +364,8 @@ def city_chart(b, n, a, cash):
 def station(b):
     b.h("How could shops fit below a station?")
     for x, w, t, c in [
-        (43, 110, "24-hour shop", SEA),
-        (158, 95, "Coffee", SEA),
+        (43, 110, "Market", SEA),
+        (158, 95, "Hot food", SEA),
         (258, 145, "Lift and stairs", INK),
         (408, 144, "Railway access", INK),
     ]:
@@ -382,7 +382,7 @@ def station(b):
     )
     b.y += 69
     b.p(
-        "Example only, drawn without a scale. Give tenants a separate service entrance. Check the layout with fire crews and passengers before offering space for rent.",
+        "Example only, drawn without a scale. Separate deliveries from passengers. Keep queues away from lifts and fire exits.",
         10,
     )
 
@@ -390,7 +390,7 @@ def station(b):
 def street(b, n, r, a, e, station_case, half):
     b.page(n, "A commercial street under the viaduct")
     b.p(
-        "Divide suitable frontage into 100 m blocks. Group food and coffee outlets near pedestrian approaches. Give parcel lockers, small workshops and other services their own deliveries. Keep columns and inspection routes accessible."
+        "Keep 150 m clear on each side of stations. In each usable 100 m block the railway would sell groceries and offer parcel collection in 120 m². Lease the remaining 360 m² to local shops and services. Tenants fit out their space."
     )
     b.h("One possible block   /   plan view")
     y = b.y
@@ -399,9 +399,10 @@ def street(b, n, r, a, e, station_case, half):
         55, y + 18, "Public footpath and step-free route to the station", 11, INK, True
     )
     for start, width, title, colour in [
-        (0, 32, "Retail and food", SEA),
-        (32, 10, "Access", SLATE),
-        (42, 48, "Local services and collection", BLUE),
+        (0, 20, "Railway shop", SEA),
+        (20, 24, "Leased retail", BLUE),
+        (44, 10, "Access", SLATE),
+        (54, 36, "Leased services", BLUE),
         (90, 10, "Access", SLATE),
     ]:
         x = 43 + 5.09 * start
@@ -444,7 +445,7 @@ def street(b, n, r, a, e, station_case, half):
     )
     diff = e["npv"] - station_case["npv"]
     b.call(
-        f"Compared with developing stations alone, the extra works cost {money(a['works'])}. Including rent, upkeep and financing, the change in investor value at 12% is {money(diff)}. At half the new sites the change would be {money(half['npv']-station_case['npv'])}."
+        f"Compared with developing stations alone, the extra works cost {money(a['works']+a['fitout']-r['sites']*P['retail']['fitout'][0]/1e6)}. Including trading, rent, upkeep and financing, the change in investor value at 12% is {money(diff)}. At half the new sites the change would be {money(half['npv']-station_case['npv'])}."
     )
     b.link(
         "Open the line-by-line site screening schedule",

@@ -5,6 +5,7 @@ from .capital import equity, REQUEST, present
 from .finance import evaluate, priced, P, YEARS, fare
 from .estate import C
 
+R = P["retail"]
 PRIMARY = "independent"
 DEBT_SHARE = C["debt_share"]
 PRICES = C["km_prices"]
@@ -28,6 +29,8 @@ def commercial(
     overrun=0,
     elasticity=None,
     blocks=None,
+    operate=True,
+    takeup=1,
 ):
     """Keep buyer debt confined to its eligible package. Size the private loan separately."""
     if rate is None:
@@ -47,7 +50,9 @@ def commercial(
         rents=leases,
         availability=fee,
     )
-    base = a["installed"] + works
+    counts = (r["sites"], blocks) if operate else (0, 0)
+    fitout = sum(n * v for n, v in zip(counts, R["fitout"])) / 1e6
+    base = a["installed"] + works + fitout
     installed = base * (1 + overrun)
     buyer = a["loan"]
     extra = base * DEBT_SHARE - buyer if partner else 0
@@ -76,12 +81,54 @@ def commercial(
     trips = a["annual_paid_m"] * retention
     if retention > 1 or years > YEARS - build:
         raise ValueError("Check capacity or debt term")
-    occupied = area * P["occupancy"] * leases
+    # One opportunity per paid journey. Street customers exclude rail purchases.
+    if operate:
+        a["shops"] = a["other"] = 0
+    owned = area * R["own_share"] * operate
+    orders = [
+        trips * R["capture"] * operate,
+        counts[1] * R["local_orders_daily"] * 365 / 1e6,
+    ]
+    units = {}
+    for i, kind in enumerate(("station", "street")):
+        volume = orders[i] * takeup * leases
+        sales = volume * R["basket"][i]
+        goods = sales * R["goods_fraction"][i]
+        variable = goods + sales * R["waste_and_payments"]
+        staff = counts[i] * R["staff_per_site"][i]
+        payroll = staff * R["loaded_pay"] / 1e6
+        equipment = counts[i] * R["equipment_lease"][i] / 1e6
+        overhead = counts[i] * R["other_overhead"][i] / 1e6
+        fixed = payroll + equipment + overhead
+        # Keep opening inventory funded even in a failed sales trial.
+        stock = (
+            orders[i] * R["basket"][i] * R["goods_fraction"][i] * R["stock_days"] / 365
+        )
+        units[kind] = dict(
+            orders_m=volume,
+            sales=sales,
+            goods=goods,
+            variable=variable,
+            staff=staff,
+            payroll=payroll,
+            equipment=equipment,
+            overhead=overhead,
+            fixed=fixed,
+            net=sales - variable - fixed,
+            stock=stock,
+        )
+        a.update({kind + "_" + k: v for k, v in units[kind].items()})
+
+    def total(k):
+        return sum(u[k] for u in units.values())
+
+    margin = total("sales") - total("variable")
+    occupied = (area - owned) * P["occupancy"] * leases
     retail = occupied * C["retail_share"] * C["retail_net_m2"] / 1e6
     services = occupied * (1 - C["retail_share"]) * C["services_net_m2"] / 1e6
-    income = a["ads"] + a["shops"] + a["other"] + retail + services
+    income = a["ads"] + a["shops"] + a["other"] + retail + services + margin
     upkeep = area * C["owner_upkeep_m2"] / 1e6
-    opex = a["opex"] + upkeep
+    opex = a["opex"] + upkeep + total("fixed")
     balance = 0
     for x in cash:
         t = x["year"] - build
@@ -108,7 +155,14 @@ def commercial(
         x["fees"] = debt * P["fee"] if x["year"] == 1 else 0
         x["paid_m"] *= retention
         x["fares"] = ticket * x["paid_m"]
-        x["commercial"] = income * x["paid_m"] / trips
+        ramp = x["paid_m"] / trips
+        x.update(
+            shop_sales=total("sales") * ramp,
+            shop_variable=total("variable") * ramp,
+            shop_fixed=total("fixed") if t > 0 else 0,
+            property_income=(income - margin) * ramp,
+        )
+        x["commercial"] = income * ramp
         x["opex"] = opex if t > 0 else 0
         x["available"] = (
             x["fares"] + x["commercial"] + x["service_fee"] - x["reserve"] - x["opex"]
@@ -125,6 +179,8 @@ def commercial(
     peak = max(x["debt_service"] for x in cash)
     npv = present([0] + [x["equity_cash"] for x in cash], P["hurdle"])
     hurdle = ticket - npv / present([0] + [x["paid_m"] for x in cash], P["hurdle"])
+    # A passenger lost also removes the expected margin on a station purchase.
+    yield_per_trip = ticket + (a["station_sales"] - a["station_variable"]) / trips
     needed = max(
         hurdle,
         max(
@@ -153,6 +209,12 @@ def commercial(
         blocks=blocks,
         area=area,
         works=works,
+        fitout=fitout,
+        owned_m2=owned,
+        station_m2=counts[0] * R["station_m2"],
+        shop_stock=total("stock"),
+        shop_fixed=total("fixed"),
+        shop_net=total("net"),
         upkeep=upkeep,
         retail=retail,
         services=services,
@@ -165,8 +227,11 @@ def commercial(
         min_dscr=cover,
         equity_npv=npv,
         hurdle_fare=hurdle,
-        required_paid_daily=trips * 1e6 / 365 * needed / ticket,
-        required_profile=load * needed / ticket,
+        required_paid_daily=trips
+        * 1e6
+        / 365
+        * (1 + (needed - ticket) / yield_per_trip),
+        required_profile=load * (1 + (needed - ticket) / yield_per_trip),
         screen=npv >= 0 and cover >= P["coverage"],
     )
     e = equity(a, cash)
@@ -177,7 +242,13 @@ def commercial(
             trips
             * 1e6
             / 365
-            * (1 - e["npv"] / present([0] + [x["fares"] for x in cash], P["hurdle"])),
+            * (
+                1
+                - e["npv"]
+                / present(
+                    [0] + [x["paid_m"] * yield_per_trip for x in cash], P["hurdle"]
+                )
+            ),
         )
     )
     return a, cash
@@ -222,6 +293,8 @@ def options(r, tender):
     yield run("matched response", elasticity=-1)
     yield run("matched overrun", overrun=0.10)
     yield run("matched no rent", leases=False)
+    yield run("matched leases", operate=False)
+    yield run("matched half orders", takeup=0.5)
     yield run("matched station", blocks=0)
     yield run("matched half sites", blocks=matched["blocks"] // 2)
     yield run("matched buyer", partner=False)
@@ -238,7 +311,11 @@ def summary(a, e, baseline, unassisted):
         mean_fare=a["ticket"],
         retention=a["retention"],
         commercial_m2=a["area"],
-        annual_commercial_usd_m=a["commercial"],
+        annual_commercial_usd_m=a["commercial"] - a["shop_fixed"] - a["upkeep"],
+        station_net_usd_m=a["station_net"],
+        street_net_usd_m=a["street_net"],
+        shop_fitout_usd_m=a["fitout"],
+        inventory_usd_m=a["shop_stock"],
         owner_works_usd_m=a["works"],
         minimum_paid_daily=a["investor_minimum_daily"],
         demand_fraction=a["load"] * a["retention"],

@@ -45,7 +45,7 @@ def equity(a, cash, mode="buyer"):
     ]
     loan = a["loan"] * factor
     payment = a["annual_payment"] * factor
-    working = a["opex"] * REQUEST["working_months"] / 12
+    working = a["opex"] * REQUEST["working_months"] / 12 + a.get("shop_stock",0)
     dsra = payment * REQUEST["debt_reserve_months"] / 12
     reserve = working + dsra
     flows = [-SEED]
@@ -204,7 +204,7 @@ def syndicate(a, trial, actual, rate, contract=None):
         for i, x in enumerate(actual[build:])
     ]
     reserve = max(service) * REQUEST["debt_reserve_months"] / 12
-    working = a["opex"] * REQUEST["working_months"] / 12
+    working = a["opex"] * REQUEST["working_months"] / 12 + a.get("shop_stock",0)
     fee = a["installed"] * P["fee"]
     escrow = reserve + working
     flows = [-SEED]

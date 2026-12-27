@@ -963,3 +963,22 @@ keys = ["policy.commercial.block_m"]
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 required = ['{value} m blocks','commercial-sites\.csv']
+
+[[spec]]
+id = "iraq-railway-retail"
+source = "cities/Iraq/plan.toml"
+key = "retail.own_share"
+unit = "fraction"
+
+[[spec.code]]
+path = "cities/Iraq/independent.py"
+symbol = "R"
+reference = 'P["retail"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.retail.own_share"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} of each','matched leases']

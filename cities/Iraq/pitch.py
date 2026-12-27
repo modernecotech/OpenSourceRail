@@ -109,7 +109,7 @@ def pitch(b, results, offers):
     )
     b.h("Public value in return for access")
     b.p(
-        "Offer 18 hours of daily service, step-free access and one entry charge across transfers. The current plan allows for 44 operating positions per shift and 504 cars to assemble. Confirm workshop staffing against bids. Invite local shops and food businesses to compete for approved leases. Publish service delivery, equipment availability, complaints, local purchases and apprentice completions quarterly."
+        "Offer 18 hours of daily service, step-free access and one entry charge across transfers. The current plan allows for 44 operating positions per shift and 504 cars to assemble. Confirm workshop staffing against bids. Run station shops and invite local traders to lease space under the tracks. Publish service delivery, equipment availability, complaints, local purchases and apprentice completions quarterly."
     )
     b.call(
         "Request permission to survey and negotiate a performance-based concession. Require independent safety approval, financial close and a funded handback plan before opening. No sovereign guarantee or land resale is assumed."

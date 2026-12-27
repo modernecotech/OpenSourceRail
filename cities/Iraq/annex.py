@@ -421,7 +421,7 @@ def annex(b, files):
         "At 7.5% with no rents, move capital, operating and renewal costs together from low to central until a test fails. Use 80% of the distance to that ceiling or the low estimate if none passes. Add commercial works, then test the fares and loans. No probability attaches to the trial. Price tax, insurance, foreign exchange, working capital and delays separately."
     )
     b.call(
-        "Investor IRR includes the founding cap at year zero. At opening lock three months of operating costs and six months of peak debt service. Release both at expiry without interest. Project tables exclude these adjustments."
+        "Investor IRR includes the founding cap at year zero. At opening lock three months of operating costs, opening stock and six months of peak debt service. Release both at expiry without interest. Project tables exclude these adjustments."
     )
     b.link(
         "Annual financial records and model documentation",

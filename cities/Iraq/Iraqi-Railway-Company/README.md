@@ -6,31 +6,31 @@ The proposed company would hold each concession through an Iraqi project company
 
 ## Individual proposals
 
-Each concession has its own borrowings, land agreement and investor accounts. The figures below test low bid prices and prospective leases. No construction, land, tenant or financing commitments have been obtained. **At central railway costs the proposed fares and rents miss the investor target in every case.** Confirm the entire service, staffing, safety, maintenance and renewal scope before accepting any lower quote.
+Each concession has its own borrowings, land agreement and investor accounts. The figures below test low bid prices and unverified retail sales and rents. No construction, land, tenant or financing commitments have been obtained. **At central railway costs the proposed fares and commercial income miss the investor target in every case.** Confirm the entire service, staffing, safety, maintenance and renewal scope before accepting any lower quote.
 
 The fare is $1 per linked trip plus $0.20 per stop and the distance charge below. Money columns are US$ millions. Equity includes all contributions. Annual surplus is the cash left after operating costs, renewal deposits and both loans in a settled year during peak repayments. IRR is the annualised pre-tax return on dated shareholder cash flows. Two cases depend on unapproved public service payments and remain on hold.
 
-| Individual PDF | Extra per km | Build | Investor equity | Commercial receipts per year | Annual surplus | Equity IRR | Required public payment per year |
+| Individual PDF | Extra per km | Build | Investor equity | Net commercial income per year | Annual surplus | Equity IRR | Required public payment per year |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [Amarah](Proposals/Amarah.pdf) | $0.05 | 419.3 | 119.5 | 2.8 | 34.1 | 19.23% | None |
-| [Baghdad](Proposals/Baghdad.pdf) | $0.20 | 12,398.2 | 3,630.7 | 29.5 | 506.8 | 12.53% | **Hold** · 1,916 |
-| [Baqubah](Proposals/Baqubah.pdf) | $0.05 | 427.9 | 123.2 | 5.5 | 41.8 | 20.86% | None |
-| [Basra](Proposals/Basra.pdf) | $0.10 | 1,762.3 | 500.7 | 22.1 | 165.9 | 20.92% | None |
-| [Diwaniyah](Proposals/Diwaniyah.pdf) | $0.05 | 432.9 | 124.8 | 4.8 | 45.4 | 21.69% | None |
-| [Duhok](Proposals/Duhok.pdf) | $0.05 | 388.9 | 112.3 | 4.7 | 40.6 | 21.61% | None |
-| [Erbil](Proposals/Erbil.pdf) | $0.05 | 695.5 | 200.0 | 10.4 | 76.9 | 22.49% | None |
-| [Fallujah](Proposals/Fallujah.pdf) | $0.05 | 384.6 | 110.6 | 4.3 | 36.8 | 20.75% | None |
-| [Hillah](Proposals/Hillah.pdf) | $0.05 | 434.5 | 125.0 | 4.9 | 41.9 | 20.74% | None |
-| [Karbala](Proposals/Karbala.pdf) | $0.05 | 885.2 | 253.8 | 13.2 | 98.1 | 22.58% | None |
-| [Kirkuk](Proposals/Kirkuk.pdf) | $0.05 | 816.3 | 234.0 | 13.5 | 91.2 | 22.70% | None |
-| [Kut](Proposals/Kut.pdf) | $0.05 | 404.8 | 115.5 | 2.6 | 33.5 | 19.49% | None |
-| [Mosul](Proposals/Mosul.pdf) | $0.10 | 1,272.8 | 361.2 | 13.0 | 113.9 | 20.41% | None |
-| [Najaf](Proposals/Najaf.pdf) | $0.05 | 1,044.9 | 297.9 | 12.2 | 98.7 | 20.60% | None |
-| [Nasiriyah](Proposals/Nasiriyah.pdf) | $0.05 | 405.3 | 116.0 | 3.6 | 35.5 | 19.94% | None |
-| [Ramadi](Proposals/Ramadi.pdf) | $0.05 | 401.3 | 115.2 | 3.7 | 40.5 | 21.18% | None |
-| [Samawah](Proposals/Samawah.pdf) | $0.05 | 388.1 | 111.5 | 4.0 | 35.6 | 20.04% | None |
-| [Sulaymaniyah](Proposals/Sulaymaniyah.pdf) | $0.05 | 605.8 | 173.9 | 10.8 | 62.2 | 21.61% | None |
-| [Mid-Euphrates](Proposals/Mid-Euphrates.pdf) | $0.20 | 5,314.8 | 1,497.8 | 31.4 | 182.3 | 12.34% | **Hold** · 107 |
+| [Amarah](Proposals/Amarah.pdf) | $0.05 | 422.2 | 121.8 | 8.8 | 40.0 | 20.88% | None |
+| [Baghdad](Proposals/Baghdad.pdf) | $0.20 | 12,432.1 | 3,655.9 | 43.2 | 507.8 | 12.46% | **Hold** · 1,906 |
+| [Baqubah](Proposals/Baqubah.pdf) | $0.05 | 433.6 | 127.7 | 14.3 | 50.3 | 22.82% | None |
+| [Basra](Proposals/Basra.pdf) | $0.10 | 1,784.6 | 517.9 | 49.0 | 192.1 | 22.32% | None |
+| [Diwaniyah](Proposals/Diwaniyah.pdf) | $0.05 | 437.9 | 128.7 | 13.4 | 53.7 | 23.57% | None |
+| [Duhok](Proposals/Duhok.pdf) | $0.05 | 393.9 | 116.2 | 12.2 | 47.9 | 23.39% | None |
+| [Erbil](Proposals/Erbil.pdf) | $0.05 | 706.3 | 208.3 | 24.6 | 90.7 | 24.21% | None |
+| [Fallujah](Proposals/Fallujah.pdf) | $0.05 | 389.0 | 114.1 | 11.8 | 44.2 | 22.71% | None |
+| [Hillah](Proposals/Hillah.pdf) | $0.05 | 439.7 | 129.1 | 12.9 | 49.7 | 22.52% | None |
+| [Karbala](Proposals/Karbala.pdf) | $0.05 | 898.6 | 264.2 | 32.9 | 117.3 | 24.54% | None |
+| [Kirkuk](Proposals/Kirkuk.pdf) | $0.05 | 829.8 | 244.6 | 32.5 | 109.7 | 24.70% | None |
+| [Kut](Proposals/Kut.pdf) | $0.05 | 407.6 | 117.7 | 8.2 | 39.0 | 21.10% | None |
+| [Mosul](Proposals/Mosul.pdf) | $0.10 | 1,286.0 | 371.4 | 30.2 | 130.6 | 21.73% | None |
+| [Najaf](Proposals/Najaf.pdf) | $0.05 | 1,057.4 | 307.7 | 31.0 | 117.0 | 22.36% | None |
+| [Nasiriyah](Proposals/Nasiriyah.pdf) | $0.05 | 409.0 | 118.9 | 10.4 | 42.2 | 21.76% | None |
+| [Ramadi](Proposals/Ramadi.pdf) | $0.05 | 405.2 | 118.2 | 10.6 | 47.3 | 22.90% | None |
+| [Samawah](Proposals/Samawah.pdf) | $0.05 | 392.3 | 114.8 | 10.8 | 42.2 | 21.80% | None |
+| [Sulaymaniyah](Proposals/Sulaymaniyah.pdf) | $0.05 | 616.8 | 182.4 | 25.9 | 76.9 | 23.81% | None |
+| [Mid-Euphrates](Proposals/Mid-Euphrates.pdf) | $0.20 | 5,346.0 | 1,522.1 | 73.8 | 183.5 | 12.11% | **Hold** · 67 |
 
 [Separate investment terms](independent.csv) · [Shareholder contributions and distributions](investor-cash.csv) · [Returns and loan structures](investor-capital.csv) · [Candidate commercial strips](commercial-sites.csv)
 
@@ -40,7 +40,7 @@ Suppose shareholders put $200m into a $1bn railway and banks lend $800m. A $30m 
 
 The proposed debt share of 80% applies to construction, including common commercial works. The buyer bank would advance up to 85% of the provisional export contract at 7.5%. A separate private bank would lend the difference at 9% over 20 operating years. Its payments rise from 20% to 60% and then 100% of the regular payment. Interest accrues on outstanding balances, including unpaid interest. Both loans draw at construction year ends. Their final balances must reach zero. The requested UKEF guarantee concerns the buyer loan only. No rate or guarantee is approved.
 
-For [Diwaniyah](Proposals/Diwaniyah.pdf), $432.9m of works would require $174.3m of export credit, $172.0m from a second bank and $86.6m from shareholders. Add $1.5m at formation, $6.9m in fees, three months of operating cash and six months of peak debt payments. That brings investor cash to $124.8m. The $45.4m annual surplus represents a 36.4% cash yield during peak payments. Annualised investor IRR is 21.69% including five construction years. Building at this price requires a 57.6% reduction from the central railway estimate, alongside lower running and renewal costs.
+For [Diwaniyah](Proposals/Diwaniyah.pdf), $437.9m of works would require $174.3m of export credit, $176.1m from a second bank and $87.6m from shareholders. Add $1.5m at formation, $7.0m in fees, $8.1m for opening stock and three months of operating expenses, and $24.5m for six months of peak debt payments. That brings investor cash to $128.7m. The $53.7m annual surplus represents a 41.7% cash yield during peak payments. Annualised investor IRR is 23.57% including five construction years. Building at this price requires a 57.1% reduction from the central railway estimate, alongside lower running and renewal costs.
 
 Cumulative ROI equals distributions less all equity calls, divided by those calls. IRR accounts for when each payment occurs. NPV discounts them at 12%. Operating deficits require additional investor cash and reduce returns. Borrowing never counts as shareholder contributions. The proposal charges each concession the full formation budget, with opening reserves returned at handback and no land sale.
 
@@ -52,9 +52,31 @@ Choose the lowest tested distance charge achieving 18% equity IRR with at least 
 
 Screen 100 m blocks on elevated stretches, excluding bridges and ground-level sections in the 17 outline cities. Baghdad uses its active guideway with mapped wet intervals and an extra 100 m each side excluded. Survey any unmapped crossings. Exclude 150 m each side of stations, including across loop endpoints. The regional property case draws only on the urban strips. Chainages identify survey candidates. Check duplicates, tenure, road access, utilities, pier clearances, fire protection, accessibility and loading before choosing sites. The railway alignments and train services are unchanged.
 
-Budget for 30% of whole blocks, with 80 m of frontage and 6 m depth each. Set aside the remaining frontage for access. Test 40% retail at $135/m² and 60% services at $60/m² annually, net of tenant expenses, with 70% occupancy. Charge $100/m² for common works and $6/m² each year for upkeep on all new space. Tenant-funded fit-out and reinstatement are assumptions. Receipts include station leases, advertising and under-viaduct rents. Upkeep appears in operating costs. Commercial receipts ramp with traffic in the opening years. None of these allowances are appraisals.
+## Running the shops
 
-Use the **independent** case in the financial schedules. Compare **matched station**, **matched half sites** and the proposed design on the same railway and fares. **Matched no rent** keeps the construction cost but loses all leases and advertising. **Matched private** removes any service payment. **Matched buyer** removes the second loan, **matched overrun** charges a 10% cost increase entirely to investors, and **matched central** restores central railway costs without public payment. **Matched response** tests elasticity of −1. The original stop-only cases and [earlier full-debt experiment](pilot-financing.json) remain for comparison.
+Give each distinct station a 120 m² railway shop outside the gates. Combine self-checkout groceries, bean-to-cup coffee, hot sandwiches, lockers and overnight vending. Use the same stock, payment and replenishment systems across the concession. Keep trained staff for accessible service, cleaning, stock rotation, food safety and faults. Trial cash payment, outages and safe night access before opening. No station rent is counted.
+
+Budget for 30% of whole blocks, each with 80 m of frontage and 6 m depth. Use 0.25 of each developed block for a railway grocery and collection counter. Offer the remaining 360 m² to tenants at 70% occupancy, split 40% retail at $135/m² and 60% services at $60/m² annually. Tenants fund their own fit-out. Allow $100/m² for common works and $6/m² per year for upkeep across all 480 m². Test each block independently for local demand and overlap with nearby outlets. No parcel fees or additional rail trips are credited.
+
+| Unquoted operating assumptions | Station | Under viaduct |
+|---|---:|---:|
+| Purchases | 5% of paid trips, once per journey | 180 local orders per day per unit |
+| Average sale | $3.25 | $3.50 |
+| Delivered goods as a share of sales | 48% | 55% |
+| Waste and payment costs | 7% | 7% |
+| Full-time equivalents at $9,000 each per year | 3 | 2 |
+| Machines, maintenance and replacement per year | $18,000 | $12,000 |
+| Other costs including utilities and security per year | $14,000 | $11,000 |
+| Initial fit-out per shop | $45,000 | $30,000 |
+| Daily orders to cover direct operating costs | 111 | 85 |
+
+The [annual schedule](annual.csv) adds sales less variable costs to rents and advertising in `commercial`. It charges fixed shop costs and common upkeep in `opex`. Sales, rents and advertising rise from 60% to 80% to 100% while fixed costs start in full. The table above and [investment terms](independent.csv) show net commercial income after both deductions. The buyer loan excludes fit-out. Investors fund 14 days of stock at cost in addition to operating reserves. Test supplier terms, staffing rosters, insurance, fit-out renewal and stock recovery at handback. No quotes or customer counts support these assumptions yet.
+
+In Diwaniyah, running 20 station shops and 138 street outlets requires $4.0m more equity than leasing. At the assumed sales, investor value discounted at 12% rises by $31.6m. At half sales it falls $5.2m below leasing. In Baghdad, station shops alone lose $7.8m a year at 53 daily orders per location. Pilot smaller vending formats before committing to that footprint.
+
+Compare **matched leases** for the earlier all-rental design and **matched half orders** for half the transactions with unchanged fixed costs, finance and opening inventory. Both keep the same fare and any public payment. The lease comparison restores two rented units and 150 m² of other uses per station, with all developed street space available for rent.
+
+Use the **independent** case in the financial schedules. Compare **matched station**, **matched half sites** and the proposed design on the same railway and fares. **Matched no rent** retains fit-out and fixed costs and loses all commercial sales, rents and advertising. **Matched private** removes any service payment. **Matched buyer** removes the second loan, **matched overrun** charges a 10% cost increase entirely to investors, and **matched central** restores central railway costs without public payment. **Matched response** tests elasticity of −1. The original stop-only cases and [earlier full-debt experiment](pilot-financing.json) remain for comparison.
 
 ## Founding offer
 
@@ -64,7 +86,7 @@ Ask the authorities for one rent-free 35-year concession covering stations, runn
 
 ## Investment book
 
-The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 16 or the PDF bookmarks. Each fourteen-page proposal includes a route diagram, a street map or regional connections, charts of ticket sales and investor cash, station layout, fleet, civil and operating quantities, passenger market, commercial estate, procurement budget, loan, annual cash schedule and investment decision.
+The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 16 or the PDF bookmarks. Each fifteen-page proposal includes a route diagram, a street map or regional connections, charts of ticket sales and investor cash, station layout, fleet, civil and operating quantities, passenger market, commercial estate, shop accounts, procurement budget, loan, annual cash schedule and investment decision.
 
 Page 2 of each proposal places the routes and stops over streets, waterways and built-up areas. The scale bar is approximate. Grey shows development, blue shows water and green shows parks or farmland. Local names appear where they fit. The regional overview has street coverage around Karbala, Hillah and Najaf only. Blank areas between them indicate missing coverage. Page 3 provides a second view of the city or the regional stopping pattern.
 
@@ -72,18 +94,18 @@ The [map renderer](../basemap.py) checks the local basemap file against each cit
 
 | Proposal | Pages | Proposal | Pages |
 |---|---:|---|---:|
-| Amarah | 18–31 | Baghdad | 32–45 |
-| Baqubah | 46–59 | Basra | 60–73 |
-| Diwaniyah | 74–87 | Duhok | 88–101 |
-| Erbil | 102–115 | Fallujah | 116–129 |
-| Hillah | 130–143 | Karbala | 144–157 |
-| Kirkuk | 158–171 | Kut | 172–185 |
-| Mosul | 186–199 | Najaf | 200–213 |
-| Nasiriyah | 214–227 | Ramadi | 228–241 |
-| Samawah | 242–255 | Sulaymaniyah | 256–269 |
-| Mid-Euphrates | 270–283 | Technical annex | 284–298 |
+| Amarah | 18–32 | Baghdad | 33–47 |
+| Baqubah | 48–62 | Basra | 63–77 |
+| Diwaniyah | 78–92 | Duhok | 93–107 |
+| Erbil | 108–122 | Fallujah | 123–137 |
+| Hillah | 138–152 | Karbala | 153–167 |
+| Kirkuk | 168–182 | Kut | 183–197 |
+| Mosul | 198–212 | Najaf | 213–227 |
+| Nasiriyah | 228–242 | Ramadi | 243–257 |
+| Samawah | 258–272 | Sulaymaniyah | 273–287 |
+| Mid-Euphrates | 288–302 | Technical annex | 303–317 |
 
-Pages 299–316 show how the railway would be built, assembled and operated. Earlier Baghdad and airport designs illustrate specific tasks. Follow the links beneath each view for the full-size original.
+Pages 318–335 show how the railway would be built, assembled and operated. Earlier Baghdad and airport designs illustrate specific tasks. Follow the links beneath each view for the full-size original.
 
 The annex covers system boundaries, guideways, stations, vehicles, running gear, traction, service power, electronics, train protection, operating procedures, workshop controls and acceptance evidence. Each component example retains its original application. Unverified dimensions and test cases require separate review for the proposed site.
 
@@ -97,7 +119,7 @@ The 20% target is a share of equipment and advice. For the trial it means $41.0m
 
 The provisional export package includes rolling stock, line equipment, chargers, recovery assets and design/testing for city outlines. Baghdad uses vehicles, traction, grid, protection, signalling, tooling and design. These broad allowances include some installation and require contract separation. Apply a 10% premium to one fifth of the original package, then seek UK supply equal to one fifth of the adjusted contract. The assumed loan rate spans 7% to 7.5%. These are sponsor sensitivities. Obtain a separate quote for premiums, interest during construction, security and IQD/USD hedging. The 2% fee is an allowance.
 
-Confirm signage, access, night trading, utilities and safety rights for every parcel. Offer leases for a 24-hour shop chain and food or coffee units, and tender separate under-station parcels and viaduct advertising. Require tenant fit-out, fire protection, service access and reinstatement. Treat area and net rents in [plan.toml](../plan.toml) as unverified. Elevated and bridge walkway length divided by two gives potential advertising frontage outside Baghdad. No value is assigned to outright land disposal.
+Confirm signage, access, night trading, utilities and safety rights for every parcel. Seek rights for direct trading, subleasing and viaduct advertising. Require tenant fit-out, fire protection, service access and reinstatement. Treat area and net rents in [plan.toml](../plan.toml) as unverified. Elevated and bridge walkway length divided by two gives potential advertising frontage outside Baghdad. No value is assigned to outright land disposal.
 
 ## Reading the calculation
 
@@ -105,4 +127,4 @@ Confirm signage, access, night trading, utilities and safety rights for every pa
 - Apply the [city time profile](../../../engineering/city_reports/planning-policy.json) to peak directional flow, service days, hours and station intervals. Include 60% reverse flow and 50% mean section loading. Assume each boarding covers 35% of a line's intervals with a one-interval minimum. Divide boardings by 1.25 for linked journeys. Charge $1 once and $0.20 per interval, including the destination. Assume 95% collection. Central demand uses 75% of that profile, with 60% and 80% ramp in the first two operating years. The urban 4,000 passengers/hour/direction and regional 800 are hypotheses. Fare elasticity and correlated flows remain unknown.
 - Use the city's annual operating costs and reverse discounting on each scheduled renewal and disposal event. Round fractional replacement years up. Keep disposal as an exit reserve. Baghdad uses its renewal schedule plus a 3% handback allowance. The annual deposit is the largest cumulative bill divided by elapsed operating years. The fund earns no interest. Release excess at expiry. Debt coverage divides receipts after operating costs and deposits by scheduled principal and interest. Negative coverage means operations and deposits already exceed income.
 - The scenario table includes two rate endpoints, low and high cost, traffic and lease tests. The earlier stop-only bid ceiling interpolates annual costs, acquisition and event amounts between the low and base paths using 36 bisections at 7.5%, 75% traffic and zero leases. Trial bids use 80% of that interpolation weight. Fifteen cities have a trial. Baghdad, Basra and Mosul fail even at the low endpoint under these conditions. This procedure tests prices, without establishing achievable savings or probabilities. The lower-traffic bid holds costs fixed and uses 50% traffic.
-- Hurdle fare solves for zero equity NPV at fixed trips. Required daily paid journeys meet both the equity and first-year debt tests at fixed ticket yield. A required profile above one exceeds the demand envelope. Do not extrapolate it as a service plan. Project results exclude a full tax, insurance, working capital, currency, site and concession fee assessment. The investor schedules add the development budget and opening reserves. Compare household income, shared taxi fares, parking and travel time before describing the fare as affordable.
+- Hurdle fare solves for zero equity NPV at fixed trips. Required daily paid journeys meet both the equity and minimum debt coverage tests at fixed ticket yield, varying station margin with journeys and holding street sales unchanged. A required profile above one exceeds the demand envelope. Do not extrapolate it as a service plan. Project results exclude a full tax, insurance, working capital, currency, site and concession fee assessment. The investor schedules add the development budget and opening reserves. Compare household income, shared taxi fares, parking and travel time before describing the fare as affordable.

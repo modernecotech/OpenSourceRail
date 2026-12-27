@@ -1,6 +1,7 @@
 """Investment book. The company mandates precede the individual bids."""
 
 import tomllib, csv
+from math import ceil
 from collections import defaultdict
 from .inputs import HERE, ROOT
 from .book import Book, SEA, SLATE, INK, WHITE, MIST, money, price, num
@@ -100,7 +101,7 @@ def opening(b, base, results, weights, files, offers):
         "Choose one concession. Its own passengers, costs and contracts determine its return. No city pays the debts of another. Diwaniyah illustrates how the Iraqi operator and OpenSourceRail UK could work together."
     )
     b.call(
-        "This pre-tax return depends on a lower construction price, two loans and unverified traffic and rents. The central cost estimate still falls short. Start with surveys, tenant offers and binding quotes."
+        "This pre-tax return depends on a lower construction price, two loans and unverified traffic and sales. The central cost estimate still falls short. Start with surveys, tenant offers and binding quotes."
     )
     passenger(b, files, pilot["km_rate"])
     funding_guide(b, results, offers)
@@ -232,33 +233,29 @@ def opening(b, base, results, weights, files, offers):
     )
     b.h("Commercial rights to request")
     b.p(
-        "Tender a chain of 24-hour convenience shops, coffee counters and fast-food outlets. Reserve separate parcels for parcel collection, sheltered cycle storage and other services. License viaduct signs only where access, visibility, structural loads and clearances allow."
+        "Iraqi Railway Company would sell groceries, coffee and hot sandwiches at every station. Below the tracks it would run neighbourhood shops and lease remaining space to local traders. Seek separate rights for signs and night trading."
     )
     b.table(
-        ["Diwaniyah at 70% occupancy", "Net rate per year", "Annual total"],
+        ["Diwaniyah after opening", "Business model", "Annual net"],
         [
+            ["Station complexes", "Railway sales", money(a["station_net"])],
+            ["Neighbourhood shops", "Railway sales", money(a["street_net"])],
             [
-                "Advertising faces",
-                "$6,000 each",
-                money(results["Diwaniyah", "central"]["ads"]),
+                "Remaining space and signs",
+                "Rent and licences",
+                money(a["ads"] + a["retail"] + a["services"]),
             ],
             [
-                "Shops and food units",
-                "$12,000 each",
-                money(results["Diwaniyah", "central"]["shops"]),
+                "After common upkeep",
+                "All activities",
+                money(a["commercial"] - a["shop_fixed"] - a["upkeep"]),
             ],
-            [
-                "Other station space",
-                "$40 per m²",
-                money(results["Diwaniyah", "central"]["other"]),
-            ],
-            ["Under the viaduct", "Blended rent", money(a["retail"] + a["services"])],
         ],
-        [230, 150, 129],
+        [210, 170, 129],
         27,
     )
     b.p(
-        "Assume tenant-funded fit-out. Protect emergency routes and inspection access. Ask for guaranteed net rents after utilities, staffing, vacancy, reinstatement and any public revenue share."
+        "These are estimates for a settled year before financing and tax. Test automated checkout and food service at a busy station and a quiet one. Measure orders, waste, labour and downtime before buying equipment."
     )
     b.call(
         "Benchmark the complete household journey against car and taxi costs. Test discounts and any public reimbursement before committing to fare levels."
@@ -270,7 +267,7 @@ def opening(b, base, results, weights, files, offers):
     )
     for i, n in enumerate(names + ["Technical annex", "Illustrated guide"]):
         y = b.y
-        j = 18 + 14 * i if i < 20 else 299
+        j = 18 + 15 * i if i < 20 else 318
         b.box(43, y, 509, 23, MIST if i % 2 else WHITE)
         b.txt(54, y + 16, f"{i+1:02}    {n}", 11, INK, True)
         label = (
@@ -350,7 +347,7 @@ def investment(b, i, n, a, original, e, without):
         )
     else:
         b.call(
-            f"Seek quotes and tenant commitments. The fare adds {price(a['km_rate'])} per km. Commercial leases and advertising could bring in {money(a['commercial'])} a year. No public operating payment is included."
+            f"Seek quotes and tenant commitments. The fare adds {price(a['km_rate'])} per km. Shops, rents and signs could contribute {money(a['commercial']-a['shop_fixed']-a['upkeep'])} a year. No public operating payment is included."
         )
     b.kpis(
         (f"{e['irr']:.2%}", "Pre-tax annual IRR"),
@@ -369,10 +366,10 @@ def investment(b, i, n, a, original, e, without):
                 f"Tickets at $1 + $0.20 per stop + {price(a['km_rate'])}/km",
                 money(a["fares"]),
             ],
-            ["Commercial receipts after vacancy", money(a["commercial"])],
+            ["Shop margin before fixed costs, rents and signs", money(a["commercial"])],
             ["Required public service payment", money(fee)],
             [
-                "Running costs and equipment replacement fund",
+                "Rail and shop costs plus replacement fund",
                 money(a["opex"] + a["reserve"]),
             ],
             [
@@ -444,7 +441,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         21,
     )
     b.p(
-        "These prices assume the same train service and leases with no public payments. They use an estimated average journey length. Test actual trip lengths and willingness to pay before bidding.",
+        "These prices assume the same train service and shop plan with no public payments. They use an estimated average journey length. Test actual trip lengths and willingness to pay before bidding.",
         10,
     )
     b.h("Ticket sales as passenger numbers grow")
@@ -474,52 +471,54 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         + (
             "It includes the proposed annual service fee. The fare alone is insufficient."
             if a["availability"]
-            else "The calculation includes rent. Verify both leases and passenger counts."
+            else "Check passenger counts, shop sales and achievable rents."
         )
     )
-    page("Stations and commercial income")
+    page("A small shopping centre at every station")
     b.kpis(
-        (num(r["sites"]), "Station sites"),
-        (num(a["area"]) + " m²", "Viaduct space"),
-        (money(a["commercial"]), "Annual receipts"),
+        (num(r["sites"]), "Railway shops"),
+        (num(a["station_orders_m"] * 1e6 / 365 / r["sites"]), "Orders / shop / day"),
+        (money(a["station_net"]), "Yearly operating profit"),
     )
     b.p(
-        "Offer 24-hour shops and coffee counters at stations. Lease separate frontage along the railway to local businesses. Tenants would pay for their own fit-out. The figures assume 70% occupancy and the same two-year build-up as ticket sales."
-    )
-    b.table(
-        ["Use", "Potential scale", "Net unit rent / yr", "At 70%"],
-        [
-            ["Advertising", f"{r['ad_km']:.1f} km", "$6,000/km", money(a["ads"])],
-            ["Station outlets", f"{r['sites']*2} units", "$12,000", money(a["shops"])],
-            [
-                "Other station uses",
-                f"{r['sites']*150:,} m²",
-                "$40/m²",
-                money(a["other"]),
-            ],
-            [
-                "Viaduct retail",
-                f"{a['area']*.4:,.0f} m²",
-                "$135/m²",
-                money(a["retail"]),
-            ],
-            [
-                "Viaduct services",
-                f"{a['area']*.6:,.0f} m²",
-                "$60/m²",
-                money(a["services"]),
-            ],
-        ],
-        [155, 116, 130, 108],
-        25,
+        "Start with a 120 m² shop outside the ticket gates. A commuter can pick up milk, order coffee and collect a hot sandwich on the way home. The railway buys stock, sets prices and keeps the margin. Count one shop at a shared station."
     )
     station(b)
+    b.h("How the shop would work")
+    b.table(
+        ["Area", "Customer experience and staff duties"],
+        [
+            [
+                "Market   /   55 m²",
+                "Scan groceries at self-checkout. Offer assisted payment.",
+            ],
+            [
+                "Food   /   30 m²",
+                "Grind coffee to order. Heat sealed sandwiches on demand.",
+            ],
+            [
+                "Collection   /   15 m²",
+                "Use accessible lockers and vending after staffed hours.",
+            ],
+            [
+                "Stores   /   20 m²",
+                "Receive chilled stock separately. Log dates and temperatures.",
+            ],
+        ],
+        [146, 363],
+        25,
+    )
     b.p(
-        f"Allow {money(a['works'])} for shared works and {money(a['upkeep'])} a year for upkeep. Net commercial cash after these running costs is {money(a['commercial']-a['upkeep'])} per year. Check drainage, fire protection, reinstatement and insurance with each tenant."
+        f"Allow {a['station_staff']:,} full-time roles across the stations. Teams refill machines, clean, help customers and remove expired stock. Test 24-hour vending with remote support. Stop food sales if temperature controls fail."
     )
     b.call(
-        "Keep the 150 m on each side of a station out of the corridor lease calculation. Check site boundaries, duplicate alignments, public rights of way and maintenance access before signing."
+        "Test the assumption that 5 in 100 paid journeys generate a $3.25 sale. Count each journey once across transfers. Check demand at each entrance, peak queues, backup power and safe access after the last train."
     )
+    if a["station_net"] < 0:
+        b.p(
+            "Station shops lose money at this volume. Test smaller vending units with mobile refill teams before committing to a full counter at every stop.",
+            10,
+        )
     street(
         b,
         n,
@@ -528,6 +527,71 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         launch,
         offers[n, "matched station", "buyer"],
         offers[n, "matched half sites", "buyer"],
+    )
+    page("What would the shops earn?")
+    b.p(
+        f"Test {r['sites']} station shops and {a['blocks']} railway grocery and parcel counters between stations. Each street counter needs local customers. Assume 180 separate orders a day at $3.50, excluding purchases counted at stations. No parcel fees are assumed."
+    )
+    b.table(
+        ["One settled year", "Stations", "Under viaducts"],
+        [
+            [label, *[fmt(a[k + "_" + field]) for k in ("station", "street")]]
+            for label, field, fmt in [
+                ("Full-time roles", "staff", num),
+                ("Customer sales", "sales", money),
+                ("Stock, waste and payments", "variable", money),
+                ("Staff costs", "payroll", money),
+                ("Machine leases and servicing", "equipment", money),
+                ("Power, security and other costs", "overhead", money),
+                ("Operating profit before shared costs", "net", money),
+            ]
+        ],
+        [242, 130, 137],
+        21,
+    )
+    b.p(
+        f"Allow {money(a['fitout'])} to fit out the shops and {money(a['shop_stock'])} for opening stock. Sales start at 60%, then 80%, then 100%. Staff and machine bills start in full. Assume suppliers maintain and replace the machines."
+    )
+    b.p(
+        f"Add {money(a['retail']+a['services'])} of rent and {money(a['ads'])} of advertising at 70% occupancy. Deduct {money(a['upkeep'])} of shared upkeep. That leaves {money(a['commercial']-a['shop_fixed']-a['upkeep'])} a year before financing and tax."
+    )
+    limits = [
+        ceil(
+            a[k + "_fixed"]
+            * 1e6
+            / count
+            / 365
+            / (a[k + "_sales"] - a[k + "_variable"])
+            * a[k + "_orders_m"]
+        )
+        for k, count in (("station", r["sites"]), ("street", a["blocks"]))
+        if count
+    ]
+    b.p(
+        f"To pay their own running costs, station shops need {limits[0]} orders a day each and street shops need {limits[1]}. Allow more to repay fit-out and beat rent. Check how much business nearby outlets take from one another.",
+        10,
+    )
+    b.h("Would leasing everything be better?")
+    b.table(
+        ["Same fare and public payment", "Investor cash", "Value at 12%", "Equity IRR"],
+        [
+            [
+                label,
+                money(e["total_equity_calls"]),
+                money(e["npv"]),
+                f"{e['irr']:.2%}" if e["irr"] is not None else "—",
+            ]
+            for label, e in [
+                ("Lease all units", offers[n, "matched leases", "buyer"]),
+                ("Run shops and lease space", launch),
+                ("Sell half as many orders", offers[n, "matched half orders", "buyer"]),
+            ]
+        ],
+        [195, 110, 110, 94],
+        22,
+    )
+    b.call(
+        "The lease option removes shop costs and collects station and street rents. The half-sales test keeps staff and equipment. Pilot both formats and compare cash after costs with signed rental offers before rolling out."
     )
     page("Equipment, machinery and UK content")
     b.p(
@@ -597,7 +661,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
     city_chart(b, n, a, cash)
     page("The 35-year cash schedule")
     b.p(
-        "US$ millions. Negative cash is paid by investors. Net includes fees, opening reserves and releases. Add $1.5m at year zero. Receipts include fares, leases and any service payment.",
+        "US$ millions. Negative cash is paid by investors. Net includes fees, opening reserves and releases. Add $1.5m at year zero. Receipts include fares, shop margin, rents, signs and any service fee.",
         10,
     )
     b.table(
@@ -663,7 +727,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
             for label, k in [
                 ("Proposed terms", PRIMARY),
                 ("50% demand", "matched lower"),
-                ("No leases", "matched no rent"),
+                ("No commercial sales or rents", "matched no rent"),
                 *(
                     ([("No public fee", "matched private")])
                     if a["availability"]
@@ -684,7 +748,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         10.5,
     )
     b.p(
-        "The price response test lets ticket income stay flat as prices rise. Central costs use the proposed fare and rents without public support. Investors fund any overrun. Figures exclude inflation and tax.",
+        "The price response test lets ticket income stay flat as prices rise. Central costs use the proposed fare and trading plan without public support. Investors fund any overrun. Figures exclude inflation and tax.",
         10.5,
     )
     b.h("How much is at risk?")
@@ -740,7 +804,7 @@ def report(path, base, results, detail, rows, annual):
     with path.with_name("origin-budget.csv").open("w") as f:
         writer = None
         for i, r in enumerate(rows):
-            if b.n != 17 + 14 * i:
+            if b.n != 17 + 15 * i:
                 raise ValueError("Chapter pagination")
             for line in allocation(results[r["name"], PRIMARY], weights):
                 if writer is None:
@@ -752,7 +816,7 @@ def report(path, base, results, detail, rows, annual):
             proposal(b, i, r, results, detail, cash, weights, files, offers)
             single = Book(separate / (r["name"] + ".pdf"), r["name"])
             proposal(single, 0, r, results, detail, cash, weights, files, offers)
-            if single.n != 14 or single.y > 784:
+            if single.n != 15 or single.y > 784:
                 raise ValueError(r["name"])
             single.c.save()
     annex(b, files)
@@ -760,6 +824,6 @@ def report(path, base, results, detail, rows, annual):
     if b.y > 784:
         raise ValueError(("Final page overflow", b.y))
     b.c.save()
-    if b.n != 298 + len(PLATES):
+    if b.n != 317 + len(PLATES):
         raise ValueError("Check book pagination")
     return sorted(files)
