@@ -146,5 +146,11 @@ def prepare(rows, detail, files):
             )
         r["trip_km"] = pkm / trips
         r["markets"] = [dict(trips=t, stops=s / t, km=k / t) for t, s, k in samples]
+        if name == "Mid-Euphrates":
+            groups = [n for n in CITIES for _ in cities[n][0]] + ["Connectors"] * len(
+                detail["routes"]
+            )
+            for m, group in zip(r["markets"], groups, strict=True):
+                m["group"] = group
         r["strips"] = strips
         r["blocks"] = int(sum(x["blocks"] for x in strips) * C["usable_share"])

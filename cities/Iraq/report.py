@@ -7,7 +7,7 @@ from .inputs import HERE, ROOT
 from .book import Book, SEA, SLATE, INK, WHITE, MIST, money, price, num
 from .dossiers import network
 from .finance import P, fare
-from .independent import PRIMARY, summary
+from .independent import PRIMARY, PRIORITIES, summary
 from .capital import write_csv
 from .pitch import pitch
 from .comparison import comparison
@@ -72,7 +72,6 @@ def funding(b, a):
 
 
 def opening(b, base, results, weights, files, offers, rows):
-    trial = offers["Diwaniyah", PRIMARY, "buyer"]
     names = [a["name"] for a in base] + ["Mid-Euphrates"]
 
     pilot = results["Diwaniyah", PRIMARY]
@@ -82,7 +81,7 @@ def opening(b, base, results, weights, files, offers, rows):
 
     b.page(COMPANY, COMPANY, "company", True)
     b.p(
-        "A private Iraqi company for driverless railways after 2030. Each city has its own investment proposal.",
+        "A private Iraqi railway company. Two priorities for the first lines after 2030, each with its own investors and concession.",
         14,
     )
     image = ROOT / "docs/images/v06/v06-hero-elevated-station.webp"
@@ -94,16 +93,18 @@ def opening(b, base, results, weights, files, offers, rows):
     )
     b.kpis(
         (money(SEED), "Founding budget"),
-        (f"{trial['irr']:.1%}", "Example IRR"),
-        ("35 years", "Concession term"),
+        (f"{offers['Baghdad', PRIMARY, 'buyer']['irr']:.2%}", "Baghdad equity IRR"),
+        (
+            f"{offers['Mid-Euphrates', PRIMARY, 'buyer']['irr']:.2%}",
+            "Mid-Euphrates IRR",
+        ),
     )
-    higher = results["Diwaniyah", "matched more staff"]
-    b.h("Why combine trains, shops and automation?")
+    b.h("Where should the first lines run?")
     b.p(
-        f"Diwaniyah is a worked example. It could run the same timetable at {1-pilot['opex']/higher['opex']:.1%} lower operating cost than our higher staffing case. Pages 2 and 3 compare four metros and show what driverless trains, automated shops and an AI-assisted office could deliver."
+        f"Study Baghdad’s cross-river routes and the Karbala, Hillah and Najaf network first. The two bids test {results['Baghdad',PRIMARY]['annual_paid_m']/365:.2f} million and {results['Mid-Euphrates',PRIMARY]['annual_paid_m']/365:.2f} million paid trips daily, respectively. Neither requires an operating subsidy. See pages 35 and 290."
     )
     b.call(
-        "No first city has been chosen. Investors and authorities would compare surveys, land rights and binding quotes. The example return needs lower costs, two loans and unverified sales."
+        "No first city has been chosen. These nominal pre-tax returns require high demand and low bids. Verify both before award. Diwaniyah illustrates staffing and finance on the following pages."
     )
     comparison(b, rows, results, offers, files)
     passenger(b, files, pilot["km_rate"])
@@ -342,14 +343,14 @@ def opening(b, base, results, weights, files, offers, rows):
     )
     b.h("What needs to be proven?")
     b.p(
-        f"Baghdad needs at least {num(results['Baghdad', PRIMARY]['investor_minimum_daily'])} paid trips daily at the trial fare. Mid-Euphrates needs a public payment of {money(results['Mid-Euphrates', PRIMARY]['availability'])} each year. No payment is agreed. Test smaller phases if either condition fails."
+        f"At the proposed fares, Baghdad needs {num(results['Baghdad', PRIMARY]['investor_minimum_daily'])} paid journeys daily and Mid-Euphrates needs {num(results['Mid-Euphrates', PRIMARY]['investor_minimum_daily'])}. Test each with independent counts and supplier bids. Neither relies on a public operating payment."
     )
     b.call(
         "Do not award a concession until independent reviewers confirm the price, passenger counts, safety case, land rights and funding. A positive calculation alone cannot establish a viable business."
     )
     b.link(
-        "World Bank  /  How service payments work",
-        "https://ppp.worldbank.org/structuring-ppp-contract",
+        "Compare passenger targets and financing risks",
+        "cities/Iraq/Iraqi-Railway-Company/README.md",
     )
     b.link(
         "Open the national brief and the separate city investment plans",
@@ -369,9 +370,9 @@ def investment(b, i, n, a, original, e, without, higher):
     b.p(
         f"A private Iraqi operator proposes {a['km']:,.1f} km of driverless rail under a 35-year concession. Allow {a['build']} years to build and {years} years to carry passengers. No other city guarantees the debt."
     )
-    if n == "Baghdad" and not fee:
+    if n in PRIORITIES and not fee:
         b.call(
-            f"High demand trial. No public operating payment. Test {num(a['annual_paid_m']*1e6/365)} paid trips daily at {price(a['ticket'])} on average. With 10% fewer trips, debt cover falls below 1.30. Verify demand before committing funds."
+            f"High demand trial. No public operating payment. Test {num(a['annual_paid_m']*1e6/365)} paid trips daily at {price(a['ticket'])} on average. These returns cover the whole network. Price the first line separately before award."
         )
     elif fee:
         b.call(
@@ -487,9 +488,13 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
     )
     b.p(
         (
-            f"Test {P['baghdad']['peak']:,} passengers per hour per line in the busier direction for four hours, 75% for eight hours and 45% for six. Assume 85% reverse traffic and 75% average section load before deductions. Verify with counts."
+            f"Test {P['baghdad']['peak']:,} passengers/hour per line for four hours, 75% for eight and 45% for six. Assume 85% reverse flow and 75% mean section load. Shorter rides cover 20% of each line per boarding, down from 35%."
             if n == "Baghdad"
-            else "These prices assume the same train service and shop plan with no public payments. They use an estimated average journey length. Test actual trip lengths and willingness to pay before bidding."
+            else (
+                "Test eight hours at 65% of peak and six at 30%, alongside four peak hours. Urban reverse flow reaches 80% and mean section load 60%. Keep the original regional profile. Exclude pilgrimage surges."
+                if n == "Mid-Euphrates"
+                else "These prices assume the same train service and shop plan with no public payments. They use an estimated average journey length. Test actual trip lengths and willingness to pay before bidding."
+            )
         ),
         10,
     )
@@ -519,7 +524,8 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         )
     else:
         b.p(
-            "Separate residents, airport staff, visitors and exceptional events in the survey. Match entry and exit data across services before counting any passenger as an additional fare."
+            f"Daily paid journeys by market include {num(a['karbala_paid_daily'])} in Karbala, {num(a['hillah_paid_daily'])} in Hillah, {num(a['najaf_paid_daily'])} in Najaf and {num(a['connectors_paid_daily'])} on the two regional lines. Test ordinary weekdays first.",
+            10,
         )
     b.call(
         f"At this price, at least {num(a['investor_minimum_daily'])} paid journeys a day are needed for 12% and 1.30 times loan cover. Cash per trip is after costs, reserves and debt. "
@@ -789,7 +795,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
                 ("Proposed terms", PRIMARY),
                 (
                     ("10% fewer trips", "matched ten percent fewer")
-                    if n == "Baghdad"
+                    if n in PRIORITIES
                     else ("50% demand", "matched lower")
                 ),
                 ("No trading or rents", "matched no rent"),
@@ -799,7 +805,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
                     if a["availability"]
                     else (
                         [("Old demand", "matched outline")]
-                        if n == "Baghdad"
+                        if n in PRIORITIES
                         else [("Old fare", "matched base")]
                     )
                 ),

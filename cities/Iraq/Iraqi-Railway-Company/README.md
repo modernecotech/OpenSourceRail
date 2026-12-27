@@ -2,7 +2,7 @@
 
 [Investment plan (PDF)](Investment-plan.pdf) · [Iraq comparison](../README.md) · [Regional option](../Mid-Euphrates/README.md) · [Scenarios](scenarios.csv) · [Annual cash flows](annual.csv) · [Model inputs and individual bids](accounts.json)
 
-No city has been chosen to open first. Diwaniyah illustrates how the founders could assess a bid. Investors and authorities would choose a starting city after checking demand, land, costs and financing.
+**Prioritise Baghdad and the Mid-Euphrates for first-line studies.** No award has been made. Diwaniyah illustrates how the founders could assess a bid. Investors and authorities would choose a starting city after checking demand, land, costs and financing.
 
 The proposed company would hold each concession through an Iraqi project company with separate debt and reporting. The public authority would provide land use during the concession, regulate fares and inspect handback. Agree termination compensation, performance standards, timetable, affordability, lender rights and revenue sharing before financial close. No concession award, public guarantee, land grant or incorporation is assumed to have occurred.
 
@@ -25,12 +25,12 @@ At the same Diwaniyah service level, the proposed staffing costs **$28.60m per y
 
 Each concession has its own borrowings, land agreement and investor accounts. The figures below test low bid prices and unverified retail sales and rents. No construction, land, tenant or financing commitments have been obtained. **At central railway costs the proposed fares and commercial income miss the investor target in every case.** Confirm the entire service, staffing, safety, maintenance and renewal scope before accepting any lower quote.
 
-The fare is $1 per linked trip plus $0.20 per stop and the distance charge below. Money columns are US$ millions. Equity includes all contributions. Annual surplus uses opening prices and full traffic. It is the cash left after operating costs, renewal deposits and both loans at peak repayments. IRR is the annualised pre-tax return on dated shareholder cash flows. Only Mid-Euphrates requires a public operating payment. Baghdad needs the high-demand case below.
+The fare is $1 per linked trip plus $0.20 per stop and the distance charge below. Money columns are US$ millions. Equity includes all contributions. Annual surplus uses opening prices and full traffic. It is the cash left after operating costs, renewal deposits and both loans at peak repayments. IRR is the annualised pre-tax return on dated shareholder cash flows. Both priority networks require the higher demand tested below. No bid includes a public operating payment.
 
 | Individual PDF | Extra per km | Build | Investor equity | Net commercial income per year | Annual surplus | Equity IRR | Required public payment per year |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | [Amarah](Proposals/Amarah.pdf) | $0.05 | 424.2 | 122.4 | 9.2 | 37.9 | 24.26% | None |
-| [Baghdad](Proposals/Baghdad.pdf) | $0.20 | 12,452.3 | 3,664.7 | 69.0 | 711.2 | 17.11% | None |
+| [Baghdad](Proposals/Baghdad.pdf) | $0.15 | 12,452.3 | 3,665.7 | 93.4 | 893.1 | 18.43% | None |
 | [Baqubah](Proposals/Baqubah.pdf) | $0.05 | 435.9 | 128.3 | 15.1 | 48.1 | 25.97% | None |
 | [Basra](Proposals/Basra.pdf) | $0.05 | 1,790.9 | 519.5 | 52.9 | 125.0 | 21.47% | None |
 | [Diwaniyah](Proposals/Diwaniyah.pdf) | $0.05 | 440.4 | 129.4 | 14.1 | 51.7 | 26.70% | None |
@@ -47,17 +47,43 @@ The fare is $1 per linked trip plus $0.20 per stop and the distance charge below
 | [Ramadi](Proposals/Ramadi.pdf) | $0.05 | 407.4 | 118.8 | 11.2 | 45.0 | 25.94% | None |
 | [Samawah](Proposals/Samawah.pdf) | $0.05 | 394.6 | 115.4 | 11.4 | 40.0 | 24.94% | None |
 | [Sulaymaniyah](Proposals/Sulaymaniyah.pdf) | $0.05 | 619.9 | 183.2 | 27.3 | 73.8 | 26.90% | None |
-| [Mid-Euphrates](Proposals/Mid-Euphrates.pdf) | $0.20 | 5,354.8 | 1,524.1 | 78.1 | 161.2 | 16.23% | **Hold** · 60 |
+| [Mid-Euphrates](Proposals/Mid-Euphrates.pdf) | $0.05 | 5,354.8 | 1,525.0 | 99.1 | 355.0 | 21.63% | None |
 
 [Separate investment terms](independent.csv) · [Shareholder contributions and distributions](investor-cash.csv) · [Returns and loan structures](investor-capital.csv) · [Candidate commercial strips](commercial-sites.csv)
 
-## Can Baghdad pay its own way?
+## Where to test the first lines
 
-The [eight-service proposal](Proposals/Baghdad.pdf) keeps 256 stations, 227 trains, nine construction years and a $12.45bn build. Interest during construction increases $9.96bn of borrowing to $14.09bn by opening. The original **matched outline** at $1 entry, $0.20 per stop and $0.20/km generates 273,041 paid journeys daily. At full traffic its $772m annual fares cannot meet $1,694m of peak loan payments, even before operating costs. Inflation alone leaves that case unviable.
+The first surveys should compare Baghdad’s cross-river journeys with daily travel around Karbala, Hillah and Najaf. Each proposal covers an entire network. Before selecting a first line, cost its own depot, control centre, utilities, vehicles and workshops. Count transfers once and check peak platform movements, dwell times and rescue access.
 
-The private alternative tests **5800 passengers per hour per line** in the busier direction before deductions, against 5,890.5 usable planning places. The original assumption was 4,000. The peak lasts four hours. The next eight hours rise from 45% to 75% of peak and the quiet six from 15% to 45%. Reverse flow rises from 60% to 85%, and average section load from 50% to 75%. Keep the same 75% demand factor, fare response and 95% collection. This is a target for surveys, not a forecast. Count transfers once, check station queues, validate sustained loads and reprice energy, maintenance and staffing at that volume.
+| Independent 35-year bid | Baghdad | Mid-Euphrates |
+|---|---:|---:|
+| Previous daily paid trips at $0.20/km | 1,025,945 | 707,920 |
+| New distance charge above entry and stop fees | $0.15/km | $0.05/km |
+| Mean fare at opening | $4.31 | $2.05 |
+| Paid journeys per day at full demand | 1,942,967 | 1,495,896 |
+| Minimum at the proposed price for 12% and 1.30× loan cover | 1,651,011 | 1,297,411 |
+| Annual cash after costs, reserves and loans at opening prices | $893m | $355m |
+| Nominal equity IRR | 18.43% | 21.63% |
+| Equity IRR with 10% fewer journeys | 16.10% | 18.57% |
+| Minimum debt cover with 10% fewer journeys | 1.41× | 1.38× |
+| Central build cost | $17.74bn | $13.17bn |
+| Daily trips required at central costs | 2,240,679 | 3,374,499 |
 
-At a $7.75 average opening fare, the model needs **925,927 paid journeys per day** for the investor and lender tests. The trial assumes 1,025,945. With 10% fewer, cover falls to 1.294 times debt payments. At $0.15/km the indexed case passes but flat prices miss 12%. At $0.20/km the high-demand case clears both. Confirm demand at that price and binding construction bids before committing capital. At the central $17.74bn cost, the threshold rises to 1,256,626 paid trips per day and the proposed volume fails.
+Both trials need substantially lower quotes than the central estimates. The [scenario ledger](scenarios.csv) keeps **matched prior bid** at the previous distance charge and demand without public support, **matched outline** at the new price and original outline demand, and **matched ten percent fewer** at the new price. Earlier assumptions miss the lender test in Mid-Euphrates. The commercial trials are targets for validation, not measured ridership.
+
+### Baghdad and shorter journeys
+
+The [eight-service proposal](Proposals/Baghdad.pdf) keeps 256 stations, 227 trains and nine construction years. Test **5800 passengers per hour per line** in the busier direction before deductions against 5,890.5 usable planning places. Keep four peak hours, eight hours at 75% and six at 45%, with 85% reverse flow and 75% mean section load. The original outline used a 4,000 peak with much quieter off-peak service.
+
+Test **0.2 of a line** per boarding instead of 0.35. More people board and leave during a train’s run. This increases linked trips by 75% before price response while keeping passenger intervals fixed. Recalculate stops and kilometres on every service. The average paid journey falls from 18.94 km to 10.82 km. That lowers the average fare and increases the number of station purchases. Verify turnover with origin and destination surveys and check whether the extra boarding movements can fit scheduled stops.
+
+Iraq’s National Investment Commission discusses 3.25 million daily passengers in its [separate Baghdad Metro proposal, page 5](https://investpromo.gov.iq/wp-content/uploads/2024/03/3.-RFI-English-%D9%86%D8%A8%D8%B0%D8%A9-%D8%B9%D9%86-%D9%85%D8%AA%D8%B1%D9%88-%D8%A8%D8%BA%D8%AF%D8%A7%D8%AF-E-20.2.2024.pdf#page=5). That expectation depends on feasibility work and does not establish paid trips for this design or fare.
+
+### Central Iraq and the Mid-Euphrates
+
+The [regional bid](Proposals/Mid-Euphrates.pdf) tests ordinary trips in Karbala, Hillah and Najaf. Keep four urban peak hours. Test eight hours at **0.65 of peak** and six at 30%, with reverse flow of 80% and average sections at 60% of peak. Keep the same urban peak, line lengths, timetable, transfer allowance and 35% trip length. The two connectors retain their original demand profile. The proposed mix assigns 1,484,121 daily paid journeys to urban services and 11,775 to connectors.
+
+The commission’s [Najaf–Karbala study, page 11](https://investpromo.gov.iq/wp-content/uploads/2024/03/3.-RFI-English-Najaf-Karbala-metro-20.2.2024.pdf#page=11) distinguishes recurring travel and major religious visits. No annual pilgrimage count is converted into daily tickets here. Collect separate weekday, weekend, airport and event counts. Budget additional vehicles and crowd management before selling special services.
 
 ## Inflation and repayment
 
@@ -65,20 +91,20 @@ All 19 independent proposals test an illustrative USD inflation rate of **0.03 p
 
 | Baghdad at the same high traffic | Nominal equity IRR | Minimum debt cover |
 |---|---:|---:|
-| Indexed fares and costs | 17.11% | 1.494× |
-| Flat prices throughout | 13.31% | 1.436× |
-| Fares frozen while other prices rise | 11.78% | 1.270× |
+| Indexed fares and costs | 18.43% | 1.614× |
+| Flat prices throughout | 14.89% | 1.543× |
+| Fares frozen while other prices rise | 13.65% | 1.385× |
 
-At the original volume, $772m of fares and $91m of trading margin, rent and advertising leave just $257m after $486m of annual costs and $120m for renewals at opening prices. That covers about 15% of peak debt service before indexation. Cutting administration alone cannot close this gap.
+The Mid-Euphrates trial earns 17.54% at flat prices and 16.04% with frozen fares. Both sensitivities retain the trial passenger volume.
 
 | High-demand case in nominal USD millions | Operating year 3 | Operating year 10 | Operating year 15 |
 |---|---:|---:|---:|
-| Fare revenue | 3,077 | 3,784 | 4,387 |
+| Fare revenue | 3,244 | 3,990 | 4,625 |
 | Operating cost | 516 | 634 | 735 |
 | Debt payments | 1,694 | 1,694 | 1,694 |
-| Cash to shareholders after all operating receipts, costs, renewals and loans | 858 | 1,444 | 1,944 |
+| Cash to shareholders after all operating receipts, costs, renewals and loans | 1,051 | 1,682 | 2,219 |
 
-At constant traffic, operating costs and tickets rise together. Fixed payments shrink relative to revenue. The 17.11% nominal return equals 13.70% in purchasing power if the same 3% inflation applies throughout the investment term. The 12% discount rate is nominal. Compare **matched flat** and **matched frozen fares** in [investor capital](investor-capital.csv). Both keep the same opening price, volume, borrowing and public fee. Check annual tariff approval, household affordability, wage growth, currency conversion and rent reviews. Demand after opening assumes no additional loss from indexation.
+At constant traffic, operating costs and tickets rise together. Fixed payments shrink relative to revenue. Baghdad’s 18.43% nominal return equals 14.98% in purchasing power if the same 3% inflation applies throughout the investment term. The 12% discount rate is nominal. Compare **matched flat** and **matched frozen fares** in [investor capital](investor-capital.csv). Both keep the same opening price, volume, borrowing and public fee. Check annual tariff approval, household affordability, wage growth, currency conversion and rent reviews. Demand after opening assumes no additional loss from indexation.
 
 ## How shareholder returns work
 
@@ -94,7 +120,7 @@ Cumulative ROI equals distributions less all equity calls, divided by those call
 
 The first distance trial adds $0.05 per km. Further trials add $0.10, $0.15 and $0.20 instead. For each service, estimate passenger-km from passenger intervals and mean spacing. Allocate linked trips using the existing transfer factor. Multiply trips by the new to old mean fare ratio raised to −0.4, an illustrative elasticity. Add up service revenues after applying 75% demand and 95% fare collection. The stronger demand sensitivity uses a demand fraction of 0.95. Survey actual paths, transfer distances and willingness to pay before deciding a tariff.
 
-Choose the lowest tested distance charge achieving 18% equity IRR with at least 1.30 times debt coverage. If no fare meets 18%, prefer the lowest charge that also clears 12% and 1.30 times cover at flat prices before relying on indexation. Mid-Euphrates falls short even at the highest distance charge. The model solves for the larger of the annual payment needed to close the 12% NPV gap or the worst debt coverage gap, rounded up to whole US$ millions. These [payments for reliable service](https://ppp.worldbank.org/structuring-ppp-contract) require full performance every operating year. No agreement exists. Check public affordability and redesign if the price or payment is unacceptable.
+Choose the lowest tested distance charge achieving 18% equity IRR with at least 1.30 times debt coverage. If no fare meets 18%, prefer the lowest charge that also clears 12% and 1.30 times cover at flat prices before relying on indexation. If all fares fail, the model solves for the larger of the annual payment needed to close the 12% NPV gap or the worst debt coverage gap, rounded up to whole US$ millions. These [payments for reliable service](https://ppp.worldbank.org/structuring-ppp-contract) require full performance every operating year. No agreement exists. Check public affordability and redesign if the price or payment is unacceptable.
 
 Screen 100 m blocks on elevated stretches, excluding bridges and ground-level sections in the 17 outline cities. Baghdad uses its active guideway with mapped wet intervals and an extra 100 m each side excluded. Survey any unmapped crossings. Exclude 150 m each side of stations, including across loop endpoints. The regional property case draws only on the urban strips. Chainages identify survey candidates. Check duplicates, tenure, road access, utilities, pier clearances, fire protection, accessibility and loading before choosing sites. The railway alignments and train services are unchanged.
 
@@ -118,7 +144,7 @@ Allow $1m per concession for integration and $75,000 per station for electronic 
 
 For Diwaniyah the new roster saves $0.31m a year against **matched previous**, which retains the prior payroll and three station shop roles and two street shop roles per unit. Adding $2.5m of systems brings equity IRR from 26.74% to 26.70%. The **matched more staff** trial retains the technology, doubles security and office staff, and covers shops for all 18 service hours. That costs $3.74m more annually than the optimistic case and gives 25.55% IRR. All three comparisons hold fares and any service payment fixed. In the staffing file, positive savings mean lower costs. Amounts are USD millions and IRR is a fraction.
 
-**Baghdad requires a separate operating quote.** Its [original allowance](../../Baghdad/system.toml) includes $1m per station annually, or $256m for 256 stations. The source does not separate payroll from other station costs. Retaining that entire allowance and adding the new staffing and systems budget increases annual costs by $8.73m after shop savings. Reconcile the two scopes before using the figure in negotiations. Higher staffing reduces Baghdad’s minimum debt cover from 1.49 to 1.47 and takes Mid-Euphrates below 1.30.
+**Baghdad requires a separate operating quote.** Its [original allowance](../../Baghdad/system.toml) includes $1m per station annually, or $256m for 256 stations. The source does not separate payroll from other station costs. Retaining that entire allowance and adding the new staffing and systems budget increases annual costs by $8.73m after shop savings. Reconcile the two scopes before using the figure in negotiations. With more staff, minimum debt cover falls to 1.59 in Baghdad and 1.55 in the Mid-Euphrates.
 
 ## Running the shops
 
@@ -140,7 +166,7 @@ Budget for 30% of whole blocks, each with 80 m of frontage and 6 m depth. Use 0.
 
 The [annual schedule](annual.csv) adds sales less variable costs to rents and advertising in `commercial`. It charges fixed shop costs and common upkeep in `opex`. Sales, rents and advertising rise from 60% to 80% to 100% while fixed costs start in full. The table above and [investment terms](independent.csv) show net commercial income after both deductions. The buyer loan excludes fit-out. Investors fund 14 days of stock at cost in addition to operating reserves. Test supplier terms, staffing rosters, insurance, fit-out renewal and stock recovery at handback. No quotes or customer counts support these assumptions yet.
 
-In Diwaniyah, running 20 station shops and 138 street outlets requires $3.8m more equity than leasing. At the assumed sales, investor value discounted at 12% rises by $46.7m. At half sales it falls $0.7m below leasing. Baghdad’s high-demand trial implies 200 daily orders per station and $15.4m annual station profit at opening prices. The original 53 orders lose $4.6m. Test smaller vending formats if footfall is weak.
+In Diwaniyah, running 20 station shops and 138 street outlets requires $3.8m more equity than leasing. At the assumed sales, investor value discounted at 12% rises by $46.7m. At half sales it falls $0.7m below leasing. Baghdad’s high-demand trial implies 379 daily orders per station and $39.9m annual station profit at opening prices. The original 53 orders lose $4.6m. Test smaller vending formats if footfall is weak.
 
 Compare **matched leases** for the earlier all-rental design and **matched half orders** for half the transactions with unchanged fixed costs, finance and opening inventory. Both keep the same fare and any public payment. The lease comparison restores two rented units and 150 m² of other uses per station, with all developed street space available for rent.
 
@@ -192,7 +218,7 @@ Confirm signage, access, night trading, utilities and safety rights for every pa
 ## Reading the calculation
 
 - Monetary columns are USD millions except individual fare and cash-per-trip values in dollars. Time starts with the first construction year. The concession lasts 35 years including five years of construction, nine in Baghdad to allow for its longer deck programme. Opening dates need engineering review. Equal year-end draws accrue interest until opening. A level 15-year amortising payment follows. Independent bids apply the operating index above. Debt follows the contractual schedule. The 12% equity discount rate and 1.30× coverage floor are study choices.
-- Apply the [city time profile](../../../engineering/city_reports/planning-policy.json) to peak directional flow, service days, hours and station intervals. Use 60% reverse flow and 50% mean section loading except in the Baghdad alternative described above. Assume each boarding covers 35% of a line's intervals with a one-interval minimum. Divide boardings by 1.25 for linked journeys. Charge $1 once and $0.20 per interval, including the destination. Assume 95% collection. Central demand uses 75% of that profile, with 60% and 80% ramp in the first two operating years. The urban 4,000 passengers/hour/direction and regional 800 are hypotheses. Fare elasticity and correlated flows remain unknown.
+- Apply the [city time profile](../../../engineering/city_reports/planning-policy.json) to peak directional flow, service days, hours and station intervals. Use 60% reverse flow and 50% mean section loading except for the two priority trials described above. Outside the Baghdad turnover case assume each boarding covers 35% of a line's intervals with a one-interval minimum. Divide boardings by 1.25 for linked journeys. Charge $1 once and $0.20 per interval, including the destination. Assume 95% collection. Central demand uses 75% of that profile, with 60% and 80% ramp in the first two operating years. The urban 4,000 passengers/hour/direction and regional 800 are hypotheses. Fare elasticity and correlated flows remain unknown.
 - Use the city's annual operating costs and reverse discounting on each scheduled renewal and disposal event. Round fractional replacement years up. Keep disposal as an exit reserve. Baghdad uses its renewal schedule plus a 3% handback allowance. For each operating year divide bills due to date by the sum of annual cost indices to date. Use the highest ratio as the opening deposit and index it each year. The fund earns no interest. Release excess at expiry. Debt coverage divides receipts after operating costs and deposits by scheduled principal and interest. Negative coverage means operations and deposits already exceed income.
 - The scenario table includes two rate endpoints, low and high cost, traffic and lease tests. The earlier stop-only bid ceiling interpolates annual costs, acquisition and event amounts between the low and base paths using 36 bisections at 7.5%, 75% traffic and zero leases. Trial bids use 80% of that interpolation weight. Fifteen cities have a trial. Baghdad, Basra and Mosul fail even at the low endpoint under these conditions. This procedure tests prices, without establishing achievable savings or probabilities. The lower-traffic bid holds costs fixed and uses 50% traffic.
 - Hurdle fare solves for zero equity NPV at fixed trips. Required daily paid journeys meet both the equity and minimum debt coverage tests at fixed ticket yield, varying station margin with journeys and holding street sales unchanged. A required profile above one exceeds the demand envelope. Do not extrapolate it as a service plan. Project results exclude a full tax, insurance, working capital, currency, site and concession fee assessment. The investor schedules add the development budget and opening reserves. Compare household income, shared taxi fares, parking and travel time before describing the fare as affordable.

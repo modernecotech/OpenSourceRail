@@ -22,7 +22,7 @@ Each concession has its own company, bank debt, development budget and land agre
 
 The [Diwaniyah proposal](Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) needs a projected $129.4m of investor cash for a $440.4m build. Its illustrated pre-tax equity IRR is 26.70% nominal against 24.75% with leasing alone and 24.42% with half the planned orders. This relies on much lower prices than the central estimate, assumed retail sales and rents and unverified trips. Diwaniyah is an example. No city has been chosen to open first.
 
-All independent bids test 3% annual increases in ticket prices and running costs after opening. [Baghdad](Iraqi-Railway-Company/Proposals/Baghdad.pdf) needs at least 925,927 paid trips daily. Its high-demand trial yields 17.11% nominal equity IRR without a public payment. At the original traffic level it fails. Mid-Euphrates still needs an annual $60m service contract. The regional option replaces the three urban concessions in its area.
+**Study Baghdad and the Mid-Euphrates first.** All independent bids test 3% annual increases in fares and running costs after opening. [Baghdad](Iraqi-Railway-Company/Proposals/Baghdad.pdf) tests 1,942,967 paid journeys daily and 18.43% nominal equity IRR. [Mid-Euphrates](Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) tests 1,495,896 and 21.63%. Both depend on lower construction prices and unverified traffic. Neither includes a public operating payment. The regional option replaces the three individual city bids.
 
 ## Railway scope and rebuild
 

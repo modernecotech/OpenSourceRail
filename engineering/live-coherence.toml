@@ -1039,3 +1039,41 @@ keys = ["policy.inflation"]
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 required = ['{value} per year','matched frozen fares']
+
+[[spec]]
+id = "iraq-baghdad-turnover"
+source = "cities/Iraq/plan.toml"
+key = "baghdad.trip_fraction"
+unit = "fraction of line per boarding"
+
+[[spec.code]]
+path = "cities/Iraq/independent.py"
+symbol = "B"
+reference = 'P["baghdad"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.baghdad.trip_fraction"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} of a line','matched outline']
+
+[[spec]]
+id = "iraq-regional-demand"
+source = "cities/Iraq/plan.toml"
+key = "mid_euphrates.shoulder"
+unit = "shoulder flow relative to peak"
+
+[[spec.code]]
+path = "cities/Iraq/independent.py"
+symbol = "M"
+reference = 'P["mid_euphrates"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.mid_euphrates.shoulder"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} of peak','matched outline']

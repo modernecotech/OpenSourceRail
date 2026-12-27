@@ -9,6 +9,8 @@ from .automation import roster
 
 INDEX = P["inflation"]
 B = P["baghdad"]
+M = P["mid_euphrates"]
+PRIORITIES = ("Baghdad", "Mid-Euphrates")
 R = P["retail"]
 PRIMARY = "independent"
 DEBT_SHARE = C["debt_share"]
@@ -77,10 +79,14 @@ def commercial(
     # Apply demand response within each service before summing. Long airport
     # journeys can react differently from short local trips at the same km price.
     retained = revenue = distance = stops = 0
+    groups = {}
     for market in r["markets"]:
         old = fare(market["stops"])
         new = old + km_rate * market["km"]
         passengers = market["trips"] * (new / old) ** elasticity
+        if "group" in market:
+            group = market["group"]
+            groups[group] = groups.get(group, 0) + passengers
         retained += passengers
         revenue += passengers * new
         distance += passengers * market["km"]
@@ -88,6 +94,8 @@ def commercial(
     retention = retained / sum(m["trips"] for m in r["markets"]) if km_rate else 1
     ticket = revenue / retained
     trips = a["annual_paid_m"] * retention
+    for group, passengers in groups.items():
+        a[group.lower() + "_paid_daily"] = passengers / retained * trips * 1e6 / 365
     if retention > 1 or years > YEARS - build:
         raise ValueError("Check capacity or debt term")
     # One opportunity per paid journey. Street customers exclude rail purchases.
@@ -271,36 +279,73 @@ def commercial(
     return a, cash
 
 
-def baghdad_market(r):
-    """Test all-day use of the existing eight services. Keep the outline intact."""
-    factors = (1, B["shoulder"], B["quiet"])
-    if not all(0 < x <= 1 for x in (*factors, B["reverse"], B["section"])):
-        raise ValueError("Baghdad utilisation outside service envelope")
-    profile = dict(
+def utilisation(spec):
+    factors = (1, spec["shoulder"], spec["quiet"])
+    if not all(0 < x <= 1 for x in (*factors, spec["reverse"], spec["section"])):
+        raise ValueError("Utilisation outside service envelope")
+    return dict(
         PROFILE,
         time_profile=[
             dict(row, peak_flow_fraction=f)
             for row, f in zip(PROFILE["time_profile"], factors, strict=True)
         ],
-        reverse_direction_peak_fraction=B["reverse"],
-        mean_section_to_peak_section_load_ratio=B["section"],
+        reverse_direction_peak_fraction=spec["reverse"],
+        mean_section_to_peak_section_load_ratio=spec["section"],
     )
+
+
+def baghdad_market(r, fraction=B["trip_fraction"]):
+    """Change turnover, recomputing both stop and distance revenue per journey."""
+    if not 0 < fraction <= 1:
+        raise ValueError("Invalid trip length")
+    profile = dict(utilisation(B), average_trip_fraction_of_line_length=fraction)
     lines = r["service_limits"]
     if len(lines) != r["lines"] or any(line[0] != BAGHDAD_PEAK for line in lines):
         raise ValueError("Review Baghdad service assumptions")
     trial = market([(B["peak"], *line[1:]) for line in lines], profile)
-    ratio = trial["trips"] / r["trips"]
+    markets = []
+    for line, old in zip(lines, r["markets"], strict=True):
+        sample = market([(B["peak"], *line[1:])], profile)
+        stops = sample["intervals"] / sample["trips"]
+        markets.append(
+            dict(
+                trips=sample["trips"], stops=stops, km=old["km"] * stops / old["stops"]
+            )
+        )
+    return dict(r, **trial, markets=markets)
+
+
+def regional_market(r):
+    """Hold peaks, line lengths, service and both connector markets fixed."""
+    # The urban time, direction and section multipliers are common across
+    # lines. Derive the ratio on a unit service, independent of its length.
+    unit = [(1, 1, 18, 365, 1)]
+    ratio = market(unit, utilisation(M))["trips"] / market(unit)["trips"]
+    markets = r["markets"]
+    if (
+        len(markets) != r["lines"]
+        or sum(m["group"] == "Connectors" for m in markets) != 2
+    ):
+        raise ValueError("Check regional services")
+    samples = [
+        m if m["group"] == "Connectors" else dict(m, trips=m["trips"] * ratio)
+        for m in markets
+    ]
     return dict(
         r,
-        **trial,
-        markets=[dict(m, trips=m["trips"] * ratio) for m in r["markets"]],
+        markets=samples,
+        trips=sum(m["trips"] for m in samples),
+        intervals=sum(m["trips"] * m["stops"] for m in samples),
     )
 
 
 def options(r, tender):
-    outline = r
+    outline = previous = r
     if r["name"] == "Baghdad":
+        previous = baghdad_market(r, PROFILE["average_trip_fraction_of_line_length"])
         r = baghdad_market(r)
+    elif r["name"] == "Mid-Euphrates":
+        r = regional_market(r)
     matched = priced(r, tender["bid_weight"] if tender else 0)
     grid = [commercial(matched, "matched km " + str(rate), rate) for rate in PRICES]
 
@@ -336,7 +381,8 @@ def options(r, tender):
     yield primary
     yield run("matched flat", inflation=0)
     yield run("matched frozen fares", freeze=True)
-    if r["name"] == "Baghdad":
+    if r["name"] in PRIORITIES:
+        yield commercial(priced(previous, 0), "matched prior bid", 0.20)
         yield commercial(
             priced(outline, tender["bid_weight"] if tender else 0),
             "matched outline",

@@ -12,12 +12,14 @@ Both staffing cases include the same trains, fares and technology. The higher ca
 
 ## Independent bids
 
-Equity includes every shareholder contribution. IRR is the projected nominal pre-tax annual return on that cash. Baghdad tests high demand with 1,025,945 paid trips daily against a minimum of 925,927. Validate traffic before committing funds. **Mid-Euphrates remains on hold.** Its annual service payment has no approval.
+Equity includes every shareholder contribution. IRR is the projected nominal pre-tax annual return on that cash. **Study Baghdad and the Mid-Euphrates first.** Both high-demand cases clear the return and loan tests without public operating payments.
+
+Baghdad tests 1,942,967 paid trips daily against a minimum of 1,651,011. Mid-Euphrates tests 1,495,896 paid trips daily against a minimum of 1,297,411. Verify ordinary travel, fares and supplier prices. These returns apply to complete networks. Each first line needs its own budget.
 
 | Plan | Bid | Opening | Annual cost | More staff | Saving | Equity | IRR | Annual public payment |
 |---|---|---|---|---|---|---|---|---|
 | [Amarah](Amarah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Amarah.pdf) | 2032 | $18.48m | $20.72m | 10.8% | $122.4m | 24.26% | None |
-| [Baghdad](Baghdad/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) | 2036 | $486.18m | $514.55m | 5.5% | $3,664.7m | 17.11% | None |
+| [Baghdad](Baghdad/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) | 2036 | $486.18m | $514.55m | 5.5% | $3,665.7m | 18.43% | None |
 | [Baqubah](Baqubah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Baqubah.pdf) | 2032 | $28.50m | $32.58m | 12.5% | $128.3m | 25.97% | None |
 | [Basra](Basra/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Basra.pdf) | 2032 | $104.95m | $120.81m | 13.1% | $519.5m | 21.47% | None |
 | [Diwaniyah](Diwaniyah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) | 2032 | $28.60m | $32.34m | 11.6% | $129.4m | 26.70% | None |
@@ -34,7 +36,7 @@ Equity includes every shareholder contribution. IRR is the projected nominal pre
 | [Ramadi](Ramadi/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Ramadi.pdf) | 2032 | $23.60m | $26.52m | 11.0% | $118.8m | 25.94% | None |
 | [Samawah](Samawah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Samawah.pdf) | 2032 | $23.38m | $26.53m | 11.9% | $115.4m | 24.94% | None |
 | [Sulaymaniyah](Sulaymaniyah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Sulaymaniyah.pdf) | 2032 | $44.53m | $52.12m | 14.6% | $183.2m | 26.90% | None |
-| [Mid-Euphrates](../../../Iraq/Mid-Euphrates/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) | 2032 | $223.21m | $245.48m | 9.1% | $1,524.1m | 16.23% | $60m |
+| [Mid-Euphrates](../../../Iraq/Mid-Euphrates/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) | 2032 | $223.21m | $245.48m | 9.1% | $1,525.0m | 21.63% | None |
 
 ## What the authority and lenders would need
 

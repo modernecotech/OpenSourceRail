@@ -105,7 +105,7 @@ class Concessions(unittest.TestCase):
             self.assertAlmostEqual(
                 cases["matched overrun"][0]["installed"], 1.1 * a["installed"]
             )
-            self.assertEqual(a["availability"], {"Mid-Euphrates": 60}.get(n, 0))
+            self.assertEqual(a["availability"], 0)
             self.assertAlmostEqual(a["loan"], 0.80 * a["installed"])
             self.assertAlmostEqual(e["construction_cash"], 0.20 * a["installed"])
             self.assertAlmostEqual(
@@ -132,18 +132,46 @@ class Concessions(unittest.TestCase):
             )
             self.assertEqual(a["load"], 0.75)
             self.assertEqual(passes(cases["matched private"]), not a["availability"])
-            if n == "Baghdad":
-                old, _ = cases["matched outline"]
+            if n in ("Baghdad", "Mid-Euphrates"):
                 self.assertFalse(passes(cases["matched outline"]))
-                self.assertFalse(passes(cases["matched ten percent fewer"]))
-                self.assertAlmostEqual(old["annual_paid_m"] * 1e6 / 365, 273041, 0)
-                for key in ("annual_payment", "installed", "opex", "ticket", "loan"):
-                    self.assertAlmostEqual(old[key], a[key])
-                self.assertEqual(a["investor_minimum_daily"], 925927)
-                self.assertAlmostEqual(e["irr"], 0.171062, 5)
-                self.assertGreater(equity(*cases["fares alone"])["npv"], 0)
+                self.assertTrue(passes(cases["matched ten percent fewer"]))
+                self.assertTrue(passes(cases["fares alone"]))
+                prior = cases["matched prior bid"][0]
+                self.assertAlmostEqual(
+                    prior["annual_paid_m"] * 1e6 / 365,
+                    1025945 if n == "Baghdad" else 707920,
+                    0,
+                )
+                self.assertGreater(a["annual_paid_m"], 1.8 * prior["annual_paid_m"])
+                self.assertLess(a["ticket"], prior["ticket"])
+                for key in ("annual_payment", "installed", "opex", "loan"):
+                    self.assertAlmostEqual(prior[key], a[key])
+            if n == "Mid-Euphrates":
+                from .independent import regional_market
+
+                trial = regional_market(r)
+                self.assertEqual(trial["markets"][-2:], r["markets"][-2:])
+                self.assertLess(trial["intervals"], r["capacity"])
+                self.assertAlmostEqual(
+                    sum(
+                        a[k + "_paid_daily"]
+                        for k in ("karbala", "najaf", "hillah", "connectors")
+                    ),
+                    a["annual_paid_m"] * 1e6 / 365,
+                )
+                self.assertEqual(a["investor_minimum_daily"], 1297411)
+            if n == "Baghdad":
+                self.assertEqual(a["investor_minimum_daily"], 1651011)
+                self.assertAlmostEqual(e["irr"], 0.184264, 5)
                 from .independent import baghdad_market
 
+                longer = baghdad_market(r, 0.35)
+                self.assertAlmostEqual(
+                    longer["intervals"], baghdad_market(r)["intervals"]
+                )
+                self.assertAlmostEqual(
+                    longer["trips"] * 1.75, baghdad_market(r)["trips"]
+                )
                 trial = baghdad_market(r)
                 self.assertEqual(trial["capacity"], r["capacity"])
                 self.assertLess(trial["intervals"], r["capacity"])
@@ -465,7 +493,7 @@ class Concessions(unittest.TestCase):
             terms = {
                 (x["network"], x["case"], x["structure"]): x for x in csv.DictReader(f)
             }
-        self.assertEqual(len(terms), 147 + 19 * 25 + 2)
+        self.assertEqual(len(terms), 147 + 19 * 25 + 2 * 3)
         with (OUT / "investor-cash.csv").open() as f:
             cash = csv.DictReader(f)
             for key, x in terms.items():

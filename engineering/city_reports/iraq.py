@@ -143,8 +143,10 @@ def national(root, cities):
             "## Independent bids",
             "",
             "Equity includes every shareholder contribution. IRR is the projected nominal pre-tax annual return on that cash. "
-            f"Baghdad tests high demand with {data['Baghdad']['demand']}. Validate traffic before committing funds. "
-            "**Mid-Euphrates remains on hold.** Its annual service payment has no approval.",
+            "**Study Baghdad and the Mid-Euphrates first.** Both high-demand cases clear the return and loan tests without public operating payments.",
+            "",
+            f"Baghdad tests {data['Baghdad']['demand']}. Mid-Euphrates tests {data[REGION]['demand']}. "
+            "Verify ordinary travel, fares and supplier prices. These returns apply to complete networks. Each first line needs its own budget.",
             "",
             table(
                 [

@@ -25,9 +25,9 @@ An Iraqi operator could bid for individual **35-year concessions** with land rig
 
 No first city has been selected. In the worked example of [Diwaniyah](cities/Iraq/Iraqi-Railway-Company/Proposals/Diwaniyah.pdf), the same timetable costs an estimated **$28.60m a year** with the proposed staff and **$32.34m** with more staff. Both include automation. The projected **26.70% nominal pre-tax equity IRR** is based on $129.4m of shareholder contributions. It depends on lower construction prices, unverified demand and shop sales. Pages 2–3 compare practices in London, Sydney, Dubai and Tokyo. The 11.6% saving is a local staffing comparison.
 
-[Baghdad’s private proposal](cities/Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) tests 1.03 million paid trips daily. That unverified target yields **17.11% nominal equity IRR** with no public operating payment. All bids assume 3% annual growth in fares and operating prices after opening. Baghdad returns 13.31% at flat prices and 11.78% if only fares freeze. Its original 273,041 daily trips remain insufficient.
+**First-line priorities** are [Baghdad](cities/Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) and the [Mid-Euphrates](cities/Iraq/Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf). The full networks test 1.94 million and 1.50 million paid journeys daily, respectively. At lower construction prices and 3% annual fare and operating cost growth, the projected nominal equity returns are **18.43% and 21.63%** without operating subsidies. Verify short trips in Baghdad and all-day demand in Karbala, Hillah and Najaf before choosing the opening lines.
 
-[OpenSourceRail UK’s proposed role](cities/Iraq/Iraqi-Railway-Company/README.md#export-and-commercial-strategy) includes sourcing 20% UK content in the equipment and advisory package. Export credit, land and operating approvals remain open. Mid-Euphrates needs an unapproved service payment. The regional bid would replace the three individual city bids for Karbala, Hillah and Najaf.
+[OpenSourceRail UK’s proposed role](cities/Iraq/Iraqi-Railway-Company/README.md#export-and-commercial-strategy) includes sourcing 20% UK content in the equipment and advisory package. Export credit, land and operating approvals remain open. The regional bid would replace the three individual city bids for Karbala, Hillah and Najaf.
 
 ## How the projects work together
 
