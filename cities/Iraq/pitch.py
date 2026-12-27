@@ -5,21 +5,13 @@ from .capital import REQUEST, SEED, land
 from .finance import P
 
 
-def pitch(b, results, offers, deals):
-    a = results["Diwaniyah", "bid"]
-    core = results["Diwaniyah", "central"]
+def pitch(b, results, offers):
+    a = results["Diwaniyah", "independent"]
 
-    def structure(key, mode="buyer"):
-        return offers["Diwaniyah", key, mode]
+    def get(k):
+        return offers["Diwaniyah", k, "buyer"]
 
-    bid = structure("bid")
-    low = structure("bid downside")
-    standard = structure("central")
-    full = structure("bid", "full debt")
-    unlevered = structure("bid", "unlevered")
-    deal = deals["target"]
-    stress = deals["lower traffic"]
-    expensive = deals["higher rate"]
+    bid = get("independent")
     parcels = land("Diwaniyah")
 
     def page(t):
@@ -53,58 +45,40 @@ def pitch(b, results, offers, deals):
     b.call(
         "Founders could lose the entire development budget. No construction commitment follows automatically. Negotiate share ownership, dilution, governance and exit rights before buying shares."
     )
-    page("What investors could earn")
+    page("How much does a second bank change?")
     b.p(
-        f"Start with Diwaniyah. Of the cities we tested, its five lines and 84 trains leave the most room for costs to rise above the low estimate. A {money(a['installed'])} target needs a {(1-a['installed']/core['installed']):.0%} reduction from the {money(core['installed'])} central estimate. It also requires lower operating and renewal costs."
+        "Compare the same railway, fare, passenger volume and commercial sites. The export bank lends the same amount in both cases. A second bank could reduce the shareholders’ initial commitment."
     )
-    b.kpis(
-        (f"{bid['irr']:.1%}", "Trial equity IRR"),
-        (money(bid["npv"]), "NPV at 12%"),
-        (f"Year {bid['payback_year']}", "Simple payback"),
-    )
+    one = get("matched buyer")
     b.table(
-        ["Pre-tax equity", "Central", "Trial bid", "Less traffic"],
+        ["Diwaniyah", "Export loan only", "Two loans"],
         [
-            [
-                "Cash through opening",
-                *[money(x["through_opening"]) for x in (standard, bid, low)],
-            ],
-            [
-                "Further cash needed",
-                *[money(x["later_calls"]) for x in (standard, bid, low)],
-            ],
-            [
-                "Annual paid trips",
-                *[
-                    f"{x['annual_paid_m']:.1f}m"
-                    for x in (core, a, results["Diwaniyah", "bid downside"])
-                ],
-            ],
-            [
-                "Minimum debt cover",
-                *[f"{x['min_dscr']:.2f}x" for x in (standard, bid, low)],
-            ],
-            [
-                "Internal rate of return",
-                "No gain",
-                f"{bid['irr']:.1%}",
-                f"{low['irr']:.1%}",
-            ],
-            ["Equity NPV", *[money(x["npv"]) for x in (standard, bid, low)]],
+            [k, *[money(row[v]) for row in (one, bid)]]
+            for k, v in [
+                ("Export loan", "export_loan"),
+                ("Second loan", "bank_loan"),
+                ("Investor construction cash", "construction_cash"),
+                ("Investor cash by opening", "through_opening"),
+                ("Peak annual repayments", "annual_payment"),
+                ("Investor NPV at 12%", "npv"),
+            ]
+        ]
+        + [
+            ["Minimum loan cover", *[f"{row['min_dscr']:.2f}x" for row in (one, bid)]],
+            ["Equity IRR", *[f"{row['irr']:.2%}" for row in (one, bid)]],
         ],
-        [182, 109, 109, 109],
-        26,
+        [219, 145, 145],
+        28,
     )
-    b.h("How much would investors put in with one loan?")
+    b.h("Why the return changes")
     b.p(
-        f"By the end of construction year one investors supply {money(bid['first_year_including_seed'])} including formation. By opening, allow {money(bid['construction_equity'])} for construction and fees, {money(bid['debt_reserve'])} for debt service, {money(bid['working'])} for operations and the {money(SEED)} founding cap."
+        f"With the second loan investors pay in {money(one['through_opening']-bid['through_opening'])} less by opening. More revenue then goes to the banks. The return depends on how much investors contribute and when distributions arrive."
     )
     b.p(
-        f"Across 35 years the trial generates {bid['moic']:.2f} times equity contributed in undiscounted positive cash. The IRR reflects timing. Neither measure represents a promised dividend. The calculation assumes no rental revenue, 7.5% borrowing and the proposed fare.",
-        10.5,
+        "The private bank would lend at 9% over 20 operating years. It would accept smaller payments for two years while passenger traffic builds. Any unpaid interest increases what the company owes."
     )
     b.call(
-        "We assume 75% of the trips in the full planning estimate. If that falls to 50%, the railway cannot make its first loan payments on its own. Verify weekday and event travel separately before bidding."
+        "A higher equity return comes with greater risk. Confirm security, currency protection, default rights and the ability to meet missed payments before signing."
     )
     page("A concession offer to Iraqi authorities")
     b.p(
@@ -146,12 +120,12 @@ def pitch(b, results, offers, deals):
     )
     page("An invitation to UK Export Finance")
     b.p(
-        f"We ask UKEF to consider {REQUEST['guarantee_request']:.0%} guarantee cover for an eligible buyer loan of {money(a['loan'])}, and to work with banks on financing the entire {money(a['installed'])} installation. A UK exporter would coordinate machinery, components and engineering with Iraqi production."
+        f"We ask UKEF to consider {REQUEST['guarantee_request']:.0%} guarantee cover for an eligible buyer loan of {money(a['buyer_loan'])}, and to work with banks on the debt portion of the {money(a['installed'])} installation. A UK exporter would coordinate machinery, components and engineering with Iraqi production."
     )
     b.kpis(
         (money(a["uk_target"]), "UK origin target"),
         (money(a["contract"] - a["uk_target"]), "Iraqi or other"),
-        (money(a["contract"] - a["loan"]), "Buyer payment"),
+        (money(a["contract"] - a["buyer_loan"]), "Buyer payment"),
     )
     b.h("Why start with a single city")
     b.p(
@@ -181,57 +155,39 @@ def pitch(b, results, offers, deals):
         "UKEF  /  Buyer Credit Facility and private borrower terms",
         "https://www.gov.uk/guidance/buyer-credit-facility",
     )
-    page("Can lenders fund all construction?")
+    page("What must each lender agree?")
     b.p(
-        f"Test a second lender alongside the {money(a['loan'])} buyer loan. Seek {money(deal['partner'])} over {REQUEST['partner_years']} operating years at {deal['rate']:.1%}, with payments aligned to cash generation. The partner would fund the buyer payment and works outside the package. Sponsors fund fees and liquidity."
+        f"Ask the export bank for {money(a['buyer_loan'])} and a commercial bank for {money(a['partner'])}. Shareholders fund the remaining construction cost, fees and reserves. The export guarantee request relates only to the eligible buyer loan."
+    )
+    b.h("The first years of operations")
+    b.p(
+        "For each $100 of its normal annual payment, the second bank receives $20 in year one and $60 in year two. The remaining 18 payments are equal. The calculation includes interest during construction and the cost of delaying repayment."
     )
     b.table(
-        ["Diwaniyah trial", "Export only", "Full flat debt", "Two lenders"],
+        ["Diwaniyah", "US$ millions"],
         [
-            [
-                "Construction draws",
-                money(bid["loan"]),
-                money(full["loan"]),
-                money(a["installed"]),
-            ],
-            [
-                "Equity to opening",
-                money(bid["through_opening"]),
-                money(full["through_opening"]),
-                money(deal["through_opening"]),
-            ],
-            [
-                "Minimum coverage",
-                f"{bid['min_dscr']:.2f}x",
-                f"{full['min_dscr']:.2f}x",
-                f"{deal['minimum']:.2f}x",
-            ],
-            ["Equity IRR", f"{bid['irr']:.1%}", "Fails cover", f"{deal['irr']:.1%}"],
-            [
-                "Simple payback",
-                f"Year {bid['payback_year']}",
-                "Fails cover",
-                f"Year {deal['payback']}",
-            ],
+            [label, money(value)]
+            for label, value in [
+                (
+                    "Buyer loan balance at opening",
+                    a["opening_debt"] - a["partner_opening"],
+                ),
+                ("Second bank balance at opening", a["partner_opening"]),
+                ("Total debt when service starts", a["opening_debt"]),
+                ("Maximum annual loan payments", a["annual_payment"]),
+                ("Reserve for six months of payments", bid["debt_reserve"]),
+            ]
         ],
-        [164, 111, 117, 117],
-        24,
+        [360, 149],
+        26,
     )
     b.p(
-        f"Outside the UKEF-backed loan, secure {money(deal['other_than_ukef'])} through opening. This includes the partner loan and equity for formation {money(SEED)}, fees {money(deal['fee'])}, debt reserve {money(deal['reserve'])} and working capital {money(deal['working'])}. Without any debt, opening needs {money(unlevered['through_opening'])}."
-    )
-    b.h("When would the second bank get paid?")
-    b.p(
-        f"Flat 15-year borrowing at 7.5% misses the first payment by {money(full['annual_payment']-full['first_cash_available'])}. Instead offer the partner {money(deal['payments'][0])} then {money(deal['payments'][1])} in the first two operating years. Unpaid interest increases its balance to {money(deal['peak_balance'])}. It receives {money(deal['payments'][2])} annually until the buyer loan ends and {money(deal['payments'][-1])} thereafter."
+        "The linked schedules show both balances, interest and payments in each year. A separate earlier trial of full borrowing remains in the supporting files as a comparison. No bank has offered these terms."
     )
     b.call(
-        f"With a third fewer passengers, fixed terms leave {stress['minimum']:.2f}x cover and {money(stress['further_calls'])} in later cash calls. At {expensive['rate']:.1%} partner interest, reshaped payments still give only {expensive['minimum']:.2f}x. Both fail the 1.30x test."
-    )
-    b.p(
-        f"With a third fewer passengers, equity IRR falls to {stress['irr']:.1%} even if investors meet every shortfall. The {deal['irr']:.1%} trial return depends on leverage, no default, deferred interest and lender agreement on collateral and payment priority. Decline without downside protection.",
-        10,
+        "Require both lenders to agree on repayment priority, funding during construction and the right to intervene if service fails. Confirm that the buyer contribution comes from an acceptable source."
     )
     b.link(
-        "Pilot loan balances and annual equity cash",
-        "cities/Iraq/Iraqi-Railway-Company/pilot-financing.json",
+        "Annual debt balances and railway cash   /   choose independent",
+        "cities/Iraq/Iraqi-Railway-Company/annual.csv",
     )

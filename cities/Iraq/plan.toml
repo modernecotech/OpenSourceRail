@@ -21,5 +21,24 @@ under_per_site_m2 = 150
 under_net_m2 = 40
 occupancy = 0.70
 # Independent bid sensitivity, 27 Dec 2026. Fraction of model trips before collection.
-# Test only if the 75% tender fails. Requires measured patronage before award.
+# Upper sensitivity only. Requires measured patronage before award.
 strong_demand = 0.95
+
+# 27 December 2026 commercial trials. Assumptions only, not quotes or surveyed plots.
+[commercial]
+debt_share = 0.80
+km_prices = [0.05, 0.10, 0.15, 0.20]
+elasticity = -0.4
+return_target = 0.18
+station_buffer_m = 150
+block_m = 100
+frontage_m = 80
+depth_m = 6
+usable_share = 0.30
+retail_share = 0.40
+retail_net_m2 = 135
+services_net_m2 = 60
+owner_works_m2 = 100
+owner_upkeep_m2 = 6
+# Partner payments as fractions of its level payment in years 3-20.
+partner_ramp = [0.20, 0.60]

@@ -2,9 +2,9 @@
 
 [Investment plan (PDF)](Iraqi-Railway-Company/Investment-plan.pdf) · [Company and funding](Iraqi-Railway-Company/README.md) · [Mid-Euphrates](Mid-Euphrates/README.md) · [City scenarios](Iraqi-Railway-Company/scenarios.csv) · [Annual cash](Iraqi-Railway-Company/annual.csv)
 
-The [297-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens with the company and financing exercise. Use the linked contents on page 16 for the 18 city proposals, the Mid-Euphrates alternative and the technical annex with an illustrated guide. [Origin budgets by network](Iraqi-Railway-Company/origin-budget.csv) give the proposed UK and Iraqi or other supplier allocations.
+The [316-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens with the company and financing exercise. Use the linked contents on page 16 for the 18 city proposals, the Mid-Euphrates alternative and the technical annex with an illustrated guide. [Origin budgets by network](Iraqi-Railway-Company/origin-budget.csv) give the proposed UK and Iraqi or other supplier allocations.
 
-**Founding invitation.** Release $150,000 for formation within a $1.5m development budget. The Diwaniyah lower-cost case needs $273.9m in equity through opening with the buyer loan alone. A proposed $252m parallel bank loan could reduce that to $44.5m. Both figures include development capital. [Read the conditions and returns](Iraqi-Railway-Company/README.md) · [Land for depots, factories and yards](Iraqi-Railway-Company/land-concession.csv)
+**Founding invitation.** Release $150,000 for formation within a $1.5m development budget. Each concession would borrow 80% of its construction cost through two banks. Shareholders pay the remaining 20%, fees and reserves. [Read the conditions and returns](Iraqi-Railway-Company/README.md) · [Land for depots, factories and yards](Iraqi-Railway-Company/land-concession.csv)
 
 The proposed Iraqi Railway Company would seek a **35-year** concession for each network, including construction. A proposed UK OpenSourceRail company would manage the platform and source equipment and consultancy. The Iraqi company would operate trains, collect fares, lease approved space and hand back the assets. This private proposal replaces public financing for the same works in any comparison. Do not add it to the public investment account.
 
@@ -12,11 +12,9 @@ The proposed Iraqi Railway Company would seek a **35-year** concession for each 
 
 [Individual proposals and financial terms](Iraqi-Railway-Company/README.md#individual-proposals) · [Download the independent calculations](Iraqi-Railway-Company/independent.csv)
 
-Each concession has its own company, bank debt, development budget and land agreement. The $1 entry and $0.20 per stop cover transfers without a second entry fee. The operator could lease station retail space and sell advertising. It must demonstrate a return before counting uncontracted rent.
+Each concession has its own company, bank debt, development budget and land agreement. The $1 entry and $0.20 per stop are supplemented by a distance charge of $0.05 to $0.20 per km. Transfers carry one entry fee. Each proposal tests rents along the viaduct against station-only development, with a site plan and survey strips.
 
-For example, the [Diwaniyah proposal](Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) would leave about $54m a year after operating costs, renewal deposits and loan payments once travel settles. Its 13.61% annual pre-tax investor return requires a $426.3m build, 58.2% below the current estimate, and about 208,197 paid trips per day. At the proposed costs, 194,376 paid journeys a day are needed for both investor and bank tests. Verify prices and ridership before investing. The original estimates remain in each proposal for comparison.
-
-Basra and Mosul depend on stronger demand. Baghdad and Mid-Euphrates need separately contracted service payments and remain on hold. The regional proposal would replace the three separate city concessions in its area.
+The [Diwaniyah proposal](Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) needs $124.8m of investor cash for a $432.9m build. Its illustrated pre-tax equity IRR is 21.69%. This relies on much lower prices than the central estimate, prospective rental income and unverified trips. Baghdad and Mid-Euphrates depend on separately negotiated public payments. The regional option replaces the three urban concessions in its area.
 
 ## Railway scope and rebuild
 

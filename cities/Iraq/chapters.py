@@ -105,7 +105,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             b.h(x["line"].title() + " line")
             b.p(
                 " to ".join(x["stops"])
-                + f". End fare {price(fare(len(x['legs_km'])))}. Distances between stops in kilometres are "
+                + f". End fare {price(fare(len(x['legs_km']))+x['km']*a['km_rate'])}. Distances between stops in kilometres are "
                 + ", ".join(f"{k:.1f}" for k in x["legs_km"])
                 + "."
             )

@@ -6,7 +6,7 @@ from itertools import accumulate
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from cairosvg import svg2png
-from .book import INK, SEA, SLATE, GOLD, WHITE, MIST, money, price
+from .book import INK, SEA, SLATE, GOLD, WHITE, MIST, money, price, num
 from .inputs import ROOT, IQ
 from .finance import P, fare
 from .capital import SEED
@@ -108,10 +108,10 @@ def steps(b, pairs):
     b.y += 78
 
 
-def passenger(b, files):
+def passenger(b, files, rate):
     b.page("A passenger’s journey", "One ticket, even when you change trains")
     b.p(
-        "Imagine travelling three stops to a junction and two more to work. You pay once when you enter. Changing trains does not add another entry charge."
+        "Imagine five stops of 1 km each in Diwaniyah, changing trains at the third stop. You pay once when you enter. Changing trains does not add another entry charge."
     )
     image(b, files, BASE + "cabin.webp", 245)
     b.p(
@@ -123,7 +123,7 @@ def passenger(b, files):
         x = 62 + j * 92
         if j < 5:
             b.box(x, y + 17, 92, 5, SEA if j < 3 else BLUE)
-            b.txt(x + 33, y + 9, price(fare(2) - fare(1)), 10, INK, True)
+            b.txt(x + 33, y + 9, price(P["stop"] + rate), 10, INK, True)
         b.c.setFillColor(HexColor(INK))
         b.c.circle(x, 842 - y - 19, 6 if j != 3 else 9, fill=1, stroke=0)
     for x, t in [(44, "Board"), (306, "Change trains"), (493, "Arrive")]:
@@ -131,115 +131,109 @@ def passenger(b, files):
     b.y += 66
     b.kpis(
         (price(P["entry"]), "Entry charge"),
-        (price(5 * P["stop"]), "Five stops"),
-        (price(fare(5)), "Total one way"),
+        (price(5 * (P["stop"] + rate)), "Five stops and 5 km"),
+        (price(fare(5) + 5 * rate), "Total one way"),
     )
     b.h("How much would a regular passenger pay?")
     b.p(
-        f"At two trips a day for 22 workdays, this journey costs {price(44*fare(5))} per month before any bus or taxi to the station. Ask local families what they pay today and how long each trip takes. Include the walk, the wait and the change of trains."
+        f"The fare adds {price(rate)} per km to $1 plus $0.20 per stop. At two trips a day for 22 workdays, this journey costs {price(44*(fare(5)+5*rate))} per month before any bus or taxi to the station. Ask local families what they pay today and how long each trip takes. Include the walk, the wait and the change of trains."
     )
 
 
-def funding_guide(b, results, offers, deals):
-    a = results["Diwaniyah", "bid"]
-    central = results["Diwaniyah", "central"]
-    bid = offers["Diwaniyah", "bid", "buyer"]
-    down = offers["Diwaniyah", "bid downside", "buyer"]
-    two = deals["target"]
-    b.page("Diwaniyah   /   Money in", "What would investors have to pay?")
+def funding_guide(b, results, offers):
+    a = results["Diwaniyah", "independent"]
+
+    def get(label):
+        return offers["Diwaniyah", label, "buyer"]
+
+    e = get("independent")
+    b.page("Investor guide", "Which money earns the return?")
     b.p(
-        f"Start with {money(SEED)} to set up the company and test demand. The figures below show how much investors would need in total by opening day if suppliers can build the network for {money(a['installed'])}. This includes the founding money. The first loan would come from a bank seeking a UK Export Finance guarantee."
+        "Suppose a railway costs $1 billion. Banks lend $800 million and shareholders put in $200 million. If $30 million remains after operating costs, renewals and both loan payments, that year’s cash yield is 15% on the $200 million invested."
     )
-    b.h("Who pays for construction?")
-    for label, parts in [
-        (
-            "One lender and a larger investor contribution",
-            [("Buyer loan", a["loan"]), ("Investors", a["installed"] - a["loan"])],
-        ),
-        (
-            "Two lenders, with the second accepting smaller early payments",
-            [("Buyer loan", a["loan"]), ("Second loan", two["partner"])],
-        ),
-    ]:
-        b.p(label, 10.5)
-        split(b, [(k + "   " + money(v), v) for k, v in parts])
-    b.h("Investor cash needed by opening day")
-    bar_rows(
-        b,
+    split(b, [("Shareholders   $200m", 200), ("Banks   $800m", 800)])
+    b.p(
+        "That example assumes no extra cash calls. The Diwaniyah proposal below also counts every dollar investors pay for development, loan fees and reserves. Bank advances are repaid with interest. They never count as shareholder income."
+    )
+    b.h("Diwaniyah   /   What investors would pay")
+    b.table(
+        ["Cash contributed", "US$ millions"],
         [
-            (
-                "Without a loan",
-                offers["Diwaniyah", "bid", "unlevered"]["through_opening"],
-            ),
-            ("One lender", bid["through_opening"]),
-            ("Two lenders", two["through_opening"]),
+            [k, money(e[v])]
+            for k, v in [
+                ("Construction after borrowing", "construction_cash"),
+                ("Company formation and first bid", "formation"),
+                ("Loan fees", "loan_fee"),
+                ("Operating cash", "working"),
+                ("Debt payment reserve", "debt_reserve"),
+                ("Cash needed by opening", "through_opening"),
+                ("Additional payments after opening", "later_calls"),
+                ("Total investor contributions", "total_equity_calls"),
+            ]
         ],
-    )
-    b.p(
-        f"Even if the banks lend the whole construction price, investors still need {money(two['through_opening'])}. This pays for company formation, fees and money set aside for bills and loan payments. The two loans would still have to be repaid."
+        [354, 155],
+        23,
     )
     b.call(
-        f"The biggest uncertainty is the price of the railway. The current estimate is {money(central['installed'])}. Ask builders to price all five lines, stations, trains and maintenance before relying on the lower figure."
+        f"At the proposed fare, a year of settled demand during peak debt payments leaves {money(e['annual_cash_yield']*e['total_equity_calls'])}. That is {e['annual_cash_yield']:.1%} of investor contributions. The annualised return over the full 35 years is {e['irr']:.2%}."
     )
-    b.page("Diwaniyah   /   Money back", "When would investors get their money back?")
+    b.page("Diwaniyah   /   Money back", "When could investors recover their cash?")
     b.p(
-        "Follow the running total of money paid in and money received. Below zero, investors have put in more than they have received. The line crosses zero when they recover their original cash, before tax and without allowing for the time value of money."
+        "The chart adds up investor payments and distributions from formation to handback. A line crosses zero when the cash returned equals the cash paid in. Negative values show what investors still have at risk."
     )
-    b.h("Cumulative cash for all investors   /   US$ millions")
+    b.h("Cumulative investor cash   /   US$ millions")
     curve(
         b,
         [
-            (label, list(accumulate(row["flows"])))
-            for label, row in [
-                ("Lower building price", bid),
-                ("Fewer passengers", down),
-                ("Current estimate", offers["Diwaniyah", "central", "buyer"]),
+            (label, list(accumulate(get(k)["flows"])))
+            for label, k in [
+                ("Proposed terms", "independent"),
+                ("Lower demand", "matched lower"),
+                ("One loan", "matched buyer"),
             ]
         ],
-        172,
+        186,
     )
     b.p(
-        "Years since the start of the concession. Both lower-price cases assume one export loan and no commercial income. The current estimate uses the standard financing and rent assumptions.",
+        "The horizontal axis counts years from the concession award. The final payment includes any unused reserves. No value is assigned to selling the land or railway.",
         10,
     )
-    b.h("What changes when fewer people travel?")
+    b.h("What the shareholder receives")
     b.p(
-        f"At the lower building price and about 76 million paid trips per year, investors recover their money in year {bid['payback_year']}. With about 51 million trips, that moves to year {down['payback_year']}. At the current estimated cost, investors never recover the full amount during the concession."
+        f"Under the proposed terms, investors recover their cash in year {e['payback_year']}. Over the full term they contribute {money(e['total_equity_calls'])} and receive {money(e['positive_cash'])} before tax. That is {e['moic']:.2f} times their contributions, including repayment of the money invested."
     )
     b.call(
-        "The last year includes the return of unused cash reserves. No sale of the land or railway is included. These are calculations for a possible investment, not a promise of dividends."
+        "IRR is the annual rate that balances the value of all dated investor payments and receipts. NPV shows how much value remains in today’s dollars after allowing for a 12% annual return."
     )
-    b.page("Diwaniyah   /   Risk", "Why the first two years matter")
+    b.page("Diwaniyah   /   Risk", "What happens when fewer people travel?")
     b.p(
-        "Trains and stations cost money to run from day one. Travellers may take longer to change their habits. The second bank would need to accept small payments while ridership grows."
+        "Fares change how many people choose rail. We reduce passenger numbers as the ticket price rises. We also test a lower starting level of demand and repeat the calculation with a stronger response to price."
     )
-    b.h("Cash available for each $1 due to lenders")
+    b.h("Cash available for each $1 due to both banks")
     bar_rows(
         b,
         [
-            ("One lender", bid["min_dscr"]),
-            ("Two lenders", two["minimum"]),
-            (
-                "Equal payments on full cost",
-                offers["Diwaniyah", "bid", "full debt"]["min_dscr"],
-            ),
-            ("Two lenders, fewer riders", deals["lower traffic"]["minimum"]),
+            (label, get(k)["min_dscr"])
+            for label, k in [
+                ("Proposed terms", "independent"),
+                ("Half of planned trips", "matched lower"),
+                ("Stronger fare response", "matched response"),
+                ("No commercial income", "matched no rent"),
+            ]
         ],
         price,
-        33,
+        35,
     )
     b.p(
-        "Investors must cover the shortfall when the figure falls below $1. We test for at least $1.30 in every repayment year, after paying for operations and setting money aside to replace worn equipment."
+        "We require at least $1.30 after operating costs and renewal deposits for every $1 due on both loans. A result below $1 means the company needs cash from another source to pay the banks."
     )
-    b.h("How to read the investment figures")
+    low = get("matched lower")
+    b.h("The cost of a shortfall")
     b.p(
-        "Annual return (IRR) takes account of when investors pay in and receive cash. An annualised return of 13.6% does not mean a 13.6% dividend every year."
-    )
-    b.p(
-        f"Present value (NPV) converts future cash into today’s dollars using a 12% target return. The one-lender trial gives {money(bid['npv'])} above that target. Fewer passengers turn that into a shortfall of {money(-down['npv'])}."
+        f"At half the original trips, before allowing for higher fares, investors would need {money(low['later_calls'])} more after opening. The value above the 12% target changes from {money(e['npv'])} to {money(low['npv'])}. The loan payments stay fixed."
     )
     b.call(
-        "The first decision is whether to fund surveys and obtain quotes. The next decisions belong to the city, investors and banks after they have reviewed the evidence."
+        "Test the timetable and fares with local passengers. Ask tenants for written offers and both lenders for repayment schedules before committing capital."
     )
 
 
@@ -306,15 +300,18 @@ def context(b, n, d, files):
 def city_chart(b, n, a, cash):
     b.page(n, "Would this contract cover the bills?")
     b.p(
-        "The chart shows one year at the proposed price after passenger numbers settle, while the bank is still being repaid. Figures are in millions of US dollars. No shop or advertising income is needed."
+        "The chart shows one year at the proposed price after passenger numbers settle, while the bank is still being repaid. Figures are in millions of US dollars. Receipts include proposed leases and advertising."
     )
-    revenue = a["fares"] + a["availability"]
+    revenue = a["fares"] + a["availability"] + a["commercial"]
     cost = a["opex"] + a["reserve"] + a["annual_payment"]
     b.h("Money coming in and going out each year")
     bar_rows(
         b,
         [
-            ("Fares and service payment" if a["availability"] else "Fares", revenue),
+            (
+                "Fares, leases and fee" if a["availability"] else "Fares and leases",
+                revenue,
+            ),
             ("Operating costs", a["opex"]),
             ("Replacement fund", a["reserve"]),
             ("Loan payments", a["annual_payment"]),
@@ -360,7 +357,7 @@ def city_chart(b, n, a, cash):
         10,
     )
     b.p(
-        f"Construction takes {a['build']} years in this model. Loan payments end in year {a['build']+P['term']}. These figures exclude the separate cost of forming the company and its opening cash reserves."
+        f"Construction takes {a['build']} years in this model. Loan payments end in year {a['build']+20}. Investor cash includes opening reserves. Company formation is paid in year zero."
     )
 
 
@@ -387,4 +384,69 @@ def station(b):
     b.p(
         "Example only, drawn without a scale. Give tenants a separate service entrance. Check the layout with fire crews and passengers before offering space for rent.",
         10,
+    )
+
+
+def street(b, n, r, a, e, station_case, half):
+    b.page(n, "A commercial street under the viaduct")
+    b.p(
+        "Divide suitable frontage into 100 m blocks. Group food and coffee outlets near pedestrian approaches. Give parcel lockers, small workshops and other services their own deliveries. Keep columns and inspection routes accessible."
+    )
+    b.h("One possible block   /   plan view")
+    y = b.y
+    b.box(43, y, 509, 26, MIST)
+    b.txt(
+        55, y + 18, "Public footpath and step-free route to the station", 11, INK, True
+    )
+    for start, width, title, colour in [
+        (0, 32, "Retail and food", SEA),
+        (32, 10, "Access", SLATE),
+        (42, 48, "Local services and collection", BLUE),
+        (90, 10, "Access", SLATE),
+    ]:
+        x = 43 + 5.09 * start
+        b.box(x, y + 29, 5.09 * width - 1, 49, colour)
+        b.txt(x + 5, y + 48, title, 10, WHITE, True, width=5.09 * width - 10)
+        b.txt(x + 5, y + 66, f"{width} m", 10, WHITE, True)
+    b.box(43, y + 81, 509, 24, MIST)
+    b.txt(
+        55,
+        y + 97,
+        "Separate deliveries, utilities and access for railway maintenance",
+        10,
+        INK,
+        True,
+    )
+    b.y += 116
+    b.p(
+        "Illustrative only. Two gaps leave 80 m of frontage at 6 m depth, or 480 m² per block. Check pier locations, fire separation, road crossings and emergency access before drawing a lease boundary.",
+        10,
+    )
+    b.h("Where to send the survey team")
+    areas = sorted(r["strips"], key=lambda x: -x["blocks"])[:3]
+    b.table(
+        ["Area", "Line", "From km", "To km", "Whole blocks"],
+        [
+            [
+                s["city"],
+                s["line"],
+                f"{s['start_m']/1000:.2f}",
+                f"{s['end_m']/1000:.2f}",
+                s["blocks"],
+            ]
+            for s in areas
+        ],
+        [115, 90, 95, 95, 114],
+        21,
+    )
+    b.p(
+        f"Distances follow the line from its start. We found {num(sum(s['blocks'] for s in r['strips']))} potential blocks across the candidate strips. Budget for only {a['blocks']} after a 70% allowance for unusable plots. No parcel has been approved."
+    )
+    diff = e["npv"] - station_case["npv"]
+    b.call(
+        f"Compared with developing stations alone, the extra works cost {money(a['works'])}. Including rent, upkeep and financing, the change in investor value at 12% is {money(diff)}. At half the new sites the change would be {money(half['npv']-station_case['npv'])}."
+    )
+    b.link(
+        "Open the line-by-line site screening schedule",
+        "cities/Iraq/Iraqi-Railway-Company/commercial-sites.csv",
     )

@@ -7,6 +7,8 @@ from .inputs import ROOT, HERE, rebuild, PROFILE
 from .finance import P, scenarios, tender
 from .regional import region, MID
 from .independent import options
+from .estate import prepare
+from .capital import write_csv
 from .report import report
 
 COMPANY = "Iraqi-Railway-Company"
@@ -17,6 +19,7 @@ def encode(o):
 
 
 def save(folder, rows):
+    rows = [dict(r) for r in rows]
     mid, detail = region(rows)
     (folder / "Mid-Euphrates").mkdir(exist_ok=True)
     (folder / "Mid-Euphrates/network.json").write_text(encode(detail))
@@ -36,6 +39,16 @@ def save(folder, rows):
     )
     out = folder / COMPANY
     out.mkdir(exist_ok=True)
+    sources = set()
+    prepare(rows + [mid], detail, sources)
+    write_csv(
+        out / "commercial-sites.csv",
+        [
+            dict(network=r["name"], **strip)
+            for r in rows + [mid]
+            for strip in r["strips"]
+        ],
+    )
     results = {}
     annual = []
     bids = {}
@@ -82,6 +95,7 @@ def save(folder, rows):
     files = [
         *HERE.glob("*.py"),
         *book_sources,
+        *sources,
         HERE / "plan.toml",
         MID / "design.toml",
         ROOT / "engineering/city_reports/planning-policy.json",

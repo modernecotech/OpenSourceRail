@@ -6,12 +6,12 @@ One Iraqi Railway Company ticket would cover the three city systems and two regi
 
 | Proposed calling order | Route km | One way | Active trains | End fare |
 |---|---:|---:|---:|---:|
-| Karbala → Karbala Airport → Najaf → Najaf Airport | 99.5 | 109 min | 16 | $1.60 |
-| Karbala → Al Hindiyah → Hilla → Al Kifl → Najaf | 113.1 | 123 min | 18 | $1.80 |
+| Karbala → Karbala Airport → Najaf → Najaf Airport | 99.5 | 109 min | 16 | $21.50 |
+| Karbala → Al Hindiyah → Hilla → Al Kifl → Najaf | 113.1 | 123 min | 18 | $24.42 |
 
 The [Iraqi investment commission corridor](https://investpromo.gov.iq/wp-content/uploads/2024/03/1.-Najaf-Karbala-Rev.-8.2.2024.pdf#page=3) identifies the four airport-line destinations. The second line is a project proposal. The new Karbala airport and [existing Najaf airport](https://www.alnajafairport.iq/en/about/) need separate terminal interface agreements. Confirm future terminals, airport opening dates and transfer paths before design. No other airport site is assumed.
 
-[Concept map](connections.geojson) · [Inputs](design.toml) · [Calculated legs, train-km and costs](network.json) · [Investment book, pages 252–264](../Iraqi-Railway-Company/Investment-plan.pdf)
+[Concept map](connections.geojson) · [Inputs](design.toml) · [Calculated legs, train-km and costs](network.json) · [Investment book, pages 270–283](../Iraqi-Railway-Company/Investment-plan.pdf)
 
 ## Incremental scope
 
@@ -21,4 +21,4 @@ Test elevated twin track, 55 km/h commercial speed including dwell, eight minute
 
 The central addition prices $18m/km including track, systems and power, nine $18m platform packages including transfer works, 40 trains at $9m and $100m depot provision. Add 10% design and 20% risk on direct cost. For procurement assume trains, 15% of infrastructure equipment and the design allowance. Allow $9/train-km including energy and crews plus 1.5% of infrastructure for station operation and upkeep, 10% infrastructure renewal in operating year 15, train replacement in year 25 and 3% handback in year 30. These are unquoted December 2026 allowances. The low and high inputs are sensitivities. No shared factory credit is taken.
 
-**On hold pending a service contract.** The [independent regional proposal](../Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) replaces the three city proposals within this region. At a $5.27bn low-price build and 75% of planned journeys, it would need a $502m payment for reliable service each operating year for 30 years to meet investor and lender tests. No authority has approved that obligation. The current $13.09bn estimate remains a comparison. Even at low cost and full assumed demand the fares alone fall short. Verify airport access, local journeys, pilgrim peaks and interchange counts before considering a smaller phase.
+**On hold pending a service contract.** The [regional proposal](../Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) tests $1 plus $0.20 per stop and $0.20/km. Check the long airport and town fares with commuters and visitors. Under-viaduct rent is limited to screened sections in the three cities. At a $5.31bn build with a 75% starting demand assumption and a further reduction for price, this proposal needs an unapproved $107m annual service payment for 30 years. No city outside this concession funds it. Check smaller opening phases if a public payment cannot be secured.

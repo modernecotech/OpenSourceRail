@@ -37,6 +37,8 @@ def irr(flows):
 def equity(a, cash, mode="buyer"):
     # Alternative debt sizes retain the same rate, draw pattern, tenor and fee.
     # No assumption of eligibility for an all-debt or expanded contract.
+    if "partner" in a and mode != "buyer":
+        raise ValueError("Reprice both loans before changing the capital structure")
     build = a["build"]
     factor = {"buyer": 1.0, "unlevered": 0.0, "full debt": a["installed"] / a["loan"]}[
         mode
@@ -61,7 +63,15 @@ def equity(a, cash, mode="buyer"):
     return dict(
         network=a["name"],
         case=a["scenario"],
-        structure=mode,
+        structure=("two loans" if a.get("partner") else mode),
+        construction_cash=a["installed"] - loan,
+        export_loan=a.get("buyer_loan", loan),
+        bank_loan=a.get("partner", 0),
+        annual_cash_yield=(
+            a["steady_cash_per_trip"] * a["annual_paid_m"] / contributions
+            if mode == "buyer"
+            else None
+        ),
         formation=SEED,
         loan=loan,
         loan_fee=loan * P["fee"],
@@ -148,7 +158,9 @@ def investor_cases(folder, results, annual, rows):
     write_csv(
         folder / "investor-cash.csv",
         [
-            dict(network=n, case=c, structure=m, year=i, net_equity_usd_m=v)
+            dict(
+                network=n, case=c, structure=x["structure"], year=i, net_equity_usd_m=v
+            )
             for (n, c, m), x in offers.items()
             for i, v in enumerate(x["flows"])
         ],

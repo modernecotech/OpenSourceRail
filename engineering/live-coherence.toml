@@ -905,3 +905,61 @@ keys = ["policy.strong_demand"]
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 values = ['demand fraction of (?P<value>[0-9]+\.[0-9]+)']
+
+[[spec]]
+id = "iraq-commercial-equity"
+source = "cities/Iraq/plan.toml"
+key = "commercial.debt_share"
+unit = "fraction of installed price"
+
+[[spec.code]]
+path = "cities/Iraq/independent.py"
+symbol = "DEBT_SHARE"
+reference = 'C["debt_share"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.commercial.debt_share"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+values = ['debt share of (?P<value>[0-9]+)%']
+scale = 0.01
+
+[[spec]]
+id = "iraq-commercial-distance"
+source = "cities/Iraq/plan.toml"
+key = "commercial.km_prices.0"
+unit = "USD/km"
+
+[[spec.code]]
+path = "cities/Iraq/independent.py"
+symbol = "PRICES"
+reference = 'C["km_prices"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.commercial.km_prices.0"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['\${value} per km', 'independent\.csv']
+
+[[spec]]
+id = "iraq-viaduct-estate"
+source = "cities/Iraq/plan.toml"
+key = "commercial.block_m"
+unit = "metres"
+
+[[spec.code]]
+path = "cities/Iraq/estate.py"
+symbol = "C"
+reference = 'P["commercial"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.commercial.block_m"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} m blocks','commercial-sites\.csv']

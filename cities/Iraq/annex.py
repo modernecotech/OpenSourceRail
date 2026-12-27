@@ -408,7 +408,7 @@ def annex(b, files):
         "Apply four hours at peak flow, eight hours at 45% and six hours at 15%. Add reverse flow at 60% of peak and a mean section load of 50%. Multiply by service days and station intervals. Divide the resulting passenger intervals by 35% of each line length in intervals, with a one-interval minimum."
     )
     b.p(
-        "Divide boardings by 1.25 for linked journeys. Scale the resulting trips by the demand case and 95% collection. Charge one entry plus all travelled intervals. This is a service-based sensitivity. A measured origin and destination matrix is still needed."
+        "Divide boardings by 1.25 for linked journeys. Scale the resulting trips by the demand case and 95% collection. Add the stop charges and distance charge to one entry. Estimate passenger-km using each line’s mean distance between stops. This is a service-based sensitivity. A measured origin and destination matrix is still needed."
     )
     b.h("Financial model")
     b.p(
@@ -418,7 +418,7 @@ def annex(b, files):
         "Set annual reserve deposits to the largest cumulative replacement and exit bill divided by its operating year. The reserve earns no interest. Release any surplus at expiry. Discount equity cash at 12% and require at least 1.30 times annual debt coverage."
     )
     b.p(
-        "At 7.5% with no rents, move capital, operating and renewal costs together from low to central until a test fails. Where a ceiling exists, the trial uses 80% of the distance to it. No probability attaches to the trial. Price tax, insurance, foreign exchange, working capital and delays separately."
+        "At 7.5% with no rents, move capital, operating and renewal costs together from low to central until a test fails. Use 80% of the distance to that ceiling or the low estimate if none passes. Add commercial works, then test the fares and loans. No probability attaches to the trial. Price tax, insurance, foreign exchange, working capital and delays separately."
     )
     b.call(
         "Investor IRR includes the founding cap at year zero. At opening lock three months of operating costs and six months of peak debt service. Release both at expiry without interest. Project tables exclude these adjustments."
