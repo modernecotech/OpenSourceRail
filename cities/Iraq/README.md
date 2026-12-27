@@ -2,7 +2,7 @@
 
 [Investment plan (PDF)](Iraqi-Railway-Company/Investment-plan.pdf) · [Company and funding](Iraqi-Railway-Company/README.md) · [Mid-Euphrates](Mid-Euphrates/README.md) · [City scenarios](Iraqi-Railway-Company/scenarios.csv) · [Annual cash](Iraqi-Railway-Company/annual.csv)
 
-The [335-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens with the company and financing exercise. Use the linked contents on page 16 for the 18 city proposals, the Mid-Euphrates alternative and the technical annex with an illustrated guide. [Origin budgets by network](Iraqi-Railway-Company/origin-budget.csv) give the proposed UK and Iraqi or other supplier allocations.
+The [337-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens with the operating case. Pages 2 and 3 compare four international metros and show how the proposed staffing and retail choices affect Diwaniyah’s costs and investor returns. Use the linked contents on page 18 for the 18 city proposals, the Mid-Euphrates alternative and the technical annex with an illustrated guide. [Origin budgets by network](Iraqi-Railway-Company/origin-budget.csv) give the proposed UK and Iraqi or other supplier allocations.
 
 **Founding invitation.** Release $150,000 for formation within a $1.5m development budget. Each concession would borrow 80% of its construction cost through two banks. Shareholders pay the remaining 20%, fees and reserves. [Read the conditions and returns](Iraqi-Railway-Company/README.md) · [Land for depots, factories and yards](Iraqi-Railway-Company/land-concession.csv)
 

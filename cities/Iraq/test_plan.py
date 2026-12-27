@@ -358,11 +358,27 @@ class Concessions(unittest.TestCase):
             .split("\f")
         )
         pages = [p for p in pages if p.strip()]
-        self.assertEqual(len(pages), 335)
+        self.assertEqual(len(pages), 337)
         self.assertIn("Iraqi Railway Company", pages[0])
-        self.assertIn("An origin budget", pages[12])
+        for operator in (
+            "London Underground",
+            "Sydney Metro",
+            "Dubai Metro",
+            "Tokyo Metro",
+        ):
+            self.assertIn(operator, pages[1])
+        for phrase in (
+            "70 simultaneous",
+            "$3.74m",
+            "$308,000",
+            "$34.9m",
+            "23.52%",
+            "23.57%",
+        ):
+            self.assertIn(phrase, pages[2])
+        self.assertIn("An origin budget", pages[14])
         for i, r in enumerate(self.data["inputs"]):
-            first = 17 + 15 * i
+            first = 19 + 15 * i
             self.assertIn(r["name"], pages[first])
             single = (
                 subprocess.check_output(
@@ -382,7 +398,8 @@ class Concessions(unittest.TestCase):
                     " ".join(single[j].splitlines()[2:-4]).split(),
                     " ".join(pages[first + j].splitlines()[2:-4]).split(),
                 )
-            self.assertIn(r["name"], pages[15])
+            self.assertIn(r["name"], pages[17])
+            self.assertIn("What automation changes", pages[first])
             self.assertIn("Protomaps", pages[first + 1])
             self.assertIn("bills?", pages[first + 12])
             self.assertIn(
@@ -397,9 +414,9 @@ class Concessions(unittest.TestCase):
             self.assertIn("UK content", pages[first + 10])
             self.assertIn("35-year cash", pages[first + 13])
             self.assertIn("Investment decision", pages[first + 14])
-        self.assertIn("Where would the work start?", pages[317])
-        self.assertIn("How do you read a railway timetable?", pages[333])
-        self.assertIn("System boundaries", pages[302])
+        self.assertIn("Where would the work start?", pages[319])
+        self.assertIn("How do you read a railway timetable?", pages[335])
+        self.assertIn("System boundaries", pages[304])
 
     def test_pitch(self):
         with (OUT / "investor-capital.csv").open() as f:

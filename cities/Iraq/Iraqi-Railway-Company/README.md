@@ -4,6 +4,19 @@
 
 The proposed company would hold each concession through an Iraqi project company with separate debt and reporting. The public authority would provide land use during the concession, regulate fares and inspect handback. Agree termination compensation, performance standards, timetable, affordability, lender rights and revenue sharing before financial close. No concession award, public guarantee, land grant or incorporation is assumed to have occurred.
 
+## The operating advantage to test
+
+[Pages 2 and 3 of the investment book](Investment-plan.pdf#page=2) compare four operating models. The figures below use Diwaniyah’s own fares, timetable and costs. They do not estimate what another country spends or promise better reliability than an existing network.
+
+| Operating example | Opportunity for the Iraqi company | Evidence to request |
+|---|---|---|
+| [London Underground](https://tfl.gov.uk/cdn/static/cms/documents/london-underground-safety-certificate-and-safety-authorisation.pdf#page=87) describes one operator per train | At full deployment across five lines, 70 active trains would otherwise need 70 simultaneous driving posts. Unattended operation removes that rostering constraint. | Demonstrate extra departures with available rolling stock, safe headways, power and controller workload. No driver savings have been deducted from the earlier budget. |
+| [Sydney Metro](https://www.sydneymetro.info/metro-trains) already uses automated trains and publishes a 98% on-time requirement | Provide help points, a station officer and mobile response alongside unattended trains. | Define cancellations and delay tolerances before comparing actual performance. Measure help requests, response time and recovery during outages. |
+| [Dubai RTA](https://www.rta.ae/wps/portal/rta/ae/home/news-and-media/all-news/NewsDetails/commercial-spaces-for-lease-at-the-metro-stations-of-route-2020) offered 40 outlets and five kiosks for lease on Route 2020 | Retain trading income in selected premises while leasing other space to local firms. | Compare the value of shop cash flows after staffing, stock and equipment against actual rent offers. |
+| [Tokyo Metro](https://www.tokyometro.jp/lang_en/corporate/profile/group/index.html) already operates station retail through group companies | Combine station shops, neighbourhood outlets and AI-assisted ordering across one concession. | Test whether lower staffing still delivers reliable stock, accessible service and acceptable queues. |
+
+At the same Diwaniyah service level, the proposed staffing costs **$28.60m per year** including railway and shop operations, compared with **$32.34m** for more staff. The **11.6%** difference comes from staffing hours and post counts. Both cases include the technology. The earlier budget was $28.91m, and the new systems require $2.5m up front. These comparisons separate the value of lean staffing from the decision to invest in automation.
+
 ## Individual proposals
 
 Each concession has its own borrowings, land agreement and investor accounts. The figures below test low bid prices and unverified retail sales and rents. No construction, land, tenant or financing commitments have been obtained. **At central railway costs the proposed fares and commercial income miss the investor target in every case.** Confirm the entire service, staffing, safety, maintenance and renewal scope before accepting any lower quote.
@@ -108,7 +121,7 @@ Ask the authorities for one rent-free 35-year concession covering stations, runn
 
 ## Investment book
 
-The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 16 or the PDF bookmarks. Each fifteen-page proposal includes a route diagram, a street map or regional connections, charts of ticket sales and investor cash, station layout, fleet, civil and operating quantities, passenger market, commercial estate, shop accounts, procurement budget, loan, annual cash schedule and investment decision.
+The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 18 or the PDF bookmarks. Each fifteen-page proposal includes a route diagram, a street map or regional connections, charts of ticket sales and investor cash, station layout, fleet, civil and operating quantities, passenger market, commercial estate, shop accounts, procurement budget, loan, annual cash schedule and investment decision.
 
 Page 2 of each proposal places the routes and stops over streets, waterways and built-up areas. The scale bar is approximate. Grey shows development, blue shows water and green shows parks or farmland. Local names appear where they fit. The regional overview has street coverage around Karbala, Hillah and Najaf only. Blank areas between them indicate missing coverage. Page 3 provides a second view of the city or the regional stopping pattern.
 
@@ -116,18 +129,18 @@ The [map renderer](../basemap.py) checks the local basemap file against each cit
 
 | Proposal | Pages | Proposal | Pages |
 |---|---:|---|---:|
-| Amarah | 18–32 | Baghdad | 33–47 |
-| Baqubah | 48–62 | Basra | 63–77 |
-| Diwaniyah | 78–92 | Duhok | 93–107 |
-| Erbil | 108–122 | Fallujah | 123–137 |
-| Hillah | 138–152 | Karbala | 153–167 |
-| Kirkuk | 168–182 | Kut | 183–197 |
-| Mosul | 198–212 | Najaf | 213–227 |
-| Nasiriyah | 228–242 | Ramadi | 243–257 |
-| Samawah | 258–272 | Sulaymaniyah | 273–287 |
-| Mid-Euphrates | 288–302 | Technical annex | 303–317 |
+| Amarah | 20–34 | Baghdad | 35–49 |
+| Baqubah | 50–64 | Basra | 65–79 |
+| Diwaniyah | 80–94 | Duhok | 95–109 |
+| Erbil | 110–124 | Fallujah | 125–139 |
+| Hillah | 140–154 | Karbala | 155–169 |
+| Kirkuk | 170–184 | Kut | 185–199 |
+| Mosul | 200–214 | Najaf | 215–229 |
+| Nasiriyah | 230–244 | Ramadi | 245–259 |
+| Samawah | 260–274 | Sulaymaniyah | 275–289 |
+| Mid-Euphrates | 290–304 | Technical annex | 305–319 |
 
-Pages 318–335 show how the railway would be built, assembled and operated. Earlier Baghdad and airport designs illustrate specific tasks. Follow the links beneath each view for the full-size original.
+Pages 320–337 show how the railway would be built, assembled and operated. Earlier Baghdad and airport designs illustrate specific tasks. Follow the links beneath each view for the full-size original.
 
 The annex covers system boundaries, guideways, stations, vehicles, running gear, traction, service power, electronics, train protection, operating procedures, workshop controls and acceptance evidence. Each component example retains its original application. Unverified dimensions and test cases require separate review for the proposed site.
 

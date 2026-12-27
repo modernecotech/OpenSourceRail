@@ -86,7 +86,7 @@ class Book:
         self.txt(
             552,
             40,
-            "INVESTMENT   /   01" if self.city else "CONTENTS    /    16",
+            "INVESTMENT   /   01" if self.city else "CONTENTS    /    18",
             9,
             SLATE,
             True,

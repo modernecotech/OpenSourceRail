@@ -10,6 +10,7 @@ from .finance import P, fare
 from .independent import PRIMARY, summary
 from .capital import write_csv
 from .pitch import pitch
+from .comparison import comparison
 from .visuals import (
     street,
     passenger,
@@ -70,7 +71,7 @@ def funding(b, a):
     )
 
 
-def opening(b, base, results, weights, files, offers):
+def opening(b, base, results, weights, files, offers, rows):
     trial = offers["Diwaniyah", PRIMARY, "buyer"]
     names = [a["name"] for a in base] + ["Mid-Euphrates"]
 
@@ -96,13 +97,15 @@ def opening(b, base, results, weights, files, offers):
         (f"{trial['irr']:.1%}", "Diwaniyah trial IRR"),
         ("35 years", "Concession term"),
     )
-    b.h("One investment decision for each city")
+    higher = results["Diwaniyah", "matched more staff"]
+    b.h("Why combine trains, shops and automation?")
     b.p(
-        "Choose one concession. Its own passengers, costs and contracts determine its return. No city pays the debts of another. Diwaniyah illustrates how the Iraqi operator and OpenSourceRail UK could work together."
+        f"Diwaniyah could run the same timetable at {1-pilot['opex']/higher['opex']:.1%} lower operating cost than our higher staffing case. Pages 2 and 3 compare four metros and show what driverless trains, automated shops and an AI-assisted office could deliver."
     )
     b.call(
         "This pre-tax return depends on a lower construction price, two loans and unverified traffic and sales. The central cost estimate still falls short. Start with surveys, tenant offers and binding quotes."
     )
+    comparison(b, rows, results, offers, files)
     passenger(b, files, pilot["km_rate"])
     funding_guide(b, results, offers)
     pitch(b, results, offers)
@@ -129,7 +132,10 @@ def opening(b, base, results, weights, files, offers):
         28,
     )
     b.h("A small office for a driverless railway")
-    b.p(f"In Diwaniyah, {pilot['admin_fte']} people would handle finance, procurement, staffing and reporting. AI would process routine records and flag exceptions. Two people must approve payments. Keep manual procedures for outages and audit errors before reducing staffing.",10.5)
+    b.p(
+        f"In Diwaniyah, {pilot['admin_fte']} people would handle finance, procurement, staffing and reporting. AI would process routine records and flag exceptions. Two people must approve payments. Keep manual procedures for outages and audit errors before reducing staffing.",
+        10.5,
+    )
     b.h("Terms to negotiate with each authority")
     b.p(
         "Seek 35 years of rent-free rights for routes, stations, depots, workshops, factories and yards including construction. Attach a parcel register, rights to commercial use, diversion costs, station access and a dispute process. Agree public-service obligations, tariff reviews and the remedy for delayed land delivery."
@@ -269,7 +275,7 @@ def opening(b, base, results, weights, files, offers):
     )
     for i, n in enumerate(names + ["Technical annex", "Illustrated guide"]):
         y = b.y
-        j = 18 + 15 * i if i < 20 else 318
+        j = 20 + 15 * i if i < 20 else 320
         b.box(43, y, 509, 23, MIST if i % 2 else WHITE)
         b.txt(54, y + 16, f"{i+1:02}    {n}", 11, INK, True)
         label = (
@@ -293,7 +299,7 @@ def opening(b, base, results, weights, files, offers):
         b.y += 24
     b.y += 12
     b.p(
-        "Pages 1-10 present the investment offer. Pages 11-15 explain the company and its contracts. Page 17 explains the individual bids. The regional alternative replaces the Karbala, Hillah and Najaf proposals. All values are planning assumptions in flat US dollars.",
+        "Pages 1-12 present the investment offer. Pages 13-17 explain the company and its contracts. Page 19 explains the individual bids. The regional alternative replaces the Karbala, Hillah and Najaf proposals. All values are planning assumptions in flat US dollars.",
         10,
     )
     b.link(
@@ -331,7 +337,7 @@ def opening(b, base, results, weights, files, offers):
     )
 
 
-def investment(b, i, n, a, original, e, without):
+def investment(b, i, n, a, original, e, without, higher):
     b.page(
         "Iraqi Railway Company",
         n + "  /  Investment proposal",
@@ -341,7 +347,7 @@ def investment(b, i, n, a, original, e, without):
     fee = a["availability"]
     years = P["years"] - a["build"]
     b.p(
-        f"An Iraqi project company would build and run {a['km']:,.1f} km of railway under its own 35-year concession. Allow {a['build']} years to build and {years} years to carry passengers. No other city guarantees the debt."
+        f"A private Iraqi operator proposes {a['km']:,.1f} km of driverless rail under a 35-year concession. Allow {a['build']} years to build and {years} years to carry passengers. No other city guarantees the debt."
     )
     if fee:
         b.call(
@@ -357,10 +363,14 @@ def investment(b, i, n, a, original, e, without):
         (f"Year {e['payback_year']}", "Cash recovered"),
     )
     b.p(
-        f"Of the {money(a['installed'])} build, shareholders pay {money(e['construction_cash'])} and the banks lend {money(a['loan'])}. With fees, development and reserves, investors contribute {money(e['total_equity_calls'])}. Cash left in the year below yields {e['annual_cash_yield']:.1%} on those contributions. That single year excludes the construction wait reflected in IRR.",
+        f"Shareholders pay {money(e['construction_cash'])} and the banks lend {money(a['loan'])}. With fees, development and reserves, investors contribute {money(e['total_equity_calls'])}. Cash below yields {e['annual_cash_yield']:.1%} on those contributions. IRR includes construction.",
         10.5,
     )
-    b.h("What the operator must deliver")
+    b.h("What automation changes")
+    b.p(
+        f"With electronic gates, one officer per station, automated shops and AI-assisted administration, annual costs could fall by {money(higher['opex']-a['opex'])} ({1-a['opex']/higher['opex']:.1%}) against our higher staffing case on the same timetable. Both cases include the technology.",
+        10.5,
+    )
     b.table(
         ["Annual cash after traffic settles", "USD millions"],
         [
@@ -394,7 +404,7 @@ def investment(b, i, n, a, original, e, without):
         10.5,
     )
     b.link(
-        "Company background, financing examples and illustrated technical annex",
+        "Compare London, Sydney, Dubai and Tokyo on pages 2 and 3 of the investment book",
         "cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf",
     )
 
@@ -407,7 +417,16 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
 
     a = case(PRIMARY)
     launch = offers[n, PRIMARY, "buyer"]
-    investment(b, i, n, a, case("central"), launch, offers[n, "fares alone", "buyer"])
+    investment(
+        b,
+        i,
+        n,
+        a,
+        case("central"),
+        launch,
+        offers[n, "fares alone", "buyer"],
+        case("matched more staff"),
+    )
     lines, points, d = network(r, detail, files)
     engineering_pages(b, i, r, a, lines, points, d, results, files)
 
@@ -848,7 +867,7 @@ def report(path, base, results, detail, rows, annual):
     separate = path.parent / "Proposals"
     separate.mkdir(exist_ok=True)
     b = Book(path)
-    opening(b, base, results, weights, files, offers)
+    opening(b, base, results, weights, files, offers, rows)
     cash = defaultdict(list)
     for x in annual:
         if x["scenario"] == PRIMARY:
@@ -856,7 +875,7 @@ def report(path, base, results, detail, rows, annual):
     with path.with_name("origin-budget.csv").open("w") as f:
         writer = None
         for i, r in enumerate(rows):
-            if b.n != 17 + 15 * i:
+            if b.n != 19 + 15 * i:
                 raise ValueError("Chapter pagination")
             for line in allocation(results[r["name"], PRIMARY], weights):
                 if writer is None:
@@ -876,6 +895,6 @@ def report(path, base, results, detail, rows, annual):
     if b.y > 784:
         raise ValueError(("Final page overflow", b.y))
     b.c.save()
-    if b.n != 317 + len(PLATES):
+    if b.n != 319 + len(PLATES):
         raise ValueError("Check book pagination")
     return sorted(files)
