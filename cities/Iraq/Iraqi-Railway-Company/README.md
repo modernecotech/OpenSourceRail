@@ -77,6 +77,10 @@ The investor schedules assume the selected city is the first and charge the foun
 
 The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 16 or the PDF bookmarks. Each thirteen-page proposal includes a route diagram, a street map or regional connections, charts of ticket sales and investor cash, station layout, fleet, civil and operating quantities, passenger market, commercial estate, procurement budget, loan, annual cash schedule and investment decision.
 
+Page 2 of each proposal places the routes and stops over streets, waterways and built-up areas. The scale bar is approximate. Grey shows development, blue shows water and green shows parks or farmland. Local names appear where they fit. The regional overview has street coverage around Karbala, Hillah and Najaf only. Blank areas between them indicate missing coverage. Page 3 provides a second view of the city or the regional stopping pattern.
+
+The [map renderer](../basemap.py) checks the local basemap file against each city’s recorded digest before drawing it. The same projection places roads and railway coordinates. The Baghdad overlay uses only geography from the catalogue and the active metropolitan plan for its railways. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) and [Protomaps](https://protomaps.com).
+
 | Proposal | Pages | Proposal | Pages |
 |---|---:|---|---:|
 | Amarah | 18–30 | Baghdad | 31–43 |

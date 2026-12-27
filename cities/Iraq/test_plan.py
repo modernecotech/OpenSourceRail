@@ -147,6 +147,41 @@ class Concessions(unittest.TestCase):
                 a["installed"] + a["loan"] * P["fee"],
             )
 
+    def test_overview_layers(self):
+        """The first proposal map used to have routes on a uniform background."""
+        from io import BytesIO
+        import subprocess
+        from PIL import Image
+
+        for r in self.data["inputs"]:
+            with self.subTest(city=r["name"]):
+                pdf = OUT / "Proposals" / (r["name"] + ".pdf")
+                raster = subprocess.check_output(
+                    [
+                        "pdftoppm",
+                        "-f",
+                        "2",
+                        "-l",
+                        "2",
+                        "-singlefile",
+                        "-r",
+                        "144",
+                        "-png",
+                        str(pdf),
+                    ]
+                )
+                with Image.open(BytesIO(raster)) as page:
+                    pixels = page.convert("RGB").crop((86, 424, 1104, 1028))
+                    colours = {
+                        rgb: count
+                        for count, rgb in pixels.getcolors(pixels.width * pixels.height)
+                    }
+                    # Development polygons and roads must be visible beneath the railway.
+                    self.assertGreater(colours.get((215, 213, 206), 0), 100)
+                    self.assertGreater(colours.get((131, 194, 220), 0), 100)
+                    self.assertGreater(colours.get((168, 153, 130), 0), 0)
+                    self.assertGreater(colours.get((0, 111, 105), 0), 5)
+
     def test_book(self):
         import subprocess
 
@@ -183,6 +218,7 @@ class Concessions(unittest.TestCase):
                     " ".join(pages[first + j].splitlines()[2:-4]).split(),
                 )
             self.assertIn(r["name"], pages[15])
+            self.assertIn("Protomaps", pages[first + 1])
             self.assertIn("bills?", pages[first + 10])
             self.assertIn(
                 "regional lines" if i == 18 else "railway go?", pages[first + 2]

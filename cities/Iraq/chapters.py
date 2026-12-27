@@ -2,6 +2,7 @@
 
 from .book import money, num, price
 from .visuals import context
+from .basemap import contexts
 from .regional import CITIES
 from .finance import fare
 
@@ -46,13 +47,14 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
         (str(r["fleet"]), "Trains incl. spares"),
         (money(a["installed"]), "Cost to build"),
     )
-    b.map(lines, points, mid)
+    b.map(lines, points, list(contexts(n, files)), mid)
     b.p(
         (
-            "Regional connectors between urban networks. Lines join search areas and do not represent surveyed track."
+            "Street detail is limited to Karbala, Hillah and Najaf. Blank areas lack map coverage. Lines are schematic."
             if mid
-            else "Proposed routes and stops. Match each colour to its line number below the map. OpenStreetMap contributors and OpenSourceRail planning geometry."
-        ),
+            else "Coloured lines show proposed routes. Circles mark stops. Grey areas show development."
+        )
+        + " © OpenStreetMap contributors, Natural Earth and Protomaps.",
         9.5,
     )
     b.h("What should the city check first?")

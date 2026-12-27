@@ -1,5 +1,6 @@
 """Page layout and projected railway diagrams for the concession book."""
 
+from .basemap import background, labels
 from math import cos, radians, hypot
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import HexColor
@@ -182,15 +183,16 @@ class Book:
         )
         self.y += height + 15
 
-    def map(self, lines, points, regional=False):
+    def map(self, lines, points, layers, regional=False):
         y = self.y
-        self.box(43, y, 509, 332, "#e8f0ef")
+        self.box(43, y, 509, 303, "#f6f3e9")
+        self.box(43, y + 303, 509, 29, MIST)
         coords = [xy for line in lines for xy in line["coords"]]
         lon, lat = zip(*coords)
         mid = (max(lat) + min(lat)) / 2
         scale = min(
             (345 if regional else 461) / ((max(lon) - min(lon)) * cos(radians(mid))),
-            279 / (max(lat) - min(lat)),
+            265 / (max(lat) - min(lat)),
         )
 
         centre = (max(lon) + min(lon)) / 2
@@ -199,12 +201,17 @@ class Book:
             x, z = xy
             return (
                 293 + (x - centre) * cos(radians(mid)) * scale,
-                842 - y - 166 + (z - mid) * scale,
+                842 - y - 151.5 + (z - mid) * scale,
             )
 
-        for i, line in enumerate(lines):
-            self.c.setStrokeColor(HexColor(PALETTE[i]))
-            self.c.setLineWidth(2.6)
+        bottom = 842 - y - 303
+        background(self.c, layers, project, bottom)
+        labels(self, layers, project, bottom, coords, regional, scale)
+        self.c.saveState()
+        self.c.setLineJoin(1)
+        self.c.setLineCap(1)
+        paths = []
+        for line in lines:
             path = self.c.beginPath()
             x, z = project(line["coords"][0])
             path.moveTo(x, z)
@@ -213,7 +220,12 @@ class Book:
                 if hypot(u - x, v - z) > 0.42 or xy == line["coords"][-1]:
                     path.lineTo(u, v)
                     x, z = u, v
-            self.c.drawPath(path)
+            paths.append(path)
+        for halo in (True, False):
+            self.c.setLineWidth(4.5 if halo else 2.6)
+            for i, path in enumerate(paths):
+                self.c.setStrokeColor(HexColor(WHITE if halo else PALETTE[i]))
+                self.c.drawPath(path)
         self.c.setLineWidth(0.8)
         self.c.setStrokeColor(HexColor(INK))
         self.c.setFillColor(HexColor(WHITE))
@@ -227,15 +239,17 @@ class Book:
                     "Najaf": (-34, 13),
                     "Al Hindiyah": (0, -10),
                 }.get(name, (8, 4))
+                w = self.c.stringWidth(name, "Helvetica-Bold", 10)
+                self.box(x + dx - 1, 842 - z + dy - 9, w + 2, 11, "#fffdf6")
                 self.txt(x + dx, 842 - z + dy, name, 10, INK, True)
                 self.c.setFillColor(HexColor(WHITE))
-        self.txt(530, y + 20, "N", 10, SLATE, True)
+        self.c.restoreState()
         for i, line in enumerate(lines):
             x = 54 + i * min(80, 483 / len(lines))
-            self.box(x, y + 308, 11, 4, PALETTE[i])
+            self.box(x, y + 316, 11, 4, PALETTE[i])
             self.txt(
                 x + 14,
-                y + 314,
+                y + 322,
                 line["code"],
                 9,
                 INK,
