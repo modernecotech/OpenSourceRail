@@ -982,3 +982,22 @@ keys = ["policy.retail.own_share"]
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 required = ['{value} of each','matched leases']
+
+[[spec]]
+id = "iraq-unattended-service"
+source = "cities/Iraq/plan.toml"
+key = "automation.cover_hours"
+unit = "hours per full-time role per year"
+
+[[spec.code]]
+path = "cities/Iraq/automation.py"
+symbol = "A"
+reference = 'P["automation"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.automation.cover_hours"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} hours','staffing\.csv']

@@ -6,7 +6,9 @@ The [335-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens 
 
 **Founding invitation.** Release $150,000 for formation within a $1.5m development budget. Each concession would borrow 80% of its construction cost through two banks. Shareholders pay the remaining 20%, fees and reserves. [Read the conditions and returns](Iraqi-Railway-Company/README.md) · [Land for depots, factories and yards](Iraqi-Railway-Company/land-concession.csv)
 
-The proposed Iraqi Railway Company would seek a **35-year** concession for each network, including construction. A proposed UK OpenSourceRail company would manage the platform and source equipment and consultancy. The Iraqi company would operate trains, collect fares, operate station and neighbourhood shops, lease other approved units and hand back the assets. This private proposal replaces public financing for the same works in any comparison. Do not add it to the public investment account.
+The proposed Iraqi Railway Company would seek a **35-year** concession for each network, including construction. A proposed UK OpenSourceRail company would manage the platform and source equipment and consultancy. The Iraqi company would operate driverless trains, collect fares, operate station and neighbourhood shops, lease other approved units and hand back the assets. This private proposal replaces public financing for the same works in any comparison. Do not add it to the public investment account.
+
+Assume construction begins in 2027 and passengers start travelling in 2032, or 2036 in Baghdad. The [staffing comparison](Iraqi-Railway-Company/staffing.csv) tests one security officer per station throughout service, one attendant per shop for eight hours daily and AI-assisted office work. It includes relief and a higher staffing trial. Unattended operation requires independent approval before opening.
 
 ## Choose one project
 
@@ -14,7 +16,7 @@ The proposed Iraqi Railway Company would seek a **35-year** concession for each 
 
 Each concession has its own company, bank debt, development budget and land agreement. The $1 entry and $0.20 per stop are supplemented by a distance charge of $0.05 to $0.20 per km. Transfers carry one entry fee. Pages 8–10 of each proposal show the automated station shop, a mix of railway businesses and leased space below the viaduct, and returns if sales fall by half.
 
-The [Diwaniyah proposal](Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) needs a projected $128.7m of investor cash for a $437.9m build. Its illustrated pre-tax equity IRR is 23.57% against 21.69% with leasing alone and 21.07% with half the planned orders. This relies on much lower prices than the central estimate, assumed retail sales and rents and unverified trips. Baghdad and Mid-Euphrates depend on separately negotiated public payments. The regional option replaces the three urban concessions in its area.
+The [Diwaniyah proposal](Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) needs a projected $129.4m of investor cash for a $440.4m build. Its illustrated pre-tax equity IRR is 23.52% against 21.40% with leasing alone and 21.03% with half the planned orders. This relies on much lower prices than the central estimate, assumed retail sales and rents and unverified trips. Baghdad and Mid-Euphrates depend on separately negotiated public payments. The regional option replaces the three urban concessions in its area.
 
 ## Railway scope and rebuild
 

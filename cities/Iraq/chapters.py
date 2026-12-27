@@ -278,7 +278,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
         )
         b.h("Operating responsibility")
         b.p(
-            f"The regional allowance prices {km/1e6:.2f} million train-km at $9 each plus 1.5% of infrastructure annually. Energy and crews are inside the rate. Obtain a separate traction profile, electricity tariff and maintenance roster before tender."
+            f"The regional allowance prices {km/1e6:.2f} million train-km at $9 each plus 1.5% of infrastructure annually. Energy and crew costs stay bundled. Obtain a separate traction profile, electricity tariff and maintenance roster before tender."
         )
         b.call(
             "Reserve 10% of infrastructure for year 15, a fleet replacement for year 25 and a 3% exit provision in operating year 30. The urban systems retain their own renewal events."
@@ -291,7 +291,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             (f"{p['annual_grid_gwh']:.1f}", "Annual GWh"),
         )
         b.table(
-            ["Annual operating scope", "USD millions"],
+            ["Original low estimate before automation", "USD millions"],
             [
                 [k.replace("_", " ").title(), money(v)]
                 for k, v in d["cost"]["cost_cases"]["low"][
@@ -337,7 +337,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
                 ],
                 ["Civil field hours", num(w["civil-field"]["paid_person_hours"])],
                 [
-                    "Operations positions per shift",
+                    "Earlier central staffing per shift (comparison)",
                     num(w["operations"]["positions_per_shift"]),
                 ],
             ],

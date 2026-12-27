@@ -187,7 +187,10 @@ def scenarios(r):
 def priced(r, x):
     """Keep the quoted scope and replacement dates together at one cost weight."""
     a, b = r["low"], r["base"]
-    bid = {k: a[k] * (1 - x) + b[k] * x for k in ("capital", "package", "opex")}
+    bid = {
+        k: a[k] * (1 - x) + b[k] * x
+        for k in ("capital", "package", "opex", "workforce")
+    }
     bid["events"] = [
         [t, c * w] for row, w in ((a, 1 - x), (b, x)) for t, c in row["events"]
     ]

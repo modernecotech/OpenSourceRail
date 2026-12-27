@@ -144,6 +144,7 @@ def outline(name, ctx):
             )
             / 1e6,
             package=package,
+            workforce=r["annual_operations_usd"][c] / 1e6,
             opex=sum(
                 l["quantity"]["annual_usd"][i]
                 for l in life
@@ -207,6 +208,7 @@ def baghdad():
             capital=row["installed_planning_usd_m"],
             land_saved=None,
             package=package,
+            workforce=0,  # No separable payroll credit in Baghdad.
             opex=row["annual_operations_total_usd_m"],
             events=[[e["year"], e["usd_m"]] for e in row["renewals"]]
             + [[26, 0.03 * row["installed_planning_usd_m"]]],

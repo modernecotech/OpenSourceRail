@@ -85,13 +85,14 @@ def region(rows):
             capital=cap,
             package=trains + 0.15 * infrastructure + 0.10 * direct,
             land_saved=0,
+            workforce=0,  # Crew provision bundled into train-km.
             opex=sum(r["annual_train_km"] for r in routes) * p["train_km_usd"][i] / 1e6
             + infrastructure * p["maintenance"][i],
             events=[[15, 0.1 * infrastructure], [25, trains], [30, 0.03 * cap]],
         )
         data[c] = {
             k: sum(r[c][k] for r in parts)
-            for k in ("capital", "opex", "land_saved", "package")
+            for k in ("capital", "opex", "land_saved", "package", "workforce")
         }
         data[c]["events"] = [e for r in parts for e in r[c]["events"]]
     return data, dict(detail, increment=extra)

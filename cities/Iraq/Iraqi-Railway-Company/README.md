@@ -12,25 +12,25 @@ The fare is $1 per linked trip plus $0.20 per stop and the distance charge below
 
 | Individual PDF | Extra per km | Build | Investor equity | Net commercial income per year | Annual surplus | Equity IRR | Required public payment per year |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| [Amarah](Proposals/Amarah.pdf) | $0.05 | 422.2 | 121.8 | 8.8 | 40.0 | 20.88% | None |
-| [Baghdad](Proposals/Baghdad.pdf) | $0.20 | 12,432.1 | 3,655.9 | 43.2 | 507.8 | 12.46% | **Hold** · 1,906 |
-| [Baqubah](Proposals/Baqubah.pdf) | $0.05 | 433.6 | 127.7 | 14.3 | 50.3 | 22.82% | None |
-| [Basra](Proposals/Basra.pdf) | $0.10 | 1,784.6 | 517.9 | 49.0 | 192.1 | 22.32% | None |
-| [Diwaniyah](Proposals/Diwaniyah.pdf) | $0.05 | 437.9 | 128.7 | 13.4 | 53.7 | 23.57% | None |
-| [Duhok](Proposals/Duhok.pdf) | $0.05 | 393.9 | 116.2 | 12.2 | 47.9 | 23.39% | None |
-| [Erbil](Proposals/Erbil.pdf) | $0.05 | 706.3 | 208.3 | 24.6 | 90.7 | 24.21% | None |
-| [Fallujah](Proposals/Fallujah.pdf) | $0.05 | 389.0 | 114.1 | 11.8 | 44.2 | 22.71% | None |
-| [Hillah](Proposals/Hillah.pdf) | $0.05 | 439.7 | 129.1 | 12.9 | 49.7 | 22.52% | None |
-| [Karbala](Proposals/Karbala.pdf) | $0.05 | 898.6 | 264.2 | 32.9 | 117.3 | 24.54% | None |
-| [Kirkuk](Proposals/Kirkuk.pdf) | $0.05 | 829.8 | 244.6 | 32.5 | 109.7 | 24.70% | None |
-| [Kut](Proposals/Kut.pdf) | $0.05 | 407.6 | 117.7 | 8.2 | 39.0 | 21.10% | None |
-| [Mosul](Proposals/Mosul.pdf) | $0.10 | 1,286.0 | 371.4 | 30.2 | 130.6 | 21.73% | None |
-| [Najaf](Proposals/Najaf.pdf) | $0.05 | 1,057.4 | 307.7 | 31.0 | 117.0 | 22.36% | None |
-| [Nasiriyah](Proposals/Nasiriyah.pdf) | $0.05 | 409.0 | 118.9 | 10.4 | 42.2 | 21.76% | None |
-| [Ramadi](Proposals/Ramadi.pdf) | $0.05 | 405.2 | 118.2 | 10.6 | 47.3 | 22.90% | None |
-| [Samawah](Proposals/Samawah.pdf) | $0.05 | 392.3 | 114.8 | 10.8 | 42.2 | 21.80% | None |
-| [Sulaymaniyah](Proposals/Sulaymaniyah.pdf) | $0.05 | 616.8 | 182.4 | 25.9 | 76.9 | 23.81% | None |
-| [Mid-Euphrates](Proposals/Mid-Euphrates.pdf) | $0.20 | 5,346.0 | 1,522.1 | 73.8 | 183.5 | 12.11% | **Hold** · 67 |
+| [Amarah](Proposals/Amarah.pdf) | $0.05 | 424.2 | 122.4 | 9.2 | 39.6 | 20.68% | None |
+| [Baghdad](Proposals/Baghdad.pdf) | $0.20 | 12,452.3 | 3,663.9 | 48.9 | 509.2 | 12.46% | **Hold** · 1,919 |
+| [Baqubah](Proposals/Baqubah.pdf) | $0.05 | 435.9 | 128.3 | 15.1 | 50.2 | 22.75% | None |
+| [Basra](Proposals/Basra.pdf) | $0.10 | 1,790.9 | 519.4 | 52.0 | 192.4 | 22.32% | None |
+| [Diwaniyah](Proposals/Diwaniyah.pdf) | $0.05 | 440.4 | 129.4 | 14.1 | 53.8 | 23.52% | None |
+| [Duhok](Proposals/Duhok.pdf) | $0.05 | 396.4 | 116.8 | 12.9 | 47.8 | 23.31% | None |
+| [Erbil](Proposals/Erbil.pdf) | $0.05 | 710.1 | 209.2 | 26.0 | 90.7 | 24.15% | None |
+| [Fallujah](Proposals/Fallujah.pdf) | $0.05 | 391.2 | 114.7 | 12.4 | 44.1 | 22.61% | None |
+| [Hillah](Proposals/Hillah.pdf) | $0.05 | 442.4 | 129.8 | 13.7 | 49.5 | 22.41% | None |
+| [Karbala](Proposals/Karbala.pdf) | $0.05 | 902.3 | 265.1 | 34.7 | 117.5 | 24.54% | None |
+| [Kirkuk](Proposals/Kirkuk.pdf) | $0.05 | 833.4 | 245.4 | 34.3 | 110.0 | 24.71% | None |
+| [Kut](Proposals/Kut.pdf) | $0.05 | 409.7 | 118.3 | 8.6 | 38.6 | 20.88% | None |
+| [Mosul](Proposals/Mosul.pdf) | $0.10 | 1,290.6 | 372.6 | 32.0 | 130.5 | 21.68% | None |
+| [Najaf](Proposals/Najaf.pdf) | $0.05 | 1,061.4 | 308.7 | 32.7 | 117.0 | 22.33% | None |
+| [Nasiriyah](Proposals/Nasiriyah.pdf) | $0.05 | 411.1 | 119.5 | 10.9 | 41.9 | 21.60% | None |
+| [Ramadi](Proposals/Ramadi.pdf) | $0.05 | 407.4 | 118.8 | 11.2 | 47.1 | 22.76% | None |
+| [Samawah](Proposals/Samawah.pdf) | $0.05 | 394.6 | 115.4 | 11.4 | 41.9 | 21.65% | None |
+| [Sulaymaniyah](Proposals/Sulaymaniyah.pdf) | $0.05 | 619.9 | 183.2 | 27.3 | 77.0 | 23.79% | None |
+| [Mid-Euphrates](Proposals/Mid-Euphrates.pdf) | $0.20 | 5,354.8 | 1,524.1 | 78.1 | 183.8 | 12.11% | **Hold** · 67 |
 
 [Separate investment terms](independent.csv) · [Shareholder contributions and distributions](investor-cash.csv) · [Returns and loan structures](investor-capital.csv) · [Candidate commercial strips](commercial-sites.csv)
 
@@ -40,7 +40,7 @@ Suppose shareholders put $200m into a $1bn railway and banks lend $800m. A $30m 
 
 The proposed debt share of 80% applies to construction, including common commercial works. The buyer bank would advance up to 85% of the provisional export contract at 7.5%. A separate private bank would lend the difference at 9% over 20 operating years. Its payments rise from 20% to 60% and then 100% of the regular payment. Interest accrues on outstanding balances, including unpaid interest. Both loans draw at construction year ends. Their final balances must reach zero. The requested UKEF guarantee concerns the buyer loan only. No rate or guarantee is approved.
 
-For [Diwaniyah](Proposals/Diwaniyah.pdf), $437.9m of works would require $174.3m of export credit, $176.1m from a second bank and $87.6m from shareholders. Add $1.5m at formation, $7.0m in fees, $8.1m for opening stock and three months of operating expenses, and $24.5m for six months of peak debt payments. That brings investor cash to $128.7m. The $53.7m annual surplus represents a 41.7% cash yield during peak payments. Annualised investor IRR is 23.57% including five construction years. Building at this price requires a 57.1% reduction from the central railway estimate, alongside lower running and renewal costs.
+For [Diwaniyah](Proposals/Diwaniyah.pdf), $440.4m of works would require $174.3m of export credit, $178.1m from a second bank and $88.1m from shareholders. Add $1.5m at formation, $7.0m in fees, $8.0m for opening stock and three months of operating expenses, and $24.7m for six months of peak debt payments. That brings investor cash to $129.4m. The $53.8m annual surplus represents a 41.6% cash yield during peak payments. Annualised investor IRR is 23.52% including five construction years. Building at this price requires a 56.9% reduction from the central railway estimate, alongside lower running and renewal costs.
 
 Cumulative ROI equals distributions less all equity calls, divided by those calls. IRR accounts for when each payment occurs. NPV discounts them at 12%. Operating deficits require additional investor cash and reduce returns. Borrowing never counts as shareholder contributions. The proposal charges each concession the full formation budget, with opening reserves returned at handback and no land sale.
 
@@ -51,6 +51,28 @@ The first distance trial adds $0.05 per km. Further trials add $0.10, $0.15 and 
 Choose the lowest tested distance charge achieving 18% equity IRR with at least 1.30 times debt coverage. If needed, test the 12% floor. Baghdad and Mid-Euphrates fall short even at the highest distance charge. The model solves for the larger of the annual payment needed to close the 12% NPV gap or the worst debt coverage gap, rounded up to whole US$ millions. These [payments for reliable service](https://ppp.worldbank.org/structuring-ppp-contract) require full performance every operating year. No agreement exists. Check public affordability and redesign if the price or payment is unacceptable.
 
 Screen 100 m blocks on elevated stretches, excluding bridges and ground-level sections in the 17 outline cities. Baghdad uses its active guideway with mapped wet intervals and an extra 100 m each side excluded. Survey any unmapped crossings. Exclude 150 m each side of stations, including across loop endpoints. The regional property case draws only on the urban strips. Chainages identify survey candidates. Check duplicates, tenure, road access, utilities, pier clearances, fire protection, accessibility and loading before choosing sites. The railway alignments and train services are unchanged.
+
+## Driverless service after 2030
+
+Assume a 2027 start and full passenger service after five construction years, or nine in Baghdad. The 2032 and 2036 openings are illustrative. The optimistic case targets unattended operation (GoA4) on all lines. Automated train control would run the service under independent protection. AI would process invoices, forecast stock, prepare rosters and draft reports. Named staff review exceptions and approve payments. Office software cannot authorise train movements.
+
+[Compare staffing, annual costs and equity returns](staffing.csv) for each independent concession. One post on duty requires several people over a year. Multiply the posts on duty by daily hours and 365 days, then divide by 1800 hours of annual duty per person. Round up separately for each role across the concession, including separate pools for station shops and street shops. Confirm rosters for breaks, rest, training, absence and travel. Manufacturing and maintenance crews remain separate.
+
+| Function | Optimistic operating assumption | Annual cost per full-time role |
+|---|---|---:|
+| Security | One officer per station for all 18 service hours, with gates, monitoring, alarms and help points | $10,500 |
+| Shops | One attendant per unit for eight hours, then monitored vending | $9,000 |
+| Controllers | Two posts plus one per four lines or part thereof during service | $18,000 |
+| Mobile response | One pair per 25 stations or part thereof during service | $12,000 |
+| Administration | Four office roles plus one per 100 stations and railway street units or part thereof | $16,000 |
+
+The [operating model](../automation.py) replaces the identifiable control and station payroll from each city at its bid cost weight. No distinct driver or administration payroll was available to remove. No savings are booked against Baghdad’s bundled station and vehicle costs or the regional train-km allowance. Their new staffing allowances may overlap existing budgets. Resolve that exposure with itemised quotes. Shop security allowances cover equipment and remote monitoring, separate from the station officer.
+
+Allow $1m per concession for integration and $75,000 per station for electronic barriers, cameras, help points and commissioning outside the export contract. Allow $60,000 per year for software and $12,000 per station for service, monitoring and replacement. These are provisional additions to existing signalling and train protection budgets. Confirm the full driverless equipment scope, staffing, data protection, cyber resilience and lifecycle support with bidders. Demonstrate accessible emergency egress, response times, degraded service, rescue and crowd control before committing. Increase staffing and reprice the bid if site trials fail.
+
+For Diwaniyah the new roster saves $0.31m a year against **matched previous**, which retains the prior payroll and three station shop roles and two street shop roles per unit. Adding $2.5m of systems brings equity IRR from 23.57% to 23.52%. The **matched more staff** trial retains the technology, doubles security and office staff, and covers shops for all 18 service hours. That costs $3.74m more annually than the optimistic case and gives 22.27% IRR. All three comparisons hold fares and any service payment fixed. In the staffing file, positive savings mean lower costs. Amounts are USD millions and IRR is a fraction.
+
+**Baghdad requires a separate operating quote.** Its [original allowance](../../Baghdad/system.toml) includes $1m per station annually, or $256m for 256 stations. The source does not separate payroll from other station costs. Retaining that entire allowance and adding the new staffing and systems budget increases annual costs by $8.73m after shop savings. Reconcile the two scopes before using the figure in negotiations. The higher staffing trial would reduce minimum loan coverage below 1.30 in both Baghdad and Mid-Euphrates, even with the proposed service payments.
 
 ## Running the shops
 
@@ -64,15 +86,15 @@ Budget for 30% of whole blocks, each with 80 m of frontage and 6 m depth. Use 0.
 | Average sale | $3.25 | $3.50 |
 | Delivered goods as a share of sales | 48% | 55% |
 | Waste and payment costs | 7% | 7% |
-| Full-time equivalents at $9,000 each per year | 3 | 2 |
+| Attendants on duty at $9,000 per full-time year | One for 8 hours | One for 8 hours |
 | Machines, maintenance and replacement per year | $18,000 | $12,000 |
 | Other costs including utilities and security per year | $14,000 | $11,000 |
 | Initial fit-out per shop | $45,000 | $30,000 |
-| Daily orders to cover direct operating costs | 111 | 85 |
+| Daily orders to cover direct costs in Diwaniyah | 88 | 78 |
 
 The [annual schedule](annual.csv) adds sales less variable costs to rents and advertising in `commercial`. It charges fixed shop costs and common upkeep in `opex`. Sales, rents and advertising rise from 60% to 80% to 100% while fixed costs start in full. The table above and [investment terms](independent.csv) show net commercial income after both deductions. The buyer loan excludes fit-out. Investors fund 14 days of stock at cost in addition to operating reserves. Test supplier terms, staffing rosters, insurance, fit-out renewal and stock recovery at handback. No quotes or customer counts support these assumptions yet.
 
-In Diwaniyah, running 20 station shops and 138 street outlets requires $4.0m more equity than leasing. At the assumed sales, investor value discounted at 12% rises by $31.6m. At half sales it falls $5.2m below leasing. In Baghdad, station shops alone lose $7.8m a year at 53 daily orders per location. Pilot smaller vending formats before committing to that footprint.
+In Diwaniyah, running 20 station shops and 138 street outlets requires $3.8m more equity than leasing. At the assumed sales, investor value discounted at 12% rises by $34.9m. At half sales it falls $1.9m below leasing. In Baghdad, station shops alone lose $4.6m a year at 53 daily orders per location. Pilot smaller vending formats before committing to that footprint.
 
 Compare **matched leases** for the earlier all-rental design and **matched half orders** for half the transactions with unchanged fixed costs, finance and opening inventory. Both keep the same fare and any public payment. The lease comparison restores two rented units and 150 m² of other uses per station, with all developed street space available for rent.
 

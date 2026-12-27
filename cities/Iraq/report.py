@@ -81,7 +81,7 @@ def opening(b, base, results, weights, files, offers):
 
     b.page(COMPANY, COMPANY, "company", True)
     b.p(
-        "A proposal for a private Iraqi company to build and run city railways, starting in Diwaniyah.",
+        "A proposal for a private Iraqi company to open driverless railways after 2030, starting in Diwaniyah.",
         14,
     )
     image = ROOT / "docs/images/v06/v06-hero-elevated-station.webp"
@@ -108,7 +108,7 @@ def opening(b, base, results, weights, files, offers):
     pitch(b, results, offers)
     page("An Iraqi operator for the full concession")
     b.p(
-        "The founders would form an Iraqi holding company. Each winning bid would have a separate Iraqi project company, asset register, bank accounts and financing agreements. A city would receive one accountable operator for service quality, maintenance and passenger complaints."
+        "Each winning bid would have its own Iraqi company, asset register and financing. Assume a 2027 start, with passenger service in 2032 or 2036 in Baghdad. These are planning dates. Opening depends on independent approval for unattended trains."
     )
     b.h("Who carries each obligation")
     b.table(
@@ -128,6 +128,8 @@ def opening(b, base, results, weights, files, offers):
         [180, 329],
         28,
     )
+    b.h("A small office for a driverless railway")
+    b.p(f"In Diwaniyah, {pilot['admin_fte']} people would handle finance, procurement, staffing and reporting. AI would process routine records and flag exceptions. Two people must approve payments. Keep manual procedures for outages and audit errors before reducing staffing.",10.5)
     b.h("Terms to negotiate with each authority")
     b.p(
         "Seek 35 years of rent-free rights for routes, stations, depots, workshops, factories and yards including construction. Attach a parcel register, rights to commercial use, diversion costs, station access and a dispute process. Agree public-service obligations, tariff reviews and the remedy for delayed land delivery."
@@ -155,7 +157,7 @@ def opening(b, base, results, weights, files, offers):
             ),
             (
                 "Operating and maintenance software",
-                "Connect asset records, work orders, staffing and supervised equipment status. Keep protected train control and movement authority independent of business systems.",
+                "AI would match invoices, propose staff rotas, forecast stock and draft reports. People approve spending and handle exceptions. Keep AI separate from train protection, movement authority and emergency decisions.",
             ),
         ]
     ):
@@ -481,44 +483,50 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         (money(a["station_net"]), "Yearly operating profit"),
     )
     b.p(
-        "Start with a 120 m² shop outside the ticket gates. A commuter can pick up milk, order coffee and collect a hot sandwich on the way home. The railway buys stock, sets prices and keeps the margin. Count one shop at a shared station."
+        "Outside the gates, a 120 m² shop offers self-checkout groceries, automated coffee and hot sandwiches. One attendant works eight hours daily. Use monitored vending otherwise. Stop food sales if temperature control fails."
     )
     station(b)
-    b.h("How the shop would work")
+    b.h(f"Who runs the railway in {a['first_service_year']}?")
+    b.p(
+        "Plan for driverless trains. One officer covers each station throughout the 18-hour service day, supported by ticket barriers, cameras, alarms and help points. AI prepares orders, invoices and rosters for human approval.",
+        10.5,
+    )
     b.table(
-        ["Area", "Customer experience and staff duties"],
+        ["Duty", "On duty", "Full-time roles"],
         [
+            ["Station shops", "One per shop for 8 hours", num(a["station_staff"])],
             [
-                "Market   /   55 m²",
-                "Scan groceries at self-checkout. Offer assisted payment.",
+                "Station security",
+                "One per station for 18 hours",
+                num(a["security_fte"]),
             ],
             [
-                "Food   /   30 m²",
-                "Grind coffee to order. Heat sealed sandwiches on demand.",
+                "Control room",
+                str(a["controller_posts"]) + " per shift",
+                num(a["controller_fte"]),
             ],
             [
-                "Collection   /   15 m²",
-                "Use accessible lockers and vending after staffed hours.",
+                "Mobile response",
+                str(a["response_posts"]) + " per shift",
+                num(a["response_fte"]),
             ],
-            [
-                "Stores   /   20 m²",
-                "Receive chilled stock separately. Log dates and temperatures.",
-            ],
+            ["Administration", "Office team", num(a["admin_fte"])],
         ],
-        [146, 363],
-        25,
+        [170, 208, 131],
+        19,
     )
     b.p(
-        f"Allow {a['station_staff']:,} full-time roles across the stations. Teams refill machines, clean, help customers and remove expired stock. Test 24-hour vending with remote support. Stop food sales if temperature controls fail."
+        f"Allow 1,800 duty hours per person a year after relief. Budget {money(a['automation_capex'])} for integration and station systems plus {money(a['systems_support'])} annual support. Retain maintenance and rescue. Prove safe evacuation and assistance during outages before opening.",
+        10,
     )
     b.call(
-        "Test the assumption that 5 in 100 paid journeys generate a $3.25 sale. Count each journey once across transfers. Check demand at each entrance, peak queues, backup power and safe access after the last train."
-    )
-    if a["station_net"] < 0:
-        b.p(
-            "Station shops lose money at this volume. Test smaller vending units with mobile refill teams before committing to a full counter at every stop.",
-            10,
+        "Test five purchases per 100 paid journeys at $3.25 each, with no repeat count at transfers. "
+        + (
+            "Station shops lose money here. Trial smaller units."
+            if a["station_net"] < 0
+            else "Test peak queues, accessible payment and safe night access."
         )
+    )
     street(
         b,
         n,
@@ -530,7 +538,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
     )
     page("What would the shops earn?")
     b.p(
-        f"Test {r['sites']} station shops and {a['blocks']} railway grocery and parcel counters between stations. Each street counter needs local customers. Assume 180 separate orders a day at $3.50, excluding purchases counted at stations. No parcel fees are assumed."
+        f"Test {r['sites']} station shops and {a['blocks']} railway grocery and parcel counters between stations. Each has one attendant for eight hours daily. Assume 180 separate orders a day at $3.50, excluding purchases counted at stations. No parcel fees are assumed."
     )
     b.table(
         ["One settled year", "Stations", "Under viaducts"],
@@ -727,7 +735,8 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
             for label, k in [
                 ("Proposed terms", PRIMARY),
                 ("50% demand", "matched lower"),
-                ("No commercial sales or rents", "matched no rent"),
+                ("No trading or rents", "matched no rent"),
+                ("More staff", "matched more staff"),
                 *(
                     ([("No public fee", "matched private")])
                     if a["availability"]
@@ -748,7 +757,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         10.5,
     )
     b.p(
-        "The price response test lets ticket income stay flat as prices rise. Central costs use the proposed fare and trading plan without public support. Investors fund any overrun. Figures exclude inflation and tax.",
+        "More staff doubles security and office teams and covers shops for 18 hours. Central costs exclude public payments. Investors fund overruns. Figures exclude tax and inflation.",
         10.5,
     )
     b.h("How much is at risk?")
@@ -793,6 +802,49 @@ def report(path, base, results, detail, rows, annual):
             for n in [r["name"]]
         ],
     )
+    staffing = []
+    for r in rows:
+        n = r["name"]
+        old = results[n, "matched previous"]
+        for label in [PRIMARY, "matched more staff"]:
+            a = results[n, label]
+            e = offers[n, label, "buyer"]
+            staffing.append(
+                dict(
+                    network=n,
+                    scenario=label,
+                    sites=r["sites"],
+                    street_units=a["blocks"],
+                    **{
+                        key: a[key]
+                        for key in (
+                            "first_service_year",
+                            "driver_posts",
+                            "security_posts",
+                            "controller_posts",
+                            "response_posts",
+                            "security_fte",
+                            "controller_fte",
+                            "response_fte",
+                            "admin_fte",
+                            "station_staff",
+                            "street_staff",
+                            "station_payroll",
+                            "street_payroll",
+                            "removed_payroll",
+                            "rail_payroll",
+                            "systems_support",
+                            "automation_capex",
+                        )
+                    },
+                    annual_opex=a["opex"],
+                    annual_saving_vs_previous=old["opex"] - a["opex"],
+                    equity=e["total_equity_calls"],
+                    irr=e["irr"],
+                    min_dscr=e["min_dscr"],
+                )
+            )
+    write_csv(path.parent / "staffing.csv", staffing)
     separate = path.parent / "Proposals"
     separate.mkdir(exist_ok=True)
     b = Book(path)

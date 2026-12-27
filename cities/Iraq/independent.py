@@ -4,6 +4,7 @@ from math import ceil
 from .capital import equity, REQUEST, present
 from .finance import evaluate, priced, P, YEARS, fare
 from .estate import C
+from .automation import roster
 
 R = P["retail"]
 PRIMARY = "independent"
@@ -31,6 +32,7 @@ def commercial(
     blocks=None,
     operate=True,
     takeup=1,
+    mode="lean",
 ):
     """Keep buyer debt confined to its eligible package. Size the private loan separately."""
     if rate is None:
@@ -52,7 +54,9 @@ def commercial(
     )
     counts = (r["sites"], blocks) if operate else (0, 0)
     fitout = sum(n * v for n, v in zip(counts, R["fitout"])) / 1e6
-    base = a["installed"] + works + fitout
+    plan, shop_staff = roster(r, counts, mode)
+    a.update(plan)
+    base = a["installed"] + works + fitout + plan["automation_capex"]
     installed = base * (1 + overrun)
     buyer = a["loan"]
     extra = base * DEBT_SHARE - buyer if partner else 0
@@ -95,7 +99,7 @@ def commercial(
         sales = volume * R["basket"][i]
         goods = sales * R["goods_fraction"][i]
         variable = goods + sales * R["waste_and_payments"]
-        staff = counts[i] * R["staff_per_site"][i]
+        staff = shop_staff[i]
         payroll = staff * R["loaded_pay"] / 1e6
         equipment = counts[i] * R["equipment_lease"][i] / 1e6
         overhead = counts[i] * R["other_overhead"][i] / 1e6
@@ -128,7 +132,7 @@ def commercial(
     services = occupied * (1 - C["retail_share"]) * C["services_net_m2"] / 1e6
     income = a["ads"] + a["shops"] + a["other"] + retail + services + margin
     upkeep = area * C["owner_upkeep_m2"] / 1e6
-    opex = a["opex"] + upkeep + total("fixed")
+    opex = a["opex"] + upkeep + total("fixed") + plan["rail_change"]
     balance = 0
     for x in cash:
         t = x["year"] - build
@@ -293,6 +297,8 @@ def options(r, tender):
     yield run("matched response", elasticity=-1)
     yield run("matched overrun", overrun=0.10)
     yield run("matched no rent", leases=False)
+    yield run("matched more staff", mode="more staff")
+    yield run("matched previous", mode="previous")
     yield run("matched leases", operate=False)
     yield run("matched half orders", takeup=0.5)
     yield run("matched station", blocks=0)
@@ -305,6 +311,8 @@ def options(r, tender):
 def summary(a, e, baseline, unassisted):
     return dict(
         network=a["name"],
+        first_service_year=a["first_service_year"],
+        automation_usd_m=a["automation_capex"],
         basis="service contract required" if a["availability"] else "private bid",
         km_rate=a["km_rate"],
         average_km=a["trip_km"],

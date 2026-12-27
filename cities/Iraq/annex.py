@@ -346,7 +346,7 @@ def annex(b, files):
     link("Bench plan and independent observations", controls + "STATION-BENCH.md")
     page("Service planning and maintenance")
     b.p(
-        "Prepare a timetable for every operating day. The city proposals assume 18 hours of service. Derive crew hours, station coverage, depot moves and track closures for maintenance from the actual duties."
+        "All proposals target unattended GoA4 trains for 18 hours a day. Demonstrate safe stopping, rescue, evacuation and remote assistance under power or radio failure. Test gate release and staff response at peak load. Reprice any extra coverage before award."
     )
     b.h("Passenger throughput")
     b.p(

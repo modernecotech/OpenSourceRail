@@ -54,9 +54,32 @@ local_orders_daily = 180
 basket = [3.25, 3.50]
 goods_fraction = [0.48, 0.55]
 waste_and_payments = 0.07
+# Previous staffing comparison only.
 staff_per_site = [3, 2]
 loaded_pay = 9000
 equipment_lease = [18000, 12000]
 other_overhead = [14000, 11000]
 fitout = [45000, 30000]
 stock_days = 14
+
+# Optimistic sponsor scenario, 27 Dec 2026. First full service year after construction.
+# Unquoted flat USD. Compare the same service with more staff and the previous budget.
+[automation]
+start_year = 2027
+service_hours = 18
+shop_hours = 8
+cover_hours = 1800
+security_per_station = 1
+controllers_min = 2
+lines_per_controller = 4
+sites_per_response_pair = 25
+admin_core = 4
+units_per_admin = 100
+security_pay = 10500
+controller_pay = 18000
+response_pay = 12000
+admin_pay = 16000
+integration = 1000000
+station_systems = 75000
+station_support = 12000
+digital_support = 60000

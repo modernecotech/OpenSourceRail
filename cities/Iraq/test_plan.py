@@ -106,7 +106,7 @@ class Concessions(unittest.TestCase):
                 cases["matched overrun"][0]["installed"], 1.1 * a["installed"]
             )
             self.assertEqual(
-                a["availability"], {"Baghdad": 1906, "Mid-Euphrates": 67}.get(n, 0)
+                a["availability"], {"Baghdad": 1919, "Mid-Euphrates": 67}.get(n, 0)
             )
             self.assertAlmostEqual(a["loan"], 0.80 * a["installed"])
             self.assertAlmostEqual(e["construction_cash"], 0.20 * a["installed"])
@@ -136,6 +136,33 @@ class Concessions(unittest.TestCase):
             self.assertEqual(passes(cases["matched private"]), not a["availability"])
             lease = cases["matched leases"][0]
             half = cases["matched half orders"][0]
+            prev = cases["matched previous"][0]
+            extra = cases["matched more staff"][0]
+            self.assertEqual(a["driver_posts"], 0)
+            self.assertEqual(a["first_service_year"], 2036 if n == "Baghdad" else 2032)
+            self.assertEqual(a["security_posts"], r["sites"])
+            self.assertEqual(extra["security_posts"], 2 * r["sites"])
+            self.assertEqual(extra["admin_fte"], 2 * a["admin_fte"])
+            self.assertGreater(extra["opex"], a["opex"])
+            self.assertEqual(extra["loan"], a["loan"])
+            self.assertAlmostEqual(
+                a["installed"] - prev["installed"], a["automation_capex"]
+            )
+            self.assertAlmostEqual(
+                a["opex"] - prev["opex"],
+                a["rail_payroll"]
+                + a["systems_support"]
+                - a["removed_payroll"]
+                + a["shop_fixed"]
+                - prev["shop_fixed"],
+            )
+            for count, hours, staff in [
+                (r["sites"], 18, a["security_fte"]),
+                (r["sites"], 8, a["station_staff"]),
+                (r["blocks"], 8, a["street_staff"]),
+            ]:
+                self.assertLessEqual(count * hours * 365, staff * 1800)
+                self.assertGreater(count * hours * 365, (staff - 1) * 1800)
             self.assertEqual(a["shops"] + a["other"], 0)
             self.assertEqual(a["station_m2"], 120 * r["sites"])
             self.assertEqual(a["owned_m2"], 120 * r["blocks"])
@@ -198,6 +225,22 @@ class Concessions(unittest.TestCase):
                     if x["debt_service"]
                 )
                 self.assertEqual(pv >= 0 and cover >= 1.30, offset == 0)
+
+    def test_staffing_schedule(self):
+        with (OUT / "staffing.csv").open() as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 38)
+        for row in rows:
+            self.assertEqual(int(row["driver_posts"]), 0)
+            a = self.data["independent"][row["network"]]
+            self.assertAlmostEqual(
+                float(row["automation_capex"]), 1 + 0.075 * int(row["sites"])
+            )
+            if row["scenario"] == "independent":
+                self.assertAlmostEqual(float(row["annual_opex"]), a["opex"])
+            if row["network"] == "Baghdad":
+                self.assertEqual(float(row["removed_payroll"]), 0)
+            self.assertGreater(float(row["systems_support"]), 0)
 
     def test_annual(self):
         with (OUT / "scenarios.csv").open() as f:
@@ -345,6 +388,8 @@ class Concessions(unittest.TestCase):
             self.assertIn(
                 "regional lines" if i == 18 else "railway go?", pages[first + 2]
             )
+            self.assertIn("driverless trains", pages[first + 7])
+            self.assertIn("More staff", pages[first + 14])
             self.assertIn("shopping centre", pages[first + 7])
             self.assertIn("What would the shops earn?", pages[first + 9])
             self.assertIn("Lease all units", pages[first + 9])
@@ -361,7 +406,7 @@ class Concessions(unittest.TestCase):
             terms = {
                 (x["network"], x["case"], x["structure"]): x for x in csv.DictReader(f)
             }
-        self.assertEqual(len(terms), 147 + 19 * 21)
+        self.assertEqual(len(terms), 147 + 19 * 23)
         with (OUT / "investor-cash.csv").open() as f:
             cash = csv.DictReader(f)
             for key, x in terms.items():

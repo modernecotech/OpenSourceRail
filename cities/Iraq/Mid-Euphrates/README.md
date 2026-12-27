@@ -2,6 +2,8 @@
 
 The same rent-free concession would cover all three cities’ depot, workshop and factory sites plus the new regional depot, yards and any additional manufacturing sites. Survey the incremental parcels before commitment.
 
+The 2032 trial assumes driverless operation, 104 station security posts during service and 14 office roles for the whole concession. Retain the bundled connector operating rate until a supplier separates its staffing costs. Check airport access, pilgrimage crowd management and regional rescue times before accepting this roster.
+
 One Iraqi Railway Company ticket would cover the three city systems and two regional services. The plan retains [Karbala](../../catalogue/west-asia/Iraq/Karbala/README.md), [Hilla (Hillah)](../../catalogue/west-asia/Iraq/Hillah/README.md) and [Najaf](../../catalogue/west-asia/Iraq/Najaf/README.md) as urban distributors. Passengers change at the three city hubs without another entry charge. Coordinate arrivals in Karbala and Najaf, allow step-free interchange and through-check airport luggage only after security approval.
 
 | Proposed calling order | Route km | One way | Active trains | End fare |
