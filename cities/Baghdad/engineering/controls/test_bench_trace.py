@@ -49,6 +49,21 @@ def analyze(docs, verifier=None, opening=None):
 
 
 class HandoverTest(unittest.TestCase):
+    def test_opposing_start_is_retained_after_correct_effort(self):
+        for sign in (1, -1):
+            with self.subTest(direction=sign):
+                docs = fixture()
+                docs["manifest"]["direction_sign"] = sign
+                channels = docs["raw"]["channels"]
+                for name in ("traction_effort", "wheel_position"):
+                    for sample in channels[name]["samples"]:
+                        sample[1] *= sign
+                self.assertEqual(analyze(docs)["observed_faults"], [])
+                for sample in channels["traction_effort"]["samples"][35:40]:
+                    sample[1] = -5 * sign
+                self.assertIn("Starting effort opposite to departure direction",
+                              analyze(docs)["observed_faults"])
+
     def test_recorded_opening_must_match_the_prepared_rig(self):
         from cities.Baghdad.airport_assembly import FRAME
         from cities.Baghdad.airport_opening import calculate, opening_inputs

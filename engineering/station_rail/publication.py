@@ -234,7 +234,7 @@ def sources(root,record,index,delivery):
     planning_manifest=root/'docs/design-engine/current/planning/manifest.json'
     if planning_manifest.is_file():
         maps.append(json.loads(planning_manifest.read_bytes()).get('source_sha256',{}))
-    names=['AGENTS.md','README.md','VERSION','Cargo.toml','Cargo.lock','package.json','package-lock.json','docs/ROADMAP.md','docs/ARCHITECTURE.md',
+    names=['engineering/station_rail/metropolitan.md.in','cities/Iraq/Iraqi-Railway-Company/manifest.json','AGENTS.md','README.md','VERSION','Cargo.toml','Cargo.lock','package.json','package-lock.json','docs/ROADMAP.md','docs/ARCHITECTURE.md',
         'docs/first-adoptable-product.md','docs/open-source-rail-overview.md','docs/open-source-rail-overview.html','CONTRIBUTING.md',
         'deployment/erpnext/README.md','deployment/supervision/README.md','tools/README.md','crates/README.md','cities/catalogue/README.md',
         'docs/workbench/planning/index.html','docs/workbench/planning/planning.js','docs/workbench/planning/planning.css',
@@ -1085,6 +1085,7 @@ def publish(output=None,*,root=ROOT,native_dir=None,cities_dir=None,
            'comparison.json':encoded(comparison.evaluate(record,root)),'prototype-test-plan.json':encoded(prototype_plan(record)),'README.md':readme(record,compact_value,root,compiled=compiled).encode()}.items():write(output/name,raw)
         for name,raw in reference_archives.items():write(output/('native-'+name+'.tar.gz'),raw)
         write(output/'reference-native-provenance.json',encoded(reference_provenance))
+        write(output/'METROPOLITAN-NETWORKS.md',(root/'engineering/station_rail/metropolitan.md.in').read_bytes())
         figures.write(record,output)
         for name in ('index.html','app.js','app.css'):write(root/WORKBENCH/name,(root/'engineering/development_baseline/web'/name).read_bytes())
         from engineering.city_reports import publication as city_reports
@@ -1106,6 +1107,10 @@ def verify(output=None,*,root=ROOT,replay=True):
     root=Path(root).resolve();output=root/OUTPUT if output is None else Path(output)
     from engineering.development_baseline.entrypoint import read_packet
     value,m=read_packet(root,output.relative_to(root).as_posix())
+    if (output/'METROPOLITAN-NETWORKS.md').read_bytes() != (root/'engineering/station_rail/metropolitan.md.in').read_bytes():
+        raise ValueError('Current metropolitan planning method differs')
+    from . import concessions
+    concessions.verify(root)
     for script in ('generate-city-geography-index.py','generate-public-overview.py','generate-doc-index.py'):
         try:subprocess.run([sys.executable,str(root/'tools/automation'/script),'--check'],cwd=root,check=True,capture_output=True)
         except subprocess.CalledProcessError as error:raise ValueError('Current generated overview/navigation differs: '+script) from error

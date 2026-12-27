@@ -41,7 +41,7 @@ Baghdad tests 4,432,766 paid trips daily against a minimum of 3,318,406. Mid-Eup
 | [Nasiriyah](Nasiriyah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Nasiriyah.pdf) | 2032 | 259,411 | 76 | $21.18m | $23.94m | 11.5% | $121.3m | 39.82% | None |
 | [Ramadi](Ramadi/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Ramadi.pdf) | 2032 | 197,918 | 79 | $23.60m | $26.52m | 11.0% | $118.9m | 32.27% | None |
 | [Samawah](Samawah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Samawah.pdf) | 2032 | 137,348 | 81 | $23.38m | $26.53m | 11.9% | $115.4m | 22.59% | None |
-| [Sulaymaniyah](Sulaymaniyah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Sulaymaniyah.pdf) | 2032 | 759,263 | 174 | $51.82m | $59.41m | 12.8% | $206.4m | 60.49% | None |
+| [Sulaymaniyah](Sulaymaniyah/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Sulaymaniyah.pdf) | 2032 | 759,263 | 170 | $51.22m | $58.80m | 12.9% | $204.0m | 60.92% | None |
 | [Mid-Euphrates](../../../Iraq/Mid-Euphrates/README.md) | [PDF](../../../Iraq/Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) | 2032 | 2,013,765 | 626 | $229.60m | $251.87m | 8.8% | $1,547.9m | 29.98% | None |
 
 ## What the authority and lenders would need

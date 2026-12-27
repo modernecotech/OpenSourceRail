@@ -160,6 +160,15 @@ class Concessions(unittest.TestCase):
                 self.assertAlmostEqual(
                     x["train_km"], origin["train_km"] * x["tph"] / origin["tph"]
                 )
+                ratio = 1 if x["gaps"] == 1 else D["section"]
+                stops = current["markets"][current["service"].index(x)]["stops"]
+                self.assertAlmostEqual(x["peak"] * 11 * 1.8 * ratio,
+                                       x["daily"] * stops / x["gaps"])
+            if n == "Sulaymaniyah":
+                self.assertEqual(a["fleet"], 170)
+                strong = cases["matched strong"][0]
+                self.assertEqual((strong["fleet"], strong["max_tph"]), (199, 29))
+                self.assertFalse(strong["frequency_hold"])
             if n in D["targets"]:
                 for k, target in zip(("low", "high"), D["targets"][n]):
                     check = cases["matched range " + k][0]

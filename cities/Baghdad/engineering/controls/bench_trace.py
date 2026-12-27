@@ -164,6 +164,8 @@ def screen(raw, limits, direction, clock_error):
                 faults.add("Dispatch before relock")
         if not v["inverter_inhibited"] and "dispatch" not in events:
             faults.add("Inverter inhibit withdrawn before dispatch")
+        if "motion" not in events and direction * v["traction_effort"] <= -s["minimum_start_effort_kn"]:
+            faults.add("Starting effort opposite to departure direction")
         if effort and not v["inverter_inhibited"]:
             events.setdefault("effort", t)
             if "dispatch" not in events:

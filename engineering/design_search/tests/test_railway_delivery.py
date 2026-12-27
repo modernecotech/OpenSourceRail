@@ -36,3 +36,20 @@ def test_delivery_cache_is_bound_to_native_tool_and_exact_CAD(monkeypatch):
     assert second['cache_context_id']==identity({k:v for k,v in second.items() if k!='cache_context_id'})
     changed=dict(cad,occurrences=[dict(id='different')])
     assert delivery.cache_context(bundle,body,inventory,changed)['cache_context_id']!=second['cache_context_id']
+
+
+@pytest.mark.parametrize("family", ["P4", "P6"])
+def test_inventory_must_cover_the_same_architecture(family, monkeypatch):
+    body = grammar.build(grammar.parameters())
+    bundle = railway_bundle.materialize(body, family=family)
+    cad = dict(candidate_id=body["candidate_id"])
+    monkeypatch.setattr(delivery, "ifc_tool_identity", lambda: {"version": "fixture"})
+    incomplete = system_inventory.evaluate(body, bundle_id=bundle["candidate_id"])
+    matched = system_inventory.evaluate(
+        body, bundle_id=bundle["candidate_id"],
+        component_substitutions=bundle["component_substitutions"],
+        extra_equipment_tasks=bundle["unweighed_architecture_equipment"])
+    for process in (delivery.compile, lambda b, c, i: delivery.cache_context(b, c, i, cad)):
+        with pytest.raises(ValueError, match="bundle composition"):
+            process(bundle, body, incomplete)
+        assert process(bundle, body, matched)["candidate_id"] == bundle["candidate_id"]

@@ -268,7 +268,7 @@ def plan(r, weight, scale=1):
         + D["shoulder_hours"] * D["shoulder_load"]
         + extra_hours * D["quiet_load"]
     )
-    factor = hours * (1 + D["reverse"]) * D["section"]
+    direction_hours = hours * (1 + D["reverse"])
     for g in r["travel"]:
         lines = g["services"]
         weights = [
@@ -286,7 +286,9 @@ def plan(r, weight, scale=1):
                 else min(0.35, D["max_boarding_km"] / l["km"])
             )
             stops = max(1, gaps * fraction) * PROFILE["boardings_per_linked_trip"]
-            peak = daily * stops / gaps / factor
+            # The only section is both the mean and the busiest section.
+            section = 1.0 if gaps == 1 else D["section"]
+            peak = daily * stops / gaps / (direction_hours * section)
             usable = l["places"] * 0.85 * 0.99
             tph = max(l["tph"], ceil(peak / usable))
             # Each direction of a ring has an independent circulation.

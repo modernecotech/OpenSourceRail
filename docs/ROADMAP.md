@@ -1,5 +1,7 @@
 # OpenSourceRail delivery roadmap
 
+The [system review and action plan](SYSTEM-REVIEW.md) traces the concession accounts, brake tests and workshop records back to their inputs.
+
 The [Baghdad Airport audit](../cities/Baghdad/engineering/simulation/AUDIT-RESULTS.md) links the revised route, service and budgetary enquiry. The [prototype review](../cities/Baghdad/engineering/prototype/README.md) retains the earlier first-article drawings and records the outstanding physical decisions.
 
 OpenSourceRail connects three products: city planning and service, railway engineering and manufacturing, and controls and maintenance. Local design, fabrication, repair and open knowledge are the governing economic aims. The [project introduction](../README.md) explains the full platform; the [architecture](ARCHITECTURE.md), [engineering status](ENGINEERING-STATUS.md), [cost baseline](COST-BASELINE.md) and [v0.7 release record](RELEASE-v0.7.md) are the current decision documents.

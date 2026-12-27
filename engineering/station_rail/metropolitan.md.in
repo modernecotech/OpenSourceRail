@@ -1,0 +1,11 @@
+# Metropolitan railway layout and comparison
+
+Start with a city’s walkable streets, residential population and named trip destinations. Generate a small set of connected networks around those trips. Allow existing routes to move or disappear. Test cross-city trunks, linked rings, suburban continuations and one additional urban connector where it can fill a measured gap. A city’s form and geography determine which patterns are viable.
+
+Use actual street walks to measure station and named-destination access. Evaluate passenger journeys with a common operating budget. For each shortlisted network, recalculate construction quantities, operating resources and whole-life cost. Keep trade-offs visible when there is a choice between coverage, cost and the number of routes or stations. The shared comparison can rank the least-cost eligible layout only after the service, access and engineering requirements pass.
+
+For each suburban district, count which central destinations a passenger can reach directly, within one change and within two changes. Compare one-seat access with the total walking catchment and the cost of the full network. When a through service serves the same corridor as a radial line, test moving or removing the radial and rebuilding station interchanges. The Baghdad study uses this test to compare three suburb-to-ring services with services running across the Tigris and through all three rings.
+
+Automatic city studies use `engineering/outline/city_metropolitan.py` in Workbench and the command line. The search starts with an empty service set and local mapped corridors. It tests joining compatible termini at shared platforms, building connected networks and retaining local ring and river constraints. It recalculates the alternatives under the same service and price assumptions. A city needs street walks, population grids and named destinations before an alternative can clear the metropolitan access screen. Cities with limited data get the local alignment comparison and an explicit evidence hold.
+
+[Baghdad planning default](../../../cities/Baghdad/METROPOLITAN-NETWORK.md) · [Matched layout comparisons](../../../cities/Baghdad/THREE-RING-STUDY.md) · [City planning workflow](../../workbench/planning/README.md)

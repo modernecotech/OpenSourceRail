@@ -409,7 +409,7 @@ def annex(b, files):
         "Grow catalogue population 2% annually from 2026 to opening. Test 2.4 journeys daily per person, 80% reach adjusted for destinations, 5% induced travel and 3% visitors (10% regionally). Apply rail share, fare response and 95% collection. No event surge is included."
     )
     b.p(
-        "Use 1.25 boardings per journey. Size trains before price losses for four peak hours, eight at 65% and six at 30%. Assume 80% reverse flow and 60% mean section load. Keep existing service as a floor. Check short headways, station flows and electricity with operators."
+        "Use 1.25 boardings per journey. Size trains before price losses for four peak hours, eight at 65% and six at 30%. Assume 80% reverse flow. Mean load is 60% of peak, or 100% on a single section. Keep existing service. Check headways, station flows and power."
     )
     b.h("Financial model")
     b.p(

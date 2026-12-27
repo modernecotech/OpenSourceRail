@@ -3,10 +3,10 @@ from pathlib import Path
 from hashlib import sha256
 from functools import lru_cache
 from importlib import metadata
-import gzip,json
+import gzip,json,math
 from copy import deepcopy
 from engineering.station_rail.common import encoded,identity,digest
-from . import design_grammar,railway_bundle,wheel_twin
+from . import design_grammar,railway_bundle,wheel_twin,system_inventory
 
 PRODUCER='engineering/design_search/railway_delivery.py'
 FLAGS=design_grammar.FLAGS
@@ -30,14 +30,37 @@ def ifc_tool_identity():
         installed_package_sha256=identity(installed),native_binary_sha256=binaries)
 
 
+def _validate_inputs(bundle,body,inventory):
+    """Check composition before either issuing a draft or accepting a cached one."""
+    railway_bundle.validate(bundle)
+    design_grammar.validate(body)
+    if (inventory['candidate_id'] != bundle['candidate_id']
+            or inventory['bundle_id'] != bundle['candidate_id']
+            or inventory['body_candidate_id'] != body['candidate_id']
+            or bundle['body_candidate_id'] != body['candidate_id']):
+        raise ValueError('Delivery cannot combine different bundle/body/inventory identities')
+    if inventory['evaluation_id'] != identity({k:v for k,v in inventory.items() if k!='evaluation_id'}):
+        raise ValueError('Inventory receipt differs')
+    changes, removed, equipment = system_inventory._composition(
+        body, bundle['component_substitutions'], bundle['unweighed_architecture_equipment'])
+    required = {row['replacement_occurrence_id'] for row in changes}
+    required.update(row['id'] for row in equipment)
+    bill = {row['id'] for row in inventory['engineering_BOM']}
+    tasks = {row['component_occurrence_id'] for row in inventory['component_tasks']}
+    if (inventory['component_substitutions'] != changes
+            or inventory['unweighed_architecture_equipment'] != equipment
+            or removed & bill or not required <= bill & tasks
+            or not math.isclose(inventory['known_accounted_mass_subtotal_kg'],
+                                bundle['mass']['accounted_tare_kg_per_car'],
+                                abs_tol=1e-6, rel_tol=0)):
+        raise ValueError('Delivery inventory differs from bundle composition')
+
+
 def cache_context(bundle,body,inventory,CAD):
     """Bind a delivery cache to exact inputs, producers and installed IFC tool."""
     if CAD is None or CAD.get('candidate_id')!=body['candidate_id']:
         raise ValueError('Native CAD candidate differs from delivery body')
-    if bundle['body_candidate_id']!=body['candidate_id'] or inventory['candidate_id']!=bundle['candidate_id'] or inventory['body_candidate_id']!=body['candidate_id']:
-        raise ValueError('Delivery cache candidate identities differ')
-    if inventory['evaluation_id']!=identity({k:v for k,v in inventory.items() if k!='evaluation_id'}):
-        raise ValueError('Delivery cache inventory receipt differs')
+    _validate_inputs(bundle,body,inventory)
     context=dict(candidate_id=bundle['candidate_id'],body_candidate_id=body['candidate_id'],
         inventory_evaluation_id=inventory['evaluation_id'],native_CAD_sha256=identity(CAD),
         source_sha256={PRODUCER:digest(__file__),wheel_twin.PRODUCER:digest(wheel_twin.__file__)},
@@ -46,9 +69,7 @@ def cache_context(bundle,body,inventory,CAD):
 
 
 def compile(bundle,body,inventory):
-    railway_bundle.validate(bundle);design_grammar.validate(body)
-    if inventory['candidate_id']!=bundle['candidate_id'] or inventory['body_candidate_id']!=body['candidate_id'] or bundle['body_candidate_id']!=body['candidate_id']:raise ValueError('Delivery cannot combine different bundle/body/inventory identities')
-    if inventory['evaluation_id']!=identity({k:v for k,v in inventory.items() if k!='evaluation_id'}):raise ValueError('Inventory receipt differs')
+    _validate_inputs(bundle,body,inventory)
     common=dict(candidate_id=bundle['candidate_id'],body_candidate_id=body['candidate_id'],inventory_evaluation_id=inventory['evaluation_id'],
         purpose='Unreleased research draft; request evidence before purchasing or manufacture',**FLAGS)
     items=[];lines=[]

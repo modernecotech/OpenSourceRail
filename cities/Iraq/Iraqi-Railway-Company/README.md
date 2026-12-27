@@ -46,7 +46,7 @@ The fare is $1 per linked trip plus $0.20 per stop and the distance charge below
 | [Nasiriyah](Proposals/Nasiriyah.pdf) | $0.05 | 417.0 | 121.3 | 13.4 | 104.0 | 39.82% | None |
 | [Ramadi](Proposals/Ramadi.pdf) | $0.05 | 407.4 | 118.9 | 12.0 | 69.4 | 32.27% | None |
 | [Samawah](Proposals/Samawah.pdf) | $0.05 | 394.6 | 115.4 | 11.0 | 32.3 | 22.59% | None |
-| [Sulaymaniyah](Proposals/Sulaymaniyah.pdf) | $0.05 | 696.3 | 206.4 | 41.9 | 426.6 | 60.49% | None |
+| [Sulaymaniyah](Proposals/Sulaymaniyah.pdf) | $0.05 | 688.1 | 204.0 | 41.9 | 428.4 | 60.92% | None |
 | [Mid-Euphrates](Proposals/Mid-Euphrates.pdf) | $0.05 | 5,431.1 | 1,547.9 | 112.9 | 729.2 | 29.98% | None |
 
 [Separate investment terms](independent.csv) · [Shareholder contributions and distributions](investor-cash.csv) · [Returns and loan structures](investor-capital.csv) · [Candidate commercial strips](commercial-sites.csv)
@@ -61,7 +61,7 @@ Treat all volumes as underwriting tests. No local origin and destination survey 
 2. **Destinations.** Count distinct school, college, university, hospital, industrial, commercial and retail features in the retained map. Assign each feature once to the nearest line within 800 metres of its polygon bounding-box centre. Multiply reach by 0.8 plus 0.2 times the fraction near stations. This proxy is sensitive to map coverage and excludes actual walking barriers, catchment population and job counts. Survey walking routes and feeder services.
 3. **Rail use.** Test 21% of accessible journeys in most cities, 23% in Baghdad and 30% in the unified Mid-Euphrates plan. Multiply by 1.05 for induced travel and then by 1.03 for ordinary visitors or 1.10 in the regional plan. These optimistic assumptions exclude pilgrimage peaks. Allocate 1.5% of regional journeys to the two connectors from the existing pool. Count each through fare once.
 4. **Line allocation.** Within each urban or connector group weight each route by the square root of its length times its number of stops, multiplied by 1 plus 0.2 times nearby destinations per stop. For the connectors, use named stops as destinations. Use 1.25 boardings per linked journey and 35% of line length per boarding, limited to 8.5 km on urban services with a one-interval minimum. Recalculate each route’s stops, distance, ticket and price response. Collect 95% of fares. The model has no second 25% traffic reduction.
-5. **Peak service.** Protect the published service floor and size extra departures before fare losses. Test four peak hours, eight at 65% and six at 30%, with 80% reverse flow and mean section loading at 60% of peak. Divide daily passenger intervals by line intervals and equivalent hours in both directions, then by usable places (85% occupancy and 99% availability). Round departures up. Keep full service for 18 hours. Round trains up for each independent circulation, including both directions of rings. Allow 15% spares on additional active sets. Retain original reserve pools.
+5. **Peak service.** Protect the published service floor and size extra departures before fare losses. Test four peak hours, eight at 65% and six at 30%, with 80% reverse flow and mean section loading at 60% of peak on multi-section lines. On a two-stop line the only section carries the entire load, so the mean and peak coincide. Divide daily passenger intervals by line intervals and equivalent hours in both directions, then by usable places (85% occupancy and 99% availability). Round departures up. Keep full service for 18 hours. Round trains up for each independent circulation, including both directions of rings. Allow 15% spares on additional active sets. Retain original reserve pools.
 6. **Capacity review.** Above 30 trains per hour per direction the calculation is retained on hold. This is a screening limit. All routes require braking, turnback, junction, power, crowd and emergency checks. The higher service is a proposed change to the private bid. The engineering outline retains its original timetable.
 
 ### Which passenger volumes can the lines carry?
@@ -79,7 +79,7 @@ The proposed range endpoints are separate tests. Each holds the bid fare constan
 | Mosul | 600,000 | 18.4% | 254 | 18 | 1.29 | 37.48% |
 | Mosul | 900,000 | 27.5% | 268 | 22 | 1.32 | 49.74% |
 | Sulaymaniyah | 400,000 | 11.1% | 141 | 18 | 0.62 | 43.64% |
-| Sulaymaniyah | 650,000 | 18.0% | 154 | 22 | 0.65 | 57.72% |
+| Sulaymaniyah | 650,000 | 18.0% | 153 | 21 | 0.65 | 57.86% |
 | Mid-Euphrates | 2,000,000 | 29.8% | 621 | 23 | 5.42 | 29.84% |
 | Mid-Euphrates | 3,000,000 | 44.7% | 818 | 34 | 5.94 | **Hold** |
 
