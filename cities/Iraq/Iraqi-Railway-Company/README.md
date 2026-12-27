@@ -29,7 +29,7 @@ Request **100% guarantee cover** for a proposed $174.3m buyer loan and help arra
 
 Figures use full precision before rounding. They assume the installation can be delivered 58% below central cost, with lower operating and renewal costs, 76m mature annual paying trips and no leases. None of the central city cases passes both tests. Equity returns cover all investors together and assume all positive cash is available after modelled outgoings. Individual founder returns depend on negotiated ownership, dilution and distribution restrictions. Taxes, premium quotes, foreign exchange and delay could materially change results.
 
-The [parallel funding calculation](pilot-financing.json) keeps the buyer loan at 7.5% for 15 repayment years. A separately agreed partner would fund the $30.8m buyer contribution and $221.2m of other works at an illustrative 9% over 20 operating years. Both loans draw annually in arrears. Set total scheduled payments proportional to trial cash after operating and renewal deposits. Divide its present value at the partner rate by partner opening debt plus the present value of scheduled buyer payments to obtain the uniform coverage ratio. Deduct buyer payments to get the partner schedule. Unpaid interest increases the partner balance to $336.4m. Obtain explicit agreement on capitalised interest, priority, security and annual draw timing. The half-traffic case freezes payments. At a revised 9.5% partner quote, even re-sizing payments leaves 1.28× cover. Both adverse cases fail the 1.30× screen. Decline financial close without a funded downside plan.
+The [parallel funding calculation](pilot-financing.json) keeps the buyer loan at 7.5% for 15 repayment years. A separately agreed partner would fund the $30.8m buyer contribution and $221.2m of other works at an illustrative 9% over 20 operating years. Both loans draw annually in arrears. Set total scheduled payments proportional to trial cash after operating and renewal deposits. Divide its present value at the partner rate by partner opening debt plus the present value of scheduled buyer payments to obtain the uniform coverage ratio. Deduct buyer payments to get the partner schedule. Unpaid interest increases the partner balance to $336.4m. Obtain explicit agreement on capitalised interest, priority, security and annual draw timing. The lower traffic case keeps payments fixed while trips fall from 75% to 50% of the full planning estimate. At a revised 9.5% partner quote, even re-sizing payments leaves 1.28× cover. Both adverse cases fail the 1.30× screen. Decline financial close without a funded downside plan.
 
 A separate test borrows all installed cost at 7.5% with level payments for 15 years. It produces only 0.61× opening coverage and fails. A guarantee cannot cure that cash deficit. Without any debt, the trial requires $433.2m through opening. Seek a term sheet for each facility before relying on either.
 
@@ -37,20 +37,22 @@ The investor schedules assume the selected city is the first and charge the foun
 
 ## Investment book
 
-The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 12 or the PDF bookmarks. Each ten-page proposal includes a route map, fleet, civil and operating quantities, passenger market, commercial estate, procurement budget, loan, annual cash schedule and investment decision.
+The [book](Investment-plan.pdf) opens with the founding mandate, the UK technical partner, the origin exercise and financing structure. Use the clickable contents on page 16 or the PDF bookmarks. Each twelve-page proposal includes a route diagram, a street map or regional connections, charts of ticket sales and investor cash, station layout, fleet, civil and operating quantities, passenger market, commercial estate, procurement budget, loan, annual cash schedule and investment decision.
 
 | Proposal | Pages | Proposal | Pages |
 |---|---:|---|---:|
-| Amarah | 14–23 | Baghdad | 24–33 |
-| Baqubah | 34–43 | Basra | 44–53 |
-| Diwaniyah | 54–63 | Duhok | 64–73 |
-| Erbil | 74–83 | Fallujah | 84–93 |
-| Hillah | 94–103 | Karbala | 104–113 |
-| Kirkuk | 114–123 | Kut | 124–133 |
-| Mosul | 134–143 | Najaf | 144–153 |
-| Nasiriyah | 154–163 | Ramadi | 164–173 |
-| Samawah | 174–183 | Sulaymaniyah | 184–193 |
-| Mid-Euphrates | 194–203 | Technical annex | 204–218 |
+| Amarah | 18–29 | Baghdad | 30–41 |
+| Baqubah | 42–53 | Basra | 54–65 |
+| Diwaniyah | 66–77 | Duhok | 78–89 |
+| Erbil | 90–101 | Fallujah | 102–113 |
+| Hillah | 114–125 | Karbala | 126–137 |
+| Kirkuk | 138–149 | Kut | 150–161 |
+| Mosul | 162–173 | Najaf | 174–185 |
+| Nasiriyah | 186–197 | Ramadi | 198–209 |
+| Samawah | 210–221 | Sulaymaniyah | 222–233 |
+| Mid-Euphrates | 234–245 | Technical annex | 246–260 |
+
+Pages 261–278 show how the railway would be built, assembled and operated. Earlier Baghdad and airport designs illustrate specific tasks. Follow the links beneath each view for the full-size original.
 
 The annex covers system boundaries, guideways, stations, vehicles, running gear, traction, service power, electronics, train protection, operating procedures, workshop controls and acceptance evidence. Each component example retains its original application. Unverified dimensions and test cases require separate review for the proposed site.
 

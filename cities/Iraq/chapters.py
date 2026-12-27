@@ -1,6 +1,7 @@
 """Local physical and commercial due diligence for each bid."""
 
 from .book import money, num, price
+from .visuals import context
 from .regional import CITIES
 from .finance import fare
 
@@ -27,7 +28,7 @@ QUESTIONS = {
 }
 
 
-def engineering_pages(b, i, r, a, lines, points, d, results):
+def engineering_pages(b, i, r, a, lines, points, d, results, files):
     n = r["name"]
     bag = n == "Baghdad"
     mid = n == "Mid-Euphrates"
@@ -43,20 +44,20 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
     )
     b.kpis(
         (f"{r['km']:,.1f} km", "Service routes"),
-        (str(r["sites"]), "Access sites"),
-        (str(r["fleet"]), "Fleet incl. reserve"),
-        (money(a["installed"]), "Installed"),
+        (str(r["sites"]), "Station sites"),
+        (str(r["fleet"]), "Trains incl. spares"),
+        (money(a["installed"]), "Cost to build"),
     )
     b.map(lines, points, mid)
     b.p(
         (
             "Regional connectors between urban networks. Lines join search areas and do not represent surveyed track."
             if mid
-            else "Proposed routes and stops. Colours correspond to the services on the next page. OpenStreetMap contributors and OpenSourceRail planning geometry."
+            else "Proposed routes and stops. Match each colour to its line number below the map. OpenStreetMap contributors and OpenSourceRail planning geometry."
         ),
         9.5,
     )
-    b.h("Priority for the concession enquiry")
+    b.h("What should the city check first?")
     b.p(QUESTIONS[n])
     b.link(
         "Open the mapped proposal and supporting data",
@@ -70,17 +71,18 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             )
         ),
     )
+    context(b, n, d, files)
     page("Routes, journey times and fleet")
     active = sum(x["active"] for x in lines)
     fleet = d["fleet"] if mid else r["fleet"]
     km = sum(x["km_year"] for x in lines)
     b.kpis(
-        (str(active), "Running sets"),
+        (str(active), "Trains in service"),
         (str(fleet - active), "Reserves"),
         (f"{km/1e6:.2f}m", "Train-km / year"),
     )
     b.table(
-        ["Line", "km", "Calls", "Min", "Interval s", "Sets", "Drive"],
+        ["Line", "km", "Stops", "Min", "Gap (sec)", "Trains", "Drive"],
         [
             [
                 x["code"],
@@ -103,12 +105,12 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             b.h(x["line"].title() + " line")
             b.p(
                 " to ".join(x["stops"])
-                + f". End fare {price(fare(len(x['legs_km'])))}. Leg lengths in km follow the stops in order: "
+                + f". End fare {price(fare(len(x['legs_km'])))}. Distances between stops in kilometres are "
                 + ", ".join(f"{k:.1f}" for k in x["legs_km"])
                 + "."
             )
         b.p(
-            "This page covers the additional regional trains only. The five-system account retains the three urban fleets. Allow eight minutes to turn at each terminal, 55 km/h including stops, 15% reserve and 18 service hours per day."
+            "This page covers the additional regional trains only. The overall budget also includes the three city fleets. Allow eight minutes to turn at each terminal, 55 km/h including stops, 15% reserve and 18 service hours per day."
         )
         b.call(
             "Four trains per hour each way provide about 929 planning places per hour per direction against an assumed peak of 800. Verify luggage space, timetable recovery and local connections."
@@ -116,7 +118,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
     else:
         longest = max(lines, key=lambda l: l["km"])
         b.p(
-            "Minutes are one way or one circuit. Sets are active trains. Interval is the time between departures in seconds. Fleet reserves are counted once above.",
+            "Minutes cover one trip or one circuit. The gap is the time between departures. The table counts trains in service. Spare trains appear separately above.",
             10,
         )
         b.h(f"Service review   /   {longest['code']}")
@@ -130,7 +132,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
         else:
             axle = ", ".join(x["code"] for x in lines if x["drive"] == "Axle")
             b.p(
-                f"Powered-axle research applies to {axle}. Other routes assume station launch. Carry distinct equipment, mass and rescue requirements for each type. Verify mixed fleet maintenance and spare compatibility."
+                f"On {axle}, motors would drive the wheels. On lines marked Launch, equipment at stations would push trains up to speed. Check what each type needs for maintenance, spare parts and rescue."
             )
             b.p(
                 f"At {lines[0]['seconds']:.0f} seconds the first line offers {d['lines'][0]['planning_usable_capacity_pphpd']:,.0f} usable places per hour per direction. The outline assumes 276 places per train.",
@@ -160,7 +162,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             ],
             [320, 189],
         )
-        b.h("Resolve the exceptional structures")
+        b.h("Which bridges need special designs?")
         b.p(
             "Replace straight stock with the curved and closure families on the actual alignment. About 34.68 km remains subject to geometry or interface holds. River crossings, turnouts and station transitions need individually priced designs."
         )
@@ -172,7 +174,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             "Replace the three city proposals with one concession. Keep their access networks and add two regional services, sharing passenger hubs at Karbala and Najaf. Hilla provides the eastern urban connection."
         )
         b.table(
-            ["Component", "Route km", "Installed", "Fleet"],
+            ["Component", "Route km", "Cost to build", "Fleet"],
             [
                 [
                     k,
@@ -195,7 +197,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             ],
             [159, 100, 165, 85],
         )
-        b.h("Incremental civil allowance")
+        b.h("What would the extra structures cost?")
         b.p(
             "Allow twin elevated track, nine line platform packages at seven locations, station transfer works and one depot. Three existing hubs leave four additional commercial sites. Airport access depends on terminal agreements and secure pedestrian routes."
         )
@@ -298,7 +300,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             ],
             [340, 169],
         )
-        b.h("Staging the civil programme")
+        b.h("How to organise construction")
         b.p(
             "Plan eight concurrent casting yards, 128 mould positions and three active paired launcher crews in the standard-stock case. Obtain cycle records for release strength, survey, handling and closure work. Keep road options for sections without continuous launch access."
         )
@@ -342,7 +344,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results):
             [330, 179],
             23,
         )
-        b.h("Grid energy per service year")
+        b.h("Electricity needed each year")
         b.table(
             ["Supply account", "GWh / year"],
             [

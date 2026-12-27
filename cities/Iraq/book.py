@@ -79,7 +79,7 @@ class Book:
         self.box(0, 0, 595, 842, PAPER)
         self.box(0, 0, 595, 7, SEA)
         self.txt(43, 40, section.upper(), 10, SEA, True, width=380)
-        self.txt(552, 40, "CONTENTS    /    12", 9, SLATE, True, True)
+        self.txt(552, 40, "CONTENTS    /    16", 9, SLATE, True, True)
         self.c.linkRect(
             "Contents", "contents", (448, 790, 554, 819), relative=0, thickness=0
         )
@@ -89,7 +89,7 @@ class Book:
         self.txt(
             43,
             810,
-            "IRAQI RAILWAY COMPANY     /     CONCESSION STUDY                                    26 DEC 2026",
+            "IRAQI RAILWAY COMPANY     /     CONCESSION STUDY                                    27 DEC 2026",
             9,
             SLATE,
             True,
@@ -178,10 +178,12 @@ class Book:
             279 / (max(lat) - min(lat)),
         )
 
+        centre = (max(lon) + min(lon)) / 2
+
         def project(xy):
             x, z = xy
             return (
-                293 + (x - (max(lon) + min(lon)) / 2) * cos(radians(mid)) * scale,
+                293 + (x - centre) * cos(radians(mid)) * scale,
                 842 - y - 166 + (z - mid) * scale,
             )
 
@@ -213,5 +215,16 @@ class Book:
                 self.txt(x + dx, 842 - z + dy, name, 10, INK, True)
                 self.c.setFillColor(HexColor(WHITE))
         self.txt(530, y + 20, "N", 10, SLATE, True)
-        self.txt(55, y + 319, "NORTH UP   /   PLANNING GEOMETRY", 8, SLATE, True)
+        for i, line in enumerate(lines):
+            x = 54 + i * min(80, 483 / len(lines))
+            self.box(x, y + 308, 11, 4, PALETTE[i])
+            self.txt(
+                x + 14,
+                y + 314,
+                line["code"],
+                9,
+                INK,
+                True,
+                width=min(64, 483 / len(lines) - 16),
+            )
         self.y += 345

@@ -27,7 +27,7 @@ def pitch(b, results, offers, deals):
 
     page("Found an Iraqi urban rail operator")
     b.p(
-        "We invite an Iraqi lead investor to form the company, appoint its first board and negotiate one demonstrator concession. A successful first network would give the company a trained workforce, supplier contracts and an operating record for subsequent bids."
+        "We invite an Iraqi lead investor to form the company, appoint its first board and negotiate the first city contract. A successful first network would give the company a trained workforce, supplier contracts and an operating record for subsequent bids."
     )
     b.kpis(
         (money(SEED), "Development cap"),
@@ -36,7 +36,7 @@ def pitch(b, results, offers, deals):
     )
     b.h("The first investment decision")
     b.p(
-        "Approve a capped, at-risk budget. Release $150,000 for formation and governance first. Release the balance only against written survey access, agreed scopes and invoices. The board can stop before committing construction capital."
+        "Set a firm limit on what the founders can spend. Release $150,000 for formation and governance first. Release the balance only against written survey access, agreed scopes and invoices. The board can stop before committing construction capital."
     )
     b.table(
         ["Proposed use of founding capital", "USD"],
@@ -51,11 +51,11 @@ def pitch(b, results, offers, deals):
         "These are unquoted development limits for one founding exercise. Separate owner diligence from design and construction contracts. Credit overlapping costs once. Unspent contingency stays with investors."
     )
     b.call(
-        "Founders could lose the entire development budget. No construction commitment follows automatically. Negotiate share ownership, dilution, governance and exit rights before subscription."
+        "Founders could lose the entire development budget. No construction commitment follows automatically. Negotiate share ownership, dilution, governance and exit rights before buying shares."
     )
-    page("What equity could earn")
+    page("What investors could earn")
     b.p(
-        f"Start with Diwaniyah. Its five lines and 84 trains offer the largest cost margin among the low-price trials. A {money(a['installed'])} target needs a {(1-a['installed']/core['installed']):.0%} reduction from the {money(core['installed'])} central estimate. It also requires lower operating and renewal costs."
+        f"Start with Diwaniyah. Of the cities we tested, its five lines and 84 trains leave the most room for costs to rise above the low estimate. A {money(a['installed'])} target needs a {(1-a['installed']/core['installed']):.0%} reduction from the {money(core['installed'])} central estimate. It also requires lower operating and renewal costs."
     )
     b.kpis(
         (f"{bid['irr']:.1%}", "Trial equity IRR"),
@@ -70,7 +70,7 @@ def pitch(b, results, offers, deals):
                 *[money(x["through_opening"]) for x in (standard, bid, low)],
             ],
             [
-                "Later calls on equity",
+                "Further cash needed",
                 *[money(x["later_calls"]) for x in (standard, bid, low)],
             ],
             [
@@ -95,7 +95,7 @@ def pitch(b, results, offers, deals):
         [182, 109, 109, 109],
         26,
     )
-    b.h("Capital call with the export loan alone")
+    b.h("How much would investors put in with one loan?")
     b.p(
         f"By the end of construction year one investors supply {money(bid['first_year_including_seed'])} including formation. By opening, allow {money(bid['construction_equity'])} for construction and fees, {money(bid['debt_reserve'])} for debt service, {money(bid['working'])} for operations and the {money(SEED)} founding cap."
     )
@@ -104,7 +104,7 @@ def pitch(b, results, offers, deals):
         10.5,
     )
     b.call(
-        "The trial uses 75% of the assumed passenger profile. At 50%, early debt payments exceed available cash. Verify weekday and event travel separately before bidding."
+        "We assume 75% of the trips in the full planning estimate. If that falls to 50%, the railway cannot make its first loan payments on its own. Verify weekday and event travel separately before bidding."
     )
     page("A concession offer to Iraqi authorities")
     b.p(
@@ -135,7 +135,7 @@ def pitch(b, results, offers, deals):
     )
     b.h("Public value in return for access")
     b.p(
-        "Offer 18 hours of daily service, step-free access and one entry charge across transfers. The central outline budgets 44 operating positions per shift and 504 cars to assemble. Confirm workshop staffing against bids. Invite local shops and food businesses to compete for approved leases. Publish service delivery, equipment availability, complaints, local purchases and apprentice completions quarterly."
+        "Offer 18 hours of daily service, step-free access and one entry charge across transfers. The current plan allows for 44 operating positions per shift and 504 cars to assemble. Confirm workshop staffing against bids. Invite local shops and food businesses to compete for approved leases. Publish service delivery, equipment availability, complaints, local purchases and apprentice completions quarterly."
     )
     b.call(
         "Request permission to survey and negotiate a performance-based concession. Require independent safety approval, financial close and a funded handback plan before opening. No sovereign guarantee or land resale is assumed."
@@ -220,15 +220,15 @@ def pitch(b, results, offers, deals):
     b.p(
         f"Outside the UKEF-backed loan, secure {money(deal['other_than_ukef'])} through opening. This includes the partner loan and equity for formation {money(SEED)}, fees {money(deal['fee'])}, debt reserve {money(deal['reserve'])} and working capital {money(deal['working'])}. Without any debt, opening needs {money(unlevered['through_opening'])}."
     )
-    b.h("What a co-lender must accept")
+    b.h("When would the second bank get paid?")
     b.p(
         f"Flat 15-year borrowing at 7.5% misses the first payment by {money(full['annual_payment']-full['first_cash_available'])}. Instead offer the partner {money(deal['payments'][0])} then {money(deal['payments'][1])} in the first two operating years. Unpaid interest increases its balance to {money(deal['peak_balance'])}. It receives {money(deal['payments'][2])} annually until the buyer loan ends and {money(deal['payments'][-1])} thereafter."
     )
     b.call(
-        f"At half traffic, fixed terms leave {stress['minimum']:.2f}x cover and {money(stress['further_calls'])} in later cash calls. At {expensive['rate']:.1%} partner interest, reshaped payments still give only {expensive['minimum']:.2f}x. Both fail the 1.30x test."
+        f"With a third fewer passengers, fixed terms leave {stress['minimum']:.2f}x cover and {money(stress['further_calls'])} in later cash calls. At {expensive['rate']:.1%} partner interest, reshaped payments still give only {expensive['minimum']:.2f}x. Both fail the 1.30x test."
     )
     b.p(
-        f"At half traffic, equity IRR falls to {stress['irr']:.1%} even if investors meet every shortfall. The {deal['irr']:.1%} trial return depends on leverage, no default, deferred interest and lender agreement on collateral and payment priority. Decline without downside protection.",
+        f"With a third fewer passengers, equity IRR falls to {stress['irr']:.1%} even if investors meet every shortfall. The {deal['irr']:.1%} trial return depends on leverage, no default, deferred interest and lender agreement on collateral and payment priority. Decline without downside protection.",
         10,
     )
     b.link(

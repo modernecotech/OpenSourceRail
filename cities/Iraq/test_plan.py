@@ -106,17 +106,23 @@ class Concessions(unittest.TestCase):
             .split("\f")
         )
         pages = [p for p in pages if p.strip()]
-        self.assertEqual(len(pages), 218)
+        self.assertEqual(len(pages), 278)
         self.assertIn("Iraqi Railway Company", pages[0])
-        self.assertIn("An origin budget", pages[8])
+        self.assertIn("An origin budget", pages[12])
         for i, r in enumerate(self.data["inputs"]):
-            first = 13 + 10 * i
+            first = 17 + 12 * i
             self.assertIn(r["name"], pages[first])
-            self.assertIn(r["name"], pages[11])
-            self.assertIn("UK content", pages[first + 6])
-            self.assertIn("35-year cash", pages[first + 8])
-            self.assertIn("Investment decision", pages[first + 9])
-        self.assertIn("System boundaries", pages[203])
+            self.assertIn(r["name"], pages[15])
+            self.assertIn("bills?", pages[first + 9])
+            self.assertIn(
+                "regional lines" if i == 18 else "railway go?", pages[first + 1]
+            )
+            self.assertIn("UK content", pages[first + 7])
+            self.assertIn("35-year cash", pages[first + 10])
+            self.assertIn("Investment decision", pages[first + 11])
+        self.assertIn("Where would the work start?", pages[260])
+        self.assertIn("How do you read a railway timetable?", pages[276])
+        self.assertIn("System boundaries", pages[245])
 
     def test_pitch(self):
         with (OUT / "investor-capital.csv").open() as f:

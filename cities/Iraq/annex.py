@@ -186,7 +186,7 @@ def annex(b, files):
     )
     link("Baghdad vehicle loads and equipment", city + "VEHICLE.md")
     link("Passenger ends and unattended operation", city + "train-operation.toml")
-    page("Bogie, body and workshop interfaces")
+    page("How the wheel frames support the car")
     drawing(mech + "bogie-interface.svg", 287)
     b.p(
         "The Baghdad mechanical first article belongs to the earlier seven-line study. It places pivots at 6.40 m either side of the car midpoint. Use the drawing for a jig quotation. Recalculate swept volume under yaw, suspension travel, roll, wear and track tolerances."
@@ -209,7 +209,7 @@ def annex(b, files):
     )
     b.h("Independent service supply")
     b.p(
-        "The passive reference carries an 82.8 kWh, 1,345 kg service battery account per car. The prototype balance assumes a 200 kW charging target and 35 kW normal hotel load. An adverse 50 kW load needs more charge. Verify enclosure temperature, ageing and hot-weather duty."
+        "The reference design allows 82.8 kWh and 1,345 kg per car for batteries that power onboard services. The prototype balance assumes a 200 kW charging target and 35 kW for lights, cooling and other onboard services. An adverse 50 kW load needs more charge. Verify enclosure temperature, ageing and hot-weather duty."
     )
     b.call(
         "For a station launch, price the complete contact length, guide hardware and loss of launch. For powered axles, verify collector gaps, current return, power loss and disabled-train recovery."
@@ -217,7 +217,7 @@ def annex(b, files):
     link("Reference motion and charging evidence", ref)
     page("Power distribution and protection")
     b.p(
-        "The metropolitan planning allowance is 978.3 GWh/year across 104 nominal supply sites. It transfers an energy intensity of 21.256 kWh per train-km. Establish the actual connection points and time histories with the grid operator."
+        "The metropolitan planning allowance is 978.3 GWh/year across 104 nominal supply sites. It transfers an energy intensity of 21.256 kWh per train-km. Ask the electricity supplier where trains can draw power and how demand changes through the day."
     )
     b.kpis(
         ("5.004 MW", "Train sizing duty"),
@@ -251,7 +251,7 @@ def annex(b, files):
         "Battery and vehicle audit sensitivity",
         city + "engineering/simulation/vehicle-audit-guide.md",
     )
-    page("Electronics and control boundaries")
+    page("Which systems can move a train?")
     b.p(
         "Bind every command to the train identity, orientation, station visit, direction, opening and time. Carry the approved configuration from cabinet terminals through software, event logs and maintenance drawings."
     )
@@ -283,7 +283,7 @@ def annex(b, files):
         "Circuit groups, train identifiers and dispatch interfaces",
         controls + "README.md",
     )
-    page("Braking, authority and degraded duty")
+    page("Stopping safely when equipment fails")
     b.p(
         "Determine stopping margin from the surveyed train-front position to the protected limit. Withhold the required overlap. Carry response time, gradient, adhesion, speed and localisation uncertainty through the full degraded stop."
     )
@@ -346,7 +346,7 @@ def annex(b, files):
     link("Bench plan and independent observations", controls + "STATION-BENCH.md")
     page("Service planning and maintenance")
     b.p(
-        "Build a clock timetable for every operating day. The city proposals assume 18 hours of service. Derive crew hours, station coverage, depot moves and engineering possessions from the actual duties."
+        "Prepare a timetable for every operating day. The city proposals assume 18 hours of service. Derive crew hours, station coverage, depot moves and track closures for maintenance from the actual duties."
     )
     b.h("Passenger throughput")
     b.p(
