@@ -854,7 +854,7 @@ scale = 0.01
 [[spec]]
 id = "iraq-workshop-procurement"
 source = "cities/Iraq/origin.toml"
-key = "UK.Workshop test rigs, metrology and tooling"
+key = "UK.Test fixtures, calibration and diagnostic tools"
 unit = "percentage points of the export package"
 
 [[spec.code]]
@@ -868,7 +868,7 @@ dependencies = ["cities/Iraq/origin.toml", "cities/Iraq/report.py"]
 
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
-required = ['origin-budget\.csv', 'includes {value} percentage points for test rigs']
+required = ['origin-budget\.csv', 'includes {value} percentage point for test fixtures']
 
 [[spec]]
 id = "iraq-parallel-bank-term"
@@ -1096,7 +1096,9 @@ keys = ["policy.inflation"]
 
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
-required = ['{value} per year','matched frozen fares']
+required = ['matched frozen fares']
+values = ['From opening apply (?P<value>[0-9]+)% per year']
+scale = 0.01
 
 [[spec]]
 id = "iraq-baghdad-turnover"
@@ -1135,3 +1137,828 @@ keys = ["policy.mid_euphrates.shoulder"]
 [[spec.reader]]
 path = "cities/Iraq/Iraqi-Railway-Company/README.md"
 required = ['{value} of peak','matched prior bid']
+
+[[spec]]
+id = "iraq-street-access"
+source = "cities/Iraq/metro.toml"
+key = "access.walk_m"
+
+[[spec.code]]
+path = "cities/Iraq/survey.py"
+symbol = "A"
+reference = 'PARAM["access"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.metro.access.walk_m"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['{value} metres on foot']
+
+[[spec]]
+id = "iraq-station-interval"
+source = "cities/Iraq/metro.toml"
+key = "search.minimum_interval_m"
+
+[[spec.code]]
+path = "cities/Iraq/corridors.py"
+symbol = "S"
+reference = 'PARAM["search"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.metro.search.minimum_interval_m"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['{value} m between stops']
+
+[[spec]]
+id = "iraq-ground-section"
+source = "cities/Iraq/metro.toml"
+key = "civil.min_ground_run_m"
+
+[[spec.code]]
+path = "cities/Iraq/profile.py"
+symbol = "P"
+reference = 'PARAM["civil"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.metro.civil.min_ground_run_m"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['{value} m of clear ground']
+
+[[spec]]
+id = "iraq-plan-radius"
+source = "cities/Iraq/metro.toml"
+key = "alignment.target_radius_m"
+
+[[spec.code]]
+path = "cities/Iraq/curves.py"
+symbol = "T"
+reference = 'PARAM["alignment"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.metro.alignment.target_radius_m"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['{value} m radius']
+
+[[spec]]
+id = "iraq-through-fare"
+source = "cities/Iraq/Mid-Euphrates/design.toml"
+key = "fare_zones"
+
+[[spec.code]]
+path = "cities/Iraq/urban.py"
+symbol = "SPEC"
+reference = 'tomllib.loads((HERE / "Mid-Euphrates/design.toml").read_text())'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.region.fare_zones"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['{value} fare zone']
+
+[[spec]]
+id = "iraq-regional-stops"
+source = "cities/Iraq/Mid-Euphrates/design.toml"
+key = "intermediate.priority_gain"
+
+[[spec.code]]
+path = "cities/Iraq/urban.py"
+symbol = "SPEC"
+reference = 'tomllib.loads((HERE / "Mid-Euphrates/design.toml").read_text())'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.region.intermediate.priority_gain"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['{value} additional walkers']
+
+[[spec]]
+id = "iraq-regional-boarding"
+source = "cities/Iraq/plan.toml"
+key = "mobility.long_boarding_km"
+
+[[spec.code]]
+path = "cities/Iraq/mobility.py"
+symbol = "D"
+reference = 'P["mobility"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.mobility.long_boarding_km"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['{value} km within the same fraction']
+
+[[spec]]
+id = "iraq-site-clearance"
+source = "cities/Iraq/plan.toml"
+key = "commercial.site_clearance_m"
+
+[[spec.code]]
+path = "cities/Iraq/estate.py"
+symbol = "C"
+reference = 'P["commercial"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.commercial.site_clearance_m"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['at least {value} m each side']
+
+[[spec]]
+id = "iraq-resilience"
+source = "cities/Iraq/plan.toml"
+key = "commercial.resilience_debt_share"
+
+[[spec.code]]
+path = "cities/Iraq/estate.py"
+symbol = "C"
+reference = 'P["commercial"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["policy.commercial.resilience_debt_share"]
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+values = ['reducing debt to (?P<value>[0-9]+)%']
+scale = 0.01
+
+[[spec]]
+id = "iraq-industrial-operation"
+source = "cities/Iraq/mandate.toml"
+key = "industrial_land.assembly_days_per_car"
+
+[[spec.code]]
+path = "cities/Iraq/capital.py"
+symbol = "REQUEST"
+reference = 'tomllib.loads(SOURCE.read_text())'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.industry.industrial_land.assembly_days_per_car"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['{value} working days per car']
+
+[[spec]]
+id = "iraq-first-walk"
+source = "cities/Iraq/opening.toml"
+key = "selection.short_walk_m"
+
+[[spec.code]]
+path = "cities/Iraq/first_routes.py"
+symbol = "S"
+reference = 'OPEN["selection"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.selection.short_walk_m"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.selection.short_walk_m"]
+
+[[spec.reader]]
+path = "cities/Iraq/First-lines/README.md"
+required = ['within {value} m']
+
+[[spec]]
+id = "iraq-first-places"
+source = "cities/Iraq/opening.toml"
+key = "service.places"
+
+[[spec.code]]
+path = "cities/Iraq/first_cash.py"
+symbol = "O"
+reference = 'OPEN["service"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.service.places"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.service.places"]
+
+[[spec.reader]]
+path = "cities/Iraq/First-lines/README.md"
+required = ['{value} places per train']
+
+[[spec]]
+id = "iraq-first-price"
+source = "cities/Iraq/opening.toml"
+key = "service.offer_rate"
+
+[[spec.code]]
+path = "cities/Iraq/first_cash.py"
+symbol = "O"
+reference = 'OPEN["service"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.service.offer_rate"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.service.offer_rate"]
+
+[[spec.reader]]
+path = "cities/Iraq/First-lines/README.md"
+values = ['distance charge of \$(?P<value>[0-9.]+) per km']
+
+[[spec]]
+id = "iraq-first-loans"
+source = "cities/Iraq/opening.toml"
+key = "finance.lower_debt_share"
+
+[[spec.code]]
+path = "cities/Iraq/first_cash.py"
+symbol = "F"
+reference = 'OPEN["finance"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.finance.lower_debt_share"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.finance.lower_debt_share"]
+
+[[spec.reader]]
+path = "cities/Iraq/FUNDING.md"
+values = ['distance fare and (?P<value>[0-9]+)% works borrowing']
+scale = 0.01
+
+[[spec]]
+id = "iraq-first-stress"
+source = "cities/Iraq/opening.toml"
+key = "trials.demand_down"
+
+[[spec.code]]
+path = "cities/Iraq/first_cash.py"
+symbol = "RISKS"
+reference = 'OPEN["trials"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.trials.demand_down"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.trials.demand_down"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+values = ['Test (?P<value>[0-9]+)% and 75% of paid volume']
+scale = 0.01
+
+[[spec]]
+id = "iraq-first-workshop"
+source = "cities/Iraq/opening.toml"
+key = "workshop.fixed_m_per_year"
+
+[[spec.code]]
+path = "cities/Iraq/starter.py"
+symbol = "WORKSHOP"
+reference = 'OPEN["workshop"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.workshop.fixed_m_per_year"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.workshop.fixed_m_per_year"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['\${value}m annual fixed cost']
+
+[[spec]]
+id = "iraq-first-public"
+source = "cities/Iraq/opening.toml"
+key = "benefits.spending_household_month_iqd"
+
+[[spec.code]]
+path = "cities/Iraq/starter.py"
+symbol = "BENEFITS"
+reference = 'OPEN["benefits"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.benefits.spending_household_month_iqd"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.benefits.spending_household_month_iqd"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+values = ['IQD (?P<value>[0-9,]+) per household']
+scale = 1
+
+[[spec]]
+id = "iraq-first-panel"
+source = "cities/Iraq/opening.toml"
+key = "review.Regular demand"
+
+[[spec.code]]
+path = "cities/Iraq/starter.py"
+symbol = "SCORE"
+reference = 'OPEN["review"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.review.Regular demand"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.review.Regular demand"]
+
+[[spec.reader]]
+path = "cities/Iraq/First-lines/README.md"
+required = ['ordinary demand {value}%']
+
+[[spec]]
+id = "iraq-site-rent"
+source = "cities/Iraq/opening.toml"
+key = "land.site_rent_stress_usd_m2_year"
+
+[[spec.code]]
+path = "cities/Iraq/first_cash.py"
+symbol = "LAND"
+reference = 'OPEN["land"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.opening.land.site_rent_stress_usd_m2_year"]
+
+[[spec.record]]
+path = "cities/Iraq/First-lines/summary.json"
+keys = ["scope.land.site_rent_stress_usd_m2_year"]
+
+[[spec.reader]]
+path = "cities/Iraq/METROPOLITAN.md"
+required = ['\${value} per square metre']
+
+[[spec]]
+id = "iraq-driven-axles"
+source = "cities/Iraq/local-production.toml"
+key = "vehicle.motor_kw_per_axle"
+
+[[spec.code]]
+path = "cities/Iraq/factory.py"
+symbol = "V"
+reference = 'LOCAL["vehicle"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.production.vehicle.motor_kw_per_axle"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/local-production.toml", "cities/Iraq/factory.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/BATTERY.md"
+required = ['24 geared drives of {value} kW']
+
+[[spec]]
+id = "iraq-series-batch"
+source = "cities/Iraq/local-production.toml"
+key = "vehicle.max_frame_batch"
+
+[[spec.code]]
+path = "cities/Iraq/factory.py"
+symbol = "V"
+reference = 'LOCAL["vehicle"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.production.vehicle.max_frame_batch"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/local-production.toml", "cities/Iraq/factory.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/BATTERY.md"
+required = ['batches of at most {value} cars']
+
+[[spec]]
+id = "iraq-embedded-controls"
+source = "cities/Iraq/local-production.toml"
+key = "electronics.tcms_node.0"
+
+[[spec.code]]
+path = "cities/Iraq/factory.py"
+symbol = "ELECTRONICS"
+reference = 'LOCAL["electronics"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.production.electronics.tcms_node.0"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/local-production.toml", "cities/Iraq/factory.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/BATTERY.md"
+required = ['Embedded car node \| \${value} ']
+
+[[spec]]
+id = "iraq-traction-pack"
+source = "cities/Iraq/energy.toml"
+key = "storage.per_car_kwh"
+
+[[spec.code]]
+path = "cities/Iraq/factory.py"
+symbol = "BAT"
+reference = 'ENERGY["storage"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.energy.storage.per_car_kwh"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/energy.toml", "cities/Iraq/factory.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/BATTERY.md"
+required = ['six {value} kWh']
+
+[[spec]]
+id = "iraq-battery-cycles"
+source = "cities/Iraq/energy.toml"
+key = "storage.cycles"
+
+[[spec.code]]
+path = "cities/Iraq/factory.py"
+symbol = "BAT"
+reference = 'ENERGY["storage"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.energy.storage.cycles"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/energy.toml", "cities/Iraq/factory.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/BATTERY.md"
+values = ['or (?P<value>[0-9,]+) cycles rounded']
+scale = 1
+
+[[spec]]
+id = "iraq-static-charging"
+source = "cities/Iraq/energy.toml"
+key = "storage.module_kw"
+
+[[spec.code]]
+path = "cities/Iraq/factory.py"
+symbol = "BAT"
+reference = 'ENERGY["storage"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.energy.storage.module_kw"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/energy.toml", "cities/Iraq/factory.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/BATTERY.md"
+required = ['modules of {value} kW per face']
+
+[[spec]]
+id = "iraq-solar-array"
+source = "cities/Iraq/energy.toml"
+key = "solar.array_multiple"
+
+[[spec.code]]
+path = "cities/Iraq/energy.py"
+symbol = "SUN"
+reference = 'ENERGY["solar"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.energy.solar.array_multiple"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/energy.toml", "cities/Iraq/energy.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/BATTERY.md"
+required = ['at {value} times mean metered power']
+
+[[spec]]
+id = "iraq-solar-yield"
+source = "cities/Iraq/energy.toml"
+key = "solar.yield_stress"
+
+[[spec.code]]
+path = "cities/Iraq/energy.py"
+symbol = "SUN"
+reference = 'ENERGY["solar"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.energy.solar.yield_stress"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/energy.toml", "cities/Iraq/energy.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/BATTERY.md"
+values = ['at (?P<value>[0-9]+)% of modelled output']
+scale = 0.01
+
+[[spec]]
+id = "iraq-works-equity"
+source = "cities/Iraq/funding.toml"
+key = "terms.minimum_works_equity"
+
+[[spec.code]]
+path = "cities/Iraq/funding.py"
+symbol = "T"
+reference = 'ASSUMPTIONS["terms"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.financing.terms.minimum_works_equity"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/funding.toml", "cities/Iraq/funding.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/FUNDING.md"
+values = ['(?P<value>[0-9]+)% equity on all works\*\* would need']
+scale = 0.01
+
+[[spec]]
+id = "iraq-opening-fare"
+source = "cities/Iraq/funding.toml"
+key = "terms.test_ticket"
+
+[[spec.code]]
+path = "cities/Iraq/funding.py"
+symbol = "T"
+reference = 'ASSUMPTIONS["terms"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.financing.terms.test_ticket"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/funding.toml", "cities/Iraq/funding.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/FUNDING.md"
+values = ['Test a \$(?P<value>[0-9.]+) average paid fare']
+scale = 1
+
+[[spec]]
+id = "iraq-maturity"
+source = "cities/Iraq/funding.toml"
+key = "terms.extended_term"
+
+[[spec.code]]
+path = "cities/Iraq/funding.py"
+symbol = "T"
+reference = 'ASSUMPTIONS["terms"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.financing.terms.extended_term"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/funding.toml", "cities/Iraq/funding.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/FUNDING.md"
+required = ['The {value}-year case']
+
+[[spec]]
+id = "iraq-down-payment"
+source = "cities/Iraq/funding.toml"
+key = "terms.bank_downpayment_share"
+
+[[spec.code]]
+path = "cities/Iraq/funding.py"
+symbol = "T"
+reference = 'ASSUMPTIONS["terms"]'
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/accounts.json"
+keys = ["guidance.financing.terms.bank_downpayment_share"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/funding.toml", "cities/Iraq/funding.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/First-lines/README.md"
+values = ['(?P<value>[0-9]+)% Iraqi bank and 5% equity split']
+scale = 0.01
+
+[[spec]]
+id = "iraq-stage-lead"
+source = "cities/Iraq/raises.toml"
+key = "mandate.lead_cash"
+
+[[spec.code]]
+path = "cities/Iraq/stage_orders.py"
+symbol = "M"
+reference = 'RULES["mandate"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.mandate.lead_cash"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/stage_orders.py", "cities/Iraq/raises.py", "cities/Iraq/stage_publication.py", "cities/Iraq/stage_chapter.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['subscribe \$(?P<value>[0-9.]+)m and seek']
+
+[[spec]]
+id = "iraq-stage-next"
+source = "cities/Iraq/raises.toml"
+key = "mandate.second_cash"
+
+[[spec.code]]
+path = "cities/Iraq/stage_orders.py"
+symbol = "M"
+reference = 'RULES["mandate"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.mandate.second_cash"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/stage_orders.py", "cities/Iraq/raises.py", "cities/Iraq/stage_publication.py", "cities/Iraq/stage_chapter.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['seek a second \$(?P<value>[0-9.]+)m a year']
+
+[[spec]]
+id = "iraq-stage-budget"
+source = "cities/Iraq/raises.toml"
+key = "mandate.stage_target"
+
+[[spec.code]]
+path = "cities/Iraq/stage_orders.py"
+symbol = "M"
+reference = 'RULES["mandate"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.mandate.stage_target"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/stage_orders.py", "cities/Iraq/raises.py", "cities/Iraq/stage_publication.py", "cities/Iraq/stage_chapter.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['Set a separate \$(?P<value>[0-9.]+)bn funding limit']
+scale = 1000
+
+[[spec]]
+id = "iraq-stage-construction"
+source = "cities/Iraq/raises.toml"
+key = "mandate.build_quarters"
+
+[[spec.code]]
+path = "cities/Iraq/stage_orders.py"
+symbol = "M"
+reference = 'RULES["mandate"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.mandate.build_quarters"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/stage_orders.py", "cities/Iraq/raises.py", "cities/Iraq/stage_publication.py", "cities/Iraq/stage_chapter.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['Allow (?P<value>[0-9]+) quarters to build']
+
+[[spec]]
+id = "iraq-stage-interval"
+source = "cities/Iraq/raises.toml"
+key = "mandate.interval_quarters"
+
+[[spec.code]]
+path = "cities/Iraq/stage_orders.py"
+symbol = "M"
+reference = 'RULES["mandate"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.mandate.interval_quarters"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/stage_orders.py", "cities/Iraq/raises.py", "cities/Iraq/stage_publication.py", "cities/Iraq/stage_chapter.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['next close (?P<value>[0-9]+) quarters after']
+
+[[spec]]
+id = "iraq-stage-trials"
+source = "cities/Iraq/raises.toml"
+key = "mandate.trial_months"
+
+[[spec.code]]
+path = "cities/Iraq/stage_orders.py"
+symbol = "M"
+reference = 'RULES["mandate"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.mandate.trial_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/stage_orders.py", "cities/Iraq/raises.py", "cities/Iraq/stage_publication.py", "cities/Iraq/stage_chapter.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['at least (?P<value>[0-9]+) months to test each order']
+
+[[spec]]
+id = "iraq-stage-peak"
+source = "cities/Iraq/raises.toml"
+key = "network.interval_s"
+
+[[spec.code]]
+path = "cities/Iraq/stage_access.py"
+symbol = "NETWORK"
+reference = 'RULES["network"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.network.interval_s"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/stage_orders.py", "cities/Iraq/raises.py", "cities/Iraq/stage_publication.py", "cities/Iraq/stage_chapter.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['Run trains every (?P<value>[0-9]+) seconds at peak']

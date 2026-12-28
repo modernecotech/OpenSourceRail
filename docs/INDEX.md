@@ -11,7 +11,7 @@ Regenerate from the repository root with:
 python3 tools/automation/generate-doc-index.py
 ```
 
-Indexed Markdown files: **263**.
+Indexed Markdown files: **269**.
 
 ## Sections
 
@@ -20,7 +20,7 @@ Indexed Markdown files: **263**.
 | [.github](#.github) | 1 |
 | [LICENSES](#licenses) | 1 |
 | [Repository Root](#repository-root) | 6 |
-| [cities](#cities) | 89 |
+| [cities](#cities) | 95 |
 | [crates](#crates) | 2 |
 | [deployment](#deployment) | 3 |
 | [docs](#docs) | 141 |
@@ -73,6 +73,7 @@ Indexed Markdown files: **263**.
 | [`cities/Baghdad/THREE-RING-STUDY.md`](../cities/Baghdad/THREE-RING-STUDY.md) | Baghdad · Population-led rings and cross-city trunks |
 | [`cities/Baghdad/TRAIN-AND-STATION.md`](../cities/Baghdad/TRAIN-AND-STATION.md) | Baghdad 700-place train |
 | [`cities/Baghdad/VEHICLE.md`](../cities/Baghdad/VEHICLE.md) | Baghdad 700-place train |
+| [`cities/Baghdad/concession/README.md`](../cities/Baghdad/concession/README.md) | Baghdad railway proposal |
 | [`cities/Baghdad/engineering/commissioning/COMMISSIONING.md`](../cities/Baghdad/engineering/commissioning/COMMISSIONING.md) | Airport traction and station commissioning |
 | [`cities/Baghdad/engineering/controls/AIRPORT-ATP.md`](../cities/Baghdad/engineering/controls/AIRPORT-ATP.md) | Authority and stopping sensitivity on the corrected Airport alignment |
 | [`cities/Baghdad/engineering/controls/README.md`](../cities/Baghdad/engineering/controls/README.md) | Baghdad train and station electrical interfaces |
@@ -139,8 +140,13 @@ Indexed Markdown files: **263**.
 | [`cities/Baghdad/engineering/simulation/vehicle-audit-guide.md`](../cities/Baghdad/engineering/simulation/vehicle-audit-guide.md) | Airport vehicle mass, stopping and fit review |
 | [`cities/Baghdad/maps/README.md`](../cities/Baghdad/maps/README.md) | Baghdad railway maps |
 | [`cities/Baghdad/maps/STATION-PRICING.md`](../cities/Baghdad/maps/STATION-PRICING.md) | Baghdad station sites and prices |
+| [`cities/Iraq/BATTERY.md`](../cities/Iraq/BATTERY.md) | Buying parts and building battery trains in Iraq |
+| [`cities/Iraq/Baghdad-stages/README.md`](../cities/Iraq/Baghdad-stages/README.md) | Baghdad • Raising capital in two stages |
+| [`cities/Iraq/FUNDING.md`](../cities/Iraq/FUNDING.md) | How far could $200m to $500m of investor cash go? |
+| [`cities/Iraq/First-lines/README.md`](../cities/Iraq/First-lines/README.md) | Two possible first lines in eastern Baghdad |
 | [`cities/Iraq/Iraqi-Railway-Company/README.md`](../cities/Iraq/Iraqi-Railway-Company/README.md) | Iraqi Railway Company |
-| [`cities/Iraq/Mid-Euphrates/README.md`](../cities/Iraq/Mid-Euphrates/README.md) | Mid-Euphrates regional concession |
+| [`cities/Iraq/METROPOLITAN.md`](../cities/Iraq/METROPOLITAN.md) | Planning and costing the Iraqi concessions |
+| [`cities/Iraq/Mid-Euphrates/README.md`](../cities/Iraq/Mid-Euphrates/README.md) | Central Euphrates railway proposal |
 | [`cities/Iraq/README.md`](../cities/Iraq/README.md) | Iraq private railway concessions |
 | [`cities/catalogue/README.md`](../cities/catalogue/README.md) | City railway designs and maps |
 

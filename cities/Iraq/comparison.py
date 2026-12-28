@@ -2,7 +2,6 @@
 
 from .book import money, SEA, INK, MIST
 from .visuals import bar_rows
-from .dossiers import network
 
 EXAMPLES = [
     (
@@ -33,9 +32,8 @@ EXAMPLES = [
 
 
 def comparison(b, rows, results, offers, files):
-    name = "Diwaniyah"
-    row = next(r for r in rows if r["name"] == name)
-    active = sum(line["active"] for line in network(row, None, files)[0])
+    name = "Baghdad"
+    active = results[name, "independent"]["active_trains"]
     a = results[name, "independent"]
     high = results[name, "matched more staff"]
     old = results[name, "matched previous"]
@@ -58,14 +56,14 @@ def comparison(b, rows, results, offers, files):
         "These examples show what other operators already do. The next page tests the Iraqi proposal against local alternatives at the same fare and service level. International costs and reliability have yet to be matched on equal terms."
     )
 
-    b.page("Diwaniyah   /   Investment case", "Where automation earns its keep")
+    b.page("Baghdad   /   Investment case", "Where automation earns its keep")
     b.kpis(
         (str(active), "Active trains in the plan"),
         (str(a["driver_posts"]), "Onboard drivers"),
         (str(a["admin_fte"]), "Office roles"),
     )
     b.p(
-        f"Applying London’s one-operator pattern, the five lines would need {active} simultaneous driving posts at full deployment. The proposed railway uses {a['controller_posts']} controllers per shift and mobile response teams. The earlier budget had no separate driver payroll, so the model credits no driver savings.",
+        f"Applying London’s one-operator pattern, the eight lines would need {active} simultaneous driving posts at full deployment. The proposed railway uses {a['controller_posts']} controllers per shift and mobile response teams. The earlier budget had no separate driver payroll, so the model credits no driver savings.",
         11,
     )
     b.h("Annual operating budget for the same timetable")
@@ -100,7 +98,7 @@ def comparison(b, rows, results, offers, files):
         21,
     )
     b.p(
-        f"Against the earlier budget, annual costs fall by ${(old['opex']-a['opex'])*1000:,.0f},000, but systems add {money(a['automation_capex'])} up front. Running shops adds {money(terms('independent')['npv']-terms('matched leases')['npv'])} in investor value over leasing. That advantage disappears at half the orders.",
+        f"Compared with the earlier budget, explicit staffing and support add {money(a['opex']-old['opex'])} a year. Systems cost {money(a['automation_capex'])} up front. Running shops adds {money(terms('independent')['npv']-terms('matched leases')['npv'])} in value over leasing. At half the orders the difference is {money(terms('matched half orders')['npv']-terms('matched leases')['npv'])}.",
         11,
     )
     b.call(

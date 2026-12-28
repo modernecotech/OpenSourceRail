@@ -12,13 +12,25 @@
 
 [Mosul investment proposal (PDF)](../../../../Iraq/Iraqi-Railway-Company/Proposals/Mosul.pdf) · [National comparison](../NATIONAL-BRIEF.md) · [Operating assumptions](../../../../Iraq/Iraqi-Railway-Company/README.md#driverless-service-after-2030)
 
-The proposed Iraqi Railway Company would open driverless service in 2032 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 48 stations during 18 hours of service. The roster allows 176 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 9 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
+![Mosul concession map](engineering/metropolitan/network.svg)
 
-Test 2,184,755 residents by opening and 21% rail use for accessible journeys before distance pricing. The [service study](../../../../Iraq/Iraqi-Railway-Company/service.csv) sizes 254 trains including spares against 254 originally. The busiest line needs 18 departures an hour in each direction. Validate loads, junctions, power and depot capacity.
+The [current proposal](engineering/metropolitan/README.md) has 5 services on 133.7 km. Of 65.3 suburban km, 38.6 km could run on fenced ground. The full line includes 5.5 km of ramps and 89.6 km of viaduct. Survey 61 crossing groups and confirm access for the 785,868 residents within a 1,300 m street walk.
 
-Opening annual operating cost is estimated at **$67.81m**, compared with $77.36m for more staff on the same timetable, a **12.4%** reduction. Both cases include automation. The private bid requires $373.4m of shareholder cash and models a nominal pre-tax equity IRR of 41.79% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 686,182 paid trips daily against a minimum of 336,435.
+At six-minute intervals, this layout saves an estimated $160.8m against the same service fully elevated at base prices. [Stops](engineering/metropolitan/stations.csv) · [Towns and changes](engineering/metropolitan/settlements.csv) · [Civil works](engineering/metropolitan/guideway.csv) · [GIS](engineering/metropolitan/network.geojson)
 
-These projections depend on lower construction prices, unverified passenger and shop demand, land rights and independent approval. The engineering estimates below retain their original assumptions.
+Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. Charge through isolated contacts at stations. At the proposed frequency, 148.1 MWp of solar and stationary storage provide 56.0% of 254.3 GWh a year. Buy 111.9 GWh from the grid. Seek 118.5 ha of equivalent solar sites. Allow for pack replacement every 3 years. [Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order](../../../../Iraq/Iraqi-Railway-Company/equipment.csv).
+
+The proposed Iraqi Railway Company would open driverless service in 2032 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 56 stations during 18 hours of service. The roster allows 205 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 6 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
+
+Test 2,184,755 residents by opening and 21% rail use for accessible journeys before distance pricing. The [service study](../../../../Iraq/Iraqi-Railway-Company/service.csv) sizes 83 trains including spares against 80 at six-minute intervals. The busiest line needs 11 departures an hour in each direction. Validate loads, junctions, power and depot capacity.
+
+Opening annual operating cost is estimated at **$62.58m**, compared with $66.92m for more staff on the same timetable, a **6.5%** reduction. Both cases include automation. The private bid requires $710.6m of shareholder cash and models a nominal pre-tax equity IRR of 27.80% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 712,883 paid trips daily against a minimum of 486,303.
+
+Test 712,883 paid journeys per day. A $1 entry fee plus $0.20 per stop and $0.05 per km gives a modelled average of $2.46. The bid allows $2,528.7m for construction and opening works, the central estimate. Minimum debt cover without public service payments is 2.06×. Confirm passenger and shop demand, supplier prices, land rights and approvals.
+
+The full bid assumes construction interest is added to debt and lower payments to the second bank for two years. With 10% fewer journeys, interest paid during construction and full repayment starting at opening, test $1,275.5m in shareholder funds through opening. This gives 1.30× cover and 19.5% equity IRR. [Review the borrowing conditions](../../../../Iraq/FUNDING.md) and [alternative loans](../../../../Iraq/Iraqi-Railway-Company/financing.csv).
+
+The following outline retains its original route and estimate for comparison. Use the concession map above for the current investment proposal.
 
 ## City and network
 

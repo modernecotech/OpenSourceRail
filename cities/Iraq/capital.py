@@ -3,9 +3,12 @@
 from itertools import accumulate
 import json, tomllib, csv
 from .finance import P
-from .inputs import HERE, IQ
-from .regional import CITIES
+from math import ceil
+from .inputs import HERE, ROOT, study
+from .construction import CONTROL, SYSTEM
+from .survey import PARAM
 
+BENCHMARK = ROOT / "campaigns/line30-affordable-benchmark.toml"
 SOURCE = HERE / "mandate.toml"
 REQUEST = tomllib.loads(SOURCE.read_text())
 SEED = sum(REQUEST["development"].values())
@@ -45,7 +48,7 @@ def equity(a, cash, mode="buyer"):
     ]
     loan = a["loan"] * factor
     payment = a["annual_payment"] * factor
-    working = a["opex"] * REQUEST["working_months"] / 12 + a.get("shop_stock",0)
+    working = a["opex"] * REQUEST["working_months"] / 12 + a.get("shop_stock", 0)
     dsra = payment * REQUEST["debt_reserve_months"] / 12
     reserve = working + dsra
     flows = [-SEED]
@@ -96,38 +99,34 @@ def equity(a, cash, mode="buyer"):
     )
 
 
-def land(name):
-    if name == "Baghdad":
-        return dict(
-            network=name,
-            depot_m2=None,
-            vehicle_floor_m2=None,
-            precast_yard_m2=283000,
-            precast_shop_m2=None,
-            scope="Three depots and vehicle works to size. Eight active casting yards, rounded total.",
-        )
-    if name == "Mid-Euphrates":
-        return dict(
-            network=name,
-            depot_m2=None,
-            vehicle_floor_m2=None,
-            precast_yard_m2=None,
-            precast_shop_m2=None,
-            scope="Retain "
-            + ", ".join(CITIES)
-            + " areas once. Additional regional depot and production sites to size.",
-        )
-    d = json.loads((IQ / name / "engineering/outline/summary.json").read_text())[
-        "delivery"
-    ]
-    f = d["factory_quantities"]
+def land(name, a):
+    """Size a reservation for the selected service, including reserve trains."""
+    s = study(name)["systems"]
+    if name != a["name"] or a["fleet"] < s["service"]["fleet_trainsets"]:
+        raise ValueError("Land and fleet disagree")
+    return footprint(name, a, s)
+
+
+def footprint(name, a, s):
+    fleet = a["fleet"]
+    from .factory import sizes
+
+    dims = sizes(fleet, a["lines"])
+    q = s["quantities"]
+    p = s["programme"]
+    if (
+        dims["production_years"] + REQUEST["industrial_land"]["non_production_years"]
+        > a["build"]
+    ):
+        raise ValueError("Local production cannot fit the programme")
     return dict(
         network=name,
-        depot_m2=d["resources"]["depot_area_m2"],
-        vehicle_floor_m2=f["vehicle_floor_m2"][1],
-        precast_yard_m2=f["precast_yard_m2"][1],
-        precast_shop_m2=f["precast_floor_m2"][1],
-        scope="Central planning quantities. Survey parcel boundaries and overlaps.",
+        **dims,
+        active_yards=p["concurrent_yard_sites"],
+        precast_yard_m2=ceil(p["concurrent_yard_area_ha"] * 10000),
+        ground_strip_m2=ceil(q.get("ground_m", 0) * PARAM["civil"]["ground_width_m"]),
+        solar_m2=ceil(a.get("solar_m2", s["power"]["area_m2"])),
+        scope="Reserve tracks and stations, depot, assembly floor, casting yards, storage and solar arrays. Confirm full site boundaries, access roads, emergency routes, utilities, ramps, overlap and title before award."
     )
 
 
@@ -169,7 +168,7 @@ def investor_cases(folder, results, annual, rows):
         folder / "land-concession.csv",
         [
             dict(
-                land(r["name"]),
+                land(r["name"], results[r["name"], "independent"]),
                 term_years=P["years"],
                 annual_land_rent_usd=0,
                 rights="Corridor, stations, access, utilities, depots, workshops, factories and yards. Conditional on grant.",
@@ -204,7 +203,7 @@ def syndicate(a, trial, actual, rate, contract=None):
         for i, x in enumerate(actual[build:])
     ]
     reserve = max(service) * REQUEST["debt_reserve_months"] / 12
-    working = a["opex"] * REQUEST["working_months"] / 12 + a.get("shop_stock",0)
+    working = a["opex"] * REQUEST["working_months"] / 12 + a.get("shop_stock", 0)
     fee = a["installed"] * P["fee"]
     escrow = reserve + working
     flows = [-SEED]
@@ -276,22 +275,25 @@ def syndicate(a, trial, actual, rate, contract=None):
 
 
 def parallel(folder, results, annual):
-    a = results["Diwaniyah", "bid"]
+    network = "Baghdad"
+    a = results[network, "matched buyer"]
 
     def cash(k):
-        return [x for x in annual if x["name"] == "Diwaniyah" and x["scenario"] == k]
+        return [x for x in annual if x["name"] == network and x["scenario"] == k]
 
-    base = cash("bid")
+    base = cash("matched buyer")
     rate = REQUEST["partner_rate"]
     target = syndicate(a, base, base, rate)
     deals = {
         "target": target,
         "lower traffic": syndicate(
-            a, base, cash("bid downside"), rate, target["payments"]
+            a, base, cash("matched buyer downside"), rate, target["payments"]
         ),
         "higher rate": syndicate(a, base, base, REQUEST["partner_rate_stress"]),
     }
-    data = dict(assumptions=REQUEST, cases=deals)
+    data = dict(
+        network=network, scenario="matched buyer", assumptions=REQUEST, cases=deals
+    )
     (folder / "pilot-financing.json").write_text(
         json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n"
     )

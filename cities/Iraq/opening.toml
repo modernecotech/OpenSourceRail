@@ -1,0 +1,81 @@
+# First services for field investigation, 28 December 2026.
+# Proposals only. Distances are double-track route kilometres.
+[selection]
+minimum_km = 8
+maximum_km = 12
+minimum_calls = 6
+maximum_calls = 12
+short_walk_m = 800
+minimum_categories = 4
+# Compare paid journeys on ordinary days with places available in the peak
+# direction, and stress an unusually concentrated flow. 365 operating days.
+[service]
+headways_s = [360, 240, 180, 150, 120]
+places = 700
+control_places = 276
+usage = 0.85
+availability = 0.99
+equivalent_days = 350
+peak_fractions = [0.05, 0.08, 0.10]
+linked_change_share = 0.12
+outer_walk_weight = 0.5
+# No induced, visitor, growth or property uplift in the rail-only test.
+capture_trials = [0.05, 0.10, 0.15, 0.20]
+boarding_fraction = 0.40
+# US dollars paid per linked trip, at the opening price level.
+flat_prices = [0.50, 0.75, 1.00, 1.50, 2.00]
+distance_rate = 0.20
+# Higher fares and different leverage after the 8% concentration test.
+# Screen only. Price elasticity is a transfer from the concession study.
+test_rates = [0.20, 0.25, 0.30]
+offer_rate = 0.30
+illustrative_capture = 0.15
+offer_peak = 0.08
+offer_interval_s = 120
+# Indicative net normal places per bus, before checking lane and stop capacity.
+bus_places = [80,120]
+[finance]
+construction_years = 4
+# Share of installed civil and station scope for a public-works sensitivity.
+works_fraction = 0.50
+debt_share = 0.80
+lower_debt_share = 0.60
+debt_trials = [0.50, 0.60, 0.80, 1.00]
+# Screening exposure to a delay in currency conversion or an adverse
+# exchange movement. Fraction of USD ticket income retained at settlement.
+conversion_stress = 0.85
+# Independent workshop enquiry. USD millions / year and per accepted car.
+# These are example fixed and variable cash margins, with no orders booked.
+[workshop]
+fixed_m_per_year = 4.0
+contribution_m_per_car = 0.08
+confirmed_cars = 0
+approved_service_margin_m = 0
+[land]
+site_rent_stress_usd_m2_year = 10
+# Illustrative ordinary weekday savings, to be measured door to door.
+[benefits]
+# Iraq-wide survey. Published February 2025. Historical context only.
+spending_person_month_iqd = 248600
+spending_household_month_iqd = 1467000
+source = "https://mop.gov.iq/archives/29726"
+minutes_saved = [0,5,10]
+commute_days = 22
+
+
+[trials]
+# Scenario factors against paid daily journeys and installed cost.
+demand_down = 0.90
+# Cost of missing the peak duty, and a first screening comparison to buses.
+cost_overrun = 0.20
+bus_average_load = 0.85
+# Illustrative, fixed-price service purchase. No allocation or approval.
+public_ticket = 1.50
+# Weights proposed for the day 90 decision. Field data still required.
+[review]
+"Regular demand" = 30
+"Time and access" = 20
+"Sites and routes" = 20
+"Operating and financial case" = 15
+"Links to other transport" = 10
+"Public delivery capacity" = 5

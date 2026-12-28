@@ -44,7 +44,7 @@ def evaluate(
     fee = debt * P["fee"]
     ads = r["ad_km"] * P["ad_per_km"] * P["ad_net"]
     shops = r["sites"] * P["shop_per_site"] * P["shop_net"]
-    other = r["sites"] * P["under_per_site_m2"] * P["under_net_m2"]
+    other = r["elevated_sites"] * P["under_per_site_m2"] * P["under_net_m2"]
     occ = P["occupancy"] * rents / 1e6
     commercial = (ads + shops + other) * occ
     trips = r["trips"] * load * PROFILE["collection_fraction"] / 1e6

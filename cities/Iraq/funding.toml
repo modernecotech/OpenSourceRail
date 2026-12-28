@@ -1,0 +1,39 @@
+# Iraqi Railway Company • preliminary financing enquiry • 28 December 2026
+# Percentages of specified amounts, USD millions unless otherwise stated.
+# These are requests to lenders. No origin, eligibility or credit is approved.
+[terms]
+bank_downpayment_share = 0.10 # of the accepted export contract
+minimum_works_equity = 0.05 # of installed construction before fees and liquidity
+sponsor_limits = [200, 500] # all calls through opening, not just works equity
+commercial_stress_rate = 0.11
+commercial_stress_years = 10
+# Conditional longer tenor to ask about for qualifying electric rail.
+extended_term = 22
+volume_stress = 0.75
+# Alternative averages per linked trip, independent of observed willingness to pay.
+test_ticket = 2.00
+# Test reduced scope recognition for manufacturers outside the UK.
+accepted_fraction = 0.75
+# Pre-tax government availability and land access assumed at zero cash revenue.
+# See plan.toml and mandate.toml for indexation, fees, liquidity and base loans.
+
+# Maximum enquiry shares at the opening price level. Allow for locally sourced
+# steel, frames, assembly, fit-out, erection, distribution, plant and site design
+# OUTSIDE this request. Neither Iraqi works nor any supplier count automatically.
+# Fractions are judgements pending itemised returns. No local cost support assumed.
+[package]
+vehicles = 0.75
+line_traction_supply = 0.65
+grid_charging_buffers = 0.80
+brake_protection_recovery = 0.50
+signalling_comms = 0.70
+tooling_recovery = 0.10
+design = 0.65
+
+[references]
+buyer = "https://www.gov.uk/guidance/buyer-credit-facility"
+repayment = "https://www.gov.uk/government/publications/guide-to-credit-terms/uk-export-finance-guide-to-credit-terms"
+origin = "https://www.gov.uk/government/publications/ukefs-approach-to-foreign-content/ukefs-approach-to-foreign-content"
+country = "https://www.gov.uk/guidance/country-cover-policy-and-indicators#iraq"
+arrangement = "https://one.oecd.org/document/TAD/PG%282026%291/en/pdf"
+project = "https://www.business.gov.uk/how-we-assess-your-project/"

@@ -111,11 +111,11 @@ def steps(b, pairs):
 def passenger(b, files, rate):
     b.page("A passenger’s journey", "One ticket, even when you change trains")
     b.p(
-        "Imagine five stops of 1 km each in Diwaniyah, changing trains at the third stop. You pay once when you enter. Changing trains does not add another entry charge."
+        "Imagine five stops of 1 km each in Baghdad, changing trains at the third stop. You pay once when you enter. Changing trains does not add another entry charge."
     )
     image(b, files, BASE + "cabin.webp", 245)
     b.p(
-        "Inside the proposed 276-place train. The illustration shows the level aisle and space for mobility aids. Baghdad uses a different layout.",
+        "The 276-place development train illustrates level access. All Iraqi bids use the separate 700-place Baghdad capacity assumption.",
         10,
     )
     y = b.y
@@ -141,10 +141,10 @@ def passenger(b, files, rate):
 
 
 def funding_guide(b, results, offers):
-    a = results["Diwaniyah", "independent"]
+    a = results["Baghdad", "independent"]
 
     def get(label):
-        return offers["Diwaniyah", label, "buyer"]
+        return offers["Baghdad", label, "buyer"]
 
     e = get("independent")
     b.page("Investor guide", "Which money earns the return?")
@@ -153,9 +153,9 @@ def funding_guide(b, results, offers):
     )
     split(b, [("Shareholders   $200m", 200), ("Banks   $800m", 800)])
     b.p(
-        "That example assumes no extra cash calls. The Diwaniyah proposal below also counts every dollar investors pay for development, loan fees and reserves. Bank advances are repaid with interest. They never count as shareholder income."
+        "That example assumes no extra cash calls. The Baghdad proposal below also counts every dollar investors pay for development, loan fees and reserves. Bank advances are repaid with interest. They never count as shareholder income."
     )
-    b.h("Diwaniyah   /   What investors would pay")
+    b.h("Baghdad   /   What investors would pay")
     b.table(
         ["Cash contributed", "US$ millions"],
         [
@@ -177,7 +177,7 @@ def funding_guide(b, results, offers):
     b.call(
         f"At the proposed fare, full demand at opening prices with peak debt payments leaves {money(e['annual_cash_yield']*e['total_equity_calls'])}. That is {e['annual_cash_yield']:.1%} of investor contributions. The annualised return over the full 35 years is {e['irr']:.2%}."
     )
-    b.page("Diwaniyah   /   Money back", "When could investors recover their cash?")
+    b.page("Baghdad   /   Money back", "When could investors recover their cash?")
     b.p(
         "The chart adds up investor payments and distributions from formation to handback. A line crosses zero when the cash returned equals the cash paid in. Negative values show what investors still have at risk."
     )
@@ -205,7 +205,7 @@ def funding_guide(b, results, offers):
     b.call(
         "IRR is the annual rate that balances the value of all dated investor payments and receipts. NPV shows how much value remains in today’s dollars after allowing for a 12% annual return."
     )
-    b.page("Diwaniyah   /   Risk", "What happens when fewer people travel?")
+    b.page("Baghdad   /   Risk", "What happens when fewer people travel?")
     b.p(
         "Fares change how many people choose rail. We reduce passenger numbers as the ticket price rises. We also test a lower starting level of demand and repeat the calculation with a stronger response to price."
     )
@@ -235,66 +235,6 @@ def funding_guide(b, results, offers):
     b.call(
         "Test the timetable and fares with local passengers. Ask tenants for written offers and both lenders for repayment schedules before committing capital."
     )
-
-
-def context(b, n, d, files):
-    b.page(
-        n,
-        (
-            "Where would the railway go?"
-            if n != "Mid-Euphrates"
-            else "How the two regional lines would connect"
-        ),
-    )
-    if n == "Mid-Euphrates":
-        b.p(
-            "Both lines meet in Karbala and Najaf. Passengers from Hillah could change at either hub for an airport train. The diagram shows the order of stops and the distance between them."
-        )
-        for route in d["routes"]:
-            b.h("Airport service" if route["line"] == "air" else "Towns service")
-            y = b.y
-            for i, stop in enumerate(route["stops"]):
-                b.box(52, y + i * 36, 8, 8, SEA)
-                b.txt(72, y + i * 36 + 8, stop, 11, INK, True)
-                if i < len(route["legs_km"]):
-                    b.box(55, y + i * 36 + 8, 2, 28, SEA)
-                    b.txt(
-                        72, y + i * 36 + 24, f"{route['legs_km'][i]:.1f} km", 9, SLATE
-                    )
-            b.y += len(route["stops"]) * 36
-        b.call(
-            "The approximate lengths include 20% above the distance in a straight line. Check bridges, farms and both airport entrances before fixing the track alignment."
-        )
-        return
-    if n == "Baghdad":
-        path = ROOT / BAG / "maps/baghdad-metropolitan-network.png"
-        b.p(
-            "Start at the airport and follow the route across the Tigris. The three rings let passengers change direction without travelling all the way into the centre."
-        )
-        image(b, files, path, 448)
-        b.p(
-            "The active plan has three rings, four routes across the city and one local line. Check the walking route between platforms at the 22 shared sites.",
-            10.5,
-        )
-    else:
-        path = IQ / n / "engineering/outline/network.svg"
-        b.p(
-            f"Use the street map to see how the proposed lines fit {n}. The previous diagram uses the colours in the service table. This map has its own key and scale."
-        )
-        image(b, files, path, 382)
-        pairs = d["network"]["explicit_transfers"]
-        b.h("Where would people change trains?")
-        codes = sorted({tuple(t["lines"]) for t in pairs})
-        b.p(
-            "Examples of planned connections include "
-            + ", ".join(
-                " and ".join(z.replace("line-", "L") for z in t) for t in codes[:4]
-            )
-            + ". Walk these connections with passengers who use wheelchairs or carry luggage. Record road crossings, steps and the time from one platform to the next."
-            if codes
-            else "Check actual walking distances between lines and the location of every shared entrance."
-        )
-    b.link("Open the original map at full size", path.relative_to(ROOT).as_posix())
 
 
 def city_chart(b, n, a, cash):
@@ -390,7 +330,7 @@ def station(b):
 def street(b, n, r, a, e, station_case, half):
     b.page(n, "A commercial street under the viaduct")
     b.p(
-        "Keep 150 m clear on each side of stations. In each usable 100 m block the railway would sell groceries and offer parcel collection in 120 m². Lease the remaining 360 m² to local shops and services. Tenants fit out their space."
+        "Exclude mapped street, rail, building and water conflicts and keep 150 m clear of stations. In each usable 100 m block the railway would sell groceries and offer parcel collection in 120 m². Lease the remaining 360 m² to local shops and services. Tenants fit out their space."
     )
     b.h("One possible block   /   plan view")
     y = b.y

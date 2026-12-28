@@ -1,7 +1,7 @@
 """Page layout and projected railway diagrams for the concession book."""
 
-from .basemap import background, labels
-from math import cos, radians, hypot
+from .basemap import background
+from . import cartography as charts
 from reportlab.pdfgen.canvas import Canvas
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import simpleSplit
@@ -13,28 +13,19 @@ PAPER = "#faf9f5"
 MIST = "#e2efec"
 WHITE = "#ffffff"
 SLATE = "#466075"
-PALETTE = [
-    SEA,
-    "#c65a25",
-    "#4264a1",
-    "#982a52",
-    "#887221",
-    "#743d91",
-    "#40834a",
-    "#b82c27",
-    "#455360",
-    "#3087aa",
-    "#9e5e30",
-]
+PALETTE = charts.COLOURS
 REPO = "https://github.com/modernecotech/OpenSourceRail/blob/main/"
 
 
 def money(v):
-    return ("-" if v < 0 else "") + f"${abs(v):,.1f}m"
+    # Settlement can leave a fraction of a cent on a zero balance.
+    display = f"{abs(v):,.1f}"
+    return ("-" if v < 0 and display != "0.0" else "") + f"${display}m"
 
 
 def price(v):
-    return ("-" if v < 0 else "") + f"${abs(v):.2f}"
+    display = f"{abs(v):.2f}"
+    return ("-" if v < 0 and display != "0.00" else "") + f"${display}"
 
 
 def num(v):
@@ -86,7 +77,7 @@ class Book:
         self.txt(
             552,
             40,
-            "INVESTMENT   /   01" if self.city else "CONTENTS    /    18",
+            "INVESTMENT   /   01" if self.city else "CONTENTS    /    28",
             9,
             SLATE,
             True,
@@ -105,7 +96,7 @@ class Book:
         self.txt(
             43,
             810,
-            "IRAQI RAILWAY COMPANY     /     CONCESSION STUDY                                    27 DEC 2026",
+            "IRAQI RAILWAY COMPANY     /     CONCESSION STUDY                                    28 DEC 2026",
             9,
             SLATE,
             True,
@@ -183,77 +174,75 @@ class Book:
         )
         self.y += height + 15
 
-    def map(self, lines, points, layers, regional=False):
+    def draw(self, ops):
         y = self.y
-        self.box(43, y, 509, 303, "#f6f3e9")
+        canvas = self.c
+        for kind, *values in ops:
+            if kind == "path":
+                points, colour, width, fill = values
+                path = canvas.beginPath()
+                u, v = points[0]
+                path.moveTo(u + 43, 842 - y - v)
+                for u, v in points[1:]:
+                    path.lineTo(u + 43, 842 - y - v)
+                if fill:
+                    path.close()
+                    canvas.setFillColor(HexColor(colour))
+                else:
+                    canvas.setStrokeColor(HexColor(colour))
+                    canvas.setLineWidth(width)
+                canvas.drawPath(path, fill=int(fill), stroke=int(not fill))
+            elif kind == "point":
+                u, v, radius, edge, fill = values
+                canvas.setLineWidth(0.72)
+                canvas.setStrokeColor(HexColor(edge))
+                canvas.setFillColor(HexColor(fill))
+                canvas.circle(u + 43, 842 - y - v, radius, fill=1)
+            elif kind == "box":
+                u, v, w, h, c = values
+                self.box(u + 43, y + v, w, h, c)
+            else:
+                u, v, t, size, colour = values
+                canvas.setFont("Helvetica-Bold", size)
+                canvas.setFillColor(HexColor(colour))
+                canvas.drawString(u + 43, 842 - y - v, t)
+
+    def map(self, d, layers=(), *, civil=False):
+        """Draw the full dated extent, then add the detailed city layers."""
+        y = self.y
+        self.box(43, y, 509, 303, charts.PAPER)
         self.box(43, y + 303, 509, 29, MIST)
-        coords = [xy for line in lines for xy in line["coords"]]
-        lon, lat = zip(*coords)
-        mid = (max(lat) + min(lat)) / 2
-        scale = min(
-            (345 if regional else 461) / ((max(lon) - min(lon)) * cos(radians(mid))),
-            265 / (max(lat) - min(lat)),
+        project, ratio = charts.projection(d)
+
+        def xy(p):
+            u, v = project(p)
+            return u + 43, 842 - y - v
+
+        canvas = self.c
+        canvas.saveState()
+        clip = canvas.beginPath()
+        clip.rect(43, 842 - y - 303, 509, 303)
+        canvas.clipPath(clip, stroke=0)
+        canvas.setLineJoin(1)
+        canvas.setLineCap(1)
+
+        self.draw(charts.context(d["geography"], project))
+        if layers:
+            background(canvas, layers, xy, 842 - y - 303)
+        self.draw(charts.content(d, civil, project, ratio))
+        canvas.restoreState()
+        lines = d["geography"]["cases"]["extended"]["net"]["lines"]
+        legend = (
+            [
+                ("Ground level", charts.LEVEL["ground"]),
+                ("Viaduct", charts.LEVEL["elevated"]),
+                ("Approach ramp", charts.LEVEL["ramp"]),
+            ]
+            if civil
+            else zip(lines, PALETTE)
         )
-
-        centre = (max(lon) + min(lon)) / 2
-
-        def project(xy):
-            x, z = xy
-            return (
-                293 + (x - centre) * cos(radians(mid)) * scale,
-                842 - y - 151.5 + (z - mid) * scale,
-            )
-
-        bottom = 842 - y - 303
-        background(self.c, layers, project, bottom)
-        labels(self, layers, project, bottom, coords, regional, scale)
-        self.c.saveState()
-        self.c.setLineJoin(1)
-        self.c.setLineCap(1)
-        paths = []
-        for line in lines:
-            path = self.c.beginPath()
-            x, z = project(line["coords"][0])
-            path.moveTo(x, z)
-            for xy in line["coords"][1:]:
-                u, v = project(xy)
-                if hypot(u - x, v - z) > 0.42 or xy == line["coords"][-1]:
-                    path.lineTo(u, v)
-                    x, z = u, v
-            paths.append(path)
-        for halo in (True, False):
-            self.c.setLineWidth(4.5 if halo else 2.6)
-            for i, path in enumerate(paths):
-                self.c.setStrokeColor(HexColor(WHITE if halo else PALETTE[i]))
-                self.c.drawPath(path)
-        self.c.setLineWidth(0.8)
-        self.c.setStrokeColor(HexColor(INK))
-        self.c.setFillColor(HexColor(WHITE))
-        for name, xy in points:
-            x, z = project(xy)
-            self.c.circle(x, z, 2 if len(points) < 120 else 1.35, fill=1)
-            if regional:
-                dx, dy = {
-                    "Karbala": (-29, -10),
-                    "Karbala Airport": (-91, 3),
-                    "Najaf": (-34, 13),
-                    "Al Hindiyah": (0, -10),
-                }.get(name, (8, 4))
-                w = self.c.stringWidth(name, "Helvetica-Bold", 10)
-                self.box(x + dx - 1, 842 - z + dy - 9, w + 2, 11, "#fffdf6")
-                self.txt(x + dx, 842 - z + dy, name, 10, INK, True)
-                self.c.setFillColor(HexColor(WHITE))
-        self.c.restoreState()
-        for i, line in enumerate(lines):
-            x = 54 + i * min(80, 483 / len(lines))
-            self.box(x, y + 316, 11, 4, PALETTE[i])
-            self.txt(
-                x + 14,
-                y + 322,
-                line["code"],
-                9,
-                INK,
-                True,
-                width=min(64, 483 / len(lines) - 16),
-            )
+        for i, (label, colour) in enumerate(legend):
+            x = 52 + i * 492 / (3 if civil else len(lines))
+            self.box(x, y + 315, 10, 4, colour)
+            self.txt(x + 14, y + 321, label, 9, INK, True)
         self.y += 345

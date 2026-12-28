@@ -6,25 +6,25 @@ from .finance import P
 
 
 def pitch(b, results, offers):
-    a = results["Diwaniyah", "independent"]
+    a = results["Baghdad", "independent"]
 
     def get(k):
-        return offers["Diwaniyah", k, "buyer"]
+        return offers["Baghdad", k, "buyer"]
 
     bid = get("independent")
-    parcels = land("Diwaniyah")
+    parcels = land("Baghdad", a)
 
     def page(t):
-        b.page("Worked example   /   Diwaniyah", t)
+        b.page("Worked example   /   Baghdad", t)
 
     page("Found an Iraqi urban rail operator")
     b.p(
-        "We invite an Iraqi lead investor to form the company, appoint its first board and negotiate the first city contract. Choose the first city together after checking demand, land and funding. Diwaniyah illustrates the process."
+        "Invite an Iraqi lead investor to form the company and appoint its board. Survey the two eastern corridors first. The example here concerns the entire Baghdad network. Any extension would need new traffic evidence, a fresh mandate and its own financing."
     )
     b.kpis(
         (money(SEED), "Development cap"),
         ("90 days", "First board review"),
-        ("5 lines", "Example network"),
+        ("8 lines", "Example network"),
     )
     b.h("The first investment decision")
     b.p(
@@ -51,7 +51,7 @@ def pitch(b, results, offers):
     )
     one = get("matched buyer")
     b.table(
-        ["Diwaniyah", "Export loan only", "Two loans"],
+        ["Baghdad", "Export loan only", "Two loans"],
         [
             [k, *[money(row[v]) for row in (one, bid)]]
             for k, v in [
@@ -82,7 +82,7 @@ def pitch(b, results, offers):
     )
     page("A concession offer to Iraqi authorities")
     b.p(
-        "For example, Diwaniyah could seek a 61.7 km network for a 35-year term including five construction years. We propose to raise capital, train Iraqi staff, maintain the assets and return a working railway. The authority would retain tariff oversight and enforceable service rights."
+        f"Baghdad could seek a {a['km']:.1f} km network for a 35-year term including {a['build']} construction years. We propose to raise capital, train Iraqi staff, maintain the assets and return a working railway. The authority would retain tariff oversight and enforceable service rights."
     )
     b.h("One land grant for the whole railway")
     b.table(
@@ -90,7 +90,7 @@ def pitch(b, results, offers):
         [
             [
                 "Guideway, stations, access and utilities",
-                "61.7 route-km, parcels to survey",
+                f"{a['km']:.1f} route-km, parcels to survey",
             ],
             ["Depot, maintenance and stabling", num(parcels["depot_m2"]) + " m²"],
             [
@@ -98,8 +98,12 @@ def pitch(b, results, offers):
                 num(parcels["vehicle_floor_m2"]) + " m²",
             ],
             ["Precast yard and handling area", num(parcels["precast_yard_m2"]) + " m²"],
-            ["Precast factory floor", num(parcels["precast_shop_m2"]) + " m²"],
-            ["Temporary works and logistics", "Access plan before possession"],
+            [
+                "Ground reservation, excluding ramps",
+                num(parcels["ground_strip_m2"]) + " m²",
+            ],
+            ["Solar array and access", num(parcels["solar_m2"]) + " m²"],
+            ["Depot leads, logistics and staging", "Survey before possession"],
         ],
         [267, 242],
         25,
@@ -109,7 +113,7 @@ def pitch(b, results, offers):
     )
     b.h("Public value in return for access")
     b.p(
-        "Offer 18 hours of daily service, step-free access and one entry charge across transfers. For a 2032 opening, test driverless service, one security officer per station and automated shops. Keep trained controllers and mobile teams on duty. Validate staffing with emergency exercises. Publish service delivery, equipment availability, complaints, local purchases and apprentice completions quarterly."
+        "Offer 18 hours of daily service, step-free access and one entry charge across transfers. For a 2036 opening, test driverless service, one security officer per station and automated shops. Keep trained controllers and mobile teams on duty. Validate staffing with emergency exercises. Publish service delivery, equipment availability, complaints, local purchases and apprentice completions quarterly."
     )
     b.call(
         "Request permission to survey and negotiate a performance-based concession. Require independent safety approval, financial close and a funded handback plan before opening. No sovereign guarantee or land resale is assumed."
@@ -136,7 +140,7 @@ def pitch(b, results, offers):
         [
             ["Borrower", "Ring-fenced Iraqi operating company"],
             ["Export package", money(a["contract"]) + " subject to eligibility"],
-            ["Buyer contribution", "15% from a separately approved source"],
+            ["Buyer contribution", "15% from the buyer’s own funds"],
             ["Indicative debt", "7.5% with 15 annual repayments"],
             ["Repayment protection", "Pledged receipts and funded reserves"],
             ["Conditions", "Origin, credit, integrity and impact review"],
@@ -164,7 +168,7 @@ def pitch(b, results, offers):
         "For each $100 of its normal annual payment, the second bank receives $20 in year one and $60 in year two. The remaining 18 payments are equal. The calculation includes interest during construction and the cost of delaying repayment."
     )
     b.table(
-        ["Diwaniyah", "US$ millions"],
+        ["Baghdad", "US$ millions"],
         [
             [label, money(value)]
             for label, value in [

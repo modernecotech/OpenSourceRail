@@ -1,208 +1,71 @@
 """Demand first. Provisional service and incremental cost, with unchanged alignments."""
 
-import csv
-import gzip
 import json
-import tomllib
-from math import ceil, cos, radians, isclose
+from math import ceil, isclose
 from .finance import P, PROFILE, fare, priced
-from .inputs import IQ, ROOT
-from .regional import CITIES
+from .inputs import IQ, study, budgets
+from .survey import CITIES, REGION, A
+from .construction import CONTROL
+from . import factory, energy, local_cost
 
 D = P["mobility"]
-REGION = "Mid-Euphrates"
-
-
-def destinations(folder, stops, files):
-    """Nearest line to each distinct destination polygon centre, without double counting."""
-    path = folder / "map-context.json.gz"
-    files.add(path)
-    with gzip.open(path) as f:
-        polygons = json.load(f)["layers"]["landuse"]
-    hits = dict.fromkeys(stops, 0)
-    seen = set()
-    for feature in polygons:
-        if feature["properties"]["kind"] not in {
-            "school",
-            "college",
-            "university",
-            "hospital",
-            "commercial",
-            "industrial",
-            "retail",
-        }:
-            continue
-        geometry = feature["geometry"]
-        if geometry["type"] not in ("Polygon", "MultiPolygon"):
-            continue
-        coords = geometry["coordinates"]
-        ring = coords[0] if geometry["type"] == "Polygon" else coords[0][0]
-        xs, ys = zip(*ring)
-        x, y = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
-        key = feature.get("id") or (x, y)
-        if key in seen:
-            continue
-        seen.add(key)
-        scale = cos(radians(y))
-        distance, line = min(
-            (((lon - x) * scale) ** 2 + (lat - y) ** 2, k)
-            for k, points in stops.items()
-            for lon, lat in points
-        )
-        if distance * 111320**2 <= D["destination_radius_m"] ** 2:
-            hits[line] += 1
-    return len(seen), hits
 
 
 def city_inputs(r, files):
     name = r["name"]
-    folder = IQ / name
-    path = folder / "city.json"
-    files.add(path)
-    population = json.loads(path.read_bytes())["city"]["population"]
-    stops, services = {}, []
-    if name == "Baghdad":
-        path = ROOT / "cities/Baghdad/metropolitan-network.json"
+    d = study(name)
+    if d["study_id"] != r["evaluation"]:
+        raise ValueError("Mixed service candidate")
+    if D["destination_radius_m"] != A["walk_m"]:
+        raise ValueError("Regenerate street catchments")
+    population = 0
+    for n in (CITIES if name == REGION else [name]):
+        path = IQ / n / "city.json"
         files.add(path)
-        doc = json.loads(path.read_bytes())
-        net = doc["network"]
-        for k, x in doc["cost"]["service"]["rolling_stock_lines"].items():
-            line = net["lines"][k]
-            stops[k] = [
-                net["stations"][i]["coordinates"] for i in line["station_chainage_km"]
-            ]
-            services.append(
-                dict(
-                    code=k,
-                    km=x["route_km"],
-                    gaps=x["station_calls"] - int(not line["loop"]),
-                    minutes=x["circulation_s"] / 60,
-                    circuits=2 if line["loop"] else 1,
-                    active=x["active_trainsets"],
-                    tph=3600 / doc["cost"]["service"]["directional_headway_s"],
-                    places=doc["cost"]["service"]["nominal_places_per_hour_direction"]
-                    * doc["cost"]["service"]["directional_headway_s"]
-                    / 3600,
-                    train_km=x["running_train_km_day"] * 365,
-                )
+        population += json.loads(path.read_bytes())["city"]["population"]
+    # Population proxies may already include outlying districts. Report the
+    # street reach separately, never add it to the catalogue population.
+    active = d["geography"]["cases"]["extended"]
+    net = active["net"]
+    access = active["access"]
+    s = d["systems"]["service"]
+    services = []
+    for k, x in s["rolling_stock_lines"].items():
+        line = net["lines"][k]
+        services.append(
+            dict(
+                code=k,
+                km=x["route_km"],
+                gaps=x["station_calls"] - int(not line["loop"]),
+                minutes=x["circulation_s"] / 60,
+                circuits=2 if line["loop"] else 1,
+                active=x["active_trainsets"],
+                tph=3600 / s["directional_headway_s"],
+                places=s["nominal_places_per_hour_direction"]
+                * s["directional_headway_s"]
+                / 3600,
+                train_km=x["running_train_km_day"] * 365,
+                destinations=access["line_destinations"][k],
+                calls=x["station_calls"],
+                through_villages=k in d["geography"]["detail"].get("joins", {}),
             )
-        costs = {}
-        for key, c in doc["cost"]["cost_cases"].items():
-            cap = c["direct_scope_usd_m"]
-            op = c["annual_operations_usd_m"]
-            costs[key] = [
-                cap["vehicles"],
-                cap["stations_access"],
-                sum(
-                    cap[k]
-                    for k in (
-                        "line_traction_supply",
-                        "grid_charging_buffers",
-                        "signalling_comms",
-                        "brake_protection_recovery",
-                    )
-                ),
-                op["electricity"]
-                + op["vehicles_and_operations"]
-                + op["line_power_maintenance"],
-            ]
-    else:
-        folder = folder / "engineering/outline"
-        with (folder / "stations.csv").open() as f:
-            for row in csv.DictReader(f):
-                stops.setdefault(row["line_id"], []).append(
-                    (float(row["longitude"]), float(row["latitude"]))
-                )
-        doc = json.loads((folder / "summary.json").read_bytes())
-        for x in doc["lines"]:
-            services.append(
-                dict(
-                    code=x["line_id"],
-                    km=x["route_km"],
-                    gaps=x["operational_station_complexes"]
-                    - int(x["shape"] == "radial"),
-                    minutes=x["round_trip_minutes"],
-                    circuits=2 if x["shape"] == "ring" else 1,
-                    active=x["active_trainsets"],
-                    tph=x["departures_per_hour_per_direction"],
-                    places=x["capacity_pphpd"] / x["departures_per_hour_per_direction"],
-                    train_km=x["annual_train_km"],
-                )
-            )
-        costs = {}
-        for key in ("low", "base", "high"):
-            cap = doc["costs"]["capital_by_scope_usd"]
-            op = doc["costs"]["annual_opex_by_scope_usd"]
-            costs[key] = [
-                cap["rolling-stock"][key] / 1e6,
-                cap["stations-power"][key] / 1e6,
-                (cap["stations-power"][key] + cap["recovery"][key]) / 1e6,
-                sum(
-                    op[k][key]
-                    for k in ("energy", "maintenance", "recovery", "reliability")
-                )
-                / 1e6,
-            ]
-    total, hits = destinations(IQ / name, stops, files)
-    for line in services:
-        line.update(destinations=hits[line["code"]], calls=len(stops[line["code"]]))
+        )
     return dict(
         name=name,
         population=population,
-        mapped=total,
-        near=sum(hits.values()),
+        mapped=access["mapped"],
+        near=access["near"],
+        walk_population=access["people"],
         services=services,
-        costs=costs,
         fleet=r["fleet"],
     )
 
 
 def prepare_travel(rows, detail, files):
-    cities = {}
     for r in rows:
-        if r["name"] != REGION:
-            cities[r["name"]] = city_inputs(r, files)
-            r["travel"] = [cities[r["name"]]]
-    p = ROOT / "cities/Iraq/Mid-Euphrates/design.toml"
-
-    spec = tomllib.loads(p.read_text())
-    extras = dict(
-        name="Connectors",
-        population=0,
-        mapped=0,
-        near=0,
-        fleet=detail["fleet"],
-        services=[
-            dict(
-                code=x["line"],
-                km=x["km"],
-                gaps=len(x["legs_km"]),
-                minutes=2 * (x["minutes"] + spec["turn_minutes"]),
-                circuits=1,
-                active=x["active"],
-                tph=60 / spec["minutes"],
-                places=276,
-                train_km=x["annual_train_km"],
-                destinations=len(x["stops"]),
-                calls=len(x["stops"]),
-            )
-            for x in detail["routes"]
-        ],
-        costs={
-            k: [
-                detail["fleet"] * spec["train"][i],
-                sum(len(x["stops"]) for x in detail["routes"]) * spec["station"][i],
-                detail["km"] * spec["guideway_per_km"][i],
-                sum(x["annual_train_km"] for x in detail["routes"])
-                * spec["train_km_usd"][i]
-                / 1e6,
-            ]
-            for i, k in enumerate(("low", "base", "high"))
-        },
-    )
-    for r in rows:
-        if r["name"] == REGION:
-            r["travel"] = [cities[k] for k in CITIES] + [extras]
+        r["travel"] = [city_inputs(r, files)]
+        if r["name"] == REGION and r["fleet"] != detail["fleet"]:
+            raise ValueError("Separate fleet in regional plan")
 
 
 def allocate(r):
@@ -232,18 +95,10 @@ def allocate(r):
             * (1 + D["induced"])
             * (1 + visits)
         )
-    if n == REGION:
-        for k in CITIES:
-            urban[k] *= 1 - D["regional_connector_fraction"]
-        urban["Connectors"] = (
-            sum(urban.values())
-            * D["regional_connector_fraction"]
-            / (1 - D["regional_connector_fraction"])
-        )
     return population, share, urban
 
 
-def plan(r, weight, scale=1):
+def plan(r, weight, scale=1, *, concentrated=False):
     """Preserve the costed timetable as a service floor. Add whole departures as needed."""
     if scale <= 0 or not 0 <= weight <= 1:
         raise ValueError("Invalid demand or capital weight")
@@ -251,7 +106,8 @@ def plan(r, weight, scale=1):
         not 0 < D["reach"] <= 1
         or not 0 < D["section"] <= 1
         or not 0 <= D["destination_weight"] <= 1
-        or not 0 < D["regional_connector_fraction"] < 1
+        or not 0 <= D["long_boarding_fraction"] <= 1
+        or D["spares"] != CONTROL["spare_fraction"]
     ):
         raise ValueError("Invalid mobility fractions")
     row = priced(r, weight)
@@ -271,20 +127,35 @@ def plan(r, weight, scale=1):
     direction_hours = hours * (1 + D["reverse"])
     for g in r["travel"]:
         lines = g["services"]
-        weights = [
-            (x["calls"] * x["km"]) ** 0.5
-            * (1 + D["destination_weight"] * x["destinations"] / x["calls"])
-            for x in lines
-        ]
+        # A weight of 20% means 20% of the passenger allocation reflects
+        # mapped activity. Counting every feature as another 20% premium
+        # makes the split depend on how densely individual shops are tagged.
+        mix = D["destination_weight"]
+        physical = [(x["calls"] * x["km"]) ** 0.5 for x in lines]
+        places = sum(x["destinations"] for x in lines)
+        weights = (
+            [
+                (1 - mix) * p / sum(physical) + mix * x["destinations"] / places
+                for x, p in zip(lines, physical, strict=True)
+            ]
+            if places
+            else physical
+        )
+        if concentrated:
+            weights = [
+                p * (1 + mix * x["destinations"] / x["calls"])
+                for x, p in zip(lines, physical, strict=True)
+            ]
         part = []
         for l, w in zip(lines, weights):
             daily = urban[g["name"]] * scale * w / sum(weights)
             gaps = l["gaps"]
-            fraction = (
-                0.35
-                if g["name"] == "Connectors"
-                else min(0.35, D["max_boarding_km"] / l["km"])
-            )
+            fraction = min(0.35, D["max_boarding_km"] / l["km"])
+            if l["through_villages"]:
+                longer = D["long_boarding_fraction"]
+                fraction = (1 - longer) * fraction + longer * min(
+                    0.35, D["long_boarding_km"] / l["km"]
+                )
             stops = max(1, gaps * fraction) * PROFILE["boardings_per_linked_trip"]
             # The only section is both the mean and the busiest section.
             section = 1.0 if gaps == 1 else D["section"]
@@ -318,8 +189,6 @@ def plan(r, weight, scale=1):
                 )
             )
             m = dict(trips=daily * 365, stops=stops, km=stops * l["km"] / gaps)
-            if r["name"] == REGION:
-                m["group"] = g["name"]
             markets.append(m)
         ratio = max(
             0, sum(x["train_km"] for x in part) / sum(x["train_km"] for x in lines) - 1
@@ -329,17 +198,6 @@ def plan(r, weight, scale=1):
             (active - sum(x["active"] for x in lines)) * (1 + D["spares"])
         )
         fleet += new
-        stock, stations, systems, run = [
-            lo + (base - lo) * weight
-            for lo, base in zip(g["costs"]["low"], g["costs"]["base"])
-        ]
-        trains = stock * (new - g["fleet"]) / g["fleet"]
-        vehicles += trains
-        works += (
-            ratio * (stations * D["station_fraction"] + systems * D["systems_fraction"])
-            + trains * D["depot_per_train"]
-        )
-        operating += ratio * run
         for x in part:
             x["group_fleet"] = new
             x["original_group_fleet"] = g["fleet"]
@@ -355,17 +213,69 @@ def plan(r, weight, scale=1):
     original_peak_entries = r["trips"] / 365 / original_hours
     extra_entries = max(0, sum(urban.values()) * scale / hours - original_peak_entries)
     gates = ceil(extra_entries / D["gate_per_hour"])
-    works += gates * D["gate_usd_m"]
-    operating += gates * D["gate_usd_m"] * D["gate_upkeep"]
-    works += (vehicles + works) * (D["installation_factor"] - 1)
-    bid["capital"] += works + vehicles
-    bid["package"] += vehicles
-    bid["opex"] += operating
-    bid["events"] += [
-        [15, works * D["renewal_fraction"]],
-        [25, vehicles],
-        [P["years"] - r["build"], 0.03 * (works + vehicles)],
-    ]
+    (group,) = r["travel"]
+    sys = study(group["name"])["systems"]
+    duties = {x["line"]: [x["tph"]] * 3 for x in service}
+    if set(duties) != set(sys["power"]["lines"]):
+        raise ValueError("Different service and energy circuits")
+    series = factory.order(fleet, r["lines"])
+    power = energy.profile(
+        r["name"], sys["power"]["lines"], duties, r["sites"], fleet, series["depots"]
+    )
+    power = dict(sys["power"], **power, frequencies=duties)
+    km = sum(x["train_km"] for x in service)
+    power["grid_kwh_per_train_km_allowance"] = power["traction_gwh"] * 1e6 / km
+    if power["active_fleet"] != sum(x["active"] for x in service):
+        raise ValueError("Traction and service rotations differ")
+    repriced = {}
+    for i, key in enumerate(factory.CASES):
+        control = sys["cost_cases"][key]
+        full = local_cost.operations(i, power, series, r["km"], r["sites"], km)
+        direct = dict(control["direct_scope_usd_m"], **full["scope"])
+        add = local_cost.increased_service(direct, ratio, i) + gates * D["gate_usd_m"]
+        direct["circulation_and_controls"] = add
+        annual = dict(control["annual_operations_usd_m"], **full["annual"])
+        annual["additional_circulation"] = add * D["gate_upkeep"]
+        unchanged = [
+            e for e in control["renewals"] if e not in control["renewal_series"]
+        ]
+        renewal = (
+            unchanged
+            + full["events"]
+            + [
+                dict(
+                    year=15,
+                    scope="extra station and interlocking equipment",
+                    usd_m=add * D["renewal_fraction"],
+                )
+            ]
+        )
+        repriced[key] = dict(
+            **local_cost.upfront(direct, i),
+            annual_operations_total_usd_m=sum(annual.values()),
+            annual_operations_usd_m=annual,
+            renewals=renewal,
+            plant_usd_m=full["plant_usd_m"],
+            yard_rent_removed_usd_m=control["yard_rent_removed_usd_m"]
+        )
+        if i < 2:
+            vehicles += (weight if i else 1 - weight) * (
+                direct["vehicles"] - control["direct_scope_usd_m"]["vehicles"]
+            )
+    revised = priced(budgets(dict(cost_cases=repriced), r["build"]), weight)["bid"]
+    works = revised["capital"] - bid["capital"] - vehicles
+    operating = revised["opex"] - bid["opex"]
+    if (
+        fleet == r["fleet"]
+        and not gates
+        and all(x["tph"] == x["original_tph"] for x in service)
+    ):
+        # Re-summing line-km may change the final binary digit. Only a
+        # verified identical service may report exact zero incremental cost.
+        if max(abs(operating), abs(works), abs(vehicles)) > 1e-9:
+            raise ValueError("Changed cost for identical service")
+        operating = works = vehicles = 0.0
+    row["bid"] = revised
     return dict(
         row,
         fleet=fleet,
@@ -374,7 +284,21 @@ def plan(r, weight, scale=1):
         intervals=sum(m["trips"] * m["stops"] for m in markets),
         capacity=sum(2 * 18 * 365 * x["usable"] * x["gaps"] for x in service),
         service=service,
+        supply=power,
+        series=series,
+        installed=repriced,
         mobility=dict(
+            stock_configuration=series["configuration"],
+            solar_m2=power["area_m2"],
+            solar_fraction=power["solar_fraction"],
+            solar_low_fraction=power["low_sun_fraction"],
+            pv_mwp=power["pv_mwp"],
+            stationary_mwh=power["stationary_mwh"],
+            peak_hour_grid_mw=power["peak_hour_grid_mw"],
+            imported_gwh=power["annual_grid_gwh"],
+            electricity_gwh=power["annual_load_gwh"],
+            battery_replacement=power["traction_years"],
+            battery_cycles=power["annual_pack_cycles"],
             opening_population=population,
             rail_share=share * scale,
             extra_gates=gates,
@@ -385,6 +309,7 @@ def plan(r, weight, scale=1):
             annual_train_km=sum(x["train_km"] for x in service),
             active_trains=sum(x["active"] for x in service),
             market_scale=scale,
+            concentrated=concentrated,
             capital_weight=weight,
             max_tph=max(x["tph"] for x in service),
             frequency_hold=any(x["tph"] > D["max_tph"] for x in service),

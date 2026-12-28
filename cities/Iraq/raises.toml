@@ -1,0 +1,46 @@
+# Baghdad sponsor exercise, 28 December 2026. USD millions in the contribution
+# quarter. Optional future closings, no assets in other cities pledged.
+[mandate]
+lead_cash = 200
+second_cash = 200
+stage_target = 2000
+interval_quarters = 4
+build_quarters = 24
+# Earlier studies fit the full manufacturing order into two production years.
+# Retain that allowance and six months for site acceptance as separate checks.
+trial_months = 6
+# Six annual shares of drawn local work and the financed export balance.
+# 15% direct export payment on signing, all other claims quarterly in arrears.
+local_draw = [0.05, 0.13, 0.22, 0.26, 0.23, 0.11]
+export_draw = [0.01, 0.04, 0.12, 0.30, 0.38, 0.15]
+# If the second order contains the outer orbital, employ a third road crew
+# and yard for the extra 70.5 km ring. Add one construction year.
+ring_local_draw = [0.05, 0.10, 0.17, 0.21, 0.22, 0.16, 0.09]
+ring_export_draw = [0.01, 0.03, 0.06, 0.15, 0.30, 0.35, 0.10]
+# Net debt capacity is tested against traffic 10% below the survey case.
+# Reserve for the insurance premium must be replaced with an actual quotation.
+premium_share = 0.05
+# Illustrative pricing for committed undrawn facilities per year.
+standby_rate = 0.005
+# Hypothesis for a signed fixed-price supply and works contract in USD.
+build_index = 0
+[network]
+first = ["M09", "M15", "T03"]
+next = ["M16", "T01", "U01"]
+# Compare all other connected extensions of 135-165 km using this library,
+# plus a shorter residential option. A range for comparison, no rule on bids.
+comparison_km = [135,165]
+reserve = ["M16","U01"]
+interval_s = 300
+comparison_s = [360, 300, 240]
+# 15% of trips at the reference net fare before collection. No population
+# growth, induced trips, tourist income, commercial sales or public payment.
+[test]
+alternative_fare = 2.50
+delay_quarters = 8
+escalation = 0.03
+# 2026 OECD Arrangement Art. 11(d), Iraq Category II. Upper boundary
+# for a separate enquiry. Excluded from the underlying cash flow.
+local_ceiling = 0.50
+# Reprice commercial debt in the rate stress.
+rate_shock = 0.02

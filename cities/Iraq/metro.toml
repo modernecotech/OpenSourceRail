@@ -1,0 +1,164 @@
+# Iraq concessions, 28 December 2026. Screening hypotheses, subject to fieldwork.
+# Freeze the search window before measuring any candidate or reference.
+method = "iraq-metropolitan/1"
+[inputs]
+osm = "https://download.geofabrik.de/asia/iraq/iraq-261226.osm.pbf"
+osm_sha256 = "1c11a3acbe2a01e8ed77b37434dae1f3fec069b950df64369447b1e05212b420"
+population = "https://data.worldpop.org/GIS/Population/Global_2015_2030/R2025A/2026/IRQ/v1/100m/constrained/irq_pop_2026_CN_100m_R2025A_v1.tif"
+population_sha256 = "5c9d06066d49e03aa262383b86f10da63ea254690c2ea00d94178ab62f7e8114"
+[access]
+walk_m = 1300
+street_join_m = 150
+street_sample_m = 60
+# Local planar grid around each centre. One grid for the three-city concession.
+city_radius_km = 28
+baghdad_radius_km = 48
+regional_radius_km = 58
+
+
+[search]
+# Test, then remeasure along walkable streets. No station or radius is approved.
+urban_pitch_m = 1650
+suburban_pitch_m = 2550
+minimum_interval_m = 750
+gap_review_m = 3500
+# Central Euphrates gap infill. Additional street reach required per trial.
+infill_walkers = 1200
+infill_settlement_walkers = 250
+infill_separation_m = 1150
+infill_locations = 3
+max_outer_radius_m = 27000
+maximum_growth_legs = 4
+minimum_gain_per_km = 250
+hub_search_m = 3500
+town_join_m = 550
+large_city_population = 1000000
+ring_gain_per_km = 2300
+gap_gain_per_km = 3800
+
+[baghdad_extensions]
+# OSM identities, outward order. Keep the earlier terminus as a through stop.
+T02_start = ["n2471998482"]
+T02_end = ["n2488001047"]
+T03_start = ["n4381386254","n4381391557"]
+T03_end = ["n288766864"]
+T04_start = ["n9925302419","n2485194142","n2093693402"]
+T04_end = ["n2486303200"]
+
+
+[civil]
+# Working assumptions for branch profiling. Measure topography/flood clearances.
+# 8 m rise at 2% consumes 400 m, plus 100 m for easing. No platform on a ramp.
+rise_m = 8
+gradient = 0.02
+easing_m = 100
+platform_reserve_m = 90
+min_ground_run_m = 1200
+# Avoid a descent where station cores, housing and utilities are most constrained.
+constrained_site_population_1km = 22500
+constrained_site_radius_m = 520
+footprint_half_width_m = 9
+# Mapped ways in the same intersection may use the same separation structure.
+crossing_cluster_m = 35
+water_buffer_m = 20
+# Per crossing multiples of the overnight protected access package. No level
+# crossings. Each must have a verified road bridge, footbridge or rerouting.
+street_packages = 2
+arterial_packages = 5
+rail_packages = 7
+# 2026 planning USD, low/base/high. Estimates for field verification.
+# Allow formation, drainage and fencing from city_civil.DEFAULTS, then price
+# electronic detection, gated rescue access and protection of charging equipment.
+security_usd_metre = [95,180,320]
+concrete_delivery_factor = [1.4,1.8,2.5]
+# Keep drainage and civil protection on the surface after pricing fences,
+# earthwork and slab. Hold the platform equipment and accessible routes.
+common_retained_share = 0.35
+ground_rebar_t_per_m3 = 0.16
+# Retained approach, to abutment, paid as full deck plus the interface.
+transition_interface_usd_m = [0.2,0.45,1.15]
+ground_annual_share = [0.009,0.015,0.025]
+ground_year15_share = [0.06,0.12,0.24]
+formation_hours_per_m = [1.5,2.5,4.5]
+crossing_hours_per_package = [500,1000,2000]
+# Outer sites are not free to build. Only the lease is assumed nil.
+ground_width_m = 18
+
+crossing_budget_usd_metre = 4600
+
+[delivery]
+# Two-end erection trial on longer independent sections, and road cranes
+# for orbitals or shorter sections. Launch access and crane charts unverified.
+launcher_min_km = 12
+pairs = 3
+road_teams = 2
+
+
+# Named outer destinations for comparison, not an instruction to retain an old line.
+# City names follow the catalogue. IDs are features in the dated OSM snapshot.
+[places]
+Amarah = ["n2487868494","n2487867970","n2487870184"]
+Baqubah = ["n288753825","n2488590556","n6840111055"]
+Basra = ["n237489444","n2487918582","n2487913443","n2487919053"]
+Diwaniyah = ["n2482328206","n2479229873","n2486534209","n2486537495"]
+Duhok = ["n1438279862","w236985690","n12421479393"]
+Erbil = ["n2135696849","n5207981686","n2488260198","n12407555502","n2480142526"]
+Fallujah = ["n2318152545","n4362546567","n2486323376"]
+Kirkuk = ["n2489322072","n9735747625","n7817915585","n2488269631"]
+Kut = ["n3091103341","n2484046070","n2484053357"]
+Mosul = ["n9101530177","n2488231719","n4378828619","n2484142376"]
+Nasiriyah = ["n2487948431","n2486669431","n2487954579"]
+Ramadi = ["n2486323376","n2485155818","n2486323619"]
+Samawah = ["n297453585","n2487763244","n4406598323"]
+Sulaymaniyah = ["n2488285711","n2488303568","n4382514783","n2488151198"]
+Karbala = ["n2488022349","n2488022372"]
+Najaf = ["n348089814","n4384954502","n2479199297","n4904790134"]
+Hillah = ["n2483902120","n2488022427","n2486199735","n2479350603"]
+
+
+[avoidance]
+# Investigation margins only. Neither aviation clearances nor property setbacks.
+runway_m = 320
+taxiway_m = 100
+apron_m = 80
+military_m = 60
+cemetery_m = 50
+
+
+# Explore these further continuations on already-scored bearings. Compare
+# against the city core and reject an unmet walk or poor population gain.
+[continuations.Basra]
+T1_end = ["n2487913440","n10698732605","n2487913451","n2487919024"]
+T3_end = ["w234732410"]
+
+# Desktop centreline review, 28 December 2026. Trial lengths (m) and a
+# comfort screen only. A railway engineer must set the speed and cant limits.
+[alignment]
+straight_each_side_m = 100
+step_m = 50
+target_radius_m = 180
+margin_m = 19
+weights_m = [370, 460, 295, 590, 220, 155]
+lateral_acceleration_m_s2 = 0.8
+# Trial entrances on mapped streets to clear sharp corners near restricted
+# land. WGS84 longitude / latitude. Apply the same moves on every service.
+[realign.Baghdad]
+"T04-S09" = [44.38274598628307,33.387796573555406]
+"T04-S10" = [44.38787808170046,33.393211489928746]
+"T02-S12" = [44.4744889,33.2857811]
+"T02-S13" = [44.4809012,33.2765434]
+"X-T02-M16-e8fbe8c0cb" = [44.5067719,33.2666066]
+"M15-A05000" = [44.3802633,33.2959048]
+[realign.Mosul]
+"T3.2-001" = [43.1555226,36.3144056]
+"O-P2" = [43.1180197,36.3173982]
+"T3-A" = [43.1609103,36.3047375]
+[realign.Kirkuk]
+"O-P13" = [44.327837333333335,35.469170858333335]
+"T3.2-001" = [44.3583646,35.4531521]
+"T3.3-001" = [44.3994334,35.4722356]
+"T3-A" = [44.3382681,35.441672]
+
+[realign.Najaf]
+"Najaf West" = [44.3188063,31.99201825]
+"NO-P10" = [44.3135774,32.0162748]

@@ -46,6 +46,9 @@ def commercial(
     mode="lean",
     inflation=INDEX,
     freeze=False,
+    debt_share=DEBT_SHARE,
+    fixed_ticket=None,
+    pay_interest=False,
 ):
     """Keep buyer debt confined to its eligible package. Size the private loan separately."""
     if rate is None:
@@ -73,7 +76,9 @@ def commercial(
     base = a["installed"] + works + fitout + plan["automation_capex"]
     installed = base * (1 + overrun)
     buyer = a["loan"]
-    extra = base * DEBT_SHARE - buyer if partner else 0
+    if not 0 < debt_share <= 1:
+        raise ValueError("Invalid private loan share")
+    extra = base * debt_share - buyer if partner else 0
     if extra < 0 or not 0 <= blocks <= r["blocks"]:
         raise ValueError("Funding or land outside proposal")
     debt = buyer + extra
@@ -83,6 +88,12 @@ def commercial(
     weights = C["partner_ramp"] + [1] * (years - len(C["partner_ramp"]))
     opening = extra * sum((1 + cost) ** i for i in range(build)) / build
     level = opening / present([0] + weights, cost)
+    if pay_interest:
+        # A lender that accepts interest-only service during ramp-up but no
+        # additional capitalisation must be repaid over the remaining years.
+        ramp_years = len(C["partner_ramp"])
+        level = opening / present([0] + [1] * (years - ramp_years), cost)
+        weights = [opening * cost / level] * ramp_years + [1] * (years - ramp_years)
     # Apply demand response within each service before summing. Long airport
     # journeys can react differently from short local trips at the same km price.
     retained = revenue = distance = stops = 0
@@ -90,6 +101,10 @@ def commercial(
     for market in r["markets"]:
         old = fare(market["stops"])
         new = old + km_rate * market["km"]
+        if fixed_ticket is not None:
+            if fixed_ticket <= 0 or elasticity != 0 or km_rate:
+                raise ValueError("A collected fare test fixes paid traffic and price")
+            new = fixed_ticket
         passengers = market["trips"] * (new / old) ** elasticity
         if "group" in market:
             group = market["group"]
@@ -275,13 +290,13 @@ def commercial(
         min_dscr=cover,
         equity_npv=npv,
         hurdle_fare=hurdle,
-        required_paid_daily=trips * 1e6 / 365 * needed,
+        required_paid_daily=trips * 1e6 / r.get("sales_days", 365) * needed,
         required_profile=load * needed,
         screen=npv >= 0 and cover >= P["coverage"] and not a.get("frequency_hold"),
     )
     e = equity(a, cash)
     a["investor_minimum_daily"] = ceil(
-        trips * 1e6 / 365 * max(needed, 1 - e["npv"] / pv_linked)
+        trips * 1e6 / r.get("sales_days", 365) * max(needed, 1 - e["npv"] / pv_linked)
     )
     return a, cash
 
@@ -323,21 +338,12 @@ def baghdad_market(r, fraction=B["trip_fraction"]):
 
 
 def regional_market(r):
-    """Hold peaks, line lengths, service and both connector markets fixed."""
-    # The urban time, direction and section multipliers are common across
-    # lines. Derive the ratio on a unit service, independent of its length.
+    """Use the same utilisation test across the single city and village system."""
     unit = [(1, 1, 18, 365, 1)]
     ratio = market(unit, utilisation(M))["trips"] / market(unit)["trips"]
-    markets = r["markets"]
-    if (
-        len(markets) != r["lines"]
-        or sum(m["group"] == "Connectors" for m in markets) != 2
-    ):
-        raise ValueError("Check regional services")
-    samples = [
-        m if m["group"] == "Connectors" else dict(m, trips=m["trips"] * ratio)
-        for m in markets
-    ]
+    if len(r["markets"]) != r["lines"]:
+        raise ValueError("Missing through service")
+    samples = [dict(m, trips=m["trips"] * ratio) for m in r["markets"]]
     return dict(
         r,
         markets=samples,
@@ -346,17 +352,19 @@ def regional_market(r):
     )
 
 
-def options(r, tender):
+def options(r):
     previous = r
     if r["name"] == "Baghdad":
         previous = baghdad_market(r)
     elif r["name"] == "Mid-Euphrates":
         previous = regional_market(r)
-    weight = tender["bid_weight"] if tender else 0
-    matched = service_plan(r, weight)
-    if matched["mobility"]["frequency_hold"]:
-        raise ValueError("Redesign required for " + r["name"])
-    grid = [commercial(matched, "matched km " + str(rate), rate) for rate in PRICES]
+    for weight in C["capital_weights"]:
+        matched = service_plan(r, weight)
+        if matched["mobility"]["frequency_hold"]:
+            raise ValueError("Redesign required for " + r["name"])
+        grid = [commercial(matched, "matched km " + str(rate), rate) for rate in PRICES]
+        if any(passes(p) for p in grid):
+            break
 
     def returns(pair):
         return equity(*pair)["irr"] or 0
@@ -388,6 +396,9 @@ def options(r, tender):
     if not passes(primary):
         raise ValueError(r["name"])
     yield primary
+    yield commercial(
+        service_plan(r, weight, concentrated=True), "matched concentrated", rate
+    )
     yield run("matched flat", inflation=0)
     yield run("matched frozen fares", freeze=True)
     yield commercial(
@@ -397,6 +408,11 @@ def options(r, tender):
         load=0.75,
     )
     yield run("matched ten percent fewer", load=0.90)
+    yield run("matched lower leverage", load=0.90, debt_share=C["fallback_debt_share"])
+    yield run("matched resilient", load=0.90, debt_share=C["resilience_debt_share"])
+    (group,) = r["travel"]
+    walk = min(1, group["walk_population"] / (group["population"] * D["reach"]))
+    yield commercial(matched, "matched walk", rate, load=walk)
     for label, target in zip(
         ("range low", "range high"), D["targets"].get(r["name"], [])
     ):
@@ -419,13 +435,16 @@ def options(r, tender):
     yield run("matched station", blocks=0)
     yield run("matched half sites", blocks=matched["blocks"] // 2)
     yield run("matched buyer", partner=False)
+    if r["name"] == "Baghdad":
+        yield run("matched buyer downside", partner=False, load=0.75)
     for interest in P["rates"][:-1]:
         yield run("matched " + str(interest), rate=interest)
 
 
-def summary(a, e, baseline, unassisted):
+def summary(a, e, baseline, unassisted, private, central, walk, alternative, resilient):
     return dict(
         network=a["name"],
+        capital_weight=a["capital_weight"],
         opening_population=a["opening_population"],
         rail_share=a["rail_share"],
         fleet=a["fleet"],
@@ -461,5 +480,18 @@ def summary(a, e, baseline, unassisted):
         fee_years=YEARS - a["build"],
         annual_surplus_usd_m=a["steady_cash_per_trip"] * a["annual_paid_m"],
         fares_only_npv_usd_m=unassisted["npv"],
+        unsupported_irr=private["irr"],
+        unsupported_dscr=private["min_dscr"],
+        unsupported_npv_usd_m=private["npv"],
+        central_installed_usd_m=baseline["installed"],
+        central_irr=central["irr"],
+        central_dscr=central["min_dscr"],
+        walking_only_dscr=walk["min_dscr"],
+        walking_only_irr=walk["irr"],
+        lower_leverage_downside_equity_usd_m=alternative["total_equity_calls"],
+        lower_leverage_downside_dscr=alternative["min_dscr"],
+        resilient_equity_usd_m=resilient["total_equity_calls"],
+        resilient_dscr=resilient["min_dscr"],
+        resilient_irr=resilient["irr"],
         **{k: v for k, v in e.items() if k not in ("network", "flows")},
     )

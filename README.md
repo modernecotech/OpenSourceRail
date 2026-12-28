@@ -19,15 +19,31 @@ Initiated by **Hayder Aziz**, building on research into collaborative engineerin
 
 ## A private railway for Iraq
 
-**[Read the Iraqi Railway Company investment plan (PDF)](cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf)** · [Compare the city bids](cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) · [Mid-Euphrates network](cities/Iraq/Mid-Euphrates/README.md) · [Investor cash flows](cities/Iraq/Iraqi-Railway-Company/investor-cash.csv)
+**[Read the 30-page investor brief](cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf)** · [See the proposed routes](cities/Iraq/First-lines/README.md) · [Fieldwork guide](cities/Iraq/First-lines/Field-book.pdf) · [Parts, prices and finance](cities/Iraq/First-lines/Procurement-and-finance.pdf) · [Full investment plan](cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf) · [Individual city bids](cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
 
-An Iraqi operator could bid for individual **35-year concessions** with land rights for stations, depots, factories and shops. The proposal combines driverless trains, electronic gates, one security officer per station during service and railway-run shops with automated checkout. A small office would use AI to prepare orders, invoices and staff schedules. People would approve payments and supervise operations.
+**[Raise capital for Baghdad in two stages](cities/Iraq/Baghdad-stages/README.md).** Invite a founder to subscribe $200m and a second investor to subscribe another $200m after a year. Each order has a $2bn limit in US dollars. Before starting either, secure commitments for all its remaining equity and both loans.
 
-No first city has been selected. In the worked example of [Diwaniyah](cities/Iraq/Iraqi-Railway-Company/Proposals/Diwaniyah.pdf), the same timetable costs an estimated **$28.60m a year** with the proposed staff and **$32.34m** with more staff. Both include automation. The projected **24.18% nominal pre-tax equity IRR** is based on $129.3m of shareholder contributions. It depends on lower construction prices, unverified demand and shop sales. Pages 2–3 compare practices in London, Sydney, Dubai and Tokyo. The 11.6% saving is a local staffing comparison.
+| Order at optimistic fixed prices | Route km | Funding through opening | Lead subscription | Further equity | UK-backed loan sought | Other bank loan |
+|---|---:|---:|---:|---:|---:|---:|
+| M09, M15 and T03 | 152.9 | $1,969m | $200m | $678m | $368m | $723m |
+| Add M16, T01 and U01 | 135.0 | $1,921m | $200m | $532m | $327m | $861m |
 
-**First-line priorities** are [Baghdad](cities/Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) and the [Mid-Euphrates](cities/Iraq/Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf). The [demand study](cities/Iraq/Iraqi-Railway-Company/README.md#how-daily-journeys-size-the-railway) tests 4.43 million and 2.01 million paid journeys a day. That requires 492 and 626 trains respectively, including spares. With the proposed prices and 3% annual increases in fares and operating costs, nominal equity returns could reach **22.31% and 29.98%**. Confirm traffic, station access, service intervals and supplier prices before investing.
+The first lines could open in year 7 and the extension in year 9. At the same share price for everyone, the founder’s nominal pre-tax return on $200m is 13.35% a year if both proceed and 14.75% if only Stage 1 proceeds. At central costs both orders exceed their budgets. Check the [quarterly cash](cities/Iraq/Baghdad-stages/quarterly.csv), [evidence for the second raise](cities/Iraq/Baghdad-stages/issues.csv) and [route map](cities/Iraq/Baghdad-stages/network.svg). No lending, bids or concessions are agreed.
 
-[OpenSourceRail UK’s proposed role](cities/Iraq/Iraqi-Railway-Company/README.md#export-and-commercial-strategy) includes sourcing 20% UK content in the equipment and advisory package. Export credit, land and operating approvals remain open. The regional bid would replace the three individual city bids for Karbala, Hillah and Najaf.
+**Survey two crossing lines in eastern Baghdad.** Of 1,599 potential opening sections in 18 cities, M09 reaches the most residents within an 800 m walk among those serving a mix of destinations. Adding T03 near Sadr City would bring another 184,318 residents within that distance. An Iraqi lead investor could release $150,000 for legal and governance work within a $1.5m founding budget. Use the [first 90 days](cities/Iraq/First-lines/README.md#first-90-days) to count journeys, test prices and agree access.
+
+The shorter openings below follow sections of Stage 1. Choose one programme and count each section once.
+
+| Alternative at a $2 average fare | Optimistic build | Central build | Investor cash at central prices | Paid trips/day tested | Minimum/day | Equity IRR |
+|---|---:|---:|---:|---:|---:|---:|
+| M09 · 11.66 km · 10 stops | $197m | $416m | $200m | 183,943 | 148,120 | 27.2% |
+| M09 and T03 · 22.45 km · 20 sites | $385m | $814m | $500m | 286,333 | 241,960 | 19.8% |
+
+These nominal pre-tax returns use shareholder cash, including interest during construction, fees and reserves. They assume a two-minute peak, 3% annual fare and cost increases and no shop income or operating grant. Demand and supplier prices need verification. The proposed OpenSourceRail UK partner would seek 20% UK value in an eligible equipment and advice package, with 80% Iraqi or other supply. [See how much the company would need to borrow](cities/Iraq/FUNDING.md). A buyer loan of up to 85% applies only to the accepted export contract.
+
+**Make and maintain the railway locally.** The [Iraqi design](cities/Iraq/BATTERY.md) tests locally fabricated steel cars, bus components, embedded controls and batteries charged at stops. Solar supplies an estimated 61% of electricity on the pair. Prove the braking, charging, cooling and unattended service before committing to production.
+
+Each [35-year concession](cities/Iraq/Iraqi-Railway-Company/README.md) would include sites for depots, workshops, factories, solar generation and commercial use. Test electronic gates, one security officer per station, railway-run shops with automated checkout and a small AI-assisted office. The larger [Baghdad network](cities/Baghdad/concession/README.md) and [Central Euphrates railway](cities/Iraq/Mid-Euphrates/README.md) combine elevated urban tracks with fenced suburban sections on the ground. The latter connects Karbala, Hillah and Najaf through villages and both airport approaches under one fare. Each bid stands on its own.
 
 ## How the projects work together
 
@@ -232,7 +248,7 @@ responsible production staff own machine control and article release.
 
 ## Purchasing and whole-life cost
 
-Give competing suppliers the same drawing revision, quantities, fault cases and maintenance period. Compare price, exclusions, lead time, local work and renewals before recording an award. In the finance workshop, choose a funding term and inspect annual construction draws, operating costs, fares, debt service and replacements. The staffing worksheet lets an operator change coverage, pay and headcount and pass the revised operating cost into the funding calculation. [Supplier enquiry guide and downloads](cities/Baghdad/engineering/simulation/audit-production-guide.md) · [Funding and fares workbook](docs/operator-review/finance/README.md) · [Iraqi capital price basis](cities/Baghdad/IRAQ-CAPITAL.md)
+Give competing suppliers the same drawing revision, quantities, fault cases and maintenance period. Compare price, exclusions, lead time, local work and renewals before recording an award. In the finance workshop, choose a funding term and inspect annual construction draws, operating costs, fares, debt service and replacements. The staffing worksheet lets an operator change coverage, pay and headcount and pass the revised operating cost into the funding calculation. [Supplier enquiry guide and downloads](cities/Baghdad/engineering/simulation/audit-production-guide.md) · [Funding and fares workbook](docs/operator-review/finance/README.md) · [Iraqi component prices and battery duty](cities/Iraq/BATTERY.md) · [Earlier conductor-rail costs for the 148 and 606 km options](https://github.com/modernecotech/OpenSourceRail/blob/c9e80b5e81ae2657983b4d2326e8a9e16a591c0d/cities/Baghdad/IRAQ-CAPITAL.md)
 
 Start the estimate with a dated quantity and rate, then attach each supplier's return to its lot and drawing revision. Compare buying, hiring and subcontracting machinery or specialist work. The procurement workflow carries reviewed offers and item mappings toward ERPNext draft records. The buyer can distinguish budget estimates, actual quotations and costs carried within another contract before updating the cash schedule. [Machinery and supplier offers](cities/Baghdad/engineering/prototype/PROCUREMENT-PLAN.md) · [Shop prices and equipment allowances](cities/Baghdad/engineering/prototype/SHOP-COSTS.md)
 

@@ -72,48 +72,60 @@ def funding(b, a):
     )
 
 
-def opening(b, base, results, weights, files, offers, rows):
+def opening(b, base, results, weights, files, offers, rows, first, stages):
     names = [a["name"] for a in base] + ["Mid-Euphrates"]
 
-    pilot = results["Diwaniyah", PRIMARY]
+    full_network = results["Baghdad", PRIMARY]
 
     def page(title):
         b.page("Company and mandate", title)
 
     b.page(COMPANY, COMPANY, "company", True)
     b.p(
-        "A private Iraqi railway company. Two priorities for the first lines after 2030, each with its own investors and concession.",
+        "A private urban railway company for Iraq. This reference covers independent concessions, delivery costs and the proposed technology.",
         14,
     )
     image = ROOT / "docs/images/v06/v06-hero-elevated-station.webp"
     files.add(image)
-    b.image(image, 282)
+    b.image(image, 255)
     b.p(
-        "OpenSourceRail v0.6 architectural illustration    /    Concept only, city fleets differ",
+        "OpenSourceRail v0.6 station concept    /    Illustrative architecture",
         9.5,
     )
+    from .stage_chapter import chapter
+
+    lead = stages["full"]["terms"]
+    one, two = stages["full"]["facilities"]
     b.kpis(
-        (money(SEED), "Founding budget"),
-        (f"{offers['Baghdad', PRIMARY, 'buyer']['irr']:.2%}", "Baghdad equity IRR"),
-        (
-            f"{offers['Mid-Euphrates', PRIMARY, 'buyer']['irr']:.2%}",
-            "Mid-Euphrates IRR",
-        ),
+        (money(one["anchor"]), "Opening subscription"),
+        (f"{one['km']:.1f} km", "First order"),
+        (f"{lead['lead_irr']:.2%}", "Lead investor IRR"),
     )
-    b.h("Where should the first lines run?")
+    b.h("How to fund a railway in Baghdad")
     b.p(
-        f"Study Baghdad’s cross-river routes and the Karbala, Hillah and Najaf network first. The two bids test {results['Baghdad',PRIMARY]['annual_paid_m']/365:.2f} million and {results['Mid-Euphrates',PRIMARY]['annual_paid_m']/365:.2f} million paid trips daily, respectively. Neither requires an operating subsidy. See pages 35 and 290."
+        f"Seek a second {money(two['anchor'])} after one year. The two orders also need {money(lead['additional'])} in other equity. Pages 4-13 show how the cash could be raised. The nominal pre-tax return assumes optimistic fixed prices, equal share prices and an unverified $2 average fare. City bids begin on page 30.",
+        11,
     )
-    b.call(
-        "No first city has been chosen. These nominal pre-tax returns require high demand and low bids. Verify both before award. Diwaniyah illustrates staffing and finance on the following pages."
+    b.link(
+        "Read the 30-page founding brief",
+        "cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf",
+    )
+    b.link(
+        "Review the two routes, field checks and financial thresholds",
+        "cities/Iraq/First-lines/Field-book.pdf",
+    )
+    b.link(
+        "Read the supplier and loan calculations for both lines",
+        "cities/Iraq/First-lines/Procurement-and-finance.pdf",
     )
     comparison(b, rows, results, offers, files)
-    passenger(b, files, pilot["km_rate"])
+    chapter(b, stages, files)
+    passenger(b, files, full_network["km_rate"])
     funding_guide(b, results, offers)
     pitch(b, results, offers)
     page("An Iraqi operator for the full concession")
     b.p(
-        "Each winning bid would have its own Iraqi company, asset register and financing. Assume a 2027 start, with passenger service in 2032 or 2036 in Baghdad. These are planning dates. Opening depends on independent approval for unattended trains."
+        "Each bid has its own company, assets and debt. From a 2027 start, test opening M09 in 2031, Central Euphrates in 2035 or full Baghdad in 2036. All require independent approval for unattended service."
     )
     b.h("Who carries each obligation")
     b.table(
@@ -135,7 +147,7 @@ def opening(b, base, results, weights, files, offers, rows):
     )
     b.h("A small office for a driverless railway")
     b.p(
-        f"In Diwaniyah, {pilot['admin_fte']} people would handle finance, procurement, staffing and reporting. AI would process routine records and flag exceptions. Two people must approve payments. Keep manual procedures for outages and audit errors before reducing staffing.",
+        f"In Baghdad, {full_network['admin_fte']} people would handle finance, procurement, staffing and reporting. AI would process routine records and flag exceptions. Two people must approve payments. Keep manual procedures for outages and audit errors before reducing staffing.",
         10.5,
     )
     b.h("Terms to negotiate with each authority")
@@ -178,18 +190,18 @@ def opening(b, base, results, weights, files, offers, rows):
     b.link("OpenSourceRail platform, contributors and licensing", "README.md")
     page("An origin budget for procurement")
     b.p(
-        "Allocate each $100 of equipment, machinery and advice across two sourcing pools. The table shows proposed enquiry limits for the proposed Diwaniyah contract. Iraqi and other suppliers would compete for the remaining 80%. The exercise excludes works outside the export package."
+        "Allocate each $100 of equipment, machinery and advice across two sourcing pools. The table shows proposed enquiry limits for the proposed Baghdad contract. Iraqi and other suppliers would compete for the remaining 80%. The exercise excludes works outside the export package."
     )
     b.kpis(
-        (money(pilot["contract"]), "Diwaniyah package"),
-        (money(pilot["uk_target"]), "UK target"),
-        (money(pilot["contract"] - pilot["uk_target"]), "Iraq or other"),
+        (money(full_network["contract"]), "Baghdad package"),
+        (money(full_network["uk_target"]), "UK target"),
+        (money(full_network["contract"] - full_network["uk_target"]), "Iraq or other"),
     )
     for group, items in weights.items():
         b.table(
             [group + " origin target", "Share", "Budget"],
             [
-                [t, f"{pct}%", money(pilot["contract"] * pct / 100)]
+                [t, f"{pct}%", money(full_network["contract"] * pct / 100)]
                 for t, pct in items.items()
             ],
             [309, 70, 130],
@@ -206,9 +218,9 @@ def opening(b, base, results, weights, files, offers, rows):
         "No supplier origin has been verified. Require material origin, transformation, UK work hours, imported inputs, serial numbers and delivered cost for every lot."
     )
     page("How a project would be funded")
-    a = results["Diwaniyah", PRIMARY]
+    a = results["Baghdad", PRIMARY]
     b.p(
-        "Diwaniyah lower-cost trial before formation and liquidity reserves. A buyer-credit lender would finance up to 85% of an eligible export contract. A second bank would bring borrowing to 80% of the build. Investors fund the balance and loan fees."
+        "Baghdad funding example before formation and liquidity reserves. A buyer-credit lender would finance up to 85% of an eligible export contract. A second bank would bring borrowing to 80% of the build. Investors fund the balance and loan fees."
     )
     funding(b, a)
     b.h("Two different percentages")
@@ -225,7 +237,7 @@ def opening(b, base, results, weights, files, offers, rows):
     b.link("UKEF  /  Buyer Credit Facility", BUYER)
     page("Passenger revenue and the station estate")
     b.p(
-        f"Charge $1 once, $0.20 per stop and {price(a['km_rate'])} per kilometre in Diwaniyah. A change of train does not trigger a second entry charge. Use published route distances and show the complete price before travel."
+        f"Charge $1 once, $0.20 per stop and {price(a['km_rate'])} per kilometre in Baghdad. A change of train does not trigger a second entry charge. Use published route distances and show the complete price before travel."
     )
     b.table(
         ["Example trip", "Stops", "One way", "22 return days"],
@@ -246,7 +258,7 @@ def opening(b, base, results, weights, files, offers, rows):
         "Iraqi Railway Company would sell groceries, coffee and hot sandwiches at every station. Below the tracks it would run neighbourhood shops and lease remaining space to local traders. Seek separate rights for signs and night trading."
     )
     b.table(
-        ["Diwaniyah after opening", "Business model", "Annual net"],
+        ["Baghdad after opening", "Business model", "Annual net"],
         [
             ["Station complexes", "Railway sales", money(a["station_net"])],
             ["Neighbourhood shops", "Railway sales", money(a["street_net"])],
@@ -277,7 +289,7 @@ def opening(b, base, results, weights, files, offers, rows):
     )
     for i, n in enumerate(names + ["Technical annex", "Illustrated guide"]):
         y = b.y
-        j = 20 + 15 * i if i < 20 else 320
+        j = 30 + 15 * i if i < 20 else 330
         b.box(43, y, 509, 23, MIST if i % 2 else WHITE)
         b.txt(54, y + 16, f"{i+1:02}    {n}", 11, INK, True)
         label = (
@@ -301,7 +313,7 @@ def opening(b, base, results, weights, files, offers, rows):
         b.y += 24
     b.y += 12
     b.p(
-        "Pages 1-12 present the investment offer. Pages 13-17 explain the company and its contracts. Page 19 explains the individual bids. The regional alternative replaces the Karbala, Hillah and Najaf proposals. Operating budgets use opening prices. Returns use nominal dollars.",
+        "Pages 4-13 cover both rounds of capital in Baghdad. Pages 14-27 explain full-network investment and contracts. Page 29 compares bids. Use the regional offer or its three city alternatives. Returns use nominal dollars.",
         10,
     )
     b.link(
@@ -323,7 +335,7 @@ def opening(b, base, results, weights, files, offers, rows):
                 f"{1-a['opex']/alt['opex']:.1%}",
                 f"{offers[name,PRIMARY,'buyer']['irr']:.2%}",
             ]
-            for name in ("Diwaniyah", "Basra", "Karbala", "Baghdad", "Mid-Euphrates")
+            for name in ("Baghdad", "Mid-Euphrates", "Basra", "Karbala", "Mosul")
             for a, alt in [
                 (results[name, PRIMARY], results[name, "matched more staff"])
             ]
@@ -373,7 +385,7 @@ def investment(b, i, n, a, original, e, without, higher):
     )
     if n in PRIORITIES and not fee:
         b.call(
-            f"High demand trial. No public operating payment. Test {num(a['annual_paid_m']*1e6/365)} paid trips daily at {price(a['ticket'])} on average. These returns cover the whole network. Price the first line separately before award."
+            f"High demand trial. No public operating payment. Test {num(a['annual_paid_m']*1e6/365)} paid trips daily at {price(a['ticket'])} on average. The returns assume full build-out. Verify first-phase access and funding before award."
         )
     elif fee:
         b.call(
@@ -423,19 +435,27 @@ def investment(b, i, n, a, original, e, without, higher):
         21,
     )
     b.p(
-        f"The bid assumes {num(a['annual_paid_m']*1e6/365)} paid journeys a day once demand settles. Building for {money(a['installed'])} means cutting {1-a['installed']/original['installed']:.1%} from the {money(original['installed'])} estimate. Operating and replacement costs must also fall. No supplier has committed to these prices."
+        f"Building for {money(a['installed'])} requires a {1-a['installed']/original['installed']:.1%} reduction against the {money(original['installed'])} central estimate. Verify operating costs and renewals at the same price level before bidding."
+        if a["capital_weight"] < 1
+        else f"The bid uses the central estimate of {money(a['installed'])}. Verify the quantities with suppliers and test fare acceptance on ordinary working days. No quotation or loan is in place."
     )
     b.p(
-        "Request rent-free land for the line, stations, depots, factories and yards. OpenSourceRail UK would coordinate a 20% UK supply target. Iraqi and other suppliers would compete for 80%. Seek a 7.5% export loan and a 9% second loan. Neither funding nor land is secured.",
+        "Ask for land for the railway, factory, depots and solar arrays. The return assumes 80% works debt, accrued construction interest and two reduced payments to the second lender. See the last page for repayment from opening. No land or finance is secured.",
         10.5,
     )
-    b.link(
-        "Compare London, Sydney, Dubai and Tokyo on pages 2 and 3 of the investment book",
-        "cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf",
-    )
+    if n == "Baghdad":
+        b.link(
+            "Review the phased opening of M09 and T03",
+            "cities/Iraq/First-lines/Field-book.pdf",
+        )
+    else:
+        b.link(
+            "Compare London, Sydney, Dubai and Tokyo on pages 2 and 3 of the investment book",
+            "cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf",
+        )
 
 
-def proposal(b, i, r, results, detail, annual, weights, files, offers):
+def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     n = r["name"]
 
     def case(k):
@@ -455,9 +475,9 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
     )
     lines, points, d = network(r, detail, files)
     plan = service_plan(r, a["capital_weight"])
-    work = [x for x in plan["service"] if n != REGION or x["group"] == "Connectors"]
+    work = plan["service"]
     for l, x in zip(lines, work, strict=True):
-        if l["code"].lower() != x["line"].replace("line-", "L").lower():
+        if l["code"] != x["line"]:
             raise ValueError("Mixed service identity")
         l.update(active=x["active"], seconds=x["seconds"], km_year=x["train_km"])
     engineering_pages(b, i, r, a, lines, points, d, results, files)
@@ -496,7 +516,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
     )
     old = case("matched prior bid")
     b.p(
-        f"The previous bid sold {num(old['annual_paid_m']*1e6/365)} paid journeys daily at {price(old['ticket'])}. This trial assigns trips using station calls, route length and nearby destinations. Check both estimates against local counts.",
+        f"A six-minute utilisation test gives {num(old['annual_paid_m']*1e6/365)} paid trips a day at {price(old['ticket'])}. The bid assigns 80% of demand by stops and length, 20% by nearby destinations. Neither estimate comes from ticket sales.",
         10,
     )
     b.h("Ticket sales as passenger numbers grow")
@@ -691,7 +711,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
         )
     b.h("What must suppliers prove?")
     b.p(
-        f"The procurement target is {money(a['uk_target'])} UK origin. A preliminary 20% calculation on {money(a['buyer_loan'])} in buyer loan draws gives {money(a['indicative_uk_on_support'])}. Obtain UKEF confirmation of recognised content and support scope."
+        f"Target {money(a['uk_target'])} of UK origin in the proposed equipment and advice contract. Document local value added. Remove direct Iraqi purchases from any export claim unless specifically accepted by UKEF."
     )
     b.call(
         "Require comparable delivered prices, machine capacity, service tooling, software rights, training hours and imported input declarations. These budgets are provisional allocations."
@@ -801,7 +821,10 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
                 ),
                 ("No trading or rents", "matched no rent"),
                 ("More staff", "matched more staff"),
-                ("Previous bid", "matched prior bid"),
+                ("Without service fee", "matched private"),
+                ("Walk reach only", "matched walk"),
+                ("70% debt, 90% trips", "matched lower leverage"),
+                ("65% debt, 90% trips", "matched resilient"),
                 ("Flat prices", "matched flat"),
                 ("Frozen fares", "matched frozen fares"),
                 ("Price response", "matched response"),
@@ -812,36 +835,39 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers):
             for e in [offers[n, k, "buyer"]]
         ],
         [129, 103, 86, 65, 126],
-        19,
+        17,
     )
     b.p(
         f"At {P['inflation']:.0%} annual inflation, the nominal return equals {(1+launch['irr'])/(1+P['inflation'])-1:.2%} in purchasing power. Flat prices remove inflation. Frozen fares keep other prices rising. Require $1.30 of available cash per $1 due.",
         10.5,
     )
     b.p(
-        "More staff doubles security and office teams and covers shops for 18 hours. Central costs exclude public payments. Investors fund overruns. Figures exclude tax.",
+        "The walk test caps demand at measured street reach. It and central costs exclude public payments. Both lower debt cases assume 10% fewer trips. Investors fund overruns. All returns exclude tax.",
         10.5,
     )
-    b.h("How much is at risk?")
+    b.h("If interest must be paid during construction")
+    prompt = loans["prompt repayment"]
     stress = offers[n, "matched lower", "buyer"]
+    rate = f"{prompt['irr']:.1%}" if prompt["irr"] is not None else "unresolved"
     b.p(
-        f"At 50% demand investors would need {money(stress['later_calls'])} more after opening. At the proposed demand they could receive {money(launch['positive_cash']-launch['total_equity_calls'])} above their contributions over 35 years before discounting. That is a cumulative ROI of {launch['roi']:.0%} on cash paid in. It includes returned reserves and no land sale."
+        f"With 10% fewer trips, full payments from opening and no public operating fee, test {money(prompt['through_opening'])} of investor cash and {money(prompt['bank'])} of commercial debt. Cover is {prompt['cover']:.2f} times. Equity IRR is {rate}. The buyer pays 15% of the export package directly.",
+        10.6,
     )
-    if fee := a["availability"]:
+    if a["availability"] or not prompt["screen"]:
         b.call(
-            f"Hold the bid. The fee totals {money(fee*(P['years']-build))} over the service term. It assumes full performance with no deductions. Require a funded, enforceable contract or redesign a smaller railway."
+            "On hold under these terms. Reduce initial scope, revise the bid or secure different finance. Recheck access and willingness to pay before any public support request."
         )
     else:
         b.call(
-            f"Proceed only to price and demand checks. Verify {num(a['annual_paid_m']*1e6/365)} paid journeys a day and the full cost of safe operation. Reject any bid that misses the return or loan test."
+            f"Proceed to surveys and lender enquiries only. At half demand under the original terms investors face {money(stress['later_calls'])} of additional calls. Prove the price, service and land rights first."
         )
     b.link(
-        "Review annual investor cash including formation and opening reserves",
-        "cities/Iraq/Iraqi-Railway-Company/investor-cash.csv",
+        "Compare borrowing structures and actual investor cash",
+        "cities/Iraq/Iraqi-Railway-Company/financing.csv",
     )
 
 
-def report(path, base, results, detail, rows, annual):
+def report(path, base, results, detail, rows, annual, first, view, stages):
     weights = tomllib.loads(ORIGIN.read_text())
     if [sum(x.values()) for x in weights.values()] != [
         100 * P["uk_share"],
@@ -851,6 +877,34 @@ def report(path, base, results, detail, rows, annual):
     files = {ORIGIN, SOURCE}
     offers = investor_cases(path.parent, results, annual, rows)
     parallel(path.parent, results, annual)
+    from .brief import brief
+
+    from .starter import book as field_book
+
+    first_folder = path.parent.parent / "First-lines"
+    brief(
+        path.with_name("Investor-brief.pdf"),
+        rows,
+        results,
+        offers,
+        files,
+        weights,
+        first,
+        view,
+        stages,
+    )
+    field_book(first_folder / "Field-book.pdf", first, view, files, weights)
+    from . import handbook
+
+    handbook.pages(first_folder / "Procurement-and-finance.pdf", first)
+    write_csv(
+        first_folder / "origin-budget.csv",
+        [
+            row
+            for k, v in first["candidate"].items()
+            for row in allocation(v["terms"], weights)
+        ],
+    )
     write_csv(
         path.parent / "independent.csv",
         [
@@ -859,21 +913,47 @@ def report(path, base, results, detail, rows, annual):
                 offers[n, PRIMARY, "buyer"],
                 results[n, "matched central"],
                 offers[n, "fares alone", "buyer"],
+                *[
+                    offers[n, k, "buyer"]
+                    for k in (
+                        "matched private",
+                        "matched central",
+                        "matched walk",
+                        "matched lower leverage",
+                        "matched resilient",
+                    )
+                ],
             )
             for r in rows
             for n in [r["name"]]
         ],
     )
+    from .procurement import fleet_enquiry
+
     service_rows = []
     checks = []
+    equipment = []
     for r in rows:
         n = r["name"]
-        for k in (PRIMARY, "matched strong", "matched range low", "matched range high"):
+        for k in (
+            PRIMARY,
+            "matched strong",
+            "matched concentrated",
+            "matched range low",
+            "matched range high",
+        ):
             if (n, k) not in results:
                 continue
             a = results[n, k]
             e = offers[n, k, "buyer"]
-            plan = service_plan(r, a["capital_weight"], a["market_scale"])
+            plan = service_plan(
+                r,
+                a["capital_weight"],
+                a["market_scale"],
+                concentrated=k == "matched concentrated",
+            )
+            if k == PRIMARY:
+                equipment.extend(fleet_enquiry(plan))
             checks.append(
                 dict(
                     network=n,
@@ -932,6 +1012,7 @@ def report(path, base, results, detail, rows, annual):
                 )
     write_csv(path.parent / "demand.csv", checks)
     write_csv(path.parent / "service.csv", service_rows)
+    write_csv(path.parent / "equipment.csv", equipment)
     staffing = []
     for r in rows:
         n = r["name"]
@@ -978,7 +1059,7 @@ def report(path, base, results, detail, rows, annual):
     separate = path.parent / "Proposals"
     separate.mkdir(exist_ok=True)
     b = Book(path)
-    opening(b, base, results, weights, files, offers, rows)
+    opening(b, base, results, weights, files, offers, rows, first, stages)
     cash = defaultdict(list)
     for x in annual:
         if x["scenario"] == PRIMARY:
@@ -986,7 +1067,7 @@ def report(path, base, results, detail, rows, annual):
     with path.with_name("origin-budget.csv").open("w") as f:
         writer = None
         for i, r in enumerate(rows):
-            if b.n != 19 + 15 * i:
+            if b.n != 29 + 15 * i:
                 raise ValueError("Chapter pagination")
             for line in allocation(results[r["name"], PRIMARY], weights):
                 if writer is None:
@@ -995,17 +1076,39 @@ def report(path, base, results, detail, rows, annual):
                     )
                     writer.writeheader()
                 writer.writerow(line)
-            proposal(b, i, r, results, detail, cash, weights, files, offers)
+            proposal(
+                b,
+                i,
+                r,
+                results,
+                detail,
+                cash,
+                weights,
+                files,
+                offers,
+                first["funding"][r["name"]],
+            )
             single = Book(separate / (r["name"] + ".pdf"), r["name"])
-            proposal(single, 0, r, results, detail, cash, weights, files, offers)
+            proposal(
+                single,
+                0,
+                r,
+                results,
+                detail,
+                cash,
+                weights,
+                files,
+                offers,
+                first["funding"][r["name"]],
+            )
             if single.n != 15 or single.y > 784:
                 raise ValueError(r["name"])
             single.c.save()
-    annex(b, files)
+    annex(b, files, first)
     gallery(b, files)
     if b.y > 784:
         raise ValueError(("Final page overflow", b.y))
     b.c.save()
-    if b.n != 319 + len(PLATES):
+    if b.n != 329 + len(PLATES):
         raise ValueError("Check book pagination")
     return sorted(files)

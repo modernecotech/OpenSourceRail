@@ -1,44 +1,40 @@
 # Iraq private railway concessions
 
-[Investment plan (PDF)](Iraqi-Railway-Company/Investment-plan.pdf) · [Company and funding](Iraqi-Railway-Company/README.md) · [Mid-Euphrates](Mid-Euphrates/README.md) · [City scenarios](Iraqi-Railway-Company/scenarios.csv) · [Annual cash](Iraqi-Railway-Company/annual.csv)
+**[Read the 30-page investor brief](Iraqi-Railway-Company/Investor-brief.pdf)** · [Baghdad first lines](First-lines/README.md) · [Iraqi Railway Company](Iraqi-Railway-Company/README.md) · [All independent bids](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) · [Investment and engineering book](Iraqi-Railway-Company/Investment-plan.pdf)
 
-The [337-page investment book](Iraqi-Railway-Company/Investment-plan.pdf) opens with the operating case. Pages 2 and 3 compare four international metros and show how the proposed staffing and retail choices affect Diwaniyah’s costs and investor returns. Use the linked contents on page 18 for the 18 city proposals, the Mid-Euphrates alternative and the technical annex with an illustrated guide. [Origin budgets by network](Iraqi-Railway-Company/origin-budget.csv) give the proposed UK and Iraqi or other supplier allocations.
+An Iraqi private operator could seek a **35-year concession** for each network. Invite an Iraqi investor or consortium to fund a $1.5m investigation in stages. Agree a limited written mandate and independent appraisal before registering the concession vehicle. Assess each proposal separately. No route, fare, loan or land agreement is in place.
 
-**Founding invitation.** Release $150,000 for formation within a $1.5m development budget. Each concession would borrow 80% of its construction cost through two banks. Shareholders pay the remaining 20%, fees and reserves. [Read the conditions and returns](Iraqi-Railway-Company/README.md) · [Land for depots, factories and yards](Iraqi-Railway-Company/land-concession.csv)
+## Where to start
 
-The proposed Iraqi Railway Company would seek a **35-year** concession for each network, including construction. A proposed UK OpenSourceRail company would manage the platform and source equipment and consultancy. The Iraqi company would operate driverless trains, collect fares, operate station and neighbourhood shops, lease other approved units and hand back the assets. This private proposal replaces public financing for the same works in any comparison. Do not add it to the public investment account.
+**[Finance the first three Baghdad routes and a later extension](Baghdad-stages/README.md).** With a $200m lead subscription, test 152.9 km for $1,969.2m all-in. A further $200m a year later could support a second financing of $1,920.5m for 135.0 km. The company also needs binding subscriptions for $1,210.3m, commercial loans and approved buyer credit. Check the [quarterly account](Baghdad-stages/quarterly.csv). The staged proposal assumes optimistic fixed prices.
 
-Assume construction begins in 2027 and passengers start travelling in 2032, or 2036 in Baghdad. The [staffing comparison](Iraqi-Railway-Company/staffing.csv) tests one security officer per station throughout service, one attendant per shop for eight hours daily and AI-assisted office work. It includes relief and a higher staffing trial. Unattended operation requires independent approval before opening.
+**Investigate M09 and T03 together in eastern Baghdad.** M09 reached the most residents within 800 m on foot among 1,599 sections in 18 cities. T03 would connect at one station near Sadr City. [Survey the routes](First-lines/Field-book.pdf), transfer, feeder buses, commercial streets, schools and hospitals. Publish the reasons for the choice after 90 days.
 
-[National planning brief](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) · [City and regional comparisons in the book](Iraqi-Railway-Company/Investment-plan.pdf#page=19)
+![The first two routes for survey in eastern Baghdad](First-lines/network.svg)
 
-The national brief links each technical study to its own investment proposal. Compare annual costs with the same technology and timetable under two staffing levels. Establish whether trials support the smaller team before relying on the projected returns.
+| Alternative at $2 per paid trip | Central works | Investor cash to open | Paid/day tested | Minimum/day | Cover | Equity IRR |
+|---|---:|---:|---:|---:|---:|---:|
+| M09, ten stops | $416.5m | $200.0m | 183,943 | 148,120 | 1.74× | 27.2% |
+| Both lines, twenty stations | $813.5m | $500.0m | 286,333 | 241,960 | 1.67× | 19.8% |
 
-## Choose one project
+**Buy parts and assemble locally.** At optimistic prices both lines cost $385.1m before finance. [Review the parts and the cash needed](First-lines/Procurement-and-finance.pdf). Test Chinese electric bus equipment and embedded controls against railway duties. Use onboard batteries and isolated chargers at stations. Hourly modelling supplies 61.3% of demand from solar, with 42.8 GWh per year purchased from the grid.
 
-[Individual proposals and financial terms](Iraqi-Railway-Company/README.md#individual-proposals) · [Download the independent calculations](Iraqi-Railway-Company/independent.csv)
+Treat passenger counts as hypotheses. Verify the two-minute peak, accessible transfers, charging in heat and emergency braking. Both opening cases pay interest during construction and repay both banks from opening. Returns are nominal, pre-tax and measured on shareholder cash. No commercial income is needed in these two tests. [Check the limits of 85% export credit](FUNDING.md).
 
-Each concession has its own company, bank debt, development budget and land agreement. The $1 entry and $0.20 per stop are supplemented by a distance charge of $0.05 to $0.20 per km. Transfers carry one entry fee. Pages 8–10 of each proposal show the automated station shop, a mix of railway businesses and leased space below the viaduct, and returns if sales fall by half.
+## Longer-term alternatives
 
-The [Diwaniyah proposal](Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) needs a projected $129.3m of investor cash for a $440.4m build. Its illustrated pre-tax equity IRR is 24.18% nominal against 22.24% with leasing alone and 21.86% with half the planned orders. This relies on much lower prices than the central estimate, assumed retail sales and rents and unverified trips. Diwaniyah is an example. No city has been chosen to open first.
+- **[Baghdad](Iraqi-Railway-Company/Proposals/Baghdad.pdf)** tests 4,583,779 paid trips a day at $2.98 on average, 536 trains including spares, $3,331.7m in shareholder funds and 29.90% nominal pre-tax equity IRR. Follow [the routes and outer towns](../Baghdad/concession/README.md) on the enlarged three-ring design. No tunnels are assumed.
+- **[Central Euphrates](Mid-Euphrates/README.md)** tests 2,248,499 paid trips a day at $2.48 on average, 255 trains including spares, $2,076.3m in shareholder funds and 23.81% nominal pre-tax equity IRR. E1, E2 and E3 continue across the city networks through villages and past the two airport approaches. Choose the combined concession or the three separate Karbala, Hillah and Najaf bids.
+- **[All proposals](Iraqi-Railway-Company/README.md#individual-proposals)** use route-specific service, fleet, land and debt schedules. Full-network results assume two reduced payments to the second bank. Check the price conditions and the additional repayment test in each proposal. Volumes and financing are tests, including 3% annual ticket and cost increases. Check the walking-only and lower-demand cases.
 
-[Demand scenarios](Iraqi-Railway-Company/demand.csv) · [Service by route](Iraqi-Railway-Company/service.csv) · [Calculation](mobility.py). Each plan starts with opening population, daily travel and destinations. It sizes the timetable before distance pricing and adds fleet, operating, station and power costs. The 3 million daily Mid-Euphrates test exceeds the service screen and requires redesign.
+![Regional trains with city interchanges and village stations](Mid-Euphrates/through-services.svg)
 
-**Study Baghdad and the Mid-Euphrates first.** All independent bids test 3% annual increases in fares and running costs after opening. [Baghdad](Iraqi-Railway-Company/Proposals/Baghdad.pdf) tests 4,432,766 paid journeys daily and 22.31% nominal equity IRR. [Mid-Euphrates](Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) tests 2,013,765 and 29.98%. Both depend on lower construction prices and unverified traffic. Neither includes a public operating payment. The regional option replaces the three individual city bids.
+## What the partners would contribute
+
+Request rent-free use of agreed routes, depots, factories, stations, solar sites and commercial sites, subject to title, public value and handback terms. The authority could tender certain civil works or pay for verified service if justified. The operator would manage a protected driverless railway, one station security post, mostly automated shops and a small AI-assisted office. Carry full safety, maintenance and response duties. Check retail demand separately from fares.
+
+The proposed UK OpenSourceRail partner would coordinate training, equipment and consultancy with a 20% UK sourcing target and 80% Iraqi or other supply. [Review export credit and the additional funding required](Iraqi-Railway-Company/README.md#export-and-commercial-strategy). No supplier or bank commitment is assumed.
 
 ## Railway scope and rebuild
 
-The 27 December 2026 rebuild uses only the [active eight-service Baghdad](../Baghdad/METROPOLITAN-DELIVERY.md), replayed from its selected three-ring layout, plus 17 selected [city outlines](../catalogue/README.md). The [earlier general catalogue calculation](https://github.com/modernecotech/OpenSourceRail/blob/a4767abae4f7a244cc1a6f888c437809e6b84c9b/cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) has a superseded Baghdad input and cannot supply a concession estimate. The original outline archive remains available for reproduction. No older Baghdad price enters these results.
-
-For 17 cities the engine replays alignment and service identities, checks the original price identity, then sets the land acquisition rate to zero and recalculates the cost ledger including indirect costs. Land saving includes these effects. In Baghdad the indivisible land, utilities and disruption provision stays as a risk allowance. Include depots, workshops, factories and yards under the same rent-free land rights as the guideway through expiry in all cases. Survey title, relocation, easements and utilities separately. There is no land resale.
-
-From the project root with Python 3.13, project dependencies, ReportLab 4.5.1, CairoSVG 2.9.0 and Poppler, run the following. The publisher uses a monitored 128 MiB reservation with a 20 GiB floor. Check mode replays all 18 and compares every generated file.
-
-```sh
-python3 -m cities.Iraq.publish
-python3 -m cities.Iraq.publish --check
-python3 -m unittest cities.Iraq.test_plan
-./osr coherence
-```
-
-[Business assumptions](plan.toml) · [Railway inputs](inputs.py) · [Finance calculation](finance.py) · [Candidate and evaluation IDs, costs and separate bids](Iraqi-Railway-Company/accounts.json) · [File hashes](Iraqi-Railway-Company/manifest.json)
+Apply the Baghdad method first, then generate the city and integrated alternatives. Retain walkable streets and city layers, test an unextended network, extend services towards outer settlements and price protected ground sections against elevated equivalents. Include ramps, crossings, utilities, flood and rescue allowances. The [engineering method](METROPOLITAN.md) and [manufacturing and energy notes](BATTERY.md) explain the quantities, assumptions and reproducible checks. Earlier city outlines and the [previous concession release](https://github.com/modernecotech/OpenSourceRail/tree/c9e80b5e81ae2657983b4d2326e8a9e16a591c0d/cities/Iraq) retain their own results.

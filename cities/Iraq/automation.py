@@ -22,8 +22,7 @@ def roster(r, counts, mode):
     def cover(posts, hours=A["service_hours"]):
         return ceil(posts * hours * 365 / A["cover_hours"])
 
-    # Reprice only separable payroll. Baghdad and the regional connector
-    # retain their bundled accounts in full until suppliers split them.
+    # Retain bundled station and train costs until suppliers identify payroll.
     removed = r["bid"]["workforce"] if not previous else 0
     if not 0 <= removed < r["bid"]["opex"]:
         raise ValueError("Unreconciled payroll")

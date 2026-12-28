@@ -1,0 +1,159 @@
+# OSR Iraq · 28 December 2026 · preliminary enquiry rates in 2026 dollars.
+# All triples are low, central and adverse planning estimates, not bids.
+# Apply to the powered Baghdad steel design only. METROPOLITAN.md records
+# the source boundary, the shop process and the returns needed to replace them.
+revision = "iraq-series-1"
+[vehicle]
+# Value purchased S355NH stocks at a premium to the October Iraqi steel
+# basket for screening. Require actual section/plate offers and certificates.
+stock_multiplier = [1.45, 2.10, 3.2]
+wheelset = [4000, 8500, 17500] # pair of wheels, axle, inspection
+axlebox = [350, 950, 2100]
+primary = [350, 800, 1650]
+secondary = [850, 1800, 4000]
+# Two independent stopping modules per car incl friction, parking and cooling.
+brake_per_bogie = [5500, 12500, 28000]
+# Two leaves, guides, anti-drop hardware and actuation. Controls counted apart.
+door = [1600, 3400, 10000]
+hvac = [4200, 7800, 19000]
+# Full-car provisions until as-installed quantities are returned.
+enclosure_interior = [29000, 55000, 115000] # skin, glazing, insulation, flooring, accessible fit-out
+couplers_gangways_recovery = [8000, 16500, 36000]
+harness_cooling_auxiliaries = [13000, 28000, 60000] # services, fire protection, lighting, PA
+spares_share = [0.04,0.075,0.12]
+final_test_hours = [40,80,180] # independent acceptance, beyond assembly and shop checks
+# 24 driven axles. Use bus catalogue scale and price integration separately.
+motor_kw_per_axle = 300
+converter_kva_per_axle = 340
+motor_gear = [15000,26000,45000]
+drive_module = [5500,10500,22500]
+mounting_protection = [3000,7500,17500]
+shifts = 2
+tail_shift_days = 60
+max_frame_batch = 360
+# First battery article, system rig and abuse tests exclude the separate
+# fabrication jig and weld qualification in the frame route.
+first_off = [1.2,3.0,7.0] # USD million for article builds and rig trials
+[station]
+# 125 m x 8 m island. Templates include all heads before opening trim.
+column_lines = 2
+steel_detail_factor = [1.15,1.35,1.65]
+# Ground slab including subgrade. Full fitout and two accessible routes stay.
+slab_depth_m = 0.22
+slab_install_factor = [1.4,2.0,3.0]
+head_form_work = [500,1150,2500] # per platform crosshead
+# Charge a custom end pair at a multiple of a 20 m twin bay plus one
+# support. Haul, bearing delivery and lifting interfaces priced elsewhere.
+closure_factor = [1.0,1.4,2.2]
+# Installed USD per m². Include canopy, finishes, drainage and edge work.
+shelter = [145,300,650]
+lighting_fire_services = [110,215,440]
+panel_cast_lift = [600,1350,2700] # per panel, includes casting, inserts, crane and handling
+column_field = [1700,3500,9500] # per station footing + column, excl stock
+# Two lifts and two stairs with circulation/landings and opening trim each site.
+lift = [60000,125000,255000]
+stairs = [40000,95000,215000]
+covered_approach = [90000,185000,400000]
+edge_door = [2400,5000,13500] # synchronized platform opening, each side
+station_local_distribution = [90000,200000,475000]
+interchange_link = [200000,600000,1600000]
+panel_pitch_m = 5
+[route]
+comms_route_m = [65,150,330]
+evacuation_drainage_m = [220,430,870] # per route metre, civil detailing and protection
+# Powered route controls and test equipment.
+interlocking_per_end = [150000,380000,850000]
+recovery_point = [80000,200000,420000] # protection, egress, emergency switching
+rescue_vehicle = [650000,1400000,3300000]
+control_area_m2 = 1000
+control_backup = [550000,1400000,3600000]
+# Allowances for unallocated local rights and disruptions (no land purchase).
+access_management_m = [75,190,480]
+[operation]
+# Route crew, consumables, planned inspections and parts before major renewal.
+technician_usd_h = [5.5,8,12]
+vehicle_hours_per_1000_car_km = [6.0,12.0,25.0]
+vehicle_parts_per_car_km = [0.055,0.12,0.28]
+station_hours_day = [6.0,12.0,24.0] # cleaning, lift, platform and passenger support
+station_aux_kw = [18,38,85]
+station_upkeep = [0.012,0.025,0.045]
+route_upkeep = [0.007,0.015,0.032]
+fixed_upkeep = [0.012,0.025,0.05]
+[capital]
+# Engineering, integration, freight/customs reserve and risk apply once.
+design = [0.055,0.08,0.12]
+test = [0.018,0.025,0.05]
+contingency = [0.12,0.20,0.35]
+logistics_and_duty_on_equipment = [0.02,0.05,0.12]
+# Reserve for incremental duty above 10 tph at accessible stations, substations
+# and interlockings. Linear fraction per additional ten trains/hour.
+station_increment = [0.035,0.065,0.12]
+systems_increment = [0.09,0.18,0.36]
+# Four calendar years to first service. Remaining programmes phase by site.
+first_build_years = 4
+
+[electronics]
+# USD per assembly incl interface, protection, connectors and local test.
+# Safety case, software validation and integration budgeted separately.
+atp_channel = [6500,15000,35000]
+radio_link = [1200,3500,11500]
+tcms_node = [450,1200,4400]
+door_controller = [150,360,1100]
+brake_controller = [850,2100,4500]
+train_service_power_unit = [1800,5200,16000]
+socket_monitor = [450,900,2000]
+inverter_control_unit = [2200,6500,19500]
+station_dispatch_controller = [17000,40000,105000]
+train_detection_per_route_km = [18000,46000,125000]
+occ_equipment_set = [180000,360000,900000]
+
+[workshop]
+# Baghdad series proposal for guarded cells, extraction, tooling, inspection
+# and contracted machining. USD by unit, booked hour or shift as defined by
+# the corresponding resource in the Baghdad factory routing. Cost trials
+# as of 28 Dec 2026. Buy locally or assemble from Chinese components.
+# Use the local rapid-production route's shared tube cutting, independent
+# labour, joining jigs, consumables and capacity model on all orders.
+vehicle-stores = [6000,14000,32000]
+vehicle-saw = [8500,16000,33000]
+vehicle-prep = [2300,6000,14000]
+vehicle-plate-contract = [30,65,145]
+vehicle-body-bed = [25000,60000,175000]
+vehicle-bogie-bed = [7500,18000,48000]
+vehicle-arc-set = [2800,5700,16000]
+vehicle-shop-crane = [200,460,1200]
+vehicle-metrology = [180,390,840]
+vehicle-weld-ndt = [30,70,155]
+vehicle-bogie-machine = [55,105,235]
+vehicle-coat = [38,90,190]
+vehicle-bogie-fit = [7500,18000,42000]
+vehicle-bearings = [32,80,200]
+vehicle-bogie-test = [20000,55000,160000]
+vehicle-door-fixture = [1500,4500,12000]
+vehicle-fit = [6000,19000,55000]
+vehicle-electric = [4500,10500,26000]
+vehicle-harness-test = [3800,13000,42000]
+# Use this slot for the static charging interface and its interlock.
+vehicle-collector-tools = [5000,15000,33000]
+vehicle-marriage = [55000,135000,280000]
+vehicle-end-test = [39000,120000,260000]
+vehicle-set-test = [500,1250,3150]
+vehicle-repair = [38000,120000,270000]
+
+[yard]
+# Installed depot points, drive, lock, detection and proving. Allow one road
+# for each complete spare or active train plus workshops and two throat points.
+turnout = [42000,85000,195000]
+# Minimum one dedicated approach from each line or one per depot if greater.
+# Single-track incl structural ramp, rail, edge path, protection and interface.
+# Interim estimate before survey. Charge widening and conflicting works later.
+approach_m = 600
+approach_width_m = 10
+approach_usd_metre = [2600,5500,11500]
+connection_signals = [150000,380000,850000]
+
+[leads]
+saw = "https://mcbandsaw.en.made-in-china.com/product/UpYrHSebsxRc/China-350mm-Automatic-Bar-Feeding-Twin-Column-Metal-Band-Saw-with-Dual-Hydraulic-Vises.html"
+welder = "https://cnandeliwelding.en.made-in-china.com/product/LtWUHdpEOxkC/China-Andeli-Double-Pulse-Aluminium-Weld-All-Thickness-380V-3-Phases-400A-500A-MIG-MMA-Welding-Machine.html"
+turnout = "https://gwqcrailwayturnout.en.made-in-china.com/product/AXHJBQuxqwrP/China-60kg-9turnout-Manufacturer-Railway-Turnout.html"
+computer = "https://www.made-in-china.com/price/prodetail_Industrial-Computer_sdQteCrbryTV.html"

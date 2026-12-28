@@ -1,24 +1,11 @@
 """Replay selected railway quantities. Monetary units are USD millions."""
 
 import json
-from pathlib import Path
+from functools import lru_cache
 from math import ceil
-from copy import deepcopy
-from engineering.outline import (
-    city_inputs,
-    city_atlas,
-    coordinator,
-    planning_adapter,
-    completion_publication,
-    city_project_cost,
-)
-from cities.Baghdad import metropolitan_publication
-from engineering.station_rail.common import identity
+from .survey import HERE, ROOT, IQ, NAMES, REGION
+from .evaluation import source, verified, CASES
 
-HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-IQ = ROOT / "cities/catalogue/west-asia/Iraq"
-CASES = ("low", "base", "high")
 PROFILE = json.loads(
     (ROOT / "engineering/city_reports/planning-policy.json").read_text()
 )["finance"]
@@ -54,186 +41,122 @@ def market(lines, p=PROFILE):
     )
 
 
-def outline(name, ctx):
-    slug = name.lower()
-    seed = city_atlas._read(
-        ROOT / completion_publication.PUBLICATION / f"cities/{slug}.json.gz"
-    )["planning_seed"]
-    city, service = planning_adapter._reconstruct(seed, ROOT, ctx)
-    lines = service["line_services"]
-
-    def price(context):
-        return city_project_cost.evaluate_city_cost(
-            city, lines, context, policy=seed["rules"]
-        )
-
-    original = price(ctx["engineering"])
-    if original["evaluation_id"] != seed["source_cost_evaluation_id"]:
-        raise ValueError(name + " source cost drift")
-    adjusted = dict(ctx["engineering"], spec=deepcopy(ctx["engineering"]["spec"]))
-    adjusted["spec"]["capital"]["land_iqd_per_m2"] = [0.0] * 3
-    cost = price(adjusted)
-    r = cost["resources"]
-    demand = []
-    for l in lines:
-        req = l["requirements"]
-        demand.append(
-            (
-                req["peak_demand_pphpd"],
-                l["service"]["planning_usable_capacity_pphpd"],
-                req["operating_hours_per_day"],
-                req["operating_days_per_year"],
-                req["stations"] - int(l["shape"] == "radial"),
-            )
-        )
-    capital = cost["capital_lines"]
-    walk = next(l for l in capital if l["key"] == "protected-elevated-walkways")
-    data = dict(
-        name=name,
-        km=r["network_route_km"],
-        ad_km=walk["quantity"]["track_m"] / 2000,
-        sites=r["access_sites"],
-        lines=len(lines),
-        fleet=r["total_trainsets"],
-        build=5,
-        source=original["evaluation_id"],
-        evaluation=cost["evaluation_id"],
-        **market(demand),
-    )
-    for i, c in enumerate(CASES):
-        life = cost["lifecycle_lines"]
-        events = []
-        for line in life:
-            for e in line["quantity"].get("events", []):
-                if e["case"] == c:
-                    events.append(
-                        [
-                            ceil(e["year"]),
-                            e["present_value_usd"]
-                            * (1 + r["real_discount_rate"]) ** e["year"]
-                            / 1e6,
-                        ]
-                    )
-            if line["scope"] == "disposal":
-                events.append(
-                    [
-                        r["accounting_years"],
-                        line["costs_usd"][c]
-                        * (1 + r["real_discount_rate"]) ** r["accounting_years"]
-                        / 1e6,
-                    ]
-                )
-        package = (
-            sum(
-                l["costs_usd"][c]
-                for l in capital
-                if l["scope"] == "rolling-stock"
-                or l["key"].startswith("line-")
-                and "/" in l["key"]
-                or l["key"]
-                in (
-                    "design-prototypes-independent-review",
-                    "network-auxiliary-charging",
-                    "network-protected-recovery-assets",
-                )
-            )
-            / 1e6
-        )
-        data[c] = dict(
-            capital=cost["installed_capital_usd"][c] / 1e6,
-            land_saved=(
-                original["installed_capital_usd"][c] - cost["installed_capital_usd"][c]
-            )
-            / 1e6,
-            package=package,
-            workforce=r["annual_operations_usd"][c] / 1e6,
-            opex=sum(
-                l["quantity"]["annual_usd"][i]
-                for l in life
-                if "annual_usd" in l["quantity"]
-            )
-            / 1e6,
-            events=events,
-        )
-    return data
+@lru_cache(maxsize=len(NAMES))
+def study(name):
+    d = verified(source(name))
+    if d["name"] != name:
+        raise ValueError("Unknown network " + name)
+    return d
 
 
-def baghdad():
-    record = metropolitan_publication.evaluate()[0]
-    cost = record["cost"]
-    q = record["civil"]["quantities"]
+def railway(name):
+    """One physical network and one service plan per independent concession."""
+    record = study(name)
+    cost = record["systems"]
+    active = record["geography"]["cases"]["extended"]
+    net = active["net"]
+    q = cost["quantities"]
     s = cost["service"]
     lines = s["rolling_stock_lines"]
     if (
-        len(lines) != 8
-        or q["tunnel_km"]
-        or record["publication_id"]
-        != json.loads(metropolitan_publication.RECORD.read_text())["publication_id"]
+        q["tunnel_km"]
+        or q["ground_m"] <= 0
+        or cost["candidate_id"] != net["candidate_id"]
+        or set(lines) != set(net["lines"])
+        or (name == "Baghdad" and len(lines) != 8)
     ):
-        raise ValueError("Review active Baghdad scope")
+        raise ValueError("Concession identity " + name)
+    # Allow the standard deck programme and at least six further months
+    # for fit-out and trials. Other activities could delay service further.
+    build = max(
+        9 if name == "Baghdad" else 8 if name == REGION else 5,
+        ceil(cost["programme"]["last_standard_deck_day"] / 365 + 0.5),
+    )
+    if build > 10:
+        raise ValueError("Rephase construction and renewals " + name)
     demand = [
         (
             BAGHDAD_PEAK,
             s["nominal_places_per_hour_direction"] * 0.85 * 0.99,
             s["operating_hours_day"],
             s["running_train_km_year"] / s["running_train_km_day"],
-            l["station_calls"] - int(not record["network"]["lines"][k]["loop"]),
+            l["station_calls"] - int(not net["lines"][k]["loop"]),
         )
         for k, l in lines.items()
     ]
     data = dict(
-        name="Baghdad",
+        name=name,
         km=q["service_route_km"],
-        ad_km=q["unique_guideway_km"],
+        ad_km=q["elevated_m"] / 1000,
+        ground_km=q["ground_m"] / 1000,
+        ramp_km=q["ramp_m"] / 1000,
+        suburban_km=q["suburban_m"] / 1000,
+        elevated_sites=q["station_sites"] - q["ground_sites"],
+        savings=record["savings"],
         lines=len(lines),
         sites=q["station_sites"],
         fleet=s["fleet_trainsets"],
-        build=9,
+        build=build,
         source=cost["candidate_id"],
-        evaluation=record["publication_id"],
+        evaluation=record["study_id"],
         service_limits=[list(row) for row in demand],
         **market(demand),
     )
+    data.update(budgets(cost, build))
+    return data
+
+
+def export_lines(row):
+    scope = export_policy()
+    group = dict(row["direct_scope_usd_m"], design=row["design_usd_m"])
+    for label, share in scope.items():
+        if not 0 < share <= 1:
+            raise ValueError("Export scope")
+        yield dict(
+            item=label,
+            gross=group[label],
+            fraction=share,
+            included=group[label] * share,
+        )
+
+
+@lru_cache(maxsize=1)
+def export_policy():
+    import tomllib
+
+    return tomllib.loads((HERE / "funding.toml").read_text())["package"]
+
+
+def budgets(cost, build):
+    from .finance import YEARS
+
+    data = {}
     for c, row in cost["cost_cases"].items():
         direct = row["direct_scope_usd_m"]
-        package = row["design_usd_m"] + sum(
-            direct[k]
-            for k in (
-                "vehicles",
-                "line_traction_supply",
-                "grid_charging_buffers",
-                "brake_protection_recovery",
-                "signalling_comms",
-                "tooling_recovery",
-            )
-        )
+        # Ask for support only on the potential export element.
+        package = sum(v["included"] for v in export_lines(row))
         data[c] = dict(
             capital=row["installed_planning_usd_m"],
-            land_saved=None,
+            land_saved=sum(row["yard_rent_removed_usd_m"].values())
+            * row["installed_planning_usd_m"]
+            / row["direct_total_usd_m"],
             package=package,
-            workforce=0,  # No separable payroll credit in Baghdad.
+            workforce=0,  # No separable payroll credit at the source.
             opex=row["annual_operations_total_usd_m"],
-            events=[[e["year"], e["usd_m"]] for e in row["renewals"]]
-            + [[26, 0.03 * row["installed_planning_usd_m"]]],
+            # Only renew assets in use after the spend. Price handback on
+            # expiry, including the return of the last serviceable sets.
+            events=[
+                [e["year"], e["usd_m"]]
+                for e in row["renewals"]
+                if 0 < e["year"] < YEARS - build
+            ]
+            + [[YEARS - build, 0.03 * row["installed_planning_usd_m"]]],
         )
     return data
 
 
 def rebuild():
-    ctx = dict(
-        engineering=coordinator.prepare(ROOT), geography=city_inputs.prepare(ROOT)
-    )
-    rows = []
-    for path in sorted(IQ.glob("*/city.json")):
-        name = path.parent.name
-        row = baghdad() if name == "Baghdad" else outline(name, ctx)
-        print(
-            name,
-            round(row["base"]["capital"]),
-            round(row["intervals"] / row["trips"], 2),
-            flush=True,
-        )
-        rows.append(row)
-    if len(rows) != 18:
-        raise ValueError("Review Iraq scope")
+    rows = [railway(n) for n in NAMES if n != REGION]
+    if len(rows) != 18 or rows[0]["name"] != "Baghdad":
+        raise ValueError("Review Iraq concession scope")
     return rows

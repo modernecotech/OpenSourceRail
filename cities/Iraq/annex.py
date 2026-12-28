@@ -7,7 +7,11 @@ from .inputs import ROOT
 from .finance import P
 
 
-def annex(b, files):
+def annex(b, files, first):
+    from .handbook import charging, electricity
+
+    pair = first["candidate"]["Together"]
+    train = pair["power"]["train"]
     ref = "docs/design-engine/current/README.md"
     city = "cities/Baghdad/"
     controls = city + "engineering/controls/"
@@ -43,9 +47,9 @@ def annex(b, files):
     b.table(
         ["Planning scope", "Passenger basis", "Traction basis"],
         [
-            ["Seventeen city outlines", "276 places", "Line-specific studies"],
-            ["Baghdad metropolitan", "700 places", "Powered comparison"],
-            ["Regional connectors", "276 places", "Selection open"],
+            ["Development reference", "276 places", "Seated capacity control"],
+            ["18 city concessions", "700 places", "Baghdad planning case"],
+            ["Central Euphrates", "700 places", "Same train through villages"],
             ["Airport test case", "Separate load cases", "Test comparator only"],
         ],
         [196, 133, 180],
@@ -56,7 +60,7 @@ def annex(b, files):
         "Civil drawings define planning dimensions. The mechanical studies show parts that can be priced or tested. Electronic interfaces describe the intended handover between equipment. Operational calculations describe the service and the evidence still needed before anyone can run it."
     )
     b.p(
-        "Baghdad retains eight services and 350.25 route-km. Six minutes was the original gap. The bid tests shorter gaps on individual routes. Earlier component work supplies design questions and planning allowances. Its construction totals, service interval and hardware cannot be applied wholesale to this network."
+        "The earlier 350.25 km Baghdad study provides the engineering control. The new concessions start with six-minute trains, extend services beyond the urban boundary and price fenced ground track where space permits. Higher demand adds trains and infrastructure."
     )
     b.call(
         "A costed outline, a simulation and a verified manufacturing drawing answer different questions. No chapter authorises fabrication, passenger operation or a safety release."
@@ -66,7 +70,10 @@ def annex(b, files):
         "B  /  City service, station and cost calculation methods",
         "docs/design-engine/outline-completion/README.md",
     )
-    link("C  /  Active Baghdad metropolitan design", city + "METROPOLITAN-NETWORK.md")
+    link(
+        "C  /  Concession network, routes and level changes",
+        city + "concession/README.md",
+    )
     link("D  /  Baghdad delivery account and remaining holds", delivery)
     page("Civil design and alignment")
     b.p(
@@ -117,7 +124,7 @@ def annex(b, files):
     page("Stations, access and commercial space")
     drawing(city + "station-interface.svg", 172)
     b.p(
-        "The Baghdad straight island station drawing is a protected-conductor interface study. It reserves 125 m clear platform length. The other city outlines use a 120 m planning platform. Check usable boarding length after curves, door locations, stopping tolerance and equipment clearances."
+        "Use the earlier drawing for street access and a 125 m island. The concession prices a 125 by 8 m platform. Replace the old conductor interface with protected stationary chargers where needed. Prove door alignment and the usable width around lifts, equipment and escape paths."
     )
     b.h("From street to train")
     b.table(
@@ -166,24 +173,30 @@ def annex(b, files):
     b.p(
         "The 700-place Baghdad comparison has six 17 m cars with a 2.7 m outside width. Each car has 20 seats, two wheelchair places and provision for up to 95 standees within the train cap. Four 1.3 m openings on each side give 48 openings per train."
     )
-    b.h("Train and guideway interfaces")
+    b.h("Battery train for the Iraqi concessions")
     b.table(
-        ["Design item", "Protected-conductor comparison"],
+        ["Design item", train["revision"]],
         [
             ["Wheel and rail", "24 driven axles on 60E1 rail"],
-            ["Crowd mass with contact gear", "201.092 tonnes per train"],
-            ["Average before unequal loading", "8.379 tonnes per axle"],
-            ["Cooling allocation per car", "45 kW installed, 25 kW average summer"],
-            ["Rail brake provision", "12 modules per train"],
+            [
+                "Mass added to steel train",
+                f"{train['installed_increment_kg']/1000:.3f} t including cooling and mounts",
+            ],
+            ["Loaded / heavy case", "222 / 270 tonnes including batteries"],
+            ["Mean axle load, heavy case", "11.25 t before unequal loading"],
+            [
+                "Peak duty on 2% climb",
+                f"{train['shaft_kw']/1000:.2f} MW shaft, {train['discharge_kw']/1000:.2f} MW from cells",
+            ],
         ],
         [218, 291],
-        26,
+        24,
     )
     b.p(
-        "The active Baghdad brief assumes unattended GoA4 operation, passenger use at both outer ends and separate rescue coupling interfaces. Provide inspection and replacement access without permanently occupying passenger space with a driver cab."
+        "Carry passengers at both ends and retain rescue couplers. Test unattended operation. Check the 24 drives, cooling and wiring on the actual frame. Only 47 kg remains between the estimated installation and the central mass case. Reweigh and repeat the axle and civil checks."
     )
     b.call(
-        "These hardware allowances come from the protected-conductor train study. The earlier ten-metre support option and 150-second service are outside the metropolitan cost case."
+        f"Reserve 96 kWh for emergencies, separate from traction. The ageing and discharge limits leave {train['emergency_aged']:.1f} kWh against {train['emergency_required']:.1f} kWh required. Prove transfer under fault."
     )
     link("Baghdad vehicle loads and equipment", city + "VEHICLE.md")
     link("Passenger ends and unattended operation", city + "train-operation.toml")
@@ -200,58 +213,8 @@ def annex(b, files):
         "Record clamping and distortion on a representative door sidewall. Verify the bolster load path, door clearances and platform fit under operating load. Update installed mass with hardware, wiring, joints, coatings and service access."
     )
     link("First-article quotation schedule and mechanical drawings", mech + "README.md")
-    page("Propulsion and service energy")
-    b.p(
-        "The passive reference has no onboard traction motor, traction battery or permanent magnet. A powered-axle line requires a separate equipment configuration. Reserve the mass, power, cooling, protection and maintenance consequences on every affected car."
-    )
-    drawing("docs/design-engine/current/service-profile.svg", 189)
-    b.p(
-        "In the named 2 km reference calculation, a 72 km/h cap and 0.4 m/s² acceleration require 11.103 kN and 222.1 kW peak mechanical duty per car. Required duty alone does not establish available thrust. Check measured force versus speed, temperature and air gap."
-    )
-    b.h("Independent service supply")
-    b.p(
-        "The reference design allows 82.8 kWh and 1,345 kg per car for batteries that power onboard services. The prototype balance assumes a 200 kW charging target and 35 kW for lights, cooling and other onboard services. An adverse 50 kW load needs more charge. Verify enclosure temperature, ageing and hot-weather duty."
-    )
-    b.call(
-        "For a station launch, price the complete contact length, guide hardware and loss of launch. For powered axles, verify collector gaps, current return, power loss and disabled-train recovery."
-    )
-    link("Reference motion and charging evidence", ref)
-    page("Power distribution and protection")
-    b.p(
-        "The metropolitan planning allowance is 978.3 GWh/year across 104 nominal supply sites. It transfers an energy intensity of 21.256 kWh per train-km. Ask the electricity supplier where trains can draw power and how demand changes through the day."
-    )
-    b.kpis(
-        ("5.004 MW", "Train sizing duty"),
-        ("1.5 kV", "Voltage sensitivity"),
-        ("3.707 kA", "At 90% voltage"),
-    )
-    b.p(
-        "The protected-conductor comparison uses the input duty above on a 2% grade and 0.6 m/s² acceleration. The current is a study point. Size sections from coincident trains, failed feeds, temperatures, voltage drop and actual fault interruption requirements."
-    )
-    b.table(
-        ["Power path", "Evidence before design freeze"],
-        [
-            ["Grid and substation", "Capacity, harmonics, faults and alternate feeds"],
-            ["Section switchgear", "Selectivity, isolation and discharge evidence"],
-            ["Conductor and return", "Bonding, stray current and train backfeed"],
-            ["Four shoe assemblies", "Current sharing, gaps, wear and guarding"],
-            ["Two inverter groups", "Heat rejection and verified torque withdrawal"],
-            [
-                "Essential service supply",
-                "Transfer integrity and low-voltage protection",
-            ],
-        ],
-        [183, 326],
-        27,
-    )
-    b.p(
-        "The Baghdad service battery study allows 65 kWh per train. Its 52 kWh usable when new compares with 50.4 kWh required. At 80% retained capacity only 41.6 kWh remains. Obtain a qualified end-of-life design."
-    )
-    link("Electrical architecture and load allocations", controls + "README.md")
-    link(
-        "Battery and vehicle audit sensitivity",
-        city + "engineering/simulation/vehicle-audit-guide.md",
-    )
+    charging(b, pair, "Technical annex")
+    electricity(b, pair, "Technical annex")
     page("Which systems can move a train?")
     b.p(
         "Bind every command to the train identity, orientation, station visit, direction, opening and time. Carry the approved configuration from cabinet terminals through software, event logs and maintenance drawings."
@@ -263,7 +226,7 @@ def annex(b, files):
             ["Train ends", "Two protection channels and two radios in total"],
             ["Car input and output", "Six nodes, each serving eight door controllers"],
             ["Braking", "Two bogie brake controllers per car"],
-            ["Contact status", "Four monitored shoe sets"],
+            ["Charge status", "Prove all six couplings clear before release"],
             ["Dispatch", "Local train-specific platform release request"],
             ["Power and harnesses", "Trace branches, connectors and common faults"],
         ],
@@ -271,7 +234,7 @@ def annex(b, files):
         27,
     )
     b.p(
-        "The preliminary train control inventory is 299 kg and 3.68 kW including a 45 kg common harness and enclosure allowance. Reconcile converter controls, terminations, grounding, cooling and mounts to their parent accounts."
+        "Use industrial embedded boards for monitoring and local control. Isolate protection channels, fit tested connectors and enclosures, and cost software, verification, spares and repairs. Reconcile the new charger interlocks with the train harness and brake circuit."
     )
     b.h("Separate protection from supervision")
     b.p(
@@ -288,20 +251,28 @@ def annex(b, files):
     b.p(
         "Determine stopping margin from the surveyed train-front position to the protected limit. Withhold the required overlap. Carry response time, gradient, adhesion, speed and localisation uncertainty through the full degraded stop."
     )
-    b.h("Airport steel-train comparator only")
+    b.h("A battery train on a 2% descent")
     b.table(
-        ["72 km/h, 2% descent", "Central steel case", "High steel case"],
+        ["From 72 km/h", "Level", "Downhill"],
         [
-            ["Loaded train mass", "198.636 t", "246.036 t"],
-            ["Required per active module", "14.38 kN", "17.81 kN"],
-            ["Rail and shoe energy", "1.384 kWh", "1.714 kWh"],
-            ["Stop at 14.6 kN per module", "379.9 m", "495.7 m"],
+            ["Loaded train in degraded braking test*", "270 t", "270 t"],
+            ["Speed after two seconds of coast", "20.00 m/s", "20.39 m/s"],
+            [
+                "Stop with 0.6 m/s² net after coast",
+                f"{train['stop_m']:.1f} m",
+                "386.9 m",
+            ],
+            [
+                "Each of 11 active brake modules",
+                "14.73 kN",
+                f"{train['rail_brake_kn_each']:.2f} kN",
+            ],
         ],
-        [207, 151, 151],
-        29,
+        [265, 122, 122],
+        28,
     )
     b.p(
-        "This sensitivity removes wheel braking and regeneration, loses one rail-brake module and includes two seconds of coast. The high-load result exceeds the 386.9 m target. Keep the failure visible when considering faster approaches or closer spacing."
+        "*Assume no wheel braking or regeneration and one of twelve rail brakes unavailable. The earlier Airport trial at 14.6 kN per module falls short even on the level at this mass. Obtain guaranteed hot and wet curves, thermal capacity and recovery times. Restrict speed if needed."
     )
     b.h("Automatic train protection replay")
     b.p(
@@ -351,7 +322,7 @@ def annex(b, files):
     )
     b.h("Passenger throughput")
     b.p(
-        "Places per train multiplied by departures per hour gives nominal directional capacity. The 276-place reference at 120 seconds gives 8,280 places per hour. The city outline uses its own headway and planning discounts. Baghdad costs 700 places at 360 seconds. Never sum line capacities as unique passenger trips."
+        "Places per train multiplied by departures per hour gives nominal directional capacity. The 276-place reference at 120 seconds gives 8,280 places per hour. The Iraqi studies cost 700 places at 360 seconds, then resize service for demand. Never sum line capacities as unique passenger trips."
     )
     b.table(
         ["Operating decision", "Evidence required from the operator"],
@@ -413,16 +384,16 @@ def annex(b, files):
     )
     b.h("Financial model")
     b.p(
-        "Use nominal pre-tax cash. Add 10% on one fifth of the preliminary procurement package. Assume an 85% loan on the adjusted package, a 2% fee on draws, equal year-end construction draws and a 15-year level payment after capitalised interest."
+        "For the full networks test 80% works debt, capitalised construction interest, a 15-year buyer annuity and a 20-year second loan with two smaller payments. The starter lines pay interest during construction and start both loans in full at opening. See the separate finance book."
     )
     b.p(
         f"After opening, raise fares, trading income, costs and renewals by {P['inflation']:.0%} annually. Keep trips unchanged. Size rising deposits to cover every indexed bill. Release unused funds at expiry. Discount at 12% nominal and require 1.30 times loan cover."
     )
     b.p(
-        "At 7.5% with no rents, move capital, operating and renewal costs together from low to central until a test fails. Use 80% of the distance to that ceiling or the low estimate if none passes. Add commercial works, then test the fares and loans. No probability attaches to the trial. Price tax, insurance, foreign exchange, working capital and delays separately."
+        "Test the central local estimate first. If necessary, test costs in quarter steps towards the optimistic estimate. Require written quotations at those prices. Test lower traffic and a full payment schedule separately. Resolve tax, currency, insurance and delays before bidding."
     )
     b.call(
-        "Investor IRR includes the founding cap at year zero. At opening lock three months of operating costs, opening stock and six months of peak debt service. Release both at expiry without interest. Project tables exclude these adjustments."
+        "Measure returns on cash investors supply. Include formation, fees, three months of costs, shop stock, six months of peak loan payments and any later calls. Release remaining reserves at expiry. No land sale is assumed."
     )
     b.link(
         "Annual financial records and model documentation",

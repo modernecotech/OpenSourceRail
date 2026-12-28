@@ -90,23 +90,25 @@ Request local tenders for civil stock, carbody work, stations, installation, ins
 
 ### Could a private operator deliver the service?
 
-The [Iraqi Railway Company bid](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) tests a separate 35-year concession, including nine years of construction. Its 2036 opening assumes driverless trains under protected control. Electronic gates, cameras and passenger help points support one officer per station during service. Allow 935 full-time security roles to cover 256 sites, plus control and response teams. A 15-person office would use AI to prepare records for human approval.
+The [Iraqi Railway Company](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) would seek a separate 35-year concession. Its enlarged [455.93 km plan](concession/README.md) allows nine construction years, access to the outer towns and 128.04 km of protected track at ground level. The land request covers the railway, factories, depot access, assembly, solar sites and commercial space. The authority would retain oversight of fares, passenger protection and asset condition.
 
-At the same timetable, annual operating costs are estimated at **$691.80m** against **$720.17m** with longer shop coverage and twice the security and office staffing. Both include automation. The bid retains the full $256m annual station allowance because its payroll share is unknown. Require separate quotes and test accessible assistance, emergency exits and response times.
+A [two-stage investment option](../Iraq/Baghdad-stages/README.md) would start with 152.9 km. Seek $200m from a founder, $678m from other investors and $1,091m in loans. After a year, a second $200m subscription could help fund another 135.0 km if $532m of other equity and $1,188m of loans are secured. Test these optimistic prices before contracting. The smaller opening and the full eight-line bid overlap these routes.
 
-Study Baghdad and the Mid-Euphrates first. With rent-free depots, factories and trading sites, test 4,432,766 paid trips daily at $3.16 against a minimum of 3,318,406. Test 492 trains with 65 spares and up to 25 departures per hour each way. At 3% annual fare and cost growth, the full network could earn **22.31% nominal equity IRR** without public payments. Check trip lengths and supplier bids. See the [national comparison](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md).
+Start with a [survey of two crossing lines in eastern Baghdad](../Iraq/First-lines/Field-book.pdf). Compare M09 alone at $416.5m with M09 and T03 at $813.5m at central prices. With a $2 average fare, the two lines would need 241,960 paid trips per day on $500m of investor funding. Seek competing offers for [local battery trains and stationary chargers](../Iraq/First-lines/Procurement-and-finance.pdf).
 
 ### What changes with more staff?
 
-| Same timetable | Proposed staffing | More staff |
+| Same full-network timetable in 2036 | Proposed staffing | More staff |
 |---|---|---|
-| Station security | One officer per station during service | Two officers per station during service |
+| Station security during service | One officer per site | Two officers per site |
 | Railway shops | One attendant for eight hours, then vending | One attendant for 18 hours |
-| Office | 15 full-time roles | 30 full-time roles |
-| Annual operations | $691.80m | $720.17m |
-| Loan coverage | 2.00 times at its lowest | 1.97 times at its lowest |
+| AI-assisted office | 9 full-time roles | 18 full-time roles |
+| Annual operations | $338.84m | $358.22m |
+| Minimum loan coverage | 3.08 times | 3.06 times |
 
-Both cases include automation and assume no service payment. The $28.37m annual difference compares two staffing plans. The earlier budget already included station costs, so it would be misleading to deduct this difference from the public estimate.
+The $19.38m annual difference compares two driverless rosters, both with automation. The first needs 1,063 full-time security positions covering 291 stations with relief. Prove safe boarding, assistance, outage recovery, fire response and emergency access. Keep the public timetable and costs in this proposal separate from the concession.
+
+The full private bid tests 4,583,779 paid journeys a day, 536 trainsets and a $2.98 average fare. The 29.90% nominal pre-tax return on $3.332bn in shareholder funds assumes 3% fare and cost growth, accrued construction interest and two reduced commercial payments. Check [repayment from the first operating year](../Iraq/FUNDING.md) and [other cities](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) before choosing where to invest.
 
 ### What the city would need to pay
 

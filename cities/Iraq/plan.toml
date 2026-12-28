@@ -26,10 +26,23 @@ occupancy = 0.70
 # 27 December 2026 commercial trials. Assumptions only, not quotes or surveyed plots.
 [commercial]
 debt_share = 0.80
+# A second financing test keeps the buyer loan fixed and trims bank debt.
+fallback_debt_share = 0.70
+# Further 65% debt case after the first 70% financing trial failed
+# the integrated region's 1.30 loan cover at 90% of planned journeys.
+resilience_debt_share = 0.65
 km_prices = [0.05, 0.10, 0.15, 0.20]
 elasticity = -0.4
 return_target = 0.18
+# Prefer the central engineering budget. Try progressively more demanding
+# bids only when no fare clears the financial screen. No quote is assumed.
+capital_weights = [1.0,0.75,0.50,0.25,0.0]
 station_buffer_m = 150
+# Additional exclusions along the line on either side of mapped conflicts.
+# 2026 site-search assumptions. Never grant occupancy from these distances.
+site_clearance_m = 15
+major_clearance_m = 35
+water_clearance_m = 100
 block_m = 100
 frontage_m = 80
 depth_m = 6
@@ -94,8 +107,7 @@ section = 0.75
 # Fraction of line intervals per boarding in the shorter-trip trial.
 trip_fraction = 0.20
 
-# 27 Dec 2026. Unsurveyed urban utilisation in the combined concession.
-# Apply to Karbala, Hillah and Najaf only. Keep regional services unchanged.
+# 28 Dec 2026. Uniform utilisation control on the combined local network.
 [mid_euphrates]
 shoulder = 0.65
 quiet = 0.30
@@ -113,8 +125,11 @@ induced = 0.05
 rail_share = 0.21
 baghdad_share = 0.23
 regional_share = 0.30
-regional_connector_fraction = 0.015
-destination_radius_m = 800
+# Within through services, test a minority of longer boardings as part
+# of the same paid market. No second ticket or extra visitor population.
+long_boarding_fraction = 0.05
+long_boarding_km = 25
+destination_radius_m = 1300
 destination_weight = 0.20
 visitors = 0.03
 regional_visitors = 0.10
@@ -127,16 +142,12 @@ quiet_load = 0.30
 reverse = 0.80
 section = 0.60
 max_tph = 30
-# Additional cost sensitivities on inherited railway scope. Quotation required.
-station_fraction = 0.20
 # Incremental station circulation, barriers and passenger support allowance.
 gate_per_hour = 1200
-gate_usd_m = 0.10
+gate_usd_m = 0.020 # USD million installed gate, reader, accessible lane and interface trial
 gate_upkeep = 0.04
 installation_factor = 1.30
 upside = 1.20
-systems_fraction = 0.25
-depot_per_train = 0.12
 renewal_fraction = 0.10
 spares = 0.15
 # Sponsor tests, linked paid journeys/day after fare response, 27 Dec 2026.

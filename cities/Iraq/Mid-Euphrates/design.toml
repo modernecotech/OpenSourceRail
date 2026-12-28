@@ -1,20 +1,89 @@
-# Illustrative locations [latitude, longitude]. No terminal or station is fixed.
-air = ["Karbala", "Karbala Airport", "Najaf", "Najaf Airport"]
-towns = ["Karbala", "Al Hindiyah", "Hillah", "Al Kifl", "Najaf"]
-detour = 1.20
-minutes = 15
-commercial_kmh = 55
-turn_minutes = 8
-reserve = 0.15
-# Added infrastructure allowances, USD millions except train-km. Low/base/high.
-guideway_per_km = [10, 18, 35]
-station = [10, 18, 35]
-train = [5, 9, 15]
-depot = [50, 100, 200]
-train_km_usd = [5, 9, 15]
-maintenance = [0.01, 0.015, 0.025]
-[points]
-"Karbala Airport" = [32.36472,44.20389]
-"Najaf Airport" = [31.98972,44.40417]
-"Al Hindiyah" = [32.54193,44.22469]
-"Al Kifl" = [32.22417,44.37667]
+# Local platforms on the same service as the village stops. WGS84 lon,lat.
+# 28 December 2026. Concept waypoints only. Validate local names and access.
+# A region-wide alternative replaces the three separate city concessions.
+name = "Central Euphrates"
+fare_zones = 1
+[Karbala]
+prefix = "K"
+hub = [44.020,32.606]
+boundary_m = 4650
+routes = [
+ ["West Karbala","K","n2488026832","n2488022349"],
+ ["Northwest Karbala","K","Karbala South"],
+ ["Karbala West Gate","K","n2488022372"],
+]
+[Hillah]
+prefix = "H"
+hub = [44.424,32.482]
+boundary_m = 3550
+routes = [
+ ["n2483902120","H","n2479350603"],
+ ["n2488022427","H","n2487988902","n2486201934","n2486199735"],
+]
+[Najaf]
+prefix = "N"
+hub = [44.339,32.011]
+boundary_m = 4650
+routes = [
+ ["n348089814","N","Najaf West"],
+ ["n4904790134","N","Najaf Airport"],
+ ["Northwest Najaf","N","South Najaf","n4384954502","n2479199297"],
+]
+[local]
+"West Karbala" = [43.943,32.634]
+"Northwest Karbala" = [43.964,32.660]
+"Karbala West Gate" = [43.974,32.562]
+"Karbala South" = [44.104,32.519]
+"Najaf West" = [44.311,31.995]
+"Northwest Najaf" = [44.285,32.047]
+"South Najaf" = [44.370,31.952]
+"Najaf Airport" = [44.39224,31.99784]
+# Via the east approach, then the public road south of the terminal.
+# Candidate points from a desktop clearance and curvature trial.
+"Airport East" = [44.2318624,32.3611291]
+"Karbala Airport" = [44.208207,32.353899733333336]
+
+[through]
+# Join the two named urban lines once. Reuse all urban stations. These
+# waypoints create new intermediate stops. No boundary fare or train change.
+E1 = ["K1","n2488026752","n2488026773","n2488026747","H1"]
+E2 = ["H2","n2486199809","n2479299551","N1"]
+E3 = ["K2","Airport East","Karbala Airport","N2"]
+
+# Additional landside or village access outside the station boundaries.
+# Destination coordinates in degrees, lon / lat. OSM way centres for Najaf
+# departure hall and Karbala Terminal A, OSM place nodes for the two villages.
+[paths]
+"Karbala Airport" = "w1132203846"
+"Najaf Airport" = "w213129416"
+n2488026747 = "n2488026747"
+n2486199809 = "n2486199809"
+[connections]
+# Screening allowance for shade, lighting, step-free surfacing, local
+# separation and last-metre links beyond the station envelope, 2026 USD.
+alignment_factor = 1.25
+per_metre = [650,1300,3050]
+per_site = [150000,425000,1250000]
+
+
+# Regional station investigations on the joining sections, 28 Dec 2026.
+# Keep every urban station, named place and airport. Distances in metres.
+[intermediate]
+step_m = 50
+limit_m = 900
+lateral_m = 125
+extra_length_m = 60
+minimum_gain = 120
+trials_per_stop = 12
+addition_step_m = 50
+addition_spacing_m = 900
+addition_lateral_m = 400
+addition_length_m = 180
+trials_per_gap = 7
+# Retain a denser alternative with all calls gaining 1,200 residents.
+# Study targeted stops for 3,000 additional walkers, or 1,000 where the
+# gap would exceed 6 km. These are provisional, post-exploration thresholds.
+minimum_site_people = 1200
+priority_gain = 3000
+long_gap_m = 6000
+long_gap_gain = 1000
