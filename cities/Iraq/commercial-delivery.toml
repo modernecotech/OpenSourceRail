@@ -1,0 +1,59 @@
+# 29 Dec 2026. Sponsor target for the Baghdad M09, M15 and T03 commercial order.
+# For pricing and contractor challenge, no right to start or run.
+revision = "baghdad-concurrent-2"
+# One paid surface front per mapped reach. Provisional double-track metres
+# of route completed per working day including drainage and access works.
+surface_setup_months = 2
+surface_metres_day = 90
+road_handover_bays = 25 # complete paid bays, including any special bays
+strip_hours_per_set = 4 # one protected half-day on the separate proving strip
+depot_storage_month = 19 # first paid and fenced stabling roads before full workshop access
+early_depot_usd = 420000 # per order for phased connections, protection, security and inspection
+# Start simultaneous self-contained sections when usable plots are released.
+# Add second road fronts and block closures to both long orbital contracts.
+fronts = { M09 = 2, M16 = 2 }
+priority = ["M09","T03","M15","M16","T01","U01"]
+station_teams = [57,51] # maximum in each stage, stagger by route
+track_crews_line = 2
+station_waves = 2
+first_panel_month = 12
+supply_month = 23
+control_month = 24
+# Independent pilot circuit, depot access, representative vehicle, prototype
+# tests and acceptance are conditions on passenger service. Build stock at risk
+# during class proving. Keep individual static and dynamic acceptance separate.
+first_proven_month = 17
+each_delivery_months = 1
+access_margin_months = 2
+individual_test_teams = 4
+individual_test_days = 4
+# Lock a fully funded calendar. Do not rely on early receipts for construction.
+advance_years = 2
+opening_quarters = [16,16]
+interim_demand = 0.60 # haircut in addition to launch ramp before complete network
+early_fixed_share = 0.30 # common cost incurred from the first line
+# Comparable credit downside on the same installed programme.
+bank_buffer = 0.05 # trim each commercial loan and repeat combined income / sunlight stress
+# No acceleration savings on unit work. Separate 2026 USD planning allowances
+# for incremental mobilisation, access, shift handover and temporary equipment.
+road_mobilisation_usd = 450000 # additional operated crane + haul front mobilisation
+track_tools_usd = 125000 # second track gang's geometry, tools and site setup
+station_tools_usd = 95000 # temporary access and parallel trade equipment per team
+field_pickups_per_front = 2
+site_office_usd = 185000 # coordinated site office and inspection lab per route
+connections_usd = 750000 # enabling utility and interface design per route
+ground_equipment_usd = 230000 # compaction, grading, pumps per surface front
+trial_team_usd = 260000 # proof and running equipment per individual test cell
+switch_over_usd = 900000 # temporary route isolation and revenue interfaces per opening
+# Yard equipment checked inside post-tensioned girder fabrication.
+[yard]
+batch_m3_h = 60
+fraction = 0.70
+positions = 5
+cage_usd = 6000
+stress_usd = 30000
+restraint_usd = 250
+extra_slots = 8
+extra_slot_m2 = 100
+utilities_kw = 500 # provisional peak, request matched vendor list
+standby_days = 2

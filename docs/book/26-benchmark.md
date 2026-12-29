@@ -7,16 +7,35 @@ figures. Each answers a different question.
 
 | Question | Stage 1 on its own |
 |---|---|
-| What does the company build? | 152.9 km, 109 stations and 129 six-car trains |
-| What does the installed railway cost? | $1,683.0m at 2026 prices, including testing and contingency |
-| How much cash must be available through opening? | $1,977.4m including formation, financing and liquidity |
-| What would the company spend over 35 years? | $5,664.7m in nominal dollars, including operating costs, renewals, handback and interest |
+| What does the company build? | 152.9 km, 109 stations and 135 six-car trains |
+| What does the installed railway cost? | $1,947.2m at 2026 prices, including testing and contingency |
+| How much cash must be available through opening? | $2,168.0m including formation, financing and liquidity |
+| What would the company spend over 35 years? | $6,531.4m in nominal dollars, including operating costs, renewals, handback and interest |
 
 The company can spend a dollar only once. A bank loan helps pay for
 a train. Counting the train purchase and the loan principal as separate
 costs would count that dollar twice. Interest is an additional cost.
 The same distinction applies to the cash put aside for new batteries
 and the bill paid on replacement day.
+
+## Where the savings come from
+
+The company can spread engineering and tooling costs over many orders.
+A 20 m casting mould makes beams for both tracks. A standard joint lets
+different Iraqi yards supply the same job. On a tight street, accepting
+a few seconds of additional journey time can let the railway follow the
+road, use simpler spans and avoid buying a wider strip of land.
+
+Inside the trains, specify parts by duty and test existing bus and
+industrial components for heat, dust, fire and railway use. Build controls
+and diagnostics around open interfaces and common embedded computers.
+Keep the software, test procedures and repair knowledge in the local
+workshop. Allow for assurance, spare equipment and continuing support.
+
+The first order pays for 42 assembly bays and a fully staffed installation
+programme. Repeatable work and parallel teams can bring fares forward.
+Savings depend on real working conditions and supplier terms. Compare
+the complete installed bill, including the extra people and plant.
 
 ## What the bend on page two means
 
@@ -40,7 +59,7 @@ Survey both alignments, including transitions and clearances.
 
 ## Where protected ground track pays
 
-The six-minute service study for all of Baghdad keeps 317 trains
+The six-minute Baghdad comparison keeps 317 trains
 and the same stations in both layouts. Building 128 km at ground
 level replaces $511.2m of elevated structures with $185.8m of
 protected ground works. Allow for 1,009 crossing packages, culverts,
@@ -62,12 +81,13 @@ A driverless train can accelerate once, hold the
 speed the leg allows and brake for the platform. Repeated acceleration
 after each bend would use more energy.
 
-On these two lines the steadier trip adds eight seconds along T03.
+In the two-minute engineering comparison the steadier trip adds eight seconds along T03.
 M09 takes ten seconds less because trains can leave the chargers
 sooner. The railway needs one extra train. Annual traction energy
 falls from 127.1 to 99.5 GWh. Lower power and charging costs more
 than pay for the extra train, saving $15.8m on installed works.
-That saving is already in the opening estimate.
+The four-minute opening proposal orders 29 trains and has its own bill.
+Do not subtract the comparison a second time.
 
 The [speed study](../../cities/Iraq/Iraqi-Railway-Company/speed-tests.csv)
 keeps two-minute peak departures and the same track. A 72 km/h

@@ -151,6 +151,76 @@ def calendar(system, ring):
     return records
 
 
+def staffed_yards(programme, workforce, jobs, ring):
+    """Use the actual two closes, including the separately purchased M16 yard.
+
+    The general city evaluator prices shared road yards before the M16
+    supplement. Keep that purchase count explicit when showing all crews.
+    """
+    rail = [j for j in jobs if j["method"].startswith("rail_")]
+    road = [j for j in jobs if j["method"].startswith("road_")]
+    if not road or not rail or len(road) + len(rail) != len(jobs):
+        raise ValueError("Check staged yard allocation")
+    boundaries = sorted({j[k] for j in jobs for k in ("begin_day", "finish_day")})
+    loads = []
+    for start, end in zip(boundaries, boundaries[1:]):
+        active = [j for j in jobs if j["begin_day"] <= start < j["finish_day"]]
+        teams = {(j["method"].startswith("rail_"), j["crew"]) for j in active}
+        if len(teams) != len(active):
+            raise ValueError("Overlapping assignments to one erection crew")
+        shifts = [j for j in active if j["method"] == "road_extended"]
+        sites = sum(2 if pair else 1 for pair, _ in teams)
+        loads.append(dict(start=start, end=end, yards=sites, afternoon=len(shifts)))
+    paid = programme["shared_offsite_yards"]
+    offsite = paid + int(ring)
+    n = offsite + 2 * programme["active_launcher_pairs"]
+    if (
+        max(r["yards"] for r in loads) > n
+        or max(j["crew"] for j in road) > offsite
+        or max(j["crew"] for j in rail) > programme["active_launcher_pairs"]
+    ):
+        raise ValueError("Stretch beyond purchased yards")
+    drivers = max(j["haul_drivers_per_front_per_shift"] for j in jobs)
+    rigs = max(j["haul_vehicles_per_front"] for j in jobs)
+    afternoon = max(r["afternoon"] for r in loads)
+    posts = drivers + sum(
+        v for k, v in E["road_crew"].items() if not k.startswith("Haul driver")
+    )
+    yards = dict(
+        active_launcher_pairs=programme["active_launcher_pairs"],
+        concurrent_launcher_sets=programme["concurrent_launcher_sets"],
+        concurrent_construction_flatbeds=programme["concurrent_construction_flatbeds"],
+        active_road_day_teams=offsite,
+        shared_yards_in_elevated_civil=paid,
+        separate_road_yards=int(ring),
+        shared_offsite_yards=offsite,
+        shared_offsite_yard_lease_days=programme["shared_offsite_yard_lease_days"],
+        concurrent_yard_sites=n,
+        concurrent_yard_area_ha=n * YARD["area_ha"],
+        concurrent_moulds=n * YARD["mould_count"],
+        concurrent_released_stock_slots=n * YARD["released_storage_slots"],
+        shared_yard_joint_casting_release_per_day=offsite
+        * YARD["releases_per_yard_day"],
+        last_standard_deck_day=max(j["finish_day"] for j in jobs),
+        last_deck_fed_package_day=max(j["finish_day"] for j in rail),
+        last_road_package_day=max(j["finish_day"] for j in road),
+        drivers_day=drivers * n,
+        drivers_afternoon=drivers * afternoon,
+        haul_vehicles=rigs * n,
+        afternoon_road_teams=afternoon,
+        intervals=loads,
+        opening_date=None,
+        basis="Reserved positions on the financed crew calendar before access mobilisation. One yard per road team and two per launcher pair. Day road cover includes fallback at both launch ends. Paid hours reflect actual bookings. M16 buys its road yard separately.",
+    )
+    peak = dict(
+        workforce["peak_covered_posts_envelope"],
+        road_and_haul_day=posts * n,
+        road_and_haul_afternoon=posts * afternoon,
+        casting_day=n * sum(E["yard_crew"].values()),
+    )
+    return yards, dict(workforce, peak_covered_posts_envelope=peak)
+
+
 def costs(system, level, ring):
     """Opening terms excluding commercial operations. Include common plant once."""
     q = system["quantities"]
@@ -288,6 +358,7 @@ def priced(case, reach, interval):
         set(NETWORK["first"] + NETWORK["next"]),
     ):
         cost = x["cost_cases"][BASIS]
+        yards, workforce = staffed_yards(h, x["workforce"], jobs, ring)
         detail = dict(
             assembly=x["assembly_id"],
             candidate=x["candidate_id"],
@@ -298,15 +369,12 @@ def priced(case, reach, interval):
             quantities=dict(q),
             station_usd=cost["station_items_usd"],
             energy_usd_m=cost["plant_usd_m"],
+            supply=p,
             duties=cost["included_logistics_tax_usd_m"],
-            workforce=x["workforce"],
+            workforce=workforce,
             train_km_year=s["running_train_km_year"],
             sections=x["elevated_orders"],
-            yard_plan={
-                k: v
-                for k, v in h.items()
-                if k not in {"paired_line_programmes", "road_line_programmes"}
-            },
+            yard_plan=yards,
             support_and_track=x["workforce"][
                 "additional_standard_support_and_track_planning_hours"
             ][BASIS],
@@ -382,9 +450,10 @@ def difference(larger, smaller):
     return {k: v - smaller[k] for k, v in larger.items()}
 
 
-def works(level="optimised", interval=NETWORK["interval_s"], option=1):
+def works(level="optimised", interval=NETWORK["interval_s"], option=1, *, series=None):
     """Difference two complete orders, keeping the same unit prices and duty."""
-    one, both = orders()[interval][0], orders()[interval][option]
+    series = orders()[interval] if series is None else series
+    one, both = series[0], series[option]
     a, b = one["rates"][level], both["rates"][level]
     additions = {k: b[k] - a[k] for k in ("installed", "contract", "opex")}
     for scope in ("build", "upkeep", "components"):

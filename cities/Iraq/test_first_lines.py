@@ -255,8 +255,31 @@ class FirstServices(unittest.TestCase):
             ).decode()
             self.assertEqual(
                 len(body.split("\f")) - 1,
-                30 if path.name == "Investor-brief.pdf" else 20,
+                30 if path.name == "Investor-brief.pdf" else 21,
             )
+            if path.name == "Investor-brief.pdf":
+                for phrase in (
+                    "98,803",
+                    "62,966",
+                    "1.124x",
+                    "3.612x",
+                    "Four-minute service",
+                    "90 days",
+                    "M09",
+                    "T03",
+                ):
+                    self.assertIn(phrase, body)
+                for phrase in (
+                    "6,136",
+                    "810 first-order cars",
+                    "278.1 MWp",
+                    "22.8 ha",
+                    "one shop worker",
+                ):
+                    self.assertIn(phrase, " ".join(body.split()))
+                for superseded in ("35.4%", "$397.8m"):
+                    self.assertNotIn(superseded, body)
+                continue
             for phrase in (
                 "M09",
                 "T03",

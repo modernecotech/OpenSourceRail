@@ -140,10 +140,16 @@ class Concessions(unittest.TestCase):
             )
             self.assertLessEqual(current["intervals"], current["capacity"])
             self.assertFalse(a["frequency_hold"])
-            self.assertGreaterEqual(a["extra_operations"], 0)
+            # More solar power can lower the electricity bill at unchanged
+            # frequency. Reconcile the actual operational change in either direction.
+            self.assertAlmostEqual(
+                a["extra_operations"], current["bid"]["opex"] - r["optimised"]["opex"]
+            )
+            self.assertGreater(current["bid"]["opex"], 0)
             self.assertGreaterEqual(a["extra_infrastructure"], 0)
             for x in current["service"]:
                 self.assertLessEqual(x["peak"], x["usable"])
+                self.assertGreaterEqual(x["peak"], x["common_profile_peak"])
                 origin = next(
                     l
                     for g in r["travel"]
@@ -161,7 +167,8 @@ class Concessions(unittest.TestCase):
                 ratio = 1 if x["gaps"] == 1 else D["section"]
                 stops = current["markets"][current["service"].index(x)]["stops"]
                 self.assertAlmostEqual(
-                    x["peak"] * 11 * 1.8 * ratio, x["daily"] * stops / x["gaps"]
+                    x["common_profile_peak"] * 11 * 1.8 * ratio,
+                    x["daily"] * stops / x["gaps"],
                 )
             if n == "Sulaymaniyah":
                 self.assertEqual(a["fleet"], 87)
@@ -184,7 +191,7 @@ class Concessions(unittest.TestCase):
                 self.assertEqual(walk["fleet"], a["fleet"])
                 self.assertLess(walk["annual_paid_m"], a["annual_paid_m"])
                 self.assertAlmostEqual(
-                    walk["min_dscr"], 4.31 if n == "Baghdad" else 2.54, places=2
+                    walk["min_dscr"], 2.30 if n == "Baghdad" else 2.26, places=2
                 )
                 self.assertGreater(
                     walk["annual_paid_m"] * 1e6 / 365, a["investor_minimum_daily"]
@@ -204,16 +211,17 @@ class Concessions(unittest.TestCase):
                 self.assertEqual((upper["fleet"], upper["max_tph"]), (336, 17))
             if n == "Baghdad":
                 for key, limit in [
-                    ("matched concentrated", 41),
-                    ("matched range high", 29),
-                    ("matched strong", 32),
+                    ("matched concentrated", 22),
+                    ("matched range high", 17),
+                    ("matched strong", 17),
                 ]:
                     self.assertEqual(cases[key][0]["max_tph"], limit)
                     self.assertEqual(passes(cases[key]), limit <= 30)
             if n == "Baghdad":
                 with self.assertRaises(ValueError):
                     plan(r, 6)
-                self.assertGreater(a["active_trains"], 400)
+                self.assertEqual(a["active_trains"], 300)
+                self.assertAlmostEqual(a["annual_paid_m"] * 1e6 / 365, 2500000)
             flat = cases["matched flat"][1]
             frozen = cases["matched frozen fares"][1]
             for row, fixed, capped in zip(c, flat, frozen):
@@ -360,8 +368,8 @@ class Concessions(unittest.TestCase):
                     float(line["cycle_minutes"]) * 60 * int(line["circuits"]),
                 )
         b = scenarios["Baghdad", "independent"]
-        self.assertEqual(int(b["fleet"]), 551)
-        self.assertEqual(int(b["active"]), 478)
+        self.assertEqual(int(b["fleet"]), 360)
+        self.assertEqual(int(b["active"]), 300)
 
     def test_staffing_schedule(self):
         with (OUT / "staffing.csv").open() as f:
@@ -495,17 +503,17 @@ class Concessions(unittest.TestCase):
             .split("\f")
         )
         pages = [p for p in pages if p.strip()]
-        self.assertEqual(len(pages), 356)
+        self.assertEqual(len(pages), 383)
         self.assertIn("Iraqi Railway Company", pages[0])
-        self.assertIn("How to fund a railway in Baghdad", pages[0])
+        self.assertIn("$2,168.0m", pages[0])
         for phrase in (
             "How OpenSourceRail cuts the cost of a railway",
             "7.1 seconds",
             "from 40 to 20",
             "$200,000",
             "$100,000",
-            "$1,683.0m",
-            "$11.01m",
+            "$1,947.2m",
+            "$12.74m",
             "$3.75m",
             "1.9%",
             "Legacy imported costs",
@@ -520,7 +528,7 @@ class Concessions(unittest.TestCase):
             self.assertIn(operator, pages[2])
         self.assertIn("An origin budget", pages[24])
         self.assertIn("How should Iraq compare the bids?", pages[28])
-        self.assertIn("35.53%", pages[28])
+        self.assertIn("28.03%", pages[28])
         for i, r in enumerate(self.data["inputs"]):
             first = 29 + 15 * i
             self.assertIn(r["name"], pages[first])
@@ -609,8 +617,8 @@ class Concessions(unittest.TestCase):
                 )
             self.assertIsNone(next(cash, None))
         pilot = terms["Baghdad", "matched buyer", "buyer"]
-        self.assertAlmostEqual(float(pilot["irr"]), 0.282393, 5)
-        self.assertAlmostEqual(float(pilot["through_opening"]), 4385.116, 3)
+        self.assertAlmostEqual(float(pilot["irr"]), 0.214274, 5)
+        self.assertAlmostEqual(float(pilot["through_opening"]), 4481.394, 3)
         private = terms["Baghdad", "independent", "two loans"]
         self.assertLess(
             float(private["through_opening"]), float(pilot["through_opening"])
@@ -670,9 +678,9 @@ class Concessions(unittest.TestCase):
             self.assertGreaterEqual(min(covers), 1.3)
             if k == "lower traffic":
                 self.assertLess(min(covers), deals["target"]["minimum"])
-                self.assertAlmostEqual(min(covers), 5.202278, places=5)
+                self.assertAlmostEqual(min(covers), 2.732880, places=5)
             self.assertAlmostEqual(balance, 0, 5)
-        self.assertAlmostEqual(deals["target"]["through_opening"], 1192.54, 2)
+        self.assertAlmostEqual(deals["target"]["through_opening"], 1126.92, 2)
 
     def test_sources(self):
         receipt = json.loads((OUT / "manifest.json").read_text())

@@ -51,6 +51,37 @@ def service(case, lines, policy, collection):
         peak = (
             daily * stops / (hours * gaps * (1 if gaps == 1 else mobility["section"]))
         )
+        equal(line["common_profile_peak"], peak, (key, "uniform peak"))
+        role = line["passenger_pattern"]
+        if name[0] == "Baghdad":
+            load = mobility["baghdad_loads"]
+            if role == "orbital":
+                effective = (
+                    (
+                        mobility["peak_hours"]
+                        + mobility["shoulder_hours"] * load["ring_shoulder"]
+                        + quiet * load["ring_quiet"]
+                    )
+                    * (1 + load["ring_reverse"])
+                    * load["ring_mean_section"]
+                )
+            elif role in ("through", "urban-gap"):
+                reverse = (
+                    load["commuter_reverse"]
+                    if role == "through"
+                    else mobility["reverse"]
+                )
+                effective = (
+                    hours
+                    / (1 + mobility["reverse"])
+                    * (1 + reverse)
+                    * mobility["section"]
+                )
+            else:
+                raise ValueError("Unknown directional profile")
+            peak = max(peak, daily * stops / gaps / effective)
+        elif role != "standard":
+            raise ValueError("Pattern outside Baghdad")
         equal(line["peak"], peak, (key, "peak"))
         capacity = float(line["places"]) * 0.85 * 0.99
         tph = max(float(line["original_tph"]), math.ceil(peak / capacity))
@@ -81,6 +112,9 @@ def service(case, lines, policy, collection):
         total = int(group[0]["original_group_fleet"]) + math.ceil(
             extra * (1 + mobility["spares"])
         )
+        in_service = sum(int(x["active"]) for x in group)
+        spare = mobility["baghdad_spares" if name[0] == "Baghdad" else "spares"]
+        total = max(total, in_service + math.ceil(in_service * spare - 1e-10))
         for row in group:
             equal(row["group_fleet"], total, (name, row["group"], "fleet"))
         fleet += total
@@ -213,6 +247,11 @@ def guideway(root, plan, bid, lines, receipt):
     for x in lines:
         k = x["line"]
         equal(x["calls"], len(net["lines"][k]["station_ids"]), (name, k, "calls"))
+        if (
+            name == "Baghdad"
+            and x["passenger_pattern"] != net["lines"][k]["service_role"]
+        ):
+            raise ValueError(f"Wrong passenger pattern on {k}")
         operation = power["lines"][k]
         if (
             not operation["reduced_power_clear"]
@@ -482,6 +521,20 @@ def stage_checks(folder, policy, mandate):
     years = table("annual", "case", "year")
     tranches = table("facilities", "case", "stage")
     subscriptions = table("subscriptions", "case", "pricing", "investor")
+    if (folder / "revisions.csv").is_file():
+        revisions = table("revisions", "stage")
+        if set(revisions) != {(stage,) for _, stage in tranches}:
+            raise ValueError("Unmatched commercial orders")
+        for (_, step), cash in tranches.items():
+            row = revisions[(step,)]
+            if (
+                row["revision"] == row["parent"]
+                or row["revision"] != cash["order"]
+                or row["parent"] != cash["parent_assembly"]
+                or row["evaluation"] != cash["reserve_evaluation"]
+                or len(cash["finance_evaluation"]) != 64
+            ):
+                raise ValueError("Mismatched commercial funding revision")
     n = policy["years"] * 4
     if (
         len(quarters) != n * len(terms)
@@ -768,12 +821,59 @@ def verify(root=ROOT):
         "opening.toml",
         "raises.toml",
         "delivery.toml",
+        "commercial-delivery.toml",
+        "industrial.toml",
+        "installation.toml",
+        "feeders.toml",
+        "Feeders/catchments.json.gz",
+        "feeder-planner.js",
         "quote-check.html",
         "Baghdad-stages/walks.json",
         "sun-hours.json.gz",
     ):
         if (IRAQ / name).as_posix() not in manifest["inputs"]:
             raise ValueError("Unbound concession input " + name)
+    for filename in (
+        "engineering/operating-reserves.toml",
+        "engineering/operating_reserves.py",
+        "engineering/feeder_service.py",
+        "cities/Baghdad/engineering/mechanical/civil/rail_fed_assumptions.toml",
+        "cities/Baghdad/engineering/prototype/rapid-production/compare.py",
+    ):
+        if filename not in manifest["inputs"]:
+            raise ValueError("Unbound engineering input " + filename)
+    for packet, files in (
+        (
+            "Feeders",
+            [
+                "OpenSourceRail_Iraq_Feeder_Review.pdf",
+                "Iraq_Feeder_Model.zip",
+                "Iraq_Feeder_Planner.html",
+                "baghdad-runs.csv",
+                "networks.csv",
+                "supply.csv",
+                "duties.csv",
+            ],
+        ),
+        (
+            "Reserves",
+            [
+                "Reserve-review.pdf",
+                "concurrent.csv",
+                "installation.csv",
+                "daily-pay.csv",
+                "production.csv",
+                "finance-tests.csv",
+                "hourly.csv",
+                "configurations.csv",
+                "rotation.csv",
+                "plant-order.csv",
+            ],
+        ),
+    ):
+        for asset in [*files, "basis.json", "README.md"]:
+            if packet + "/" + asset not in manifest["outputs"]:
+                raise ValueError("Missing concession evidence " + packet + "/" + asset)
     if not all("Iraqi-Railway-Company/" + f in manifest["outputs"] for f in required):
         raise ValueError("Incomplete concession receipt")
     for name in (
@@ -794,6 +894,8 @@ def verify(root=ROOT):
         "package-costs.csv",
         "labour.csv",
         "milestones.csv",
+        "labour-order.csv",
+        "revisions.csv",
         "DELIVERY.md",
         "Delivery-and-costs.pdf",
         "Quote-check.html",
@@ -803,6 +905,11 @@ def verify(root=ROOT):
     ):
         if "Baghdad-stages/" + name not in manifest["outputs"]:
             raise ValueError("Missing staged account " + name)
+    stage_checks(
+        root / IRAQ / "Baghdad-stages" / "reference",
+        policy,
+        tomllib.loads((root / IRAQ / "mandate.toml").read_text()),
+    )
     stage_checks(
         root / IRAQ / "Baghdad-stages",
         policy,

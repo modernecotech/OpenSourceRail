@@ -220,27 +220,27 @@ def test_iraqi_concessions_follow_the_investor_schedules():
     assert "Mid-Euphrates" in national
     assert "Study Baghdad and the Mid-Euphrates first" in national
     assert "M09 and T03" in national
-    assert "48,878 paid journeys per day" in national
+    assert "44,339 paid journeys per day" in national
     assert "30-page investor brief" in national
-    for term in ("Baghdad-stages/quarterly.csv", "$1,977.4m", "$1,978.5m", "13.27%"):
+    for term in ("Baghdad-stages/quarterly.csv", "$2,168.0m", "$2,104.9m", "14.66%"):
         assert term in national
     for text in (
-        "139,485 paid trips",
-        "$397.8m",
-        "37.26%",
-        "0.73 times",
-        "$8.72m after opening",
+        "109,787 paid trips",
+        "$361.8m",
+        "15.77%",
+        "1.12× cover",
+        "Budget $100 per station per day",
         "Solar share",
         "400 kWh",
         "Procurement-and-finance.pdf",
         "optimised rates",
     ):
         assert text in national
-    assert "2,293,469 paid trips daily against a minimum of 751,800" in national
-    assert "4,583,779 paid trips daily against a minimum of 1,046,371" in national
+    assert "2,293,469 paid trips daily against a minimum of 836,372" in national
+    assert "2,500,000 paid trips daily against a minimum of 993,294" in national
     assert "E1, E2 and E3 continue through villages" in national
     assert "three-million Mid-Euphrates test needs 17" in national
-    assert "five-million Baghdad test needs 29" in national
+    assert "three-million Baghdad test needs 17" in national
     assert "3% annually after opening" in national
     with (ROOT / iraq.COMPANY / "staffing.csv").open() as f:
         costs = {
@@ -297,7 +297,7 @@ def test_iraq_publication_rejects_changed_inputs(tmp_path, changed):
         "accounts.json",
     ):
         (company / name).write_text("test")
-    for relative in (iraq.START, iraq.STAGES):
+    for relative in (iraq.START, iraq.STAGES, iraq.OPENINGS):
         (tmp_path / relative).parent.mkdir(parents=True)
         (tmp_path / relative).write_text("test")
     (tmp_path / "engineering/city_reports").mkdir(parents=True)
@@ -337,13 +337,13 @@ def test_baghdad_municipal_readers_stay_with_the_private_schedules(
         )
     for name in readers.SECTIONS:
         source = (readers.HERE / name).read_text()
-        assert "$397.8m" in source and "139,485" in source
-        assert "$143.13m" in source and "$162.50m" in source
+        assert "$361.8m" in source and "109,787" in source
+        assert "$118.52m" in source and "$137.89m" in source
         (tmp_path / name).write_text(source)
     monkeypatch.setattr(readers, "HERE", tmp_path)
     path = tmp_path / "PROPOSAL.md"
     saved = path.read_text()
-    path.write_text(saved.replace("$397.8m", "$385.1m"))
+    path.write_text(saved.replace("$361.8m", "$385.1m"))
     with pytest.raises(ValueError, match="Stale PROPOSAL"):
         readers.refresh()
     readers.refresh(write=True)

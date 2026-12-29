@@ -14,14 +14,14 @@ ROOT = HERE / "Baghdad-stages"
 
 
 def rows(name):
-    with (ROOT / (name + ".csv")).open() as fp:
+    with (ROOT / "reference" / (name + ".csv")).open() as fp:
         return list(csv.DictReader(fp))
 
 
 class Orders(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.data = json.loads((ROOT / "plan.json").read_bytes())
+        cls.data = json.loads((ROOT / "reference/plan.json").read_bytes())
         cls.orders = cls.data["orders"]["300"]
         cls.main = cls.data["primary"]
         cls.terms = {x["case"]: x for x in rows("tests")}
@@ -345,25 +345,22 @@ class Orders(unittest.TestCase):
 
     def test_funding_note_and_covers_follow_the_cash_schedule(self):
         note = (HERE / "FUNDING.md").read_text()
-        flat = self.terms["no indexing"]
-        self.assertIn(f"the founder {float(flat['lead_irr']):.2%}", note)
-        self.assertIn(
-            f"reduce present value by ${-float(flat['increment_npv']):.1f}m", note
-        )
-        year = self.main["annual"][1]
+        current = json.loads((ROOT / "plan.json").read_bytes())
+        year = current["first"]["annual"][0]
         self.assertAlmostEqual(year["equity"], year["anchor"] + year["partner"])
-        self.assertIn(f"${year['equity']:.1f}m", note)
         for name in ("Investor-brief", "Investment-plan"):
             path = HERE / "Iraqi-Railway-Company" / (name + ".pdf")
             text = subprocess.check_output(
                 ["pdftotext", "-f", "1", "-l", "1", str(path), "-"], text=True
             )
-            self.assertIn(
-                f"month 12, call ${year['partner']:.1f}m", " ".join(text.split())
-            )
-            self.assertIn(f"${year['anchor']:.1f}m", text)
-            if name == "Investor-brief":
-                self.assertIn(f"${year['equity']:.1f}m", text)
+            for token in (
+                f"${year['equity']:.1f}m",
+                f"${year['anchor']:.1f}m",
+                f"${current['first']['terms']['all_in']:,.1f}m",
+                f"{current['first']['terms']['lead_irr']:.2%}",
+            ):
+                self.assertIn(token, text)
+                self.assertIn(token, note)
 
     def test_identical_financing_pages(self):
         def pages(name, first):
@@ -393,14 +390,14 @@ class Orders(unittest.TestCase):
             (
                 "Two investment decisions",
                 "M09",
-                "$2 billion",
-                "$431.3m",
-                "$143.3m",
-                "$181.0m",
-                "$45.6m",
-                "13.27%",
-                "1.30x",
-                "M16",
+                "Open each line",
+                "A factory built for the next order",
+                "Pay skilled workers to stay",
+                "$12.74m",
+                "What could UK credit unlock?",
+                "When would investors pay in?",
+                "What could a $200m founder earn?",
+                "Baghdad SWOT and funding risks",
             )
         ):
             self.assertIn(expected, " ".join(chapter[i]))

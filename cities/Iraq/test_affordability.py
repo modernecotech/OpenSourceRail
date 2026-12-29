@@ -22,7 +22,7 @@ class Affordability(unittest.TestCase):
         cls.first = json.loads((HERE / "First-lines/summary.json").read_bytes())
         cls.pair = cls.first["candidate"]["Together"]
         stages = json.loads((HERE / "Baghdad-stages/plan.json").read_bytes())
-        interval = stages["guidance"]["network"]["interval_s"]
+        (interval,) = stages["orders"]
         cls.stages = dict(stages, order=stages["orders"][str(interval)])
         cls.spec = tomllib.loads(cost.SPEC.read_text())
         cls.published = json.loads((COMPANY / "cost-basis.json").read_bytes())
@@ -500,7 +500,7 @@ class Affordability(unittest.TestCase):
         self.assertAlmostEqual(
             fsum(row[key] for row in stage["annual"] for key in pay), total
         )
-        self.assertAlmostEqual(total, 5664.7, places=1)
+        self.assertAlmostEqual(total, 6531.4, places=1)
         missing = dict(stage, annual=stage["annual"][:-1])
         with self.assertRaises(ValueError):
             cost.life_cost(dict(first=missing))

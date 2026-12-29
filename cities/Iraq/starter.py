@@ -497,9 +497,31 @@ def fares(b, first):
     )
 
 
-def social(b, m):
-    field = m["field"]
-    peak = field["paid"] * O["offer_peak"] / PROFILE["collection_fraction"]
+def social(b, m, *, stage=None):
+    if stage is None:
+        peak = m["field"]["paid"] * O["offer_peak"] / PROFILE["collection_fraction"]
+        headway = m["cost"]["headway_s"]
+        places = O["places"] * O["usage"] * O["availability"]
+        annual = m["terms"]["annual_paid_m"] * 1e6
+        label = "M09 peak timetable"
+    else:
+        from .raises import DAYS
+
+        chosen = stage["preference"]
+        railway = stage["cases"]["Order1"][chosen]
+        service = max(
+            (
+                v
+                for v in stage["tables"]["lines"]
+                if v["configuration"] == chosen and v["network"] == "Order1"
+            ),
+            key=lambda v: v["initial_peak"],
+        )
+        peak = service["initial_peak"]
+        headway = stage["pair"][0]["interval"]
+        places = service["initial_usable"] / service["tph"]
+        annual = railway["paid"] * DAYS
+        label = service["line"] + " on Stage 1"
     b.page("Public value", "What else could move this many people?")
     b.p(
         "Ask an independent team to price better buses, dedicated lanes, a protected surface railway where streets allow it and a viaduct. Compare the same trips, accessibility and operating hours, including time to walk and change.",
@@ -520,10 +542,10 @@ def social(b, m):
         ]
         + [
             [
-                "M09 peak timetable",
-                num(O["places"] * O["usage"] * O["availability"]),
-                str(m["cost"]["peak"]),
-                str(m["cost"]["headway_s"]),
+                label,
+                num(places),
+                str(int(3600 / headway)),
+                str(headway),
             ]
         ],
         [177, 95, 115, 122],
@@ -537,14 +559,19 @@ def social(b, m):
     b.table(
         ["Minutes saved door to door", "Hours returned to travellers / year"],
         [
-            [str(minutes), num(minutes * m["terms"]["annual_paid_m"] * 1e6 / 60)]
+            [str(minutes), num(minutes * annual / 60)]
             for minutes in BENEFITS["minutes_saved"]
         ],
         [228, 281],
         23,
     )
     b.p(
-        "Illustrative hours for paying users at full volume. Interview passengers who shift from cars, taxis and buses. Measure vehicle occupancy, fuel, grid energy, crashes and air quality. Include disruption, displacement, lost trading time and extra walking.",
+        (
+            f"Stage 1 assumes {num(railway['paid'])} paying trips on {DAYS} equivalent days. "
+            if stage is not None
+            else "Illustrative hours for paying users at full volume. "
+        )
+        + "Interview passengers who shift from cars, taxis and buses. Measure vehicle occupancy, fuel, grid energy, crashes and air quality. Include disruption, displacement, lost trading time and extra walking.",
         10.7,
     )
     b.call(
@@ -602,19 +629,11 @@ def authority(b, m):
     )
 
 
-def production(b, m, weights):
-    a = m["terms"]
-    c = m["cost"]
-    l = m["land"]
-    b.page("Industry and skills", "What would Iraq make locally?")
-    b.p(
-        f"Invite a linked OpenSourceRail company in the UK to manage common designs, training and export purchasing. On M09 alone, for the proposed {money(a['contract'])} equipment and engineering package, seek {money(a['uk_target'])} from the UK and {money(a['contract']-a['uk_target'])} from Iraq and other suppliers.",
-        11,
-    )
+def origin_table(b, contract, weights):
     b.table(
         ["Proposed package", "Origin", "Share", "Budget"],
         [
-            [k, origin, f"{v}%", money(a["contract"] * v / 100)]
+            [k, origin, f"{v}%", money(contract * v / 100)]
             for origin, group in weights.items()
             for k, v in group.items()
         ],
@@ -626,6 +645,18 @@ def production(b, m, weights):
         "Ask each supplier for origin evidence, licences, spares, warranties and local training. Compare imported and assembled vehicles on delivered lifetime cost. The UK target is an enquiry budget. UKEF decides which content qualifies.",
         10.6,
     )
+
+
+def production(b, m, weights):
+    a = m["terms"]
+    c = m["cost"]
+    l = m["land"]
+    b.page("Industry and skills", "What would Iraq make locally?")
+    b.p(
+        f"Invite a linked OpenSourceRail company in the UK to manage common designs, training and export purchasing. On M09 alone, for the proposed {money(a['contract'])} equipment and engineering package, seek {money(a['uk_target'])} from the UK and {money(a['contract']-a['uk_target'])} from Iraq and other suppliers.",
+        11,
+    )
+    origin_table(b, a["contract"], weights)
     w = WORKSHOP
     threshold = ceil(
         (w["fixed_m_per_year"] - w["approved_service_margin_m"])
@@ -944,6 +975,7 @@ def research(b, first):
 def book(path, first, view, files, weights):
     m = first["candidate"]["First"]
     b = Book(path, "First lines")
+    b.control = True
     b.page(
         "Iraqi Railway Company    /    Field programme",
         "Baghdad’s first rail lines",
@@ -1002,4 +1034,10 @@ def book(path, first, view, files, weights):
     decision(b)
     if b.n != 20 or b.y > 784:
         raise ValueError("Survey book pagination")
+    if "review" in first:
+        from .reserve_pages import short_options
+
+        b.control = False
+        b.page("Commercial revision", "Current short-route and finance tests")
+        short_options(b, first["review"])
     b.c.save()

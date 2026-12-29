@@ -25,7 +25,7 @@ class Delivery(unittest.TestCase):
     def setUpClass(cls):
         cls.bundle = json.loads((ROOT / "delivery.json").read_text())
         cls.pack = cls.bundle["packages"]
-        cls.plan = json.loads((ROOT / "plan.json").read_text())
+        cls.plan = json.loads((ROOT / "reference/plan.json").read_text())
         cls.orders = cls.plan["orders"][str(raises.PEAK)][:2]
         cls.main = cls.plan["primary"]
         cls.dates = cls.bundle["calendars"]
@@ -124,7 +124,7 @@ class Delivery(unittest.TestCase):
             items = quote_check.items(p)
             row = {r["id"]: r for r in items}
             self.assertEqual(len(row), len(items))
-            self.assertEqual(sum(r["unit"] is not None for r in items), 11)
+            self.assertEqual(sum(r["unit"] is not None for r in items), 29)
             self.assertEqual(
                 row["crane"]["quantity"], p["quantities"]["loaded_beam_trips"]
             )
@@ -133,7 +133,9 @@ class Delivery(unittest.TestCase):
             self.assertAlmostEqual(
                 row["hire"]["allowance"] * 1e6 / row["hire"]["quantity"], 2950
             )
-            wages = fsum(row[k]["allowance"] for k in ["pay", "crew", "trackPay"])
+            wages = fsum(
+                row[k]["allowance"] for k in ["pay", "crew", "trackPay", "depotPay"]
+            )
             self.assertAlmostEqual(wages, p["resources"]["explicit_payroll_m"])
             self.assertAlmostEqual(row["trackPay"]["quantity"], p["route_km"] * 2000)
             self.assertEqual(row["recovery"]["quantity"], p["depots"])
@@ -152,9 +154,9 @@ class Delivery(unittest.TestCase):
         self.assertEqual(r["launcher_machine_days"], 1023)
         self.assertEqual(r["hours"]["frame"] + r["hours"]["finishing"], 774000)
         self.assertEqual(r["hours"]["final_test"], 30960)
-        self.assertAlmostEqual(r["identified_hours"], 1930722.85891, places=4)
+        self.assertAlmostEqual(r["identified_hours"], 1932402.85891, places=4)
         self.assertAlmostEqual(
-            r["including_track_factory_hours"], 2750653.9842, places=3
+            r["including_track_factory_hours"], 2794564.4592, places=3
         )
         self.assertIsNone(r["all_in_labour_m"])
         self.assertIsNone(r["support_vehicle_m"])
@@ -299,7 +301,7 @@ class Delivery(unittest.TestCase):
             with self.assertRaises(ValueError):
                 raises.invoice_curve(w, n)
         ledger = defaultdict(list)
-        for r in read("quarterly"):
+        for r in read("reference/quarterly"):
             ledger[r["case"]].append(r)
         self.assertEqual(len(ledger), 37)
         fast = ledger["earlier resized loans"]
@@ -364,10 +366,12 @@ class Delivery(unittest.TestCase):
             ]
 
         own = pages(ROOT / "Delivery-and-costs.pdf", 1)
-        self.assertEqual(len(own), 9)
+        self.assertEqual(len(own), 28)
         self.assertEqual(
             own,
-            pages(ROOT.parent / "Iraqi-Railway-Company" / "Investment-plan.pdf", 348),
+            pages(ROOT.parent / "Iraqi-Railway-Company" / "Investment-plan.pdf", 348)[
+                : len(own)
+            ],
         )
         for key in ("SWOT", "$22.56m", "$206.67m", "1,023"):
             self.assertIn(key, " ".join(own))

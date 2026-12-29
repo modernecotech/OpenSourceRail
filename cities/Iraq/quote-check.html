@@ -43,6 +43,14 @@ article{padding:18px;background:#fff;min-width:0}
 #bar{height:100%;background:#f3bb45}
 .bounds{display:flex;justify-content:space-between;gap:5px;font-size:.82rem;color:#d1e1e9}
 .actions{margin-top:14px}
+nav{display:flex;flex-wrap:wrap;gap:.4em 1em;background:var(--mist);padding:12px 14px;margin:18px 0 8px}
+nav a,h3 a{color:var(--sea);font-size:.9rem;font-weight:600}
+h3{background:var(--mist);padding:9px 7px;display:flex;justify-content:space-between;align-items:center;color:var(--sea);font-size:1.05rem;margin:12px 0 0;break-after:avoid}
+h3 a{font-size:.79rem}
+#tests{margin-top:1em;border:1px solid var(--line);padding:10px 12px}
+summary{cursor:pointer;color:var(--sea);font-weight:700}
+#tests button{font-size:.9rem}
+#tests small{margin:.6em 0}
 footer{max-width:90ch;margin-top:22px}
 footer small{overflow-wrap:anywhere}
 @media(max-width:840px){
@@ -53,24 +61,32 @@ aside{position:static;grid-row:1}article{padding:13px}.row{grid-template-columns
 #entries label{font-size:.88rem}#entries small{font-size:.78rem}.head{font-size:.76rem}input{padding:8px 4px}
 }
 @media(max-width:500px){.row{grid-template-columns:1fr 1fr}.row>label,.row>.first{grid-column:1/-1}.row>:nth-child(2){text-align:left}.head>.first{display:none}}
-@media print{#shortTotal{display:none}main{padding:0}main>section{display:block}aside{position:static;background:white;color:var(--ink);break-inside:avoid}aside small,aside em{color:var(--ink)}.row{break-inside:avoid}.actions,button,.bounds,#limit{display:none}}
+@media print{#shortTotal{display:none}main{padding:0}main>section{display:block}aside{position:static;background:white;color:var(--ink);break-inside:avoid}aside small,aside em{color:var(--ink)}.row{break-inside:avoid}.actions,button,.bounds,#limit,nav,h3 a,#tests{display:none}}
 </style>
 <main>
 <header>IRAQI RAILWAY COMPANY &nbsp; / &nbsp; BAGHDAD</header>
 <h1>Will the contractor’s price fit?</h1>
-<p>Compare a bid with the 2026 budget. Enter whole packages in <b>millions of US dollars</b> or use dollars per unit for labour, machinery and vehicles. Changes stay on this device until you reload.</p>
+<p><strong>Earlier package comparison.</strong> Check a quote against the original engineering bill. Use the <a href="https://github.com/modernecotech/OpenSourceRail/blob/main/cities/Iraq/Reserves/README.md">current wage, factory and installation allowances</a> and the <a href="https://github.com/modernecotech/OpenSourceRail/blob/main/cities/Iraq/Baghdad-stages/README.md">current accounts</a> before deciding.</p>
+<p>Compare a bid with the 2026 budget. Enter whole packages in <b>millions of US dollars</b> or switch to unit rates. Each row replaces part of the same order. Changes stay on this device until you reload.</p>
 <div class="options"><label>Order<select id="order"><option>1 • M09, M15 and T03</option><option>2 • M16, T01 and U01 added</option></select></label>
 <label>Timing<select id="timing"><option>Original programme</option><option>One year earlier with resized debt</option></select></label>
 <label>Enter bids as<select id="basis"><option>Package totals</option><option>Unit rates where available</option></select></label>
 <button id="reset">Reset this order</button><button id="print">Print</button></div>
 <section><article>
-<h2>Replace a matched amount</h2>
+<h2 id="top">Replace a matched amount</h2>
 <small id="entryNote"></small>
-<div class="actions"><button id="permits">Try permit rates for both buildings</button></div>
+<details id="tests" open><summary>Test an assumption</summary>
+<small>Each button replaces only the amounts named. Reset to compare one change at a time.</small>
+<div class="actions"><button id="permits">Baghdad building permits</button>
+<button id="soil"></button><button id="drill"></button></div>
+<small id="soilscope"></small></details>
+<nav id="jump" aria-label="Jump to cost group"></nav>
 <div class="row head"><span class="first">Direct package</span><span>Budget</span><span>Quote</span></div>
 <div id="entries"></div>
 <p id="retained"></p><div id="extras"><h2>Check exclusions</h2>
 <p>Use only amounts missing from the entire order. Include all related overheads in these additions.</p>
+<div class="row"><label for="steps">Optional escalators<small>Keep the lifts and stairs. Include supports, weather protection, power and testing in a separate bid.</small></label><span></span><input id="steps" type="number" value="0" min="0" step="1" required></div>
+<div class="row"><label for="stepRate">All-in USD per escalator<small>Enter a price if adding units.</small></label><span></span><input id="stepRate" type="number" min="0" step="any" placeholder="Unpriced"></div>
 <div class="row"><label for="extra">Additional scope, $m</label><span></span><input id="extra" type="number" value="0" min="0" step="any" required></div>
 <div class="row"><label for="fleet">Additional field vehicles</label><span></span><input id="fleet" type="number" value="0" min="0" step="1" required></div>
 <div class="row"><label for="unit">Each vehicle in USD</label><span></span><input id="unit" type="number" min="0" step="any" required></div>
@@ -89,6 +105,8 @@ aside{position:static;grid-row:1}article{padding:13px}.row{grid-template-columns
 <button id="download">Save cost comparison (CSV)</button>
 </aside></section>
 <footer><h2>How to read this check</h2>
+<p>The comparison keeps the number of girders and supports fixed. A girder rate covers the average piece in this order with fabrication and stressing. Keep moulds, bearings, transport and erection separate. Use a combined per-support offer for a redesigned footing, credit replaced work and adjust any duplicate drilling.</p>
+<p>Train component rates are before initial spares. For the marked rows we add the same spares percentage to your unit rate. Package totals and both direct columns in the CSV include those spares.</p>
 <p>Each change replaces the matching amount and carries the order’s design, testing, equipment logistics and contingency factors. Other installed amounts, UK origin, loan principal, reserves and premiums stay fixed for the chosen timetable. If loans exceed the limit, the outside cash figure caps them mechanically. Reprice interest and fees after resizing. Extra quarters charge simple interest at full balances. The site fleet uses a single Baghdad asking price before vehicle running costs.</p>
 <p>This screen cannot approve a price. Verify what a quotation includes, then rerun the quarterly accounts, duties, borrowing, renewals and equity returns. The earlier timetable has no quoted acceleration premium. Add the cost if a contractor requires one.</p>
 <p>Save one comparison at a time. In the CSV, add the funding changes for direct and extra rows to the starting cash requirement. Check the result against the total row. All exported money is in dollars.</p>
@@ -97,7 +115,8 @@ aside{position:static;grid-row:1}article{padding:13px}.row{grid-template-columns
 "use strict";
 const data=__QUOTES__;
 const el=id=>document.getElementById(id);
-const state=data.stages.map(s=>({extra:"0",fleet:"0",unit:(s.pickupsRate*1e6).toFixed(2),lag:"0"}));
+const empty=s=>({extra:"0",steps:"0",stepRate:"",fleet:"0",unit:(s.pickupsRate*1e6).toFixed(2),lag:"0"});
+const state=data.stages.map(empty);
 const fmt=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const amount=v=>(v<0?"−":"")+"$"+fmt(Math.abs(v))+"m";
 const current=()=>data.stages[el("order").selectedIndex];
@@ -106,11 +125,17 @@ const presets=data.stages.map(()=>false);
 const fields=()=>state[el("order").selectedIndex];
 // Keep unrounded millions for each order through unit and timetable changes.
 const perUnit=r=>el("basis").selectedIndex===1 && r.unit;
-const scale=r=>perUnit(r)?1e6/r.quantity:1;
+const unitScale=r=>1e6/r.quantity/(1+r.spares);
+const scale=r=>perUnit(r)?unitScale(r):1;
 const bid=r=>fields()[r.id]??r.allowance;
 const count=v=>v.toLocaleString("en-US",{maximumFractionDigits:2});
 const display=v=>Number.isFinite(v)?String(Number(v.toFixed(Math.abs(v)>=10000?2:6))):"";
-const measures=r=>perUnit(r)?"$ per "+r.unit+" · quantity "+count(r.quantity):"$m for this order";
+const measures=r=>(perUnit(r)?"$ per "+r.unit+" · quantity "+count(r.quantity):"$m for this order")+
+  (r.spares?" · "+(perUnit(r)?"add ":"includes ")+count(100*r.spares)+"% spares":"");
+function jump(label,id){
+ const link=document.createElement("a");
+ link.textContent=label;link.href="#"+id;el("jump").append(link);
+}
 function show(){
  const s=current(),p=time();
  el("name").textContent="Order "+(el("order").selectedIndex+1)+" · "+s.km.toFixed(1)+" km";
@@ -123,8 +148,21 @@ function show(){
    "Read the unit under each item. Enter a blended dollar rate for the stated quantity. Mixed packages stay in $m.":
    "Each entry is a package total in $m. Select unit rates above to price one hour, lift, trip or vehicle.")+
    " Highlighted entries replace the budget. Order 2 shows additional work only.";
- el("entries").replaceChildren();
+ el("soil").disabled=!s.weaker.passes_pressure_only;
+ el("soil").textContent="Footings at "+s.weaker.kpa+" kPa";
+ el("drill").textContent="Drilling at $"+s.pileRate+"/m";
+ el("soilscope").textContent="Replace floor rates for the factory and depot workshops, change footing materials only at all "+count(s.maxSupportCount)+" route supports, or reprice the same "+s.pileLength+" m shafts on the route and at stations. These comparisons are unquoted.";
+ el("entries").replaceChildren();el("jump").replaceChildren();
+ let group;
  for(const r of s.rows){
+  if(group!==r.group){
+   group=r.group;
+   const header=document.createElement("h3"),back=document.createElement("a");
+   header.textContent=group;header.id="group-"+r.scope;
+   back.textContent="Cost groups";back.href="#jump";
+   header.append(back);el("entries").append(header);
+   jump(group,header.id);
+  }
   const line=document.createElement("div"),label=document.createElement("label"),unit=document.createElement("small");
   const field=document.createElement("input"),cost=document.createElement("span");
   line.className="row";
@@ -138,7 +176,8 @@ function show(){
   field.value=display(bid(r)*scale(r));
   line.append(label,cost,field);el("entries").append(line);
  }
- for(const k of ["extra","lag","unit","fleet"])el(k).value=fields()[k];
+ jump("Exclusions","extras");
+ for(const k of ["extra","lag","unit","fleet","steps","stepRate"])el(k).value=fields()[k];
  recalc();
 }
 function recalc(){
@@ -150,7 +189,10 @@ function recalc(){
    input.classList.toggle("changed",Number.isFinite(change)&&Math.abs(change)>1e-10);
    direct+=change;installed+=change*r.factor;
  }
- const extra=el("extra").valueAsNumber+el("fleet").valueAsNumber*el("unit").valueAsNumber/1e6;
+ const units=el("steps").valueAsNumber;
+ el("stepRate").required=units>0;el("stepRate").min=units>0?"0.01":"0";
+ const extra=el("extra").valueAsNumber+el("fleet").valueAsNumber*el("unit").valueAsNumber/1e6+
+             (units>0?units*el("stepRate").valueAsNumber/1e6:0);
  const delay=el("lag").valueAsNumber*p.delay;
  const total=p.total+installed+extra+delay;
  const margin=data.limit-total;
@@ -190,12 +232,14 @@ function saveReview(plan,total){
  for(const r of current().rows){
    const tested=bid(r), q=r.quantity;
    add("direct",r.name,r.unit||"package",Number(q.toFixed(6)),
-       (r.allowance*1e6/q).toFixed(6),(tested*1e6/q).toFixed(6),
-       money(r.allowance),money(tested),money((tested-r.allowance)*r.factor),r.note);
+       (r.allowance*unitScale(r)).toFixed(6),(tested*unitScale(r)).toFixed(6),
+       money(r.allowance),money(tested),money((tested-r.allowance)*r.factor),
+       r.note+(r.spares?". Totals include "+count(100*r.spares)+"% spares on unit rates.":""));
  }
  function other(name,unit,n,price){
    add("extra",name,unit,n,0,money(price),0,money(n*price),money(n*price),"Check exclusions");
  }
+ if(el("steps").valueAsNumber>0)other("Escalators","unit",el("steps").valueAsNumber,el("stepRate").valueAsNumber/1e6);
  other("Additional scope","order",1,el("extra").valueAsNumber);
  other("Field vehicles","vehicle",el("fleet").valueAsNumber,el("unit").valueAsNumber/1e6);
  other("Delay at full draw","quarter",el("lag").valueAsNumber,plan.delay);
@@ -225,10 +269,19 @@ el("basis").onchange=show;
 el("reset").onclick=()=>{
  const i=el("order").selectedIndex;
  presets[i]=false;
- state[i]={extra:"0",fleet:"0",unit:(current().pickupsRate*1e6).toFixed(2),lag:"0"};show();
+ state[i]=empty(current());show();
 };
 el("permits").onclick=()=>{
  for (const k of ["hall","workshop"])fields()[k]=current().rows.find(r=>r.id===k).allowance+current()[k];
+ show();
+};
+el("soil").onclick=()=>{
+ const s=current();
+ if(s.weaker.passes_pressure_only)fields().pier=s.rows.find(r=>r.id==="pier").allowance+s.weaker.material_change_usd/1e6;
+ show();
+};
+el("drill").onclick=()=>{
+ for(const r of current().rows)if(["routePile","platformPile"].includes(r.id))fields()[r.id]=r.quantity*current().pileRate/1e6;
  show();
 };
 el("pickups").onclick=()=>{presets[el("order").selectedIndex]=true;show()};

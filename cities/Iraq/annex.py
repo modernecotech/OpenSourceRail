@@ -180,7 +180,7 @@ def annex(b, files, first):
     page("Mechanical design of the Baghdad train")
     drawing(city + "vehicle-layout.svg", 162)
     b.p(
-        "The 700-place Baghdad comparison has six 17 m cars with a 2.7 m outside width. Each car has 20 seats, two wheelchair places and provision for up to 95 standees within the train cap. Four 1.3 m openings on each side give 48 openings per train."
+        "The 700-place Baghdad comparison has six 17 m cars with a 2.7 m outside width. Test a layout of 20 seats, two wheelchair places and up to 95 standees per car within the train cap. Four 1.3 m openings on each side give 48 openings per train."
     )
     b.h("Battery train for the Iraqi concessions")
     b.table(
@@ -325,7 +325,10 @@ def annex(b, files, first):
         "Require approved acceptance criteria, calibrated instrumentation, article serials, software hashes, fault times, measured output and reviewer disposition for every trial."
     )
     link("Bench plan and independent observations", controls + "STATION-BENCH.md")
-    link("Supplementary test for interrupted brake release", controls + "BRAKE-RELEASE.md")
+    link(
+        "Supplementary test for interrupted brake release",
+        controls + "BRAKE-RELEASE.md",
+    )
     page("Service planning and maintenance")
     b.p(
         "All proposals target unattended GoA4 trains for 18 hours a day. Demonstrate safe stopping, rescue, evacuation and remote assistance under power or radio failure. Test gate release and staff response at peak load. Reprice any extra coverage before award."

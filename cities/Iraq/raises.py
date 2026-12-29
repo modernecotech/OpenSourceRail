@@ -5,7 +5,7 @@ separate close a year later, a different subscriber funds the second order.
 The company must have commitments for the balance before issuing each order.
 """
 
-from math import isclose, fsum
+from math import isclose, fsum, ceil
 from itertools import accumulate
 from .capital import SEED, REQUEST, present, irr
 from .finance import P, YEARS
@@ -118,6 +118,16 @@ def operations(term, order, increments, *, ticket, volume, fares, settlement, co
         operating = order["opex"] * prices[offset] / Q if live else 0.0
         allocation = reserve * prices[offset] / Q if live else 0.0
         due = bill[offset] if live and (i + 1) % Q == 0 else 0.0
+        # Interim receipts are limited to released routes. Pay the common
+        # cost from the first train. Re-start the ordinary ramp at the
+        # complete opening and do not carry volumes through a second time.
+        if i in term.get("partial", {}):
+            progress = term["partial"][i]
+            paid = (
+                increments * P["ramp"][0] * progress["volume"] * volume * DAYS / Q / 1e6
+            )
+            operating = order["opex"] * progress["cost"] / Q
+            allocation = reserve * progress["cost"] / Q
         fare = ticket * (1 + fares) ** max(0, y - origin)
         sales = paid * fare * settlement
         yield dict(
@@ -289,7 +299,8 @@ def facility(
         paid = m["deposit"] if begin else 0
         x += loan - serv["buyer_principal"]
         y += local - serv["bank_principal"]
-        wk = working if finish else 0.0
+        liquid_at = min(term_q for term_q in (opening, *m.get("partial", {})))
+        wk = working if i + 1 == liquid_at else 0.0
         ds = reserve if finish else 0.0
         works_due = amount + paid + increase
         signing = fees + premium + seed if begin else 0.0
@@ -652,8 +663,22 @@ def programme(
     cap=True,
     locked=None,
     follow_volume=1.0,
+    service_orders=None,
     export_term=P["term"],
+    calendar="original",
 ):
+    if calendar not in (
+        "original",
+        "concurrent",
+        "at completion",
+        "after batch proof",
+        "former dates",
+    ):
+        raise ValueError("Unpriced opening strategy")
+    if calendar != "original" and (
+        service_orders is None or advance or delay != STEP or option != 1
+    ):
+        raise ValueError("Supply a matched priced calendar")
     if (
         count not in (1, 2)
         or type(advance) is not int
@@ -673,8 +698,23 @@ def programme(
         and len(locked) != count
     ):
         raise ValueError("Stage sensitivity")
-    inputs = works(level, interval, option)[:count]
-    series = orders()[interval]
+    series = orders()[interval] if service_orders is None else service_orders
+    if service_orders is not None:
+        base = orders()[interval]
+        if len(series) <= option or any(
+            x[k] != base[j][k]
+            for j, x in enumerate(series)
+            for k in (
+                "candidate",
+                "assembly",
+                "evaluation",
+                "interval",
+                "codes",
+                "sites",
+            )
+        ):
+            raise ValueError("Mismatched service alternative")
+    inputs = works(level, interval, option, series=series)[:count]
     network = [series[0], series[option]][:count]
     factor = (ticket / TICKET) ** P["commercial"]["elasticity"]
     prior = [0.0] * YEARS
@@ -685,7 +725,55 @@ def programme(
     stacks = []
     contracts = []
     for j, (order, plan) in enumerate(zip(inputs, network, strict=True)):
-        term = entry(order, j, delay, accepted, plan["ring"], advance=advance)
+        move = advance
+        if calendar != "original":
+            from .parallel import T as targets
+
+            site = plan["programme_bid"]
+            duration = targets["opening_quarters"][j]
+            if calendar == "after batch proof":
+                duration += Q
+            if calendar == "former dates":
+                duration = M["ring_build_quarters"] if j and plan["ring"] else BUILD
+            if site.get("crew_factor", 1) > 1:
+                necessary = site["latest_month"]
+                if calendar == "after batch proof":
+                    necessary = max(
+                        necessary, max(z["wait_for_last"] for z in site["routes"])
+                    )
+                duration = max(duration, Q * ceil((necessary - j * STEP * 3) / 12))
+            move = (
+                M["ring_build_quarters"] if j and plan["ring"] else BUILD
+            ) - duration
+        term = entry(order, j, delay, accepted, plan["ring"], advance=move)
+        if calendar != "original":
+            term["price_origin"] = duration if not j else contracts[0]["opening"]
+            if (
+                term["opening"] * 3 < site["latest_month"]
+                and plan["provision"] == "resilient"
+            ):
+                raise ValueError("Opening before handover")
+            if calendar == "concurrent" and site["window_clear"] and j == 0:
+                schedules = {v["line"]: v for v in site["phase"]}
+                partial = {}
+                for quarter in range(site["fare_month"] // 3, term["opening"]):
+                    live = [
+                        x
+                        for x in plan["boarding"]["lines"]
+                        if schedules[x["line"]]["begin"] <= quarter
+                    ]
+                    if not live:
+                        continue
+                    share = fsum(x["paid"] for x in live) / plan["boarding"]["paid"]
+                    fleet = sum(schedules[x["line"]]["active"] for x in live) / sum(
+                        x["active"] for x in schedules.values()
+                    )
+                    common = targets["early_fixed_share"]
+                    partial[quarter] = dict(
+                        volume=share * targets["interim_demand"],
+                        cost=common + (1 - common) * fleet,
+                    )
+                term["partial"] = partial
         if term["opening"] + export_term * Q > END:
             raise ValueError("Tranche exceeds concession")
         term["export_term"] = export_term
@@ -739,8 +827,33 @@ def programme(
             additional_paid=daily * volume,
             km=plan["km"] - (network[0]["km"] if j else 0),
             sites=plan["sites"] - (network[0]["sites"] if j else 0),
-            order=plan["assembly"],
+            order=plan.get("reserve_id", plan["assembly"]),
         )
+        if "reserve_id" in plan:
+            from engineering.station_rail.common import identity
+
+            capital.update(
+                parent_assembly=plan["assembly"],
+                reserve_evaluation=plan["reserve_evaluation"],
+            )
+            capital["finance_evaluation"] = identity(
+                [
+                    plan["reserve_evaluation"],
+                    term,
+                    order,
+                    volume,
+                    ticket,
+                    fares,
+                    settlement,
+                    costs,
+                    escalation,
+                    rate,
+                    overrun,
+                    bridge,
+                    calendar,
+                    bank,
+                ]
+            )
         prior = [a + b for a, b in zip(prior, annual(stack, "service"), strict=True)]
         # Test the amounts actually requested, including fixed principal in
         # the stress cases. Sizing one loan correctly cannot validate another.

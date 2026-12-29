@@ -12,7 +12,29 @@ from .survey import REGION
 HISTORY = "https://github.com/modernecotech/OpenSourceRail/tree/c9e80b5e81ae2657983b4d2326e8a9e16a591c0d/cities/Iraq"
 
 
+def opening_terms(data, key):
+    from .reserve_system import PREFERRED
+    from .reserve_cases import EARLY
+
+    (row,) = [
+        x
+        for x in data["review"]["tables"]["opening-fares"]
+        if x["network"] == key
+        and x["configuration"] == PREFERRED
+        and x["headway"] == EARLY
+        and x["rail_fare"] == 2.0
+    ]
+    return dict(
+        row,
+        installed=row["installed_m"],
+        through_opening=row["through_opening_m"],
+        paid=row["paid_total"],
+    )
+
+
 def opening(path, data):
+    current = opening_terms(data, "First")
+    joint = opening_terms(data, "Together")
     x = data["candidate"]
     m = x["First"]
     p = x["Together"]
@@ -55,7 +77,20 @@ M09 would run from the Hayy Sabah Nisan and Al-Baladiyat area towards Ur, near S
 
 [See the larger investment option](../Baghdad-stages/README.md). The 152.9 km first stage includes both short sections. The shorter openings below are alternatives if funding or route evidence is limited.
 
-## What to compare
+## Current four-minute openings
+
+| Service | Installed cost | Cash to completion | Equity | Paid/day | Minimum/day | Cover | Equity IRR |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M09 | {money(current["installed"])} | {money(current["all_in_m"])} | {money(current["through_opening"])} | {num(current['paid'])} | {num(current['minimum'])} | {current['cover']:.3f}× | {current['irr']:.2%} |
+| Both lines | {money(joint["installed"])} | {money(joint["all_in_m"])} | {money(joint["through_opening"])} | {num(joint['paid'])} | {num(joint['minimum'])} | {joint['cover']:.3f}× | {joint['irr']:.2%} |
+
+These trials use the smaller opening demand, return [feeder routes](../Feeders/README.md), premium wages and [equipment reserves](../Reserves/README.md). Both lines together fall below the {P["coverage"]:.2f}× cover target at $2 per fare. Check [other fares](../Reserves/opening-fares.csv) and the investment section of [the summary](summary.json) before deciding. The field guide and procurement packet retain earlier engineering controls for surveys.
+
+## Earlier comparison for survey design
+
+The remainder tests the original high-frequency, high-demand assumptions. Use the four-minute table above for the current investment comparison.
+
+### What to compare
 
 We examined **{num(data['windows'])} sections across 18 cities**, each 8 to 12 km long with 6 to 12 stops. {num(data['eligible'])} serve at least four mapped destination categories within a 1.3 km walk. Rank them by residents within 800 m over the street network, then nearby destinations, then shorter length. This identifies where to count, without claiming to know where those people go.
 
@@ -120,8 +155,12 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 
 def company(folder, first, stages):
-    plan = stages["full"]["terms"]
-    initial, expansion = stages["full"]["facilities"]
+    review = stages["review"]
+    plan = review["both"]["terms"]
+    initial, expansion = review["both"]["facilities"]
+    primary = review["alone"]["terms"]
+    baghdad = stages["feeders"][1]["baghdad"]
+    lead = review["cases"]["Order1"][review["preference"]]
 
     def read(name):
         with (folder / name).open() as f:
@@ -144,8 +183,8 @@ def company(folder, first, stages):
         return f"| [{n}](Proposals/{n}.pdf) | {30+15*i}–{44+15*i} | {price(float(row['mean_fare']))} | {num(float(row['paid_daily']))} | {cash(row,'installed_usd_m')} | {cash(row,'total_equity_calls')} | {cash(row,'annual_commercial_usd_m')} | {float(row['unsupported_dscr']):.2f}× | {pct(row,'unsupported_irr')} | {status} |"
 
     table = "\n".join(map(entry, bids))
-    base = case_for(first, "First")
-    pair = case_for(first)
+    base = opening_terms(first, "First")
+    pair = opening_terms(first, "Together")
     pending = [n for n in u if not first["funding"][n]["prompt repayment"]["screen"]]
     payment_result = (
         "Hold " + ", ".join(pending) + " for redesign."
@@ -160,7 +199,7 @@ def company(folder, first, stages):
     }
     (folder / "README.md").write_text(f"""# Iraqi Railway Company
 
-**[Investor brief, 30 pages](Investor-brief.pdf)** · [Investment plan, 356 pages](Investment-plan.pdf) · [First lines in eastern Baghdad](../First-lines/README.md) · [National comparison](../../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
+**[Investor brief, 30 pages](Investor-brief.pdf)** · [Investment plan, 383 pages](Investment-plan.pdf) · [First lines in eastern Baghdad](../First-lines/README.md) · [National comparison](../../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
 
 [Explore the speed and cost diagram](Speed-and-cost.html) or [read the cost account](../COSTS.md). The diagram runs offline in a browser and shows when a lower speed changes the civil works.
 
@@ -170,13 +209,15 @@ Form an Iraqi urban railway business with one qualified lead investor or a conso
 
 **[Raise capital in two stages](../Baghdad-stages/README.md).** Invite {money(initial['anchor'])} from a founder to start {initial['km']:.1f} km and {money(expansion['anchor'])} from a second investor a year later to add {expansion['km']:.1f} km. Secure {money(initial['partner'])} and {money(expansion['partner'])} of additional equity commitments at the respective closings. The orders cost {money(initial['total'])} and {money(expansion['total'])} including interest, fees and reserves at fixed 2026 prices. The first investor could earn {plan['lead_irr']:.2%} annually at equal share prices. The {plan['irr']:.2%} return for all shareholders uses their actual calls. Both are nominal, pre-tax and subject to field studies, binding supply prices and two credit decisions.
 
-[Capital calls and loan draws by quarter](../Baghdad-stages/quarterly.csv) · [Annual cash](../Baghdad-stages/annual.csv) · [Ownership and dilution](../Baghdad-stages/subscriptions.csv) · [Extension choices](../Baghdad-stages/tests.csv)
+[Capital calls and loan draws by quarter](../Baghdad-stages/quarterly.csv) · [Annual cash](../Baghdad-stages/annual.csv) · [Ownership and dilution](../Baghdad-stages/subscriptions.csv) · [Extension choices](../Reserves/finance-tests.csv)
 
-[Read the illustrated delivery and cost guide](../Baghdad-stages/Delivery-and-costs.pdf) · [Inspect labour and machinery](../Baghdad-stages/DELIVERY.md) · [Try a different quote offline](../Baghdad-stages/Quote-check.html)
+[Read the illustrated delivery and cost guide](../Baghdad-stages/Delivery-and-costs.pdf) · [Inspect labour and machinery](../Reserves/README.md) · [Review feeder routes](../Feeders/OpenSourceRail_Iraq_Feeder_Review.pdf)
 
-The first order allows ${stages['delivery']['packages'][0]['installed_per_km']:.2f}m/km installed, or ${stages['delivery']['packages'][0]['funded_per_km']:.2f}m/km with funding through opening. First fares in years 7 and 9 allow six and seven years of work from separate closings. Request an accelerated offer for years 6 and 8. The earlier programme needs {money(stages['delivery']['cash']['earlier resized loans']['annual_equity_first_m'])} at formation and {money(stages['delivery']['cash']['earlier resized loans']['annual_equity_second_m'])} of equity at month 12. Check the ability to make that call before relying on lower interest.
+**Open routes in parallel with construction elsewhere.** Plan to release M09 at month 39, T03 at 42 and M15 at 48 if each passes its own trials. The first order allows ${initial['installed']/initial['km']:.2f}m/km installed and ${initial['total']/initial['km']:.2f}m/km through completion. Secure {money(review['alone']['annual'][0]['equity'])} equity in year one. Stage 1 tests {primary['irr']:.2%} equity IRR and {primary['coverage']:.3f}× cover. Both orders exceed their $2bn funding targets. The second covers {expansion['incremental_cover']:.2f}× of its own payments and relies on Stage 1.
 
-**Price a shorter opening as a fallback.** A 22.45 km railway would connect M09 and T03 near Sadr City. With a $2 net fare and {num(pair['paid'])} paid journeys daily, {money(pair['through_opening'])} of shareholder capital could earn {pair['irr']:.2%} a year before tax. The installed railway costs {money(pair['installed'])} before financing. Test M09 alone as a smaller first phase. With {money(base['through_opening'])} of shareholder cash it requires {num(base['minimum'])} paid trips per day and could earn {base['irr']:.2%} at {num(base['paid'])}.
+**Keep experienced people and production space.** Offer twice the Baghdad trade rate, plus retention and shift pay. Include assembly, civil and mechanical installation and delivery. Provide {lead['assembly_bays']} assembly bays, {num(lead['works_m2'])} m² inside the factory and {lead['factory_mva']:.0f} MVA of power. Test capacity for {lead['series_capacity']} sets against {lead['fleet']} ordered. Provide {lead['pv_mwp']:.1f} MWp and {lead['stationary_mwh']:.1f} MWh. Check cooling, backup power and ground conditions before ordering.
+
+**Price a shorter opening as a fallback.** A 22.45 km railway would connect M09 and T03 near Sadr City. With a $2 net fare and {num(pair['paid'])} paid journeys daily, {money(pair['through_opening'])} of shareholder capital could earn {pair['irr']:.2%} a year before tax. At four-minute intervals the installed railway costs {money(pair['installed'])} before finance. Cover of {pair['cover']:.3f}× misses the target. Rework the funding before proceeding. Test M09 alone as a smaller first phase. With {money(base['through_opening'])} of shareholder cash it requires {num(base['minimum'])} paid trips per day and could earn {base['irr']:.2%} at {num(base['paid'])}.
 
 Use the [field guide](../First-lines/Field-book.pdf) for counts, transfers, bus comparisons, affordability and the 90-day decision. [Request prices and finance](../First-lines/Procurement-and-finance.pdf) for the same service with Iraqi assembly, bus components, protected embedded controls, battery trains and mostly solar electricity. Test the equipment before committing to the factory.
 
@@ -201,9 +242,9 @@ Pay formation, the buyer deposit, lender fees and the premium at signing. Credit
 The [service schedule](service.csv) and [demand comparisons](demand.csv) test complete networks. Their populations and shares are separate from the first-line walking study.
 
 1. Treat 2026 city populations as proxies. Project 2% yearly growth to opening and 2.4 journeys per resident per day. Test 80% access, with a 20% adjustment for the fraction of mapped destinations outside 1300 metres on foot. Use the same geographic population once. For Central Euphrates use the three city populations as one market. Do not add village populations twice.
-2. Test rail shares of 23% in Baghdad, 30% in Central Euphrates and 21% elsewhere, with 5% additional travel, a 3% visitor allowance or 10% in Central Euphrates, then fare response and 95% collection. These are deliberately optimistic hypotheses. Walking-only demand reduces debt cover to {float(b['walking_only_dscr']):.2f}× in Baghdad and {float(r['walking_only_dscr']):.2f}× in Central Euphrates. Verify feeder services, ordinary trips and repeat purchases.
+2. Use {num(baghdad["paid"])} paid journeys as a working midpoint in Baghdad including suburban riders. Test rail shares of 30% in Central Euphrates and 21% in other cities, with 5% additional travel, a 3% visitor allowance or 10% in Central Euphrates, then fare response and 95% collection. These are deliberately optimistic hypotheses. Walking-only demand reduces debt cover to {float(b['walking_only_dscr']):.2f}× in Baghdad and {float(r['walking_only_dscr']):.2f}× in Central Euphrates. Verify feeder services, ordinary trips and repeat purchases.
 3. Allocate by the square root of calls times distance, with 20% of the weighting for mapped destinations when available. Test shorter boardings up to 35% of a line and 8.5 km. On through services allow 5% of boardings a longer trip up to 25 km within the same fraction. One linked journey attracts one entry charge. The first distance trial adds $0.05 per km to $1 plus $0.20 per stop. Also test $0.10, $0.15 and $0.20 per km. A fare elasticity of −0.4 reduces demand.
-4. Size service before crediting demand. Test four peak hours, eight at 65%, six at 30% and 80% reverse-direction travel. Preserve the six-minute service floor. Price extra trains, station capacity, depot and system works, gates, renewals and running costs. Keep a planning limit of 30 trains per hour per direction. At 1.2 times demand or a more concentrated peak, a case can require a different design.
+4. Size both directions separately. Model morning and evening commute peaks, daytime ring traffic and quieter hours. Preserve the six-minute service floor and a limit of 30 trains per hour per direction. Recheck capacity at 1.2 times demand. [Follow all {num(baghdad["runs"])} Baghdad runs](../Feeders/baghdad-runs.csv). The [feeder study](../Feeders/README.md) tests $100 per station per day. Count bus riders once. The 15% walk and suburban feeder test still leaves {num(baghdad["gap_paid"])} daily fares to justify.
 5. The **matched prior bid** compares a utilisation assumption on the same revised geometry. The Baghdad control tests 5800 passengers per peak hour and direction and 0.2 of a line per boarding. Central Euphrates uses 0.65 of peak during intermediate hours. These controls differ from both the current demand case and the [earlier published routes]({HISTORY}).
 
 Baghdad would require {b['fleet']} trains for {num(float(b['paid_daily']))} paid journeys a day. Central Euphrates would require {r['fleet']} for {num(float(r['paid_daily']))}. The estimated nominal equity returns are {pct(b,'unsupported_irr')} and {pct(r,'unsupported_irr')}. Testing 10% fewer journeys and reducing debt to 65% gives {float(b['resilient_dscr']):.2f}× and {float(r['resilient_dscr']):.2f}× cover. This requires more equity. None of these cases establishes observed demand.
@@ -238,22 +279,25 @@ Seek a complete financing plan. The [UKEF Buyer Credit Facility](https://www.gov
 
 ## Investment book
 
-Pages 1–29 introduce the company and full-network assumptions. Pages 4–13 cover the staged investment. Each proposal has 15 pages. Pages 315–329 cover system interfaces and pages 330–347 illustrate the railway, civil works, rolling stock, power, control and operations. Pages 348–356 show the Baghdad programme, station and depot drawings, factory capacity, labour, machines and quotations still needed. Each city closes with its own SWOT. Technical examples retain their stated configuration. They provide no physical acceptance for a city.
+Pages 1–29 introduce the company and full-network assumptions. Pages 4–13 cover the staged investment. Each proposal has 15 pages. Pages 315–329 cover system interfaces and pages 330–347 illustrate the railway, civil works, rolling stock, power, control and operations. Pages 348–360 show current factory, labour, capacity, programme and resilience tests. Pages 361–375 retain the engineering comparison, drawings and earlier bills. Pages 376–383 test feeder routes and two-way fleet coverage. Each city closes with its own SWOT. Technical examples retain their stated configuration. They provide no physical acceptance for a city.
 
 [Rebuild and evidence](../METROPOLITAN.md) · [Physical comparison](guideway.csv) · [Annual project flows](annual.csv) · [All scenarios](scenarios.csv) · [Inputs and selected cases](accounts.json) · [Source and publication hashes](manifest.json)
 """)
 
 
 def readers(folder, first, stages):
-    first_order, later = stages["full"]["facilities"]
+    rev = stages["review"]
+    first_order, later = rev["both"]["facilities"]
+    current = rev["cases"]["Order1"][rev["preference"]]
+    baghdad = stages["feeders"][1]["baghdad"]
     base = folder / "Iraqi-Railway-Company"
     opening(folder / "First-lines", first)
     company(base, first, stages)
     with (base / "independent.csv").open() as f:
         bids = {x["network"]: x for x in csv.DictReader(f)}
-    t = case_for(first, "First")
-    z = case_for(first)
-    power = first["candidate"]["Together"]["power"]
+    t = opening_terms(first, "First")
+    z = opening_terms(first, "Together")
+    power = rev["cases"]["Together"][rev["preference"]]
 
     def system(n):
         a = bids[n]
@@ -271,9 +315,11 @@ An Iraqi private operator could seek a **35-year concession** for each network. 
 
 ## Where to start
 
-**[Finance the first three Baghdad routes and a later extension](Baghdad-stages/README.md).** With a $200m lead subscription, test {first_order['km']:.1f} km for {money(first_order['total'])} all-in. A further $200m a year later could support a second financing of {money(later['total'])} for {later['km']:.1f} km. The company also needs binding subscriptions for {money(first_order['partner']+later['partner'])}, commercial loans and approved buyer credit. Check the [quarterly account](Baghdad-stages/quarterly.csv). The staged proposal fixes construction at 2026 prices and raises fares and operating costs 3% a year from opening.
+**[Finance the first three Baghdad routes and a later extension](Baghdad-stages/README.md).** With a $200m lead subscription, test {first_order['km']:.1f} km for {money(first_order['total'])} all-in. A further $200m a year later could support a second financing of {money(later['total'])} for {later['km']:.1f} km. Order 1 needs another {money(first_order['partner'])} of equity. The second needs {money(later['partner'])} more and relies on the first order for debt cover. Both need commercial loans, approved buyer credit and increased funding limits. Check the [quarterly account](Baghdad-stages/quarterly.csv). The staged proposal fixes construction at 2026 prices and raises fares and operating costs 3% annually from full opening.
 
-[Review the first-order SWOT, labour and equipment](Baghdad-stages/DELIVERY.md) and [compare the overlapping programmes](Baghdad-stages/Delivery-and-costs.pdf). Test years 6 and 8 against first fares in years 7 and 9. Each complete city proposal has its own site counts, fleet, construction period and SWOT.
+[Review the first-order SWOT, labour and equipment](Baghdad-stages/Delivery-and-costs.pdf) and [inspect the drawings, production, pay and tests](Reserves/Reserve-review.pdf). Run the work in parallel. Target months 39, 42 and 48 for approved route releases. Keep trained staff with twice the Baghdad trade rate, plus retention and shift pay. The first order includes {current["fleet"]} trainsets, {current["series_capacity"]}-set production capacity, {current["pv_mwp"]:.1f} MWp and {current["stationary_mwh"]:.1f} MWh. Verify cooling, backup power, foundations and production rates.
+
+[Map feeder routes and test the fare](Feeders/Iraq_Feeder_Planner.html) · [Illustrated neighbourhood and fleet review](Feeders/OpenSourceRail_Iraq_Feeder_Review.pdf). Budget $100 per station per day. In the complete Baghdad railway, {baghdad["commercial"]["active"]} active trainsets cover both directions with {baghdad["commercial"]["fleet"]-baghdad["commercial"]["active"]} spare. The midpoint includes suburban and feeder riders. Establish demand in the field.
 
 **Investigate M09 and T03 together in eastern Baghdad.** M09 reached the most residents within 800 m on foot among {num(first['windows'])} sections in 18 cities. T03 would connect at one station near Sadr City. [Survey the routes](First-lines/Field-book.pdf), transfer, feeder buses, commercial streets, schools and hospitals. Publish the reasons for the choice after 90 days.
 
@@ -286,9 +332,9 @@ An Iraqi private operator could seek a **35-year concession** for each network. 
 
 [Download the interactive speed and cost diagram](Iraqi-Railway-Company/Speed-and-cost.html) and open it in a browser to compare the bend designs and the two-line timetable.
 
-**Buy parts and assemble locally.** The [calculated cost](COSTS.md) for both lines is {money(z['installed'])} before finance. [Review the parts and the cash needed](First-lines/Procurement-and-finance.pdf). Test Chinese electric bus equipment and embedded controls against railway duties. Use onboard batteries and isolated chargers at stations. Hourly modelling supplies {power['solar_fraction']:.1%} of demand from solar, with {power['annual_grid_gwh']:.1f} GWh per year purchased from the grid.
+**Buy parts and assemble locally.** The [calculated cost](COSTS.md) for both lines is {money(z['installed'])} before finance. [Review the parts and the cash needed](First-lines/Procurement-and-finance.pdf). Test Chinese electric bus equipment and embedded controls against railway duties. Use onboard batteries and isolated chargers at stations. Hourly modelling supplies {power['normal_share']:.1%} of demand from solar, with {power['grid_gwh']:.1f} GWh per year purchased from the grid.
 
-Treat passenger counts as hypotheses. Verify the two-minute peak, accessible transfers, charging in heat and emergency braking. Both opening cases pay interest during construction and start repaying debt at opening. Returns are nominal, pre-tax and measured on shareholder cash. No commercial income is needed in these two tests. [Check the limits of 85% export credit](FUNDING.md).
+The two-line case misses the cover target. Treat passenger counts as hypotheses. Verify the four-minute peak, accessible transfers, charging in heat and emergency braking. Both opening cases pay interest during construction and start repaying debt at opening. Returns are nominal, pre-tax and measured on shareholder cash. No commercial income is needed in these two tests. [Check the limits of 85% export credit](FUNDING.md).
 
 ## Longer-term alternatives
 

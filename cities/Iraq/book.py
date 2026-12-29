@@ -35,6 +35,7 @@ def num(v):
 class Book:
     def __init__(self, path, city=None):
         self.city = city
+        self.control = False
         self.c = Canvas(str(path), pagesize=(595, 842), invariant=1, pageCompression=1)
         self.c.setTitle(
             "Iraqi Railway Company | " + (city or "Urban railway concessions")
@@ -91,6 +92,22 @@ class Book:
             thickness=0,
         )
         self.box(43, 55, 509, 1, SEA)
+        if self.control:
+            self.txt(
+                43,
+                70,
+                "ENGINEERING COMPARISON ONLY    /    CURRENT BUDGET AND DATES IN THE COMMERCIAL REVIEW",
+                8.5,
+                "#a14625",
+                True,
+                width=509,
+            )
+            self.c.linkURL(
+                REPO + "cities/Iraq/Reserves/Reserve-review.pdf",
+                (43, 769, 550, 784),
+                relative=0,
+                thickness=0,
+            )
         self.txt(43, 98, title, 25, INK, True, width=509)
         self.box(43, 791, 509, 1, SLATE)
         self.txt(

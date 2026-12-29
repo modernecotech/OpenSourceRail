@@ -156,7 +156,7 @@ class CostPage(Flowable):
         text(488, 367, dollars(total), 15, GOLD, True, True)
         text(488, 383, f"${x['usd_m_per_km']:.2f}m per route km", 10, PAPER, True, True)
         for j, (name, value) in enumerate(bill.items()):
-            y = 413 + 17 * j
+            y = 411 + 15.4 * j
             text(1, y, name, 9.8, INK, width=200)
             box(201, y - 7, 171, 7, MINT)
             box(201, y - 7, 171 * value / max(bill.values()), 7, SEA)

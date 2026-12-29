@@ -467,7 +467,9 @@ def evaluate_case(key, case, journey, systems):
                 control_limit=reference,
             )
         )
-        sized[seconds] = dict(terms=a, annual=c)
+        sized[seconds] = dict(
+            terms=a, annual=c, supply=s["power"], assembly=s["assembly_id"]
+        )
         if not chosen:
             trial("lower volume", round(paid * risk["demand_down"]))
             continue
@@ -484,6 +486,7 @@ def evaluate_case(key, case, journey, systems):
             station_items=s["cost_cases"]["optimised"]["station_items_usd"],
             station_templates=s["station_templates"],
             programme=s["programme"],
+            workforce=s["workforce"],
             plant=s["cost_cases"]["optimised"]["plant_usd_m"],
             annual_cost=s["cost_cases"]["optimised"]["annual_operations_usd_m"],
             quantities=s["quantities"],
@@ -614,6 +617,15 @@ def features(pair, duties):
                 nearby_arabic=item["nearby_arabic"],
             ),
         )
+
+
+def sized_account(candidate, seconds):
+    """Accept in-memory integer keys and their JSON representation exactly once."""
+    rows = candidate["sized_accounts"]
+    matches = [v for k, v in rows.items() if str(k) == str(seconds)]
+    if len(matches) != 1:
+        raise ValueError(f"Missing or ambiguous opening headway {seconds}")
+    return matches[0]
 
 
 def publish(folder):

@@ -1,0 +1,75 @@
+# 29 December 2026. Sponsor's "Iraq rail and minibus study", original study at
+# 52dc317eb386dbad065e3b9d9310ef1fb427159d. Hypotheses for quotation and pilots,
+# not measured passenger behaviour or agreed operating prices. All money in USD.
+method = "iraq-feeder/1"
+archive_sha256 = "7df0f8b12a331d4b0775aafe407fa28f1621f001b2828903a5c55bc8c96cbaf1"
+vehicles = "https://www.comcec.org/wp-content/uploads/2024/10/23transportwg.pdf#page=54"
+market = "https://thedocs.worldbank.org/en/doc/3796dcd4fed2450027cd39a5992adeca-0060072025/original/GFDT-Annual-Report-2024.pdf#page=30"
+
+[street]
+# Per layout. Shared geodata, home and station joins and walk limit in metro.toml.
+roads = ["primary","secondary","tertiary","unclassified","residential","road","living_street"]
+max_one_way_m = 3500
+min_one_way_m = 1200
+walk_pickup_m = 350
+pickup_step_m = 400
+end_walk_m = 100
+sectors = 16
+max_routes = 3
+# Also check closer turning points. A terminal must be an original road vertex.
+search_km = [2.2, 2.9, 3.5]
+terminal_radius_m = 1200
+
+[duty]
+# One vehicle in service for one day. Seek all-in bids with relief and cover.
+daily_usd = 100
+days = 365
+seats = 14
+hours = 12
+cycle_min = 30
+legs_day = 250
+peak_direction_share = 0.10
+max_duties = 3
+# 10 km radius from Baghdad study centre. A service priority, not an orbital.
+priority_radius_km = 10
+
+[demand]
+# Journey rate, payment collection, ramp, fare, calendar and escalation inherited
+# from plan.toml, planning-policy.json, opening.toml and funding.toml.
+# Small openings retain one third of the published paid volume at each frequency.
+opening_fraction = 0.3333333333333333
+feed_share = 0.05
+walk_share = 0.15
+legs_per_journey = 1.10
+additional = 0.85
+
+[trials]
+# Independent stress tests. Miss and response assumptions below are analyst
+# illustrations for field design, with no uplift included in any central result.
+cycle_min = 60
+daily_usd = 150
+low_conversion = 0.02
+high_conversion = 0.10
+low_additional = 0.60
+higher_walk = 0.18
+near_threshold = [0.155, 0.156, 0.157, 0.16]
+partner_legs = [125,175,200,225]
+partner_usd = [125,150]
+opening_headways_s = [240,180,120,360,150]
+opening_fares = [2.00,1.75,1.50]
+transfer_friction_min = 5
+miss_probability = 0.15
+retention_loss_per_min = 0.01
+timed_wait_min = 5
+separate_payment_loss = 0.10
+bay_minutes = 4
+
+
+[cycle]
+# 29 December planning checks. GPS logs, wheelchair boarding and street surveys
+# supersede these illustrative moving speeds, dwell and end recovery times.
+km_h = 18
+dwell_s = 15
+turn_total_s = 120
+slow_km_h = 15
+long_dwell_s = 20

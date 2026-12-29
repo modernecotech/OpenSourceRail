@@ -129,6 +129,8 @@ def test_fast_lane_can_rebuild_the_complete_operator_workshop():
         "cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf",
         "cities/Iraq/Baghdad-stages/Quote-check.html",
         "cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html",
+        "cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf",
+        "cities/Iraq/Feeders/Iraq_Feeder_Planner.html",
     } <= iraq
     for event in ("push", "pull_request"):
         triggers = _event_paths(workflow, event)

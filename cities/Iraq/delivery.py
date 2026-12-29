@@ -12,10 +12,11 @@ from heapq import heapreplace
 from math import ceil, floor, fsum, isclose
 import json
 import tomllib
+from pathlib import Path
 
 from engineering.station_rail.common import identity
 from engineering.design_search.line_benchmark_civil import PARAMETERS
-from . import factory, stage_resources
+from . import cost_check, factory, stage_resources
 from .capital import write_csv
 from .factory import BASIS, BAT, FX, LAND, LOCAL, SHOP
 from .inputs import HERE
@@ -40,6 +41,23 @@ def inputs():
 
     return [
         SPEC,
+        *factory.sources(),
+        stage_resources.gd.erection.ASSUMPTIONS,
+        *(
+            Path(p.__file__)
+            for p in (
+                stage_resources.gd.erection,
+                stage_resources.gd.family,
+                stage_resources.gd.beams,
+            )
+        ),
+        cost_check.RIG,
+        cost_check.FITOUT,
+        factory.BG / "VEHICLE.md",
+        cost_check.passengers.SYSTEM,
+        cost_check.passengers.TRIAL,
+        cost_check.passengers.DOOR,
+        factory.BG / "engineering/simulation/passengers.py",
         TABLES,
         RATES,
         TEMPLATE,
@@ -856,6 +874,7 @@ def review(plan):
             market=comparison(p),
         )
         p["enquiry"] = enquiries(p, facility)
+        p["verification"] = cost_check.verify(order, previous, p, SOURCES)
         packages.append(p)
         previous = order
     dates = {

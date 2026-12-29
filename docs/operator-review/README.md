@@ -15,7 +15,9 @@ Start with Baghdad’s current route, station access, service and delivery costs
 
 ## Open the engineering evidence
 
-[Check Baghdad delivery and costs](../../cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf) and [try a contractor quote offline](../../cities/Iraq/Baghdad-stages/Quote-check.html). Ask what is included in the crane, factory and haulage rates. Price any missing people or service vehicles before relying on an earlier opening.
+Read the [Iraqi company brief](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf) alongside the [Baghdad construction and cost plan](../../cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf). Check wages, installation, queues, early releases and the cash calls that precede fares. The [quotation tool](../../cities/Iraq/Baghdad-stages/Quote-check.html) uses the earlier engineering scope. Match quantities to the current order before adopting a price.
+
+[Try the minibus planner](../../cities/Iraq/Feeders/Iraq_Feeder_Planner.html). Download the file, open it locally and compare allocations to outer stations with the same annual budget. Inspect the streets in both directions before commissioning a route.
 
 [Explore speed and cost in Baghdad](../../cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html). Download the diagram and open it in a browser. Try both bend layouts and change the speed limit of the proposed M09 and T03 services. Identify which costs change with the timetable alone.
 

@@ -1,0 +1,101 @@
+# Iraqi urban rail concessions, 29 Dec 2026. Floor, handling and factory enquiry.
+# 2026 USD per unit, delivered and installed in Iraq including the vendor crew.
+# Engineering allowances for quotations, not measured requirements or offers.
+# Labour for installing the original bought tools stays in installation.toml.
+revision = "iraq-vehicle-works/2"
+# Common estimating convention for rebasing the 2024/25 building proxies.
+# This is a 3% annual planning uplift, not an observed price index.
+building_uplift_year = 0.03
+firm_margin = 0.10 # retained beyond estimated peak after losing one feed
+dispatch_days = 21 # at least a working month in dispatch, plus one siding
+basis = "Use the higher of the original hall allowance and the greater Baghdad factory proxy from construction permits and completed building records in delivery.toml. Proxy covers the building, slab, foundations and ordinary services. Confirm crane reactions and special services separately."
+days_first_bay = 30 # after start of series, after phased arrival of coated frames
+days_handover = 10
+frame_buffer_days = 3 # between handover from the contractor and entering the bay
+normal_lot_share = 0.80 # margin on occupied shift hours of equipment outside end tests
+repair_h_per_car = 2 # one 16-hour intervention per eight cars, pending a pilot
+spare_test_roads = 1 # standby for the set-level work, no additional credited throughput
+standby_shifts = 60 # price a separate option for each backup crane or road
+person_availability = 0.85 # holidays, training, absence
+shift_hours = 8
+# Each operator position covers one eight-hour shift. Support jobs are outside
+# the direct assembly hours, not an additional wage for the same work.
+support_share = 0.20 # kitting, internal logistics, production planning, QA, tool service
+support_usd_h = 7.5
+# Incremental internal handling of assemblies. Frame handover, roof modules,
+# a car's trip to depot and crane-assisted offload are paid elsewhere.
+moves_per_car = 5
+move_h = 1.5
+moves_per_handler_day = 4
+# Estimate factory electricity during the build separately from train power.
+kwh_per_car = 12000 # local joining, machines, fit-out and end checks
+kwh_m2_year = 55 # lighting, ventilation, limited cooled areas
+load_factor = 0.50
+power_factor = 0.90
+supply_unit_kva = 2000
+replacement_years = 12 # handling and battery-service tools kept after production
+supply_spare = 1
+emergency_kw_per_unit = 500
+critical_share = 0.25 # safety, extraction, fire, controls, essential cooling during shutdown
+# Dedicated at-grade proving strip excluded from public route km. Track, points,
+# isolation and sidings only. Require separate speed, braking and overshoot proof.
+trial_track_m = 1200
+trial_corridor_width_m = 15
+trial_track_usd_m = 1150
+trial_instrumentation = 480000
+buffer_sets = 3 # waiting for depot acceptance
+runway_bays = 8
+battery_hours_car = 5
+forklifts_per_bay = 0.25
+skills_block_bays = 30
+rollout_days = 30 # additional stock and handling sensitivity, working days
+# Land is requested, no cash sale or alternative development credit.
+[space]
+body_bed = 250 # 25 x 10 m
+bogie_bed = 64
+frame_prep_per_lot = 1600 # saw, stores, shared handling aisles, preparation
+fit_bay = 300 # 25 x 12 m
+parts_lane = 75 # door, bogie kit, wiring, electrical checks
+end_test = 300
+repair = 300
+set_test = 1200 # 120 by 10 m per 102 m formation. Check actual gaps and access.
+battery_per_bay = 40 # isolated pack docks, electrical benches
+pack_store_per_car = 24 # per kit in the safety stock
+kit_store_per_car = 120 # staged loose parts
+frame_slot = 144 # 24 x 6 m
+stores_days = 20
+people_and_plant_per_shift = 12 # per on-shift position for support space
+free_floor = 0.08 # additionally available after providing the longer storage period
+cross_aisles = 0.22 # on net departmental areas
+plot_coverage = 0.45 # building footprint as share of site
+paved_open_share = 0.62
+expansion_land = 0.25 # adjoining unbuilt land, no plant
+# Each row describes the extra scope over the hall, existing rigging hours,
+# machining, purchased frame cells, fit-out equipment and test hire.
+[extra]
+emergency = [170000,"generator","500 kW shutdown set with essential bus and fuel allowance"]
+air = [18,"m² of production","Compressed air drops, process cooling and distribution"]
+protection = [24,"m² indoors","Process extraction mains, smoke control and fire water"]
+high_voltage = [360000,"supply block","2 MVA feed, switchgear, protection, cabling and backup interface"]
+battery = [280000,"pack position","Isolated pack lift, safe discharge and thermal observation"]
+handler = [220000,"carrier","Rated in-plant transfer vehicle, steering, supports and spares"]
+racks = [90,"m² of stock","Kitting racks, bins and tagged handling"]
+forklift = [42000,"vehicle","Forklift and side loader allocation"]
+qa = [280000,"lab","Independent dimensional, electrical and materials assurance laboratory"]
+routes = [180000,"runway circuit","Internal crane runway interface and lifting points, separate from operating hire"]
+roads = [210000,"track","Isolated factory track, stops, protection and testing connections"]
+repairs = [75000,"space","Rework services, segregated access and isolation"]
+welfare = [120000,"lot","Training and first-aid equipment, dedicated site welfare"]
+perimeter = [220,"metre","Fencing, gates and access control"]
+run_in = [125000,"lot","Trial work instructions, calibration, handling training and line balancing"]
+
+
+[references]
+# Scope and scale only. Neither price nor local productivity transferred.
+dunnottar = "https://www.alstom.com/sites/alstom.com/files/2018/10/25/20181025_PR_Gibela_Factory_EN.pdf"
+dunnottar_m2 = 53000
+dunnottar_sets_year = 62
+dunnottar_months = 22
+hagerstown = "https://www.hitachi.com/en/press/articles/2025/09/0909/"
+hagerstown_sqft = 307000
+hagerstown_cars_month = 20

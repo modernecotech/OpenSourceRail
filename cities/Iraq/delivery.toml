@@ -40,8 +40,9 @@ skilled = 3
 semi_skilled = 2
 unskilled = 4
 
-# Context only. No rate in this table changes a budget, vehicle choice or
-# financing limit. The two building tables use Baghdad governorate and
+# Commercial delivery uses Baghdad trade wages, a pickup allowance, plant
+# and rebased factory proxies. Original estimates retain their own rates.
+# The two building tables use Baghdad governorate and
 # estimated cost in thousands of Iraqi dinars.
 [evidence]
 checked = "2026-12-29"
@@ -76,3 +77,72 @@ lfp_pack_usd_kwh = 88
 pv = "https://www.irena.org/-/media/files/irena/agency/publication/2026/jul/irena_tec_rpgc_in_2025_2026.pdf#page=59"
 pv_measure = "IRENA, Renewable power generation costs in 2025, p. 59, utility-scale solar PV, China weighted average total installed USD/kW"
 pv_installed_usd_kw = 533
+
+# Scope and price checks for the 300 s Baghdad orders on the date above.
+# The plant allowance also enters the parallel casting budget.
+# Check factory and site boundaries before treating a cost as additional.
+[evidence.concrete]
+mix = "https://ejuow.uowasit.edu.iq/index.php/ejuow/article/download/53/40#page=3"
+mix_sample = "Wasit Journal of Engineering Science 5(2), 2017, §2.1 and Table 1. Four extruded hollow-core slabs at Al-Borhan, Kut. Ordinary cement. Different product and curing."
+kut_cement_kg_m3 = 390
+beams = "https://dijla-precast.com/prestress-bridge-beams/"
+beams_sample = "Dijla Precast, published 20 and 25 m bridge sections. Capability lead only. No offer for our U section or volume."
+strand = "https://cinovainsaat.com/en/products/rebar-wire-rod-mesh/pc-strand-7-wire-low-relaxation/"
+strand_sample = "CINOVA CNV-RB-PCS-15.2, 15.2 mm, 1860 MPa, November 2026. Indicative FOB Tianjin or Qingdao USD/t, before delivery, certification and losses."
+strand_fob_usd_t = [525, 570]
+batch = "https://ibarmakina.com/ar/concrete-batching-plant-iraq-cost-per-m3-profit/"
+batch_sample = "IBAR, Iraq C25 example, 12 November 2026. 350 kg bulk cement, 60 m³/h full utilisation. Only cost headings missing from the raw mix are tested. No transfer of strength or mix design."
+# IQD/m³. Check within field work, no addition to fabrication or haul.
+water_and_admixture = 4000
+batch_and_driver_pay = 2000
+delivery_and_mixer = 7000
+plant_and_loader = 1000
+plant = "https://ibarmakina.com/ar/concrete-batching-plant-prices-types-cost-guide/"
+plant_sample = "December 2026 list. RAPID 60 TWN (60 m³/h), equipment with installation and operator training. Silos, shipping, VAT, civils, mixer trucks, pump and loader require separate confirmation."
+plant_usd = 126960
+
+[evidence.site]
+study = "https://opencivilengineeringjournal.com/contents/volumes/V19/e18741495398469/e18741495398469.pdf#page=9"
+study_sample = "Hassoon et al., Open Civil Engineering Journal 19 (2025), Table 4. Interview targets for housing in Baghdad and central Iraq. Crew of one skilled worker and two assistants per trade. Roof form rate transferred to exposed support faces only for a scope check."
+crew = 3
+bar_t_day = 1.5
+bar_iqd_t = 150000
+form_m2_day = 25
+form_iqd_m2 = 14000
+ground = "https://iopscience.iop.org/article/10.1088/1755-1315/1374/1/012052/pdf#page=8"
+ground_sample = "IOP Earth and Environmental Science 1374 (2024) 012052, §5, Table 2 and mapping discussion pp. 7–8. Central Baghdad, shallow foundations. Interpolated bearing capacity from SPT data. Depth, width, settlement and load basis need site review."
+central_kpa = [40, 70]
+piles = "https://fenzemin.com/en/services/pile-foundations/"
+piles_sample = "Fen Zemin, 1 December 2026. Large orders outside Türkiye. Estimated USD/m for 1 m diameter bored piles up to 18 m, working platform to toe. Excludes casing, VAT and local taxes. No Baghdad site price."
+pile_usd_m = 300
+
+[evidence.industrial]
+# Other rows in the same table as evidence.building_permits above.
+permits_sample = "Iraq 2025 construction permits, Table 16, total for new factories in the reporting governorates including Baghdad. No railway equipment breakdown."
+factory_count = 32
+factory_m2 = 40449
+factory_thousand_iqd = 16319550
+kit = "https://www.steelstructureprefab.com/iraq-industrial-steel-building-baghdad-basra-erbil-guide/"
+kit_sample = "Supplier guide for Iraq, 15 December 2026. Steel frame, cladding, fasteners and fixings for a 24 m workshop with 9 m eaves and 10 t crane provision. Ex-works China. Confirm crane scope. No railway hall design or supplier commitment."
+kit_usd_m2 = [70, 95]
+air = "https://www.made-in-china.com/showroom/ntcac-busac/product-detailmvBnKwLcCQTO/China-Electric-Bus-Air-Conditioning-System-From-8-12-Meters.html"
+air_sample = "NTCAC electric bus air conditioner, catalogue price per set across variants for 8–12 m buses. No matched rail or fleet offer. Require an equipment schedule, actual heat load, power draw and warranty."
+air_usd_set = [5000, 7500]
+
+
+# The listed Jingyi product is non-independent. Use its nominal output
+# only to test the price reference. Confirm a complete electric system.
+[evidence.vehicle]
+target = "cities/Baghdad/VEHICLE.md, accessible passenger layout, retained 700-place case"
+seats_per_car = 20
+wheelchairs_per_car = 2
+catalogue_kw_thermal = 24
+catalogue = "Jingyi JYKT24B1, equipment lead in energy.toml. Non-independent bus unit. Compare output only."
+electric_url = "https://www.tkthvac.com/products/bus-air-conditioner/electric-bus-air-conditioner/tkt-420e-electric-bus-air-conditioner.html"
+electric_kw_thermal = 42
+electric = "TKT-420E, battery bus roof unit. Nameplate from the OEM product table only. Request a hot-day performance map, converter, distribution, fit, mass, failure and price returns."
+# Equipment enquiries only. The Airport trial has a 20 m³/h placement
+# feed for a different closed box. Check per paid shift at every U yard.
+[evidence.casting]
+reference = "cities/Baghdad/engineering/prototype/infrastructure/civil-resources.toml, civil-placement, 10 m box trial"
+gross_m3_h = 20

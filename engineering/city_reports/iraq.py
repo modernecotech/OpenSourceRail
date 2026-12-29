@@ -11,6 +11,7 @@ COUNTRY = Path("cities/catalogue/west-asia/Iraq")
 REGION = "Mid-Euphrates"
 START = COMPANY.parent / "First-lines/summary.json"
 STAGES = COMPANY.parent / "Baghdad-stages/plan.json"
+OPENINGS = COMPANY.parent / "Reserves/opening-fares.csv"
 
 
 def sources(root):
@@ -26,6 +27,7 @@ def sources(root):
             COMPANY / "accounts.json",
             START,
             STAGES,
+            OPENINGS,
         )
     }
 
@@ -115,6 +117,14 @@ def offers(root):
             raise ValueError("Mismatched concession services for " + name)
         result[name] = dict(
             lines=lines,
+            feed=f"${p['minibus_m']:.2f}m",
+            field=f"{p['field_hours']:,.0f}",
+            paid_field=f"${p['field_pay_m']:.2f}m",
+            transfer=f"${p['vehicle_transfer_m']:.2f}m",
+            factory_site=f"{p['factory_plot_m2']/1e4:.1f}",
+            storage=f"{p['stationary_mwh']:,.1f}",
+            active=p["active_trains"],
+            spare=p["spare_trains"],
             per_km=f"${p['installed']/float(layout['route_km']):,.2f}m",
             commercial=f"${float(bid['annual_commercial_usd_m']):,.1f}m",
             shop_area=f"{float(bid['commercial_m2']):,.0f}",
@@ -177,44 +187,71 @@ def opening(root, prefix):
         raise ValueError("Review staged concession")
     staged = prefix.rsplit("/", 1)[0] + "/Baghdad-stages"
     x = source["candidate"]
-    with (root / COMPANY / "financing.csv").open() as stream:
-        loans = {(r["network"], r["case"]): r for r in csv.DictReader(stream)}
-    m = loans["First", "sponsor 200 average ticket"]
-    both = loans["Together", "sponsor 200 average ticket"]
-    single_test = loans["First", "size 200 120 s 5%"]
-    pair_test = loans["Together", "size 200 120 s 5%"]
+    with (root / OPENINGS).open() as stream:
+        choices = [
+            r
+            for r in csv.DictReader(stream)
+            if r["configuration"] == "resilient"
+            and r["roads"] == "Return"
+            and r["plan"] == "Single"
+            and float(r["rail_fare"]) == 2
+            and int(r["headway"]) == 240
+        ]
+    if len(choices) != 2 or len({r["network"] for r in choices}) != 2:
+        raise ValueError("Missing or duplicated opening credit tests")
+    m, both = [
+        next(r for r in choices if r["network"] == k) for k in ("First", "Together")
+    ]
     if (
         source["physical_acceptance"]
         or source["commercial_approval"]
         or x["First"]["field"]["lines"] != "M09"
         or x["Together"]["field"]["lines"] != "M09 + T03"
-        or any(
-            float(r["ticket"]) != 2
-            or float(r["paid"]) != x[r["network"]]["field"]["paid"]
-            or abs(float(r["installed"]) - x[r["network"]]["cost"]["installed"]) > 1e-6
-            for r in [m, both]
-        )
     ):
         raise ValueError("Check the new opening scope")
+    for v in choices:
+        proposal = source["investment"][v["network"]]
+        for key, field in (
+            ("paid_total", "paid"),
+            ("installed_m", "installed_m"),
+            ("rail_fare", "price"),
+            ("through_opening_m", "through_opening_m"),
+            ("irr", "irr"),
+            ("cover", "cover"),
+        ):
+            if not isclose(float(v[key]), proposal[field], abs_tol=1e-8):
+                raise ValueError("Different credit case for " + v["network"])
+    top = prefix.rsplit("/", 1)[0]
+    stages = plan["orders"][str(plan["guidance"]["network"]["interval_s"])]
+    first_release = stages[0]["programme_bid"]["routes"]
+    if [v["line"] for v in first_release] != ["M09", "T03", "M15"]:
+        raise ValueError("Check sequence of passenger releases")
+    dates = ", ".join(
+        v["line"] + " at month " + str(v["earn_month"]) for v in first_release
+    )
     return [
         f"**[Two rounds of capital for Baghdad]({staged}/README.md).** Seek ${first['anchor']:,.0f}m initially for {first['km']:.1f} km and another ${next_stage['anchor']:,.0f}m one year later to add {next_stage['km']:.1f} km. "
         f"At fixed 2026 prices these require ${first['total']:,.1f}m and ${next_stage['total']:,.1f}m including interest, fees and reserves. "
         f"Arrange ${first['partner']:,.1f}m and ${next_stage['partner']:,.1f}m in additional equity plus separate bank facilities. The founding investor's nominal pre-tax return is {t['lead_irr']:.2%} at equal share prices. "
         f"[Check the quarterly calls]({staged}/quarterly.csv) before ordering. The short openings and full Baghdad proposal overlap the staged option.",
         "",
-        f"[Inspect the construction calendar and SWOT]({staged}/Delivery-and-costs.pdf). Six and seven years of overlapping work put first fares in years 7 and 9. Check station teams, train works, depots, lifting equipment, haulage and wage allowances before pricing earlier service. [Test a contractor quote]({staged}/Quote-check.html).",
+        f"**Build in parallel.** [Inspect the construction calendar and SWOT]({staged}/Delivery-and-costs.pdf). "
+        f"Subject to proving and approval, aim for {dates}. Commit ${plan['first']['annual'][0]['equity']:,.1f}m of equity in year one. "
+        f"The extension covers {next_stage['incremental_cover']:.2f}× of its own debt service at the weakest point. Both orders exceed the $2bn target.",
+        "",
+        f"[Review production, wages and equipment]({top}/Reserves/Reserve-review.pdf). Pay twice the Baghdad trade rate plus retention and shift premiums. "
+        f"Provide capacity for {stages[0]['delivery']['vehicle']['works']['plan']['capacity_sets']} sets against {stages[0]['fleet']} ordered. Validate cooling, standby electricity, foundations and lifting access before committing.",
         "",
         f"**First study in eastern Baghdad.** Survey [M09 and T03]({prefix}/README.md) together. Test a $2 net fare, without land sales, public operating payments or shop income. "
-        f"M09 alone has {x['First']['cost']['sites']} stations over {x['First']['cost']['km']:.2f} km. It needs {int(m['minimum']):,} paid journeys per day with ${float(m['through_opening']):,.0f}m of shareholder capital. "
-        f"At {float(m['paid']):,.0f} daily journeys the pre-tax return on that cash could reach {float(m['irr']):.2%}.",
+        f"M09 alone has {x['First']['cost']['sites']} stations over {x['First']['cost']['km']:.2f} km. It needs {int(m['minimum']):,} paid journeys per day with ${float(m['through_opening_m']):,.0f}m of shareholder capital. "
+        f"At {float(m['paid_total']):,.0f} daily journeys the pre-tax return on that cash could reach {float(m['irr']):.2%}.",
         "",
         f"Both lines would reach {x['Together']['access']['short_walk']:,.0f} residents within 800 m on foot over {x['Together']['cost']['km']:.2f} km. "
-        f"The optimised works estimate is ${float(both['installed']):,.1f}m. "
-        f"With ${float(both['through_opening']):,.0f}m from shareholders, the pair needs {int(both['minimum']):,} paid trips per day. At {float(both['paid']):,.0f} the test gives {float(both['cover']):.2f}× cover and {float(both['irr']):.2%} equity IRR.",
+        f"The optimised works estimate is ${float(both['installed_m']):,.1f}m. "
+        f"With ${float(both['through_opening_m']):,.0f}m from shareholders, the pair needs {int(both['minimum']):,} paid trips per day. At {float(both['paid_total']):,.0f} the test gives {float(both['cover']):.2f}× cover and {float(both['irr']):.2%} equity IRR.",
         "",
-        f"If rail wins only 5% of journeys at $2, M09 alone covers debt {float(single_test['cover']):.2f} times. "
-        f"Both lines cover {float(pair_test['cover']):.2f} times and would need another ${float(pair_test['later_calls']):.2f}m after opening. "
-        "Count paying passengers before committing to the second line.",
+        f"At four-minute intervals the two-line option falls below 1.30×. Verify passenger counts and change the borrowing before adding T03. "
+        f"Check the [street routes]({top}/Feeders/Iraq_Feeder_Planner.html). Budget $100 per station per day for neighbourhood service.",
         "",
         f"Confirm fares, transfers, component prices and the peak timetable. Both cases pay interest during construction and start repaying debt at opening. [Fieldwork guide]({prefix}/Field-book.pdf) · [First routes]({prefix}/network.svg) · [Equipment and financing]({prefix}/Procurement-and-finance.pdf)",
         "",
@@ -291,10 +328,13 @@ def city(root, name):
         f"The [service study]({company}/service.csv) sizes {a['fleet']} trains including spares against {a['original']} at six-minute intervals. "
         f"The busiest line needs {a['tph']} departures an hour in each direction. Validate loads, junctions, power and depot capacity.",
         "",
+        f"Schedule {a['active']} active trains in both directions and hold {a['spare']} more in reserve. "
+        f"Allow {a['feed']} a year for [station minibuses](../../../../Iraq/Feeders/README.md). Count feeder users once in the full-network demand.",
+        "",
         "## Energy and propulsion",
         "",
         f"Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. "
-        f"Charge through isolated contacts at stations. At the proposed frequency, {a['panel']} MWp of solar and stationary storage provide {a['solar']} of {a['energy']} GWh a year. "
+        f"Charge through isolated contacts at stations. At the proposed frequency, {a['panel']} MWp of solar and {a['storage']} MWh of stationary storage provide {a['solar']} of {a['energy']} GWh a year. "
         f"Buy {a['grid']} GWh from the grid. Seek {a['area']} ha of equivalent solar sites. Allow for pack replacement every {a['pack_years']} years. "
         f"[Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order]({company}/equipment.csv).",
         "",
@@ -303,6 +343,10 @@ def city(root, name):
         f"Survey [each crossing]({route}/crossings.csv) before specifying fenced ground track. Where elevation is necessary, reuse standard precast spans and check "
         f"[how a lower speed changes the curve](../../../../Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits). Price exceptional supports and erection access separately. "
         f"Seek [land for depots and fabrication]({company}/land-concession.csv) for the concession term. Confirm lifting routes, tooling, inspection and spare parts with local workshops.",
+        "",
+        f"**[Delivery and installation](../../../../Iraq/Reserves/README.md).** "
+        f"Budget {a['field']} person-hours in the identified work. Include {a['paid_field']} of additional pay and employer costs after existing allowances, plus {a['transfer']} for train deliveries. "
+        f"Check the {a['factory_site']} ha vehicle works site, reserve power and equipment access. Offer twice the Baghdad wage proxy, 10% retention and shift premiums. Verify local terms.",
         "",
         "## Workforce and construction programme",
         "",
@@ -472,10 +516,14 @@ def national(root, cities):
             "",
             "## From daily journeys to train orders",
             "",
+            "For full Baghdad, count 2.5 million daily paid journeys including suburbs and feeders as a planning target. "
+            "The [15% walking uptake and suburbs-first trial](../../../Iraq/Feeders/OpenSourceRail_Iraq_Feeder_Review.pdf) reaches about 1.32 million. "
+            "Test the gap with origin and destination counts. Assign 300 active trains across both directions and 60 spare.",
+            "",
             f"[Demand and cost ranges]({company}/demand.csv) · [Service by line]({company}/service.csv)",
             "",
             "Project population to opening and test 2.4 one-way journeys per resident per day. Estimate access from mapped destinations, then test rail share, visitors, induced trips and price response. "
-            f"Allow extra trains, power, depot and station works when demand rises. The three-million Mid-Euphrates test needs {data[REGION]['high_tph']} departures per hour on its busiest line. The five-million Baghdad test needs {data['Baghdad']['high_tph']}. The planning limit is 30. Check terminals, charging and crowd management in the field.",
+            f"Allow extra trains, power, depot and station works when demand rises. The three-million Mid-Euphrates test needs {data[REGION]['high_tph']} departures per hour on its busiest line. The three-million Baghdad test needs {data['Baghdad']['high_tph']}. The planning limit is 30. Check terminals, charging and crowd management in the field.",
             "",
             "## Independent bids",
             "",

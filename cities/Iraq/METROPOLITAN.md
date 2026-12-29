@@ -63,6 +63,10 @@ The [speed and curve study](COSTS.md#a-few-seconds-can-change-where-a-line-fits)
 
 ## Trains, people and money
 
+The [commercial design](Reserves/README.md) prices delivery, installation, a retention allowance, equipment reserves, expanded industrial space and a check on overlapping orders. The minimum, resilient and expansion studies change physical provision at the same local prices. The [stage account](Baghdad-stages/README.md) pays for concurrent site teams and opens approved sections individually. The earlier [engineering comparison](Baghdad-stages/Reference.md) retains the unaccelerated controls.
+
+Budget one daily feeder contract per site in the [19 independent plans](Feeders/README.md). Check the two-way pedestrian and minibus access separately from the demand target. The complete Baghdad midpoint is 2.5 million paid linked journeys including suburban and feeder users. It requires an independent count. The directional diagram accounts for train assignment, load bands, distances and time to turn around. Check junctions, depot moves and the operating margins in a detailed timetable.
+
 The service case uses the [Baghdad 700-place configuration](../Baghdad/system.toml) and [residential comparison](../Baghdad/residential-access.toml). It does not change the [276-place development baseline](../../engineering/development-baseline.toml). The linked [first study](First-lines/README.md) tests both capacities. The lower-capacity check does not authorize changing a train without repricing the fleet, depots, platforms, doors, egress and energy. Prove the peak timetable, rescue access and safe control independently. Use the [standards register](../../docs/certification/README.md) and the [IEC automated urban guided transport safety overview](https://webstore.iec.ch/en/publication/6681) to plan the applicable review.
 
 The [battery and industry plan](BATTERY.md) follows the same steel train through shop operations, electric bus component comparisons, rail protection, on-board energy and stationary charging. Extend dwell when needed for heat, late connection, recovery time and the loss of a charge. Recalculate fleet, charging plant, solar generation, purchased energy, maintenance and replacement intervals. Compare ground and elevated layouts at the same frequency, dwell and charge sites. Count the actual powered climbs separately.
@@ -76,6 +80,8 @@ The [operating case](Iraqi-Railway-Company/README.md) uses daily journey assumpt
 - [UK sourcing](origin.toml) is an enquiry. Buyer credit and a second loan are separate. See [official buyer-credit terms](https://www.gov.uk/guidance/buyer-credit-facility) and [UK content policy](https://www.gov.uk/government/publications/ukefs-approach-to-foreign-content/ukefs-approach-to-foreign-content). Do not treat a possible guarantee as funding for every project cost.
 
 ## Reproducing a study
+
+Run `python3 -m cities.Iraq.feeder_geography --check` with the pinned street and population inputs and the GIS environment. Rebuild the catchment snapshot without the flag after changing the active geometry. The normal investor build checks all 23 geometry identities and reuses the verified snapshot. Run `python3 -m cities.Iraq.publish --check` and `node cities/Iraq/test-feeders.mjs` for the investment books and interactive results.
 
 Run from the repository root. The [metropolitan replay](metropolitan.py) checks the stored geometry and recomputes the construction, service, energy and economic comparison. The [finance publisher](publish.py) rebuilds the independent cases, first lines, books and their input and output hashes. Use Python 3.13 with the engineering environment for routing and the publication environment with ReportLab, CairoSVG and Poppler for the books. PDF byte identity is sensitive to library and font versions.
 

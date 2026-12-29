@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Neighbourhood connections · Iraqi Railway Company</title>
+<style>
+:root{--ink:#102e41;--teal:#006e62;--light:#dff1ea;--blue:#3252a0;--clay:#b44520;--line:#d5dfdc;--muted:#445f6d;--paper:#f6f6f1}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:15px/1.45 system-ui,sans-serif}main,header>div,footer{max-width:1520px;margin:auto;padding:0 clamp(14px,3.2vw,52px)}
+header{background:var(--ink);color:#fff;border-bottom:4px solid #cda75d}
+header>div,.spread,.actions,.legend,.bar,.heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header>div{min-height:58px;padding-block:12px;font-weight:700;font-size:13px;letter-spacing:.045em}header span{margin-left:auto;color:#b6e5d9;font-weight:550}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,3vw,41px);line-height:1.09;letter-spacing:-.045em;font-weight:670}
+h2{font-size:20px;line-height:1.26;letter-spacing:-.025em}h3{font-size:15px}p{color:var(--muted)}small,.note,footer{font-size:13px;color:var(--muted)}.heading{margin:24px 0 19px;justify-content:space-between}.heading p{margin-top:6px}.spread{justify-content:space-between}
+button,select,input{font:inherit;min-width:0;max-width:100%;padding:9px 11px;background:white;color:inherit;border:1px solid #a9bbbc;border-radius:6px}
+select,input{width:100%;margin:5px 0 0}button{cursor:pointer;font-size:13px;font-weight:650}
+button:hover,button[aria-pressed=true]{background:var(--light);border-color:var(--teal);color:#004f47}
+button.primary{background:var(--teal);color:white;border-color:var(--teal)}button.primary:hover{background:#004f47}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus,input:focus,canvas:focus-visible,summary:focus-visible{outline:3px solid #cf8f28;outline-offset:2px}
+label,.label{display:block;color:var(--muted);font-size:13px;font-weight:600}label select,input{color:var(--ink);font-size:14px;font-weight:500}
+nav{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:16px;margin-bottom:18px}
+.card{background:white;border:1px solid var(--line);border-radius:11px;min-width:0;overflow:hidden}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);margin:0 0 16px}.metric{padding:15px 20px;border-right:1px solid var(--line)}
+.metric:last-child{border:none;background:var(--light)}.metric b{font-size:clamp(20px,2.45vw,31px);font-weight:660;line-height:1.32;letter-spacing:-.04em;display:block;font-variant-numeric:tabular-nums}
+.negative{color:#992e16}.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(324px,29%);gap:16px}
+.view{position:relative;background:#eff0e9;isolation:isolate}.view canvas{display:block;width:100%;height:clamp(403px,55vh,620px);cursor:grab;touch-action:none}.view canvas:active{cursor:grabbing}
+.overlay{position:absolute;top:13px;right:13px;display:flex;gap:5px}.overlay button{padding:7px 12px;box-shadow:0 1px 5px #102e4114;min-width:35px}
+.tag{font-weight:720;letter-spacing:.11em;text-transform:uppercase;font-size:11px;color:var(--teal);margin-bottom:5px}
+.legend{padding:11px 16px;border-block:1px solid var(--line);font-size:12px;gap:9px 18px}
+.legend span:before{content:"";display:inline-block;width:21px;margin:0 6px 3px 0;border-top:3px solid var(--teal)}.legend span:nth-child(2):before{border-color:var(--clay)}.legend span:nth-child(3):before{border-top:3px dashed var(--blue)}
+.legend span:nth-child(4):before{width:8px;height:8px;border:2px solid #74888b;border-radius:8px;vertical-align:middle}
+.padded{padding:18px 20px}.side{display:grid;gap:16px;align-content:start;min-width:0}.side .card{padding:18px}.side .note,.padded .note{margin-top:9px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.pair label{display:flex;flex-direction:column;justify-content:space-between}
+dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:12px 0 0;font-size:14px;gap:6px 12px}dt{color:var(--muted)}dd{font-weight:650;margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.alert{border-left:4px solid #c68030;background:#fff4df;color:#623613;font-size:13px;padding:10px 12px;margin-top:12px}.alert:empty{display:none}
+.bar{gap:7px;margin-top:12px}.bar button{padding:6px 10px}
+.bottom{margin-top:16px}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{text-align:right;white-space:nowrap;padding:11px 14px;border-top:1px solid var(--line)}th{font-size:12px;color:var(--muted);background:var(--paper)}td:first-child,th:first-child{text-align:left}tr.active{background:#f0f8f5}.active button{color:var(--teal);border-color:var(--teal)}summary{cursor:pointer;font-weight:650}details p{margin-top:10px}
+#route{margin-top:10px}#route p{margin-bottom:8px;font-size:14px}#route p strong{color:var(--ink)}#station{max-width:100%}
+#status{padding:30px 0}footer{padding-block:22px 32px}a{color:var(--teal)}
+[hidden]{display:none!important}
+@media(max-width:930px){.main{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}.metrics{grid-template-columns:1fr 1fr}.metric{border-bottom:1px solid var(--line)}nav{grid-template-columns:1fr 1fr}nav label:first-child{grid-column:1/-1}}
+@media(max-width:570px){.heading{margin-top:17px}.actions{gap:7px}header span{display:none}.side,nav{grid-template-columns:100%}nav{gap:10px}.metric{padding:11px}.metric small,.label{font-size:12px}.view canvas{height:400px}.padded,.side .card{padding:14px}.legend{font-size:11px;gap:7px}.legend span:before{width:15px}.overlay{right:8px;top:8px}}
+@media print{header,button,.overlay,.actions{display:none!important}.main{display:block}.side{grid-template-columns:1fr 1fr}body{font-size:11px}section{break-inside:avoid}.view canvas{height:350px}th,td{font-size:10px;padding:6px}}
+</style>
+</head>
+<body>
+<header><div><svg width="36" height="24" viewBox="0 0 36 24" aria-hidden="true"><path d="M2 18H13L24 6H34M2 22H15L26 10H34" fill="none" stroke="#ffca77" stroke-width="2"/><g stroke="#fff" fill="#102e41" stroke-width="2"><circle cx="5" cy="20" r="3"/><circle cx="18" cy="15" r="3"/><circle cx="31" cy="8" r="3"/></g></svg>Iraqi Railway Company<span>OpenSourceRail &nbsp; / &nbsp; Planning study</span></div></header>
+<main>
+<div class="heading"><div><h1>Neighbourhood connections</h1><p>Choose a railway, assign minibuses and see which stations they can reach.</p></div>
+<div class="actions"><button id="reset">Reset assumptions</button><button class="primary" id="download">Save routes ↓</button></div></div>
+<p id="status" role="status">Opening the local maps and accounts…</p>
+<div id="app" hidden>
+<nav aria-label="Railway and service">
+<label>Railway proposal<select id="network"></select></label>
+<label>Street check<select id="roads"><option value="Return">Outward and return routes</option><option value="Initial">Original route search</option></select></label>
+<label>Operating plan<select id="scheme"></select></label>
+</nav>
+<section class="metrics card" aria-label="Daily and annual results" aria-live="polite">
+<div class="metric"><span class="label">Stations served</span><b id="served"></b><small id="priority"></small></div>
+<div class="metric"><span class="label">Daily minibus duties</span><b id="jobs"></b><small id="legs"></small></div>
+<div class="metric"><span class="label">Extra paid rail trips / day</span><b id="extra"></b><small id="reached"></small></div>
+<div class="metric"><span class="label">Annual contribution</span><b id="gain"></b><small id="first"></small></div>
+</section>
+<div class="main">
+<section class="card">
+<div class="view">
+<canvas id="map" tabindex="0" aria-label="Railways and minibus itineraries. Drag or use arrow keys to pan. Zoom with plus and minus. Use the station list below for a text alternative."></canvas>
+<div class="overlay"><button id="out" aria-label="Zoom out">−</button><button id="in" aria-label="Zoom in">+</button><button id="fit">All lines</button></div>
+</div>
+<div class="legend"><span>Railway</span><span>Minibus out</span><span id="back">Return</span><span>Unserved</span></div>
+<div class="padded">
+<div class="spread"><h2>Station detail</h2><button id="focus">Zoom to station</button></div>
+<label>Choose a stop on the map or from this list<select id="station"></select></label>
+<div class="bar" id="spokes"></div><div id="route"></div>
+<p class="note">Verify access, turn restrictions, accessible kerbs, boarding times and safe turning space on site. Road candidates convey no operating rights.</p>
+</div>
+</section>
+<aside class="side">
+<section class="card"><div class="tag">Operating test</div><div class="spread"><h2>What changes?</h2></div>
+<div class="pair" id="assumptions">
+<label>Daily hire ($)<input type="number" id="price" min="1" max="5000" step="1"></label>
+<label>Rail fare ($)<input type="number" id="fare" min="0.1" max="25" step="0.05"></label>
+<label>Cycle (min)<input type="number" id="cycle" min="30" max="60" step="1"></label>
+<label>Feeder uptake (%)<input type="number" id="share" min="0" max="100" step="0.5"></label>
+<label>New to rail (%)<input type="number" id="new" min="0" max="100" step="1"></label>
+<label>Boardings / trip<input type="number" id="ends" min="1" max="2" step="0.05"></label>
+</div><p id="unit" class="note"></p>
+<div class="alert" id="problem" role="status"></div></section>
+<section class="card"><div class="tag">Incremental cash</div><h2>Who pays?</h2>
+<dl id="ledger"></dl><div id="gap" class="alert"></div><p class="note" id="policy"></p>
+</section>
+<section class="card"><div class="tag">Financing check</div><h2 id="account"></h2>
+<dl id="finance"></dl><p class="note" id="financeNote"></p>
+</section>
+</aside>
+</div>
+<section class="card bottom"><div class="padded"><div class="spread"><h2>Compare operating plans</h2><button id="csv">Save comparison ↓</button></div>
+<p class="note">Choose a row to view the plan. Each calculation uses the same railway and assumptions. Revenue covers paid rail trips only.</p></div>
+<div class="scroll" tabindex="0"><table><thead><tr><th>Plan</th><th>Stations</th><th>Duties</th><th>Extra trips / day</th><th>Annual rail budget</th><th>Other funding</th><th>Contribution</th></tr></thead><tbody id="plans"></tbody></table></div></section>
+<details class="card padded bottom"><summary>How to read the maps and cash flows</summary>
+<p>Each station starts with one daily minibus budget. Pooling sends whole vehicles to the busiest routes, subject to the first-year break-even check. Suburbs first protects the first usable connection at each outer Baghdad station. The partnership case needs independent funding for any uncontracted vehicles.</p>
+<p>Each person outside the 1.3 km walking area is assigned to one candidate per railway. Outward and return paths must each be within 350 m walking distance of the home area. These paths use a conservative street filter and a modelled 30-minute cycle. The original search is retained for comparison and includes streets with unresolved direction, access or turn warnings. The two searches serve overlapping populations.</p>
+<p>Annual fares use 350 equivalent days. Service is paid for 365 days. The contribution subtracts the railway’s minibus budget and precedes extra rail capacity, tax and financing. Changing inputs recalculates feeder assignments and cash. Debt cover and equity returns are available for published cases only. The fare control holds rail demand fixed.</p>
+<p>Each city is an alternative. The integrated Mid-Euphrates plan overlaps the Karbala, Hillah and Najaf concessions. The two large Baghdad orders show cumulative service. Each opening is a separate alternative. The 2.5 million Baghdad planning case already includes feeder passengers.</p></details>
+</div>
+</main>
+<footer>© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL 1.0 · WorldPop 2026 Iraq, University of Southampton, CC BY 4.0 · Offline planning model, December 2026.</footer>
+<script id="raw" type="application/octet-stream">__DATA__</script>
+<script>__APP__</script>
+</body></html>

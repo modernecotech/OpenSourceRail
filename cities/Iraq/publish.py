@@ -22,6 +22,8 @@ from . import (
     stage_access,
     delivery,
     stage_publication,
+    feeder_publication,
+    reserve_publication,
 )
 from .capital import REQUEST
 from .survey import PARAM
@@ -95,6 +97,11 @@ def save(folder, rows):
                     production=factory.LOCAL,
                     financing=funding.ASSUMPTIONS,
                     capital_plan=stage_access.RULES,
+                    feeder=feeder_publication.POLICY,
+                    operating_reserves=reserve_publication.reserve.POLICY,
+                    industrial=reserve_publication.industrial.T,
+                    workforce=reserve_publication.installation.TERMS,
+                    commercial_delivery=reserve_publication.parallel.T,
                 ),
                 inputs=rows + [mid],
                 independent={
@@ -105,7 +112,22 @@ def save(folder, rows):
         )
     )
     funding.publish(out, first, results, annual)
-    affordability.publish(out, first, stages)
+    stages["feeders"] = feeder_publication.publish(
+        folder, rows + [mid], first, stages, results, sources
+    )
+    stages["review"] = reserve_publication.publish(
+        folder, rows + [mid], first, stages, results, sources
+    )
+    first["review"] = stages["review"]
+    first["investment"] = {
+        n: stages["review"]["cases"][n][stages["review"]["preference"]]
+        for n in reserve_publication.OPENINGS
+    }
+    affordability.publish(
+        out,
+        first,
+        dict(first=stages["review"]["alone"], order=stages["review"]["pair"]),
+    )
     book_sources = report(
         out / "Investment-plan.pdf",
         base,
@@ -163,7 +185,7 @@ def main():
     if "--worker" not in sys.argv:
         cmd = [sys.executable, "-m", "cities.Iraq.publish", "--worker", *sys.argv[1:]]
         _, code = run_reserved_command(
-            ROOT, HERE, "iraq-concessions", 512 * 1024**2, cmd, minimum_free_gib=20
+            ROOT, HERE, "iraq-concessions", 1024 * 1024**2, cmd, minimum_free_gib=20
         )
         return code
     with tempfile.TemporaryDirectory(dir=ROOT / "build") as tmp:

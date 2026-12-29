@@ -1,0 +1,77 @@
+# 29 Dec 2026. Iraq battery concessions. Local 2026 USD, 8 h paid shifts.
+# Sponsor requests a funded allowance for delivery and installation gaps.
+# Wage observations are held in delivery.toml/evidence. The working-day and
+# crew plan here is an estimating assumption pending contractor returns.
+revision = "iraq-field-installation/1"
+wage_basis = "Baghdad, October 2026. Use as an explicit proxy outside Baghdad."
+# Sponsor asks for super-premium construction pay. Guaranteed ordinary pay is
+# twice the trade proxy. Retention accrues on top, with a separate burden.
+# Test all days before releasing mobilisation. No productivity bonus assumed.
+guarantee = 2.0
+retention = 0.10
+extra_shift_premium = 0.25 # weighted by the assumed unsocial share below
+unsocial_share = 0.25
+# Top up construction and factory labour only. The standing operating payroll
+# and operator minibus price remain separate. Replacements use matching pay.
+employer = 0.20 # employer costs, relief, welfare and PPE, no legal rate implied
+site = 0.15     # local transport, small tools, field supervision and subcontract overhead
+utilisation = 0.85 # paid availability after access delays, handoffs and breaks
+duration_stress = 1.25 # analyst sensitivity, jobs take 25% longer
+car_lifts = 2 # one loading and one unloading operation per completed car
+car_trips = 1 # local factory gate to depot fallback pending a rail link
+car_basis = "Base operated crane and local short-haul rates from the civil order. Require a rated crane at both radii, lifting frame, loading plan and a route permit."
+labour_basis = "Crew counts follow engineer, skilled, semi-skilled, helper. Quantities are per physical unit. A shift measures the whole crew. Verify installation, access and protection by trade. No supplier commitment."
+lift_source = "https://www.northernelevator.co.uk/how-long-does-a-lift-installation-take/"
+lift_basis = "Supplier context only. General 6–12 weeks includes design and site preparation. The 30 site shifts for a two-stop railway lift are an enquiry assumption."
+solar_source = "https://www.irena.org/-/media/Files/IRENA/Agency/Publication/2017/Jun/IRENA_Leveraging_for_Solar_PV_2017.pdf#page=22"
+solar_basis = "IRENA 2017 Leveraging local capacity for solar PV, table 5. For 50 MW, civil 22,150 plus assembly 9,550 plus connection 6,380 person-days. Exclude 1,300 commissioning days. Installed rate already covers these works."
+solar_days_50mw = 38080
+# Each renewal repeats only the listed share of the field allowance. Test
+# and design are already applied to the opening order. Freight and duty do
+# not apply to local labour. Never add benefits or a second trade elsewhere.
+[crews]
+fixer = [0,1,0,2]
+assembly = [0,3,1,0]
+civil = [1,3,2,4]
+power = [1,3,2,2]
+mechanical = [1,2,1,1]
+specialist = [1,3,0,0]
+sites = [0,2,1,2]
+rigging = [1,2,2,1]
+# Rows are [scope, crew, productive shifts per unit, replacement age, share].
+# Storage and charging renewal dates are taken from the priced equipment.
+[jobs]
+supports = ["Survey, excavate, receive pours, compact, strip and reinstate", "civil", 4, 0, 0]
+lifts = ["Install rails, car, landing gear and drives in a prepared shaft", "specialist", 30, 15, 0.5]
+doors = ["Align platform openings and connect drives", "mechanical", 1, 15, 0.5]
+panels = ["Receive distribution boards, connect branch circuits and earth", "power", 12, 15, 0.5]
+dispatch = ["Mount dispatch and access cabinets, terminate local data links", "specialist", 5, 15, 0.5]
+cabling = ["Pull route power and communications cables, make field joints", "power", 20, 25, 0.5]
+chargers = ["Position a charger module and wire its isolator", "mechanical", 0.5, 0, 0.5]
+couplers = ["Align protected train interface, interlocks and local enclosure", "specialist", 8, 0, 0.5]
+grid = ["Offload and install switchgear and incoming grid protection", "power", 16, 25, 0.5]
+storage = ["Position stationary racks, connect DC, cooling and fire interfaces", "power", 6, 0, 1.0]
+machines = ["Offload, anchor, align and connect bought manufacturing equipment", "rigging", 4, 0, 0]
+depot = ["Install workshop bay equipment and fixed services", "mechanical", 20, 0, 0]
+control = ["Connect backup systems and equipment at each control centre", "specialist", 25, 15, 0.5]
+cars = ["Depot receipt, protection removal, coupling and handover", "mechanical", 1, 0, 0]
+# Work already inside a rate. Still test labour and size crews.
+[covered]
+station = ["Site handling and general platform trades in installed rates", "civil", 0, 0, 0]
+solar = ["PV preparation, assembly and site connection in installed rate", "power", 0, 0, 0]
+
+
+# Existing labour in unit prices. Key, crew and hours linked in installation.py.
+# Use only the difference. For embedded rates without a payslip, use one
+# market wage plus ordinary employer and site costs as the credit.
+[retention_work]
+pier = ["Fix steel and make concrete forms for route piers", "fixer"]
+casting = ["Pour, cure and release girders", "civil"]
+road = ["Operate crane and haulage shifts", "rigging"]
+launcher = ["Operate launchers and construction trains", "rigging"]
+ground = ["Form ground sections, protect crossings and culverts", "civil"]
+route_track = ["Install rail on the route", "mechanical"]
+depot_track = ["Install rail in the depots", "mechanical"]
+train_frame = ["Cut, jig, weld and inspect vehicle frames", "assembly"]
+train_finish = ["Fit out and test cars", "assembly"]
+train_logistics = ["Supply components, support production and maintain tools", "mechanical"]

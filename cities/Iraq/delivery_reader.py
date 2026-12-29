@@ -9,6 +9,8 @@ def money(v):
 
 
 def write(folder, book):
+    from .cost_reader import findings
+
     a, b = book["packages"]
     estimates = book["calendars"]
     one, two = estimates["two closes"]
@@ -51,13 +53,21 @@ def write(folder, book):
             f"{item['trial_start']} | {item['end']} | {item['opening_quarter']} |"
         )
 
-    text = f"""# Baghdad • what it would take to open
+    text = f"""# Baghdad | Component checks and earlier engineering comparison
+
+**For investment use the [current programme and accounts](README.md).** The new [delivery review](../Reserves/README.md) prices concurrent sites, premium labour, field installation, reserves, factory capacity and early fares. See the [illustrated programme and engineering comparisons](Delivery-and-costs.pdf).
+
+## Earlier matched programme
+
+The following text and bills keep the original construction sequence and measured scope for comparing prices. Their totals, dates, factory floor and pay assumptions have been superseded.
 
 **Request two delivery bids on one bill.** A contractor can price six years for the first order and seven for the optional second, then quote the cost of saving a year on each. The second clock starts a year later. The first trains could carry passengers in year {one['year_first_fare']} on the original schedule, or year {quick['year_first_fare']} if the shorter bid holds. No site or equipment has approval to proceed.
 
 **The first price is a design target.** It allows {money(a['installed_per_km'])}/route-km for installed works and {money(a['funded_per_km'])}/route-km through opening. Only {money(a['price_room_m'])} separates the funding need from the {money(MANDATE['stage_target'])} limit. A single extra quarter at full borrowing costs about {money(a['full_draw_quarter_m'])} in interest alone. Obtain fixed terms or agree who funds overruns before signing.
 
-[Illustrated guide](Delivery-and-costs.pdf) · [Try a quote](Quote-check.html) · [Financing and routes](README.md) · [Full costs](package-costs.csv) · [Work hours](labour.csv) · [Calendar](milestones.csv) · [Calculations](delivery.json)
+[Illustrated guide](Delivery-and-costs.pdf) · [Try a quote](Quote-check.html) · [Financing and routes](README.md) · [Unit rates](unit-rates.csv) · [Full costs](package-costs.csv) · [Work hours](labour.csv) · [Calendar](milestones.csv) · [Calculations](delivery.json)
+
+**[Read the cost checks](#what-the-cost-checks-found).** The train factory needs a site quotation. An extra {money(a['verification']['sensitivity']['weaker_ground']['installed_change_m'])} in materials and project allowances appears in the {a['verification']['pier']['route_trials'][1]['kpa']} kPa footing test across all route supports. The platform foundations need redesign. The component schedule covers lifts and stairs, excludes escalators and leaves hot-weather cooling unresolved.
 
 ## SWOT for the first investment
 
@@ -77,7 +87,7 @@ Month zero is the first financial close. The first two rows are the financing al
 {date(quick)}
 {date(ring)}
 
-- **Civil works.** The [girder programme](construction.csv) measures deck work from day one. Its longest sections take {one['deck']-one['site']:.1f} and {two['deck']-two['site']:.1f} months. Even without site preparation, adding trials needs {one['no_lead_lower_bound']:.1f} and {two['no_lead_lower_bound']:.1f} months. Four and five years therefore fail on those tasks alone. The seven-year allowance buys time for M16, a separate road team and the rest of the railway. It does not come from measuring a seven-year construction operation.
+- **Civil works.** The [girder programme](reference/construction.csv) measures deck work from day one. Its longest sections take {one['deck']-one['site']:.1f} and {two['deck']-two['site']:.1f} months. Even without site preparation, adding trials needs {one['no_lead_lower_bound']:.1f} and {two['no_lead_lower_bound']:.1f} months. Four and five years therefore fail on those tasks alone. The seven-year allowance buys time for M16, a separate road team and the rest of the railway. It does not come from measuring a seven-year construction operation.
 - **Sites and track.** Allow {TIMING['site_months']} months for rights, services and access. Hold the same crews and erection durations. Release track in {TIMING['track_lots']} assumed lots per line, the last after the final deck. Divide the length at whole-shift boundaries. Independently rounding equal lengths instead needs {one['equal_lot_shifts']:,} and {two['equal_lot_shifts']:,} shifts. A single possession after the last deck misses the faster targets by {-quick['single_possession_margin']:.1f} and {-ring['single_possession_margin']:.1f} months. At {TIMING['track_shifts_year']} shifts per team per year, price {one['shifts']:,} and {two['shifts']:,} shifts. Reserve {TIMING['tie_in_months']} month for final connections. M16 needs two track crews to bring service forward. Then track and controls have {quick['track_margin']:.2f} and {ring['track_margin']:.2f} months to spare. Prove actual possessions, ground runs, utility moves and testing with each station.
 - **Stations.** Start at month {TIMING['factory_months']} of each order. Allow {TIMING['station_months']} months per platform, including the last {TIMING['station_fit_months']} months for fit-out. Order 1 needs {a['stations']['panels_before_opening_trim']:,} panels before cutting openings. A 48-hour mould cycle in place of 24 hours takes the faster order from {quick['stations']['tables']} to {quick['stations']['slower_tables']} tables. The minimum teams leave {one['margin']:.1f} months of spare time in the original first order and {ring['margin']:.1f} in the faster second order. Ask for a recovery plan.
 - **Train works.** Allow through month {one['hall']} for the first hall and {TIMING['ramp_months']} more for setup. Reserve {TIMING['prototype_checks_months']} months for witnessed prototype checks on the starter test road. Require prior off-site evidence and actual acceptance. Series runs including final tests occupy months {one['series_start']:.1f}–{one['series_end']:.1f} and {two['series_start']:.1f}–{two['series_end']:.1f}, with {TIMING['vehicle_proof_months']} months of vehicle proving after each batch. At {LAND['assembly_days_per_car']} productive days per car, {LAND['workdays']} days a year and {LAND['utilisation']:.0%} utilisation, {a['new_bays']} bays have {m['incremental_capacity']} whole-car slots for {a['cars']} cars. The next {b['new_bays']} bays yield {b['manufacture']['incremental_capacity']} slots for {b['cars']} cars. Reuse {b['manufacture']['reuse_bays']} earlier bay and affected equipment only after release. Prove shift rosters, stock, inspection and rework capacity on a pilot.
@@ -98,7 +108,7 @@ Month zero is the first financial close. The first two rows are the financing al
 
 The earlier start needs {money(early['annual_equity_first_m']-base['annual_equity_first_m'])} alongside the founder on day one. Without it the first account runs short in quarter 4. Total equity called by month 12 rises from {money(base['annual_equity_first_m']+base['annual_equity_second_m'])} to {money(early['annual_equity_first_m']+early['annual_equity_second_m'])}.
 
-Keep the original loans and cover at 90% traffic falls to {failed['cover']:.3f}×. Resize the bank loans to restore {early['cover']:.2f}×. Rephase the same payment shares over fewer quarters, retain the deposits and start fare and running-cost indexation at first opening. The apparent savings of {money(original['total']-faster['total'])} and {money(expanded['total']-later['total'])} are before any acceleration premium. Of the first saving, {money(failed['orders'][0]['total']-faster['total'])} follows from resizing the loans. Total first-order equity falls by {money(original['equity']-faster['equity'])}. Earlier calls and an extra renewal cycle matter. At 3% annual construction escalation, even the faster orders need {money(cash['earlier escalation']['orders'][0]['total'])} and {money(cash['earlier escalation']['orders'][1]['total'])}. Read [cash by quarter](quarterly.csv) and the [annual accounts](annual.csv) before setting a price.
+Keep the original loans and cover at 90% traffic falls to {failed['cover']:.3f}×. Resize the bank loans to restore {early['cover']:.2f}×. Rephase the same payment shares over fewer quarters, retain the deposits and start fare and running-cost indexation at first opening. The apparent savings of {money(original['total']-faster['total'])} and {money(expanded['total']-later['total'])} are before any acceleration premium. Of the first saving, {money(failed['orders'][0]['total']-faster['total'])} follows from resizing the loans. Total first-order equity falls by {money(original['equity']-faster['equity'])}. Earlier calls and an extra renewal cycle matter. At 3% annual construction escalation, even the faster orders need {money(cash['earlier escalation']['orders'][0]['total'])} and {money(cash['earlier escalation']['orders'][1]['total'])}. Read [cash by quarter](reference/quarterly.csv) and the [annual accounts](reference/annual.csv) before setting a price.
 """
 
     text += f"""
@@ -128,6 +138,8 @@ Amounts are USD at 2026 prices. Order 2 shows only additions to Order 1, includi
 - **The train works** cost {money(a['factory_m'])} including hall, purchased tooling and the first article. The same budget line includes a further {money(a['recovery_m'])} for {a['depots']} rescue vehicles. Beam yards and hired production machinery are charged elsewhere.
 
 If all four packages move together, a {a['four_scope_increase']:.2%} rise in direct prices would use the first-order margin with the same design, test, freight and risk factors. If only trains change, a further ${prices['trains']['remaining_per_unit_usd']:,.0f} per set would consume it. Both tests hold finance and origin terms fixed.
+
+{findings(a,b)}
 
 ## Who is paid and where
 

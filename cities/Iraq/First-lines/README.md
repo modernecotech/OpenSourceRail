@@ -10,7 +10,20 @@ M09 would run from the Hayy Sabah Nisan and Al-Baladiyat area towards Ur, near S
 
 [See the larger investment option](../Baghdad-stages/README.md). The 152.9 km first stage includes both short sections. The shorter openings below are alternatives if funding or route evidence is limited.
 
-## What to compare
+## Current four-minute openings
+
+| Service | Installed cost | Cash to completion | Equity | Paid/day | Minimum/day | Cover | Equity IRR |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| M09 | $195.6m | $208.4m | $169.4m | 62,966 | 44,339 | 3.612× | 16.71% |
+| Both lines | $361.8m | $416.2m | $200.0m | 98,803 | 109,787 | 1.124× | 15.77% |
+
+These trials use the smaller opening demand, return [feeder routes](../Feeders/README.md), premium wages and [equipment reserves](../Reserves/README.md). Both lines together fall below the 1.30× cover target at $2 per fare. Check [other fares](../Reserves/opening-fares.csv) and the investment section of [the summary](summary.json) before deciding. The field guide and procurement packet retain earlier engineering controls for surveys.
+
+## Earlier comparison for survey design
+
+The remainder tests the original high-frequency, high-demand assumptions. Use the four-minute table above for the current investment comparison.
+
+### What to compare
 
 We examined **1,599 sections across 18 cities**, each 8 to 12 km long with 6 to 12 stops. 1,536 serve at least four mapped destination categories within a 1.3 km walk. Rank them by residents within 800 m over the street network, then nearby destinations, then shorter length. This identifies where to count, without claiming to know where those people go.
 

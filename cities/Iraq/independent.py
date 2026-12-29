@@ -5,6 +5,7 @@ from .capital import equity, REQUEST, present
 from .finance import lender_charges, evaluate, priced, P, YEARS, fare
 from .inputs import BAGHDAD_PEAK, PROFILE, market
 from .estate import C
+from .feeder_inputs import station_budget
 from .automation import roster
 from .mobility import D, plan as service_plan, scale_for
 
@@ -49,6 +50,7 @@ def commercial(
     debt_share=DEBT_SHARE,
     fixed_ticket=None,
     pay_interest=False,
+    minibus_m=None,
 ):
     """Keep buyer debt confined to its eligible package. Size the private loan separately."""
     if rate is None:
@@ -167,7 +169,14 @@ def commercial(
     services = occupied * (1 - C["retail_share"]) * C["services_net_m2"] / 1e6
     income = a["ads"] + a["shops"] + a["other"] + retail + services + margin
     upkeep = area * C["owner_upkeep_m2"] / 1e6
-    opex = a["opex"] + upkeep + total("fixed") + plan["rail_change"]
+    # Broader access is already assumed in the metropolitan investment cases.
+    # Budget an operator at every station without selling the same tickets twice.
+    # Walk and first-line controls opt in explicitly for each service tested.
+    if minibus_m is None:
+        minibus_m = station_budget(r["sites"]) if "mobility" in r else 0
+    if not 0 <= minibus_m < float("inf"):
+        raise ValueError("Invalid minibus operating budget")
+    opex = a["opex"] + upkeep + total("fixed") + plan["rail_change"] + minibus_m
     # The base works and sourcing already provide for expiry. Include
     # automation, shop installations, other site works and any uplift once.
     cash[-1]["renewal_or_exit"] += P["handback_share"] * (installed - a["installed"])
@@ -307,6 +316,7 @@ def commercial(
         services=services,
         commercial=income,
         opex=opex,
+        minibus_m=minibus_m,
         steady_cash_per_trip=(trips * ticket + income + fee - opex - reserve - peak)
         / trips,
         min_dscr=cover,
@@ -400,6 +410,8 @@ def options(r):
     ]
     selected = (target or robust or acceptable or grid[-1:])[0]
     rate = selected[0]["km_rate"]
+    if r["name"] == "Baghdad" and rate != PRICES[0]:
+        raise ValueError("Recalibrate the Baghdad target at the proposed fare")
     fee = 0
     if not acceptable:
         a, cash = selected
@@ -432,18 +444,23 @@ def options(r):
     yield run("matched resilient", load=0.90, debt_share=C["resilience_debt_share"])
     (group,) = r["travel"]
     walk = min(1, group["walk_population"] / (group["population"] * D["reach"]))
-    yield commercial(matched, "matched walk", rate, load=walk)
+    yield commercial(matched, "matched walk", rate, load=walk, minibus_m=0)
+    yield run("same demand without minibus cost", minibus_m=0)
     for label, target in zip(
         ("range low", "range high"), D["targets"].get(r["name"], [])
     ):
-        scale = scale_for(matched, rate, target)
+        scale = matched["mobility"]["market_scale"] * scale_for(matched, rate, target)
         yield commercial(service_plan(r, scale), "matched " + label, rate)
     yield from grid
     yield commercial(matched, "matched private", rate)
     yield commercial(matched, "fares alone", rate, leases=False)
     yield commercial(matched, "matched base", 0)
     yield run("matched lower", load=0.5)
-    yield commercial(service_plan(r, D["upside"]), "matched strong", rate)
+    yield commercial(
+        service_plan(r, matched["mobility"]["market_scale"] * D["upside"]),
+        "matched strong",
+        rate,
+    )
     yield run("matched response", elasticity=-1)
     yield run("matched overrun", overrun=0.10)
     yield run("matched no rent", leases=False)
@@ -498,6 +515,7 @@ def summary(a, e, unassisted, private, walk, alternative, resilient):
         paid_daily=a["annual_paid_m"] * 1e6 / 365,
         installed_usd_m=a["installed"],
         annual_fares_usd_m=a["fares"],
+        annual_minibus_usd_m=a["minibus_m"],
         annual_service_fee_usd_m=a["availability"],
         fee_years=YEARS - a["build"],
         annual_surplus_usd_m=a["steady_cash_per_trip"] * a["annual_paid_m"],

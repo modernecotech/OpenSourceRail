@@ -696,6 +696,7 @@ def thresholds(b, first):
 def pages(path, first):
     c = first["candidate"]["Together"]
     b = Book(path, "Supply and finance")
+    b.control = True
     b.page(
         "Iraqi Railway Company    /    Baghdad",
         "Building the first two lines",
@@ -737,4 +738,10 @@ def pages(path, first):
     thresholds(b, first)
     if b.n != 10 or b.y > 784:
         raise ValueError("Supply booklet overflow")
+    if "review" in first:
+        from .reserve_pages import short_options
+
+        b.control = False
+        b.page("Commercial revision", "Current short-route and finance tests")
+        short_options(b, first["review"])
     b.c.save()

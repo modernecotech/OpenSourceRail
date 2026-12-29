@@ -121,6 +121,16 @@ def footprint(name, a, s):
     from .factory import sizes
 
     dims = sizes(fleet, a["lines"])
+    from . import reserve_system as rs
+
+    mode = a.get("provision", rs.BASE)
+    if "provision" in a and a.get("factory_plot_m2"):
+        stock = rs.stock(fleet, a["lines"], mode)
+        if a["stock_configuration"] != stock["configuration"]:
+            raise ValueError("Land refers to a different production order")
+        for k in ("assembly_bays", "vehicle_floor_m2"):
+            dims[k] = stock[k]
+    future = sizes(fleet * rs.CONFIG[mode]["depot_land_multiple"], a["lines"])
     q = s["quantities"]
     p = s["programme"]
     if (
@@ -131,6 +141,12 @@ def footprint(name, a, s):
     return dict(
         network=name,
         **dims,
+        land_fleet=future["fleet"],
+        factory_plot_m2=a.get("factory_plot_m2") or dims["vehicle_floor_m2"],
+        reserved_depot_m2=future["depot_m2"],
+        reserved_approach_m2=future["approach_m2"],
+        reserved_depots=future["depots"],
+        reserved_approaches=future["approaches"],
         active_yards=p["concurrent_yard_sites"],
         precast_yard_m2=ceil(p["concurrent_yard_area_ha"] * 10000),
         ground_strip_m2=ceil(q.get("ground_m", 0) * PARAM["civil"]["ground_width_m"]),

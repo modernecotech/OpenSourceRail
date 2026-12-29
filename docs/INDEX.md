@@ -11,7 +11,7 @@ Regenerate from the repository root with:
 python3 tools/automation/generate-doc-index.py
 ```
 
-Indexed Markdown files: **272**.
+Indexed Markdown files: **276**.
 
 ## Sections
 
@@ -20,7 +20,7 @@ Indexed Markdown files: **272**.
 | [.github](#github) | 1 |
 | [LICENSES](#licenses) | 1 |
 | [Repository Root](#repository-root) | 6 |
-| [cities](#cities) | 98 |
+| [cities](#cities) | 102 |
 | [crates](#crates) | 2 |
 | [deployment](#deployment) | 3 |
 | [docs](#docs) | 141 |
@@ -142,15 +142,19 @@ Indexed Markdown files: **272**.
 | [`cities/Baghdad/maps/README.md`](../cities/Baghdad/maps/README.md) | Baghdad railway maps |
 | [`cities/Baghdad/maps/STATION-PRICING.md`](../cities/Baghdad/maps/STATION-PRICING.md) | Baghdad station sites and prices |
 | [`cities/Iraq/BATTERY.md`](../cities/Iraq/BATTERY.md) | Buying parts and building battery trains in Iraq |
-| [`cities/Iraq/Baghdad-stages/DELIVERY.md`](../cities/Iraq/Baghdad-stages/DELIVERY.md) | Baghdad • what it would take to open |
-| [`cities/Iraq/Baghdad-stages/README.md`](../cities/Iraq/Baghdad-stages/README.md) | Baghdad • Raising capital in two stages |
+| [`cities/Iraq/Baghdad-stages/DELIVERY.md`](../cities/Iraq/Baghdad-stages/DELIVERY.md) | Baghdad | Component checks and earlier engineering comparison |
+| [`cities/Iraq/Baghdad-stages/README.md`](../cities/Iraq/Baghdad-stages/README.md) | Baghdad | Open the first three lines in sequence |
+| [`cities/Iraq/Baghdad-stages/Reference.md`](../cities/Iraq/Baghdad-stages/Reference.md) | Construction comparison only |
+| [`cities/Iraq/Baghdad-stages/reference/README.md`](../cities/Iraq/Baghdad-stages/reference/README.md) | Reproduction inputs |
 | [`cities/Iraq/COSTS.md`](../cities/Iraq/COSTS.md) | How OpenSourceRail can lower the cost of an urban railway |
 | [`cities/Iraq/FUNDING.md`](../cities/Iraq/FUNDING.md) | How far could $200m to $500m of investor cash go? |
+| [`cities/Iraq/Feeders/README.md`](../cities/Iraq/Feeders/README.md) | Neighbourhood minibuses and rail journeys |
 | [`cities/Iraq/First-lines/README.md`](../cities/Iraq/First-lines/README.md) | Two possible first lines in eastern Baghdad |
 | [`cities/Iraq/Iraqi-Railway-Company/README.md`](../cities/Iraq/Iraqi-Railway-Company/README.md) | Iraqi Railway Company |
 | [`cities/Iraq/METROPOLITAN.md`](../cities/Iraq/METROPOLITAN.md) | Planning and costing the Iraqi concessions |
 | [`cities/Iraq/Mid-Euphrates/README.md`](../cities/Iraq/Mid-Euphrates/README.md) | Central Euphrates railway proposal |
 | [`cities/Iraq/README.md`](../cities/Iraq/README.md) | Iraq private railway concessions |
+| [`cities/Iraq/Reserves/README.md`](../cities/Iraq/Reserves/README.md) | Iraq | Build for reliability and future growth |
 | [`cities/catalogue/README.md`](../cities/catalogue/README.md) | City railway designs and maps |
 
 ## crates

@@ -14,12 +14,14 @@ COMPANY = IRAQ / "Iraqi-Railway-Company"
 STAGES = IRAQ / "Baghdad-stages" / "plan.json"
 OPENING = IRAQ / "First-lines" / "summary.json"
 ACCOUNTS = COMPANY / "accounts.json"
+FARES = IRAQ / "Reserves" / "opening-fares.csv"
 TABLES = ("financing", "guideway", "independent", "staffing")
 INPUTS = (
     Path(__file__).resolve(),
     STAGES,
     OPENING,
     ACCOUNTS,
+    FARES,
     *(COMPANY / f"{stem}.csv" for stem in TABLES),
 )
 SECTIONS = {
@@ -50,10 +52,18 @@ def section():
     opening = json.loads(OPENING.read_bytes())
     first, second = stages["primary"]["facilities"]
     short = opening["candidate"]
-    single, pair = (
-        _row("financing", name, case="sponsor 200 average ticket")
-        for name in ("First", "Together")
-    )
+    with FARES.open() as f:
+        rows = [
+            x
+            for x in csv.DictReader(f)
+            if x["configuration"] == "resilient"
+            and x["plan"] == "Single"
+            and x["roads"] == "Return"
+            and int(x["headway"]) == 240
+            and float(x["rail_fare"]) == 2
+        ]
+    (single,) = [x for x in rows if x["network"] == "First"]
+    (pair,) = [x for x in rows if x["network"] == "Together"]
     route = _row("guideway")
     bid = _row("independent")
     terms = _row("financing", case="prompt repayment")
@@ -76,7 +86,10 @@ def section():
         or not isclose(float(bid["installed_usd_m"]), full["installed"])
         or not isclose(float(terms["installed"]), full["installed"])
         or any(
-            not isclose(float(r["installed"]), short[name]["cost"]["installed"])
+            not isclose(
+                float(r["installed_m"]), opening["investment"][name]["installed_m"]
+            )
+            or not isclose(float(r["paid_total"]), opening["investment"][name]["paid"])
             for r, name in ((single, "First"), (pair, "Together"))
         )
         or any(
@@ -93,11 +106,13 @@ def section():
 
 **A year later.** A further {second['km']:.1f} km including the airport needs a separate ${second['total']:,.1f}m closing. Seek a new ${second['anchor']:,.0f}m subscription, ${second['partner']:,.1f}m of other equity and ${second['bank']+second['buyer']:,.1f}m in loans. Check the [quarterly calls](../Iraq/Baghdad-stages/quarterly.csv) and the [30-page investor brief](../Iraq/Iraqi-Railway-Company/Investor-brief.pdf). Funding remains conditional.
 
-**[Construction and pricing](../Iraq/Baghdad-stages/Delivery-and-costs.pdf).** Allow six years for the first order and seven from the second close. Test opening a year earlier against station teams, train assembly, depots, track work and commissioning. The first order allows ${first['installed']/first['km']:.2f}m per route km installed and ${first['total']/first['km']:.2f}m through opening. Verify payroll, machine hire, vehicle and fuel costs in each bid.
+**[Construction and pricing](../Iraq/Baghdad-stages/Delivery-and-costs.pdf).** Target M09 in month 39, T03 in month 42 and M15 in month 48 subject to testing and approval. Build the factory, yards, depots, stations and track in parallel. The first order needs ${stages['first']['annual'][0]['equity']:,.1f}m in year one. The extension relies on early routes for loan cover. [Review hiring, factory space and installation](../Iraq/Reserves/README.md). Offer double the observed trade wage plus retention and shift pay. Verify emergency supply, air conditioning and foundations.
 
-**[Smaller opening](../Iraq/First-lines/README.md).** Survey the crossing near Sadr City. M09 alone covers {short['First']['cost']['km']:.2f} km for ${float(single['installed']):,.1f}m. With T03 the pair covers {short['Together']['cost']['km']:.2f} km for ${float(pair['installed']):,.1f}m. At a ${float(pair['ticket']):.0f} net fare, M09 needs {int(single['minimum']):,} paid journeys a day with ${float(single['through_opening']):,.1f}m of equity. Both lines need {int(pair['minimum']):,} with ${float(pair['through_opening']):,.0f}m, including ${float(pair['signing_equity']):,.2f}m at signing. Seek [equipment and loan quotations](../Iraq/First-lines/Procurement-and-finance.pdf).
+**[Two shorter alternatives](../Iraq/First-lines/README.md).** Test four-minute service with station minibuses at a $2 fare. M09 needs {int(single['minimum']):,} paid trips a day with ${float(single['through_opening_m']):,.1f}m of equity. Both lines cost ${float(pair['installed_m']):,.1f}m installed and need {int(pair['minimum']):,} daily journeys on ${float(pair['through_opening_m']):,.0f}m of equity. At {float(pair['paid_total']):,.0f} trips the {float(pair['cover']):.2f} times cover misses the 1.30 target. [Survey both routes](../Iraq/First-lines/Field-book.pdf).
 
 **[Full private network](concession/README.md).** The {route['services']} services cover {float(route['route_km']):.2f} km with {route['stations']} station sites and {float(route['ground_km']):.2f} km of protected ground track. Allow {full['build']} construction years and ${full['installed']:,.1f}m of installed works. Test {full['fleet']} locally assembled [battery trains](../Iraq/BATTERY.md), including {full['fleet']-full['active_trains']} spares, with up to {int(bid['max_tph'])} departures per hour each way. Solar and storage supply an estimated {full['solar_fraction']:.0%} of annual electricity.
+
+**[Station minibuses](../Iraq/Feeders/OpenSourceRail_Iraq_Feeder_Review.pdf).** Allow ${full['minibus_m']:.2f}m annually for contracts across the city. The target includes suburban and feeder users. At 15% walking uptake, prioritising outer stations reaches only 1.32 million daily journeys. Survey that gap. [Check both directions](../Iraq/Feeders/baghdad-runs.csv) for {full['active_trains']} active trains.
 
 ### What changes with more staff?
 

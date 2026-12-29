@@ -128,7 +128,15 @@ journeys = 2.4
 reach = 0.80
 induced = 0.05
 rail_share = 0.21
+# This share reproduces the old unscaled envelope, not the current bid.
 baghdad_share = 0.23
+# 29 Dec 2026 sponsor planning midpoint, linked payments per mature day.
+# Entire concession including suburban services. No separate feeder uplift.
+baghdad_paid_daily = 2500000
+# Whole standby sets as a fraction of peak active sets. Sponsor wants more
+# cover, 20% is the planning choice and 25% a separate quotation test.
+baghdad_spares = 0.20
+baghdad_spares_trial = 0.25
 regional_share = 0.30
 # Within through services, test a minority of longer boardings as part
 # of the same paid market. No second ticket or extra visitor population.
@@ -157,9 +165,27 @@ renewal_fraction = 0.10
 spares = 0.15
 # Sponsor tests, linked paid journeys/day after fare response, 27 Dec 2026.
 [mobility.targets]
-Baghdad = [3250000, 5000000]
+# Analyst checks at 80% and 120% of the new Baghdad planning midpoint.
+Baghdad = [2000000, 3000000]
 Mid-Euphrates = [2000000, 3000000]
 Basra = [900000, 1500000]
 Mosul = [600000, 900000]
 Erbil = [500000, 800000]
 Sulaymaniyah = [400000, 650000]
+
+
+# 29 December occupancy experiment. Normalise line volumes to the same daily
+# total before changing the time of travel. The busier of two peaks sets service.
+# These factors describe flows on the busiest section, never added demand.
+[mobility.baghdad_loads]
+commuter_reverse = 0.55
+ring_shoulder = 0.90
+ring_quiet = 0.65
+ring_reverse = 0.90
+ring_mean_section = 0.75
+# Transport for London Q4 2025/26, p.11 annual mode totals in millions.
+# TfL modes only. Different counting from linked fares and all national rail.
+london_report = "https://content.tfl.gov.uk/quarterly-performance-report-q4-2025-26.pdf#page=11"
+london_underground_m = 1204
+london_rail_m = 301
+london_elizabeth_m = 242

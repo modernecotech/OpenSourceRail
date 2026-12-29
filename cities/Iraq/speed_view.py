@@ -15,7 +15,7 @@ def subset(account, trials):
     """Reject any attempt to mix geography, civil design, capacity or speed limits."""
     s = account["speed_test"]
     control = s["control"]
-    opening = account["opening"]
+    opening = account["speed_control"]
     stage = account["stage"]
     if (
         len(trials) != s["trials"]

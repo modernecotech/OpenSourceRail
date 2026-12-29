@@ -8,7 +8,7 @@
 
 **Full Karbala proposal** · 104.9 route km · 45 stations · 69 trains
 
-The [optimised estimate](../../../../Iraq/COSTS.md) for this network is **$1,029.1m before finance**, or **$9.81m per route km** at 2026 prices. The cost includes both tracks. Confirm land, traffic and supplier prices before committing funds.
+The [optimised estimate](../../../../Iraq/COSTS.md) for this network is **$1,153.2m before finance**, or **$10.99m per route km** at 2026 prices. The cost includes both tracks. Confirm land, traffic and supplier prices before committing funds.
 
 ![Karbala concession map](engineering/metropolitan/network.svg)
 
@@ -30,13 +30,17 @@ For a single concession serving all three cities and the villages between them, 
 
 Test 1,565,366 residents by opening and 21% rail use for accessible journeys before distance pricing. The [service study](../../../../Iraq/Iraqi-Railway-Company/service.csv) sizes 69 trains including spares against 69 at six-minute intervals. The busiest line needs 10 departures an hour in each direction. Validate loads, junctions, power and depot capacity.
 
+Schedule 60 active trains in both directions and hold 9 more in reserve. Allow $1.64m a year for [station minibuses](../../../../Iraq/Feeders/README.md). Count feeder users once in the full-network demand.
+
 ## Energy and propulsion
 
-Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. Charge through isolated contacts at stations. At the proposed frequency, 114.7 MWp of solar and stationary storage provide 58.3% of 197.0 GWh a year. Buy 82.2 GWh from the grid. Seek 91.8 ha of equivalent solar sites. Allow for pack replacement every 3 years. [Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order](../../../../Iraq/Iraqi-Railway-Company/equipment.csv).
+Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. Charge through isolated contacts at stations. At the proposed frequency, 152.9 MWp of solar and 90.0 MWh of stationary storage provide 67.8% of 197.0 GWh a year. Buy 63.5 GWh from the grid. Seek 122.4 ha of equivalent solar sites. Allow for pack replacement every 3 years. [Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order](../../../../Iraq/Iraqi-Railway-Company/equipment.csv).
 
 ## Civil works, depot and manufacture
 
 Survey [each crossing](engineering/metropolitan/crossings.csv) before specifying fenced ground track. Where elevation is necessary, reuse standard precast spans and check [how a lower speed changes the curve](../../../../Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits). Price exceptional supports and erection access separately. Seek [land for depots and fabrication](../../../../Iraq/Iraqi-Railway-Company/land-concession.csv) for the concession term. Confirm lifting routes, tooling, inspection and spare parts with local workshops.
+
+**[Delivery and installation](../../../../Iraq/Reserves/README.md).** Budget 6,893,787 person-hours in the identified work. Include $52.77m of additional pay and employer costs after existing allowances, plus $2.84m for train deliveries. Check the 12.8 ha vehicle works site, reserve power and equipment access. Offer twice the Baghdad wage proxy, 10% retention and shift premiums. Verify local terms.
 
 ## Workforce and construction programme
 
@@ -46,11 +50,11 @@ The proposed Iraqi Railway Company would open driverless service in 2032 under a
 
 The estimate includes railway-operated shops and food outlets, advertising and selected lettings. Test 23,040 m² of space between stations and a combined annual contribution of $15.8m against [mapped sites](../../../../Iraq/Iraqi-Railway-Company/commercial-sites.csv), permitted uses and observed footfall.
 
-Opening annual operating cost is estimated at **$21.47m**, compared with $24.98m for more staff on the same timetable, a **14.1%** reduction. Both cases include automation. The private bid requires $311.7m of shareholder cash and models a nominal pre-tax equity IRR of 39.74% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 534,151 paid trips daily against a minimum of 197,172.
+Opening annual operating cost is estimated at **$22.80m**, compared with $26.31m for more staff on the same timetable, a **13.3%** reduction. Both cases include automation. The private bid requires $348.6m of shareholder cash and models a nominal pre-tax equity IRR of 37.04% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 534,151 paid trips daily against a minimum of 219,382.
 
-Test 534,151 paid journeys per day. A $1 entry fee plus $0.20 per stop and $0.05 per km gives a modelled average of $2.39. Minimum debt cover without public service payments is 4.01×. Confirm passenger and shop demand, supplier prices, land rights and approvals.
+Test 534,151 paid journeys per day. A $1 entry fee plus $0.20 per stop and $0.05 per km gives a modelled average of $2.39. Minimum debt cover without public service payments is 3.55×. Confirm passenger and shop demand, supplier prices, land rights and approvals.
 
-The full bid assumes construction interest is added to debt and lower payments to the second bank for two years. With 10% fewer journeys, interest paid during construction and full repayment starting at opening, test $405.1m in shareholder funds through opening. This gives 2.21× cover and 34.2% equity IRR. [Review the borrowing conditions](../../../../Iraq/FUNDING.md) and [alternative loans](../../../../Iraq/Iraqi-Railway-Company/financing.csv).
+The full bid assumes construction interest is added to debt and lower payments to the second bank for two years. With 10% fewer journeys, interest paid during construction and full repayment starting at opening, test $453.4m in shareholder funds through opening. This gives 1.95× cover and 31.6% equity IRR. [Review the borrowing conditions](../../../../Iraq/FUNDING.md) and [alternative loans](../../../../Iraq/Iraqi-Railway-Company/financing.csv).
 
 ## Site, engineering and delivery evidence
 

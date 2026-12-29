@@ -68,10 +68,17 @@ def purchases(factory, power, platforms, sites, km, level, group, item, cost):
         if item == "chargers":
             quote(
                 "station_chargers",
-                power["departure_kw"],
+                power.get("operating_charger_kw", power["departure_kw"]),
                 "kW DC",
                 BAT["charger_per_kw"],
             )
+            if power.get("spare_charger_kw"):
+                quote(
+                    "standby_chargers",
+                    power["spare_charger_kw"],
+                    "kW DC",
+                    BAT["charger_per_kw"],
+                )
             quote("maintenance_chargers", depot, "kW DC", BAT["charger_per_kw"])
             quote(
                 "coupling",

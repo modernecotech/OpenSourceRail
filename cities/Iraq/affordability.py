@@ -10,6 +10,7 @@ import tomllib
 
 from . import energy, first_cash, girder_delivery as deck, local_cost, speed_view
 from .capital import write_csv
+from engineering.station_rail.common import identity
 from .construction import BASIS, SYSTEM, SHARED_RATE, beams, crossing, price
 from .factory import BAT, LOCAL
 from .first_routes import load_survey
@@ -264,8 +265,11 @@ def stage_bill(order):
         "Power, charging and storage": take(
             "line_traction_supply", "grid_charging_buffers"
         ),
-        "Depots, workshops and tooling": take(
-            "depots_control", "tooling_recovery", "extra_yard"
+        "Depots, workshops and factory": take(
+            "depots_control", "tooling_recovery", "extra_yard", "factory_completion"
+        ),
+        "Installation, payroll and parallel sites": take(
+            "parallel_delivery", "field_installation"
         ),
         "Control, recovery and peak service": take(
             "signalling_comms",
@@ -818,16 +822,37 @@ def recovery_trial(pair, control):
 
 def ledger(first, stages, parameters):
     pair = first["candidate"]["Together"]
-    opening = pair["cost"]
+    from . import reserve_orders, reserve_cases, reserve_system
+    from .feeder_inputs import station_budget
+
+    control = pair["cost"]
+    selected = first["investment"]["Together"]
+    revised = reserve_orders.opening(
+        pair, reserve_cases.EARLY, reserve_system.PREFERRED
+    )
+    if (
+        not isclose(revised["terms"]["installed"], selected["installed_m"])
+        or revised["reserve_id"] != selected["physical_order"]
+    ):
+        raise ValueError("Opening investment differs from the quoted railway")
+    opening = dict(
+        control,
+        trains=selected["fleet"],
+        installed=selected["installed_m"],
+        usd_m_per_km=selected["installed_m"] / control["km"],
+        evaluation=selected["evaluation"],
+    )
     groups = grouped(pair, BASIS)
-    if not isclose(groups.pop("Installed total"), opening["installed"]):
+    if not isclose(groups.pop("Installed total"), control["installed"]):
         raise ValueError("Reconcile purchase orders with installation")
     (f,) = stages["first"]["facilities"]
     order = stages["order"][0]
     item = order["rates"][BASIS]
     if (
         not isclose(item["installed"], f["installed"])
-        or f["order"] != order["assembly"]
+        or f["order"] != order["reserve_id"]
+        or f["parent_assembly"] != order["assembly"]
+        or f["reserve_evaluation"] != order["reserve_evaluation"]
     ):
         raise ValueError("Stage purchase and financing identities differ")
     return dict(
@@ -838,7 +863,11 @@ def ledger(first, stages, parameters):
         ground_works={n: ground_works(study(n)) for n in ("Baghdad", "Mid-Euphrates")},
         stage=dict(
             candidate=order["candidate"],
-            evaluation=order["evaluation"],
+            evaluation=order["reserve_evaluation"],
+            assembly=order["reserve_id"],
+            programme=identity(order["programme_bid"]),
+            parent_programme=order["programme_id"],
+            finance_evaluation=f["finance_evaluation"],
             lines=order["codes"],
             km=order["km"],
             stations=order["sites"],
@@ -846,17 +875,25 @@ def ledger(first, stages, parameters):
             works_usd_m=stage_bill(order),
             concession_usd_m=life_cost(stages),
             installed_usd_m=f["installed"],
-            annual_usd_m=item["opex"],
+            annual_usd_m=item["opex"] + station_budget(order["sites"]),
             uses_usd_m=f["total"],
             usd_m_per_km=f["installed"] / order["km"],
         ),
+        speed_control=dict(
+            candidate=control["candidate"],
+            evaluation=control["evaluation"],
+            km=control["km"],
+            installed_usd_m=control["installed"],
+            works_usd_m=groups,
+        ),
         opening=dict(
+            assembly=selected["physical_order"],
             candidate=opening["candidate"],
             evaluation=opening["evaluation"],
             km=opening["km"],
             stations=opening["sites"],
             trains=opening["trains"],
-            works_usd_m=groups,
+            works_usd_m=revised["works"],
             foundations=foundation_schedule(pair["quantities"]),
             deck={
                 key: pair["quantities"][key]
@@ -873,10 +910,10 @@ def ledger(first, stages, parameters):
                     "assembly_extra_hours",
                 )
             },
-            cars=pair["factory"]["cars"],
+            cars=revised["series"]["cars"],
             hours_per_car=LOCAL["vehicle"]["final_test_hours"],
             final_test_hours=LOCAL["vehicle"]["final_test_hours"]
-            * pair["factory"]["cars"],
+            * revised["series"]["cars"],
             station_support_hours_day=LOCAL["operation"]["station_hours_day"],
             installed_usd_m=opening["installed"],
             usd_m_per_km=opening["usd_m_per_km"],
@@ -1037,7 +1074,7 @@ M09, M15 and T03 would cover **{stage['km']:.1f} km** with {stage['stations']} s
 
 That is **${stage['usd_m_per_km']:.2f}m per route km**. The [funding plan](Baghdad-stages/README.md) needs **{money(stage['uses_usd_m'])}** through opening, including formation, interest, fees, working cash and debt reserves. The second order has its own closing. A separate 22 km start or a full city concession would replace these overlapping works.
 
-[Inspect the package costs, paid hours, machinery and vehicles](Baghdad-stages/DELIVERY.md) or [try a matched bid offline](Baghdad-stages/Quote-check.html). The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
+[Review the priced labour, machinery and vehicles](Reserves/README.md) and [earlier package checks](Baghdad-stages/DELIVERY.md). Guarantee double the Baghdad trade rate, with retention and shift premiums. Allow for installation, transport and simultaneous sites. Deduct the work already inside unit prices. The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
 
 ### What the company would spend over 35 years
 
@@ -1046,7 +1083,7 @@ That is **${stage['usd_m_per_km']:.2f}m per route km**. The [funding plan](Baghd
 {table(stage['concession_usd_m'])}
 | **Total across 35 years** | **{money(fsum(stage['concession_usd_m'].values()))}** | **100%** |
 
-This is the sum paid over time, before tax. Routine operations and maintenance in the first year cost {money(stage['annual_usd_m'])}. Operating prices and fares then increase by {first_cash.P['inflation']:.0%} a year in dollars. The company pays for replacements when due. It also allows {data['handback_share']:.0%} of installed value, indexed to year 35, to return the railway in serviceable condition. The total excludes loan principal, equity distributions and transfers into reserves. Counting those alongside the assets or bills they pay for would duplicate cost. Opening liquidity stays in the funding requirement. The return calculation uses the actual dates of investor payments and dividends. See [the first order and the later subscription](Baghdad-stages/plan.json).
+This is the sum paid over time, before tax. Routine operations and maintenance including feeders in the first complete service year cost {money(stage['annual_usd_m'])}. Operating prices and fares then increase by {first_cash.P['inflation']:.0%} a year in dollars. The company pays for replacements when due. It also allows {data['handback_share']:.0%} of installed value, indexed to year 35, to return the railway in serviceable condition. The total excludes loan principal, equity distributions and transfers into reserves. Counting those alongside the assets or bills they pay for would duplicate cost. Opening liquidity stays in the funding requirement. The return calculation uses the actual dates of investor payments and dividends. See [the first order and the later subscription](Baghdad-stages/plan.json).
 
 ## Where the design can save money
 
@@ -1130,7 +1167,7 @@ Battery life assumes that trains rotate between lines to spread wear across the 
 
 ## Legacy imported costs for comparison only
 
-Use the separate **{pair['km']:.2f} km M09 and T03 opening** here because its elevated urban layout is closer to the reference than the mixed suburban first order. It has {pair['stations']} stations and {pair['trains']} six-car trains. See [the quantities](First-lines/buy-list.csv). It assumes concession land without rent, local manufacturing and no tunnel.
+Use the separate **{pair['km']:.2f} km M09 and T03 opening** here because its elevated urban layout is closer to the reference than the mixed suburban first order. It has {pair['stations']} stations and {pair['trains']} six-car trains. See [the four-minute service and reserve order](Reserves/opening-fares.csv). The speed trials above keep the former two-minute engineering comparison unchanged. It assumes concession land without rent, local manufacturing and no tunnel.
 
 Lahore’s Orange Line is a historical example with [imported trains]({legacy['train_source']}) and local civil works. The [project description]({legacy['scope_source']}) lists {legacy['length_km']:.2f} km, including {legacy['cut_cover_km']:.2f} km of cut-and-cover construction, {legacy['stations']} stations and {legacy['sets']} five-car sets. The [April {legacy['year']} works estimate]({legacy['cost_source']}) combines {money(legacy['civil_usd']/1e6)} of civil work, {money(legacy['equipment_usd']/1e6)} of electrical and mechanical work, {money(legacy['premium_usd']/1e6)} of project premium and {money(legacy['contingency_usd']/1e6)} of contingency. Use the published total, which differs from its rounded rows by one dollar.
 

@@ -10,36 +10,37 @@ Each proposal uses one **optimised estimate** in **2026 US dollars**. Optimisati
 
 ## The first three Baghdad lines
 
-M09, M15 and T03 would cover **152.9 km** with 109 stations and 129 six-car trains. [Inspect the bill](Baghdad-stages/bills.csv) and [the construction programme](Baghdad-stages/construction.csv). The amounts include both tracks. Divide by route length once.
+M09, M15 and T03 would cover **152.9 km** with 109 stations and 135 six-car trains. [Inspect the bill](Baghdad-stages/bills.csv) and [the construction programme](Baghdad-stages/construction.csv). The amounts include both tracks. Divide by route length once.
 
 | Included in the first order | Installed | Share |
 |---|---:|---:|
-| Guideway, track and site works | $702.6m | 41.7% |
-| Stations and access | $115.9m | 6.9% |
-| Trains and onboard batteries | $228.4m | 13.6% |
-| Power, charging and storage | $264.5m | 15.7% |
-| Depots, workshops and tooling | $39.8m | 2.4% |
-| Control, recovery and peak service | $34.3m | 2.0% |
-| Design, tests, freight, sourcing and risk | $297.6m | 17.7% |
-| **Works before financing** | **$1,683.0m** | **100%** |
+| Guideway, track and site works | $702.6m | 36.1% |
+| Stations and access | $115.9m | 6.0% |
+| Trains and onboard batteries | $245.9m | 12.6% |
+| Power, charging and storage | $307.5m | 15.8% |
+| Depots, workshops and factory | $75.1m | 3.9% |
+| Installation, payroll and parallel sites | $121.9m | 6.3% |
+| Control, recovery and peak service | $34.3m | 1.8% |
+| Design, tests, freight, sourcing and risk | $344.0m | 17.7% |
+| **Works before financing** | **$1,947.2m** | **100%** |
 
-That is **$11.01m per route km**. The [funding plan](Baghdad-stages/README.md) needs **$1,977.4m** through opening, including formation, interest, fees, working cash and debt reserves. The second order has its own closing. A separate 22 km start or a full city concession would replace these overlapping works.
+That is **$12.74m per route km**. The [funding plan](Baghdad-stages/README.md) needs **$2,168.0m** through opening, including formation, interest, fees, working cash and debt reserves. The second order has its own closing. A separate 22 km start or a full city concession would replace these overlapping works.
 
-[Inspect the package costs, paid hours, machinery and vehicles](Baghdad-stages/DELIVERY.md) or [try a matched bid offline](Baghdad-stages/Quote-check.html). The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
+[Review the priced labour, machinery and vehicles](Reserves/README.md) and [earlier package checks](Baghdad-stages/DELIVERY.md). Guarantee double the Baghdad trade rate, with retention and shift premiums. Allow for installation, transport and simultaneous sites. Deduct the work already inside unit prices. The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
 
 ### What the company would spend over 35 years
 
 | Stage 1 alone | Nominal cash cost | Share |
 |---|---:|---:|
-| Installed railway | $1,683.0m | 29.7% |
-| Formation and lender charges | $65.2m | 1.2% |
-| Construction interest | $156.5m | 2.8% |
-| Operations and routine maintenance | $1,404.0m | 24.8% |
-| Renewals and handback | $1,297.6m | 22.9% |
-| Interest after opening | $1,058.4m | 18.7% |
-| **Total across 35 years** | **$5,664.7m** | **100%** |
+| Installed railway | $1,947.2m | 29.8% |
+| Formation and lender charges | $59.8m | 0.9% |
+| Construction interest | $87.8m | 1.3% |
+| Operations and routine maintenance | $1,739.9m | 26.6% |
+| Renewals and handback | $1,690.0m | 25.9% |
+| Interest after opening | $1,006.7m | 15.4% |
+| **Total across 35 years** | **$6,531.4m** | **100%** |
 
-This is the sum paid over time, before tax. Routine operations and maintenance in the first year cost $31.0m. Operating prices and fares then increase by 3% a year in dollars. The company pays for replacements when due. It also allows 3% of installed value, indexed to year 35, to return the railway in serviceable condition. The total excludes loan principal, equity distributions and transfers into reserves. Counting those alongside the assets or bills they pay for would duplicate cost. Opening liquidity stays in the funding requirement. The return calculation uses the actual dates of investor payments and dividends. See [the first order and the later subscription](Baghdad-stages/plan.json).
+This is the sum paid over time, before tax. Routine operations and maintenance including feeders in the first complete service year cost $34.4m. Operating prices and fares then increase by 3% a year in dollars. The company pays for replacements when due. It also allows 3% of installed value, indexed to year 35, to return the railway in serviceable condition. The total excludes loan principal, equity distributions and transfers into reserves. Counting those alongside the assets or bills they pay for would duplicate cost. Opening liquidity stays in the funding requirement. The return calculation uses the actual dates of investor payments and dividends. See [the first order and the later subscription](Baghdad-stages/plan.json).
 
 ## Where the design can save money
 
@@ -128,16 +129,16 @@ Battery life assumes that trains rotate between lines to spread wear across the 
 
 ## Legacy imported costs for comparison only
 
-Use the separate **22.45 km M09 and T03 opening** here because its elevated urban layout is closer to the reference than the mixed suburban first order. It has 20 stations and 56 six-car trains. See [the quantities](First-lines/buy-list.csv). It assumes concession land without rent, local manufacturing and no tunnel.
+Use the separate **22.45 km M09 and T03 opening** here because its elevated urban layout is closer to the reference than the mixed suburban first order. It has 20 stations and 29 six-car trains. See [the four-minute service and reserve order](Reserves/opening-fares.csv). The speed trials above keep the former two-minute engineering comparison unchanged. It assumes concession land without rent, local manufacturing and no tunnel.
 
 Lahore’s Orange Line is a historical example with [imported trains](https://www.crrcgc.cc/en/2017-05/23/article_14DDF7DB0DD748B9AD4940F24808A36F.html) and local civil works. The [project description](https://www.cpec.gov.pk/project-details/46) lists 27.12 km, including 1.72 km of cut-and-cover construction, 26 stations and 27 five-car sets. The [April 2015 works estimate](https://pma.punjab.gov.pk/system/files/pcI.pdf#page=47) combines $535.6m of civil work, $922.5m of electrical and mechanical work, $22.3m of project premium and $145.8m of contingency. Use the published total, which differs from its rounded rows by one dollar.
 
 | Works before financing | Year of estimate | Route km | All works | Per route km |
 |---|---:|---:|---:|---:|
-| OpenSourceRail, eastern Baghdad | 2026 | 22.45 | $397.8m | $17.72m |
+| OpenSourceRail, eastern Baghdad | 2026 | 22.45 | $361.8m | $16.11m |
 | Legacy imported example, Lahore | 2015 | 27.12 | $1,626.2m | $59.96m |
 
-Baghdad’s estimated installed cost per kilometre is **70.4% below** that historical figure in original dollars. The gap describes scale. The routes, civil conditions, capacity, procurement, years and cost boundaries differ. The comparison supplies no price to the Iraqi estimates or financing. There is no matched imported operating or renewal offer.
+Baghdad’s estimated installed cost per kilometre is **73.1% below** that historical figure in original dollars. The gap describes scale. The routes, civil conditions, capacity, procurement, years and cost boundaries differ. The comparison supplies no price to the Iraqi estimates or financing. There is no matched imported operating or renewal offer.
 
 A buyer can verify a saving by obtaining a delivered import offer against the same train capacity, timetable, civil designs, sites, installation, acceptance and support period. Sum each complete bill first, including parts, delivery, training, maintenance and renewals at the same price date. Compare the two totals, with financing shown separately. Do not sum percentage savings or apply a single discount to each item.
 
@@ -147,7 +148,7 @@ For the two-line opening, count 782 standard straight spans, 414 short or curved
 
 On the two short sections, the [foundation calculation](local_cost.py) allows for additional shafts at 1% of 1,330 route supports and rounds the same fraction separately on each of 21 island platforms. That gives 28 route shafts and 42 platform shafts, each 18 m deep. Investigate soil, hydraulics and working space before relying on 1,260 m of drilling. These quantities assume favourable ground.
 
-The factory allows 40 hours per car for final inspection. That adds 13,440 hours across 336 cars beyond assembly checks. Operations allow 6 hours of daily station support per site in addition to security and shop staff. Verify the inspection plan, actual tasks, accessible assistance and emergency response. The estimate depends on efficient work as well as favourable unit prices. Reprice any missing people, equipment or time before ordering.
+The factory allows 40 hours per car for final inspection. That adds 6,960 hours across 174 cars beyond assembly checks. Operations allow 6 hours of daily station support per site in addition to security and shop staff. Verify the inspection plan, actual tasks, accessible assistance and emergency response. The estimate depends on efficient work as well as favourable unit prices. Reprice any missing people, equipment or time before ordering.
 
 ## Evidence and limits
 

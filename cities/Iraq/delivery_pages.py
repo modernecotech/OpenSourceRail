@@ -11,7 +11,9 @@ from .stage_chapter import swot, RUST, BLUE
 from .stage_publication import URL
 from .visuals import ASSET, BASE, bar_rows
 
-COUNT = 9
+from . import cost_pages
+
+COUNT = 9 + cost_pages.COUNT
 
 
 def amounts(b, p, key, rows):
@@ -164,6 +166,7 @@ def depot_plan(b, p):
 
 
 def pages(b, stages, files, standalone=False):
+    b.control = True
     audit = stages["delivery"]
     order = stages["order"][0]
     one, two = audit["packages"]
@@ -186,14 +189,18 @@ def pages(b, stages, files, standalone=False):
         b.page(
             "Baghdad    /    Delivery and costs" + (f"    /    {i+1:02}" if i else ""),
             title,
-            ("chapter0" if standalone else "chapter21") if not i else None,
+            (
+                ("chapter0" if standalone and "review" not in stages else "chapter22")
+                if not i
+                else None
+            ),
             i == 0,
         )
 
     def link(text, file="DELIVERY.md"):
         b.link(text, URL + file)
 
-    page("Can the first order stay below $2 billion?")
+    page("What was in the earlier works estimate?")
     b.p(
         f"Invite bids for {order['km']:.1f} route km on M09, M15 and T03. Price all three lines as a working railway. The figures use 2026 US dollars and free use of the public land during a 35-year concession.",
         11.6,
@@ -263,7 +270,7 @@ def pages(b, stages, files, standalone=False):
         9.7,
     )
     b.p(
-        f"The total already includes {money(one['contingency_m'])} for risk. Confirm quantities and exclusions. Only then can a contractor turn a design target into a price.",
+        f"The total includes {money(one['contingency_m'])} for risk. The weaker ground test alone puts this order {money(-one['verification']['sensitivity']['weaker_ground']['remaining_m'])} over the limit. Check soils, factory bids and train cooling.",
         10.7,
     )
     link(
@@ -318,7 +325,7 @@ def pages(b, stages, files, standalone=False):
                 "ground_structure",
             ),
             (
-                "Canopies, finishes and fire systems",
+                "Canopies, finishes, lighting and fire",
                 f"{st['platforms']} platform packages",
                 "roof_finishes lighting_fire",
             ),
@@ -349,7 +356,7 @@ def pages(b, stages, files, standalone=False):
         10.6,
     )
     b.call(
-        f"Prove the first station with lift access, crowd movement and fire protection. Test a {TIMING['station_months']}-month programme per platform. A slower panel cycle can consume the saving from parallel work."
+        f"Access includes {money(one['verification']['equipment']['lifts_usd']/MILLION)} for lifts and {money(one['verification']['equipment']['stairs_usd']/MILLION)} for fixed stairs. Escalators need a separate bid. Lighting and fire services share {money(hardware['stations_access']['lighting_fire']/MILLION)}. Prove accessibility, evacuation and backup power."
     )
     link("See the platform quantity check and cost exclusions")
 
@@ -413,10 +420,10 @@ def pages(b, stages, files, standalone=False):
         10.7,
     )
     b.call(
-        "Test a loaded train in heat and dust. Demonstrate braking, isolation, emergency power, door protection, automatic control and recovery before releasing a series order."
+        f"Each car includes two air conditioners for ${one['verification']['equipment']['hvac_usd_car']:,.0f} together. The example units fall short in the summer test. Obtain a fitted quotation before releasing the order."
     )
     b.p(
-        f"Verify the {money(hardware['vehicles']['spares']/MILLION)} initial stock against supplier lead times. A spare train cannot substitute for a safety-critical part that fails across the fleet.",
+        f"Allow ${hardware['vehicles']['enclosure_interior']/one['cars']:,.0f} per car for skin, glazing, insulation, floor and fittings. Price {SOURCES['vehicle']['seats_per_car']} seats and two wheelchair places within that amount. Show how passengers board, move and evacuate.",
         10.7,
     )
     b.link("Read BloombergNEF’s 2026 battery price survey", SOURCES["packs"])
@@ -647,6 +654,7 @@ def pages(b, stages, files, standalone=False):
     )
     link("Trace hours by order and distinguish annual operations", "labour.csv")
 
+    cost_pages.pages(b, page, link, one, two)
     page("What to agree before a construction order")
     b.p(
         f"Keep the first order viable even if the second investor never joins. The first subscriber proposes $200m. Other investors must commit {money(stages['full']['facilities'][0]['partner'])} for that order, with two lenders covering the balance.",
@@ -691,9 +699,14 @@ def pages(b, stages, files, standalone=False):
     )
     if b.n - index != COUNT or b.y > 784:
         raise ValueError(("Delivery guide", b.n - index, b.y))
+    b.control = False
 
 
 def standalone(path, stages, files):
     b = Book(path, "Baghdad delivery and costs")
+    if "review" in stages:
+        from .reserve_pages import pages as current
+
+        current(b, stages["review"], "chapter0")
     pages(b, stages, files, True)
     b.c.save()

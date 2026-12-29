@@ -98,10 +98,28 @@ def viaduct(o):
     a = o["delivery"]
     q = a["quantities"]
     parts = Counter()
+    casting = {}
     plant_days = 0
     lease = 0
     for job in a["sections"]:
         row, days = method(job)
+        kind, shift_length = gd.erection.METHODS[job["selected_planning_method"]]
+        crews = gd.erection.crews(
+            E,
+            kind == "rail",
+            days,
+            job["road_shift_bookings"],
+            shift_length,
+            job["loaded_beam_trips"],
+            1,
+        )
+        yard_hours = job["paid_total_method_and_casting_hours"] - fsum(
+            t["paid_hours"] for t in crews
+        )
+        shifts, spare = divmod(yard_hours, SHIFT * sum(E["yard_crew"].values()))
+        if spare or shifts <= 0 or job["section"] in casting:
+            raise ValueError("Check the booked shifts for " + job["section"])
+        casting[job["section"]] = int(shifts)
         parts.update(row)
         plant_days += days
         if days:
@@ -112,7 +130,7 @@ def viaduct(o):
                 * PRICES["yard_temporary_land_lease_usd_m2_day"][INDEX]
             )
     check(parts.pop("terminal_yard_temporary_land_lease", 0), lease, "free yard land")
-    count = a["yard_plan"]["shared_offsite_yards"]
+    count = a["yard_plan"]["shared_yards_in_elevated_civil"]
     parts.update(
         shared_yard_forms=count
         * D["moulds_per_yard"]
@@ -135,7 +153,7 @@ def viaduct(o):
         o["rates"][BASIS]["build"]["elevated_civil"] * 1e6,
         "viaduct",
     )
-    return parts, plant_days
+    return parts, plant_days, casting
 
 
 def workshop(o):
@@ -179,13 +197,15 @@ def workshop(o):
 
 
 def included(order, before, package, source):
-    deck, days = viaduct(order)
+    deck, days, casting = viaduct(order)
     shop, machines = workshop(order)
     a = order["delivery"]
     b = before["delivery"] if before else {}
     f = a["vehicle"]
     if before:
-        old, previous = viaduct(before)
+        old, previous, earlier = viaduct(before)
+        for k, v in earlier.items():
+            check(casting.pop(k), v, "previous casting shifts")
         deck.subtract(old)
         days -= previous
         old, other = workshop(before)
@@ -214,10 +234,22 @@ def included(order, before, package, source):
         k: a["support_and_track"][key] - b.get("support_and_track", {}).get(key, 0)
         for k, key in where.items()
     }
+    check(
+        sum(casting.values()) * sum(E["yard_crew"].values()) * SHIFT,
+        hours["casting"],
+        "paid yard shifts",
+    )
+    yards = a["yard_plan"]
+    check(yards["concurrent_yard_sites"], order["yards"], "funded yards")
+    check(yards["concurrent_yard_area_ha"], order["yard_ha"], "funded yard area")
     frame = f["frame_hours"] - b.get("vehicle", {}).get("frame_hours", 0)
     left = f["direct_hours"] - b.get("vehicle", {}).get("direct_hours", 0) - frame
     tests = package["cars"] * factory.V["final_test_hours"]
     hours.update(other, frame=frame, finishing=left, final_test=tests)
+    depot = depot_parts(f)
+    if before:
+        depot.subtract(depot_parts(b["vehicle"]))
+    hours["depot_track"] = depot["priced_field_hours"]
     people = fsum(hours.values())
     if any(v < 0 for v in hours.values()):
         raise ValueError("Review cumulative crew shifts")
@@ -256,11 +288,14 @@ def included(order, before, package, source):
     return dict(
         hours=hours,
         track=dict(track),
+        depot_track=dict(depot),
         track_usd=dict(field, rails_fasteners_welds_access=remaining),
         operating=dict(operating),
         including_track_factory_hours=people
         + track["rail_hours"]
-        + track["fastener_hours"],
+        + track["fastener_hours"]
+        + depot["rail_hours"]
+        + depot["fastener_hours"],
         identified_hours=people,
         shift_hours=SHIFT,
         hours_coverage="partial",
@@ -272,9 +307,12 @@ def included(order, before, package, source):
         launcher_machine_days=days,
         flatbed_machine_days=days,
         frame_resources=dict(machines),
-        moulds_in_use=order["yards"] * D["moulds_per_yard"],
-        haul_units=(order["road_teams"] + order["pairs"] * 2)
-        * max(p["haul_vehicles_per_front"] for p in order["programme"]),
+        casting_shifts=casting,
+        moulds_in_use=yards["concurrent_moulds"],
+        haul_units=yards["haul_vehicles"],
+        drivers_day=yards["drivers_day"],
+        drivers_afternoon=yards["drivers_afternoon"],
+        casting_posts=work["peak_covered_posts_envelope"]["casting_day"],
         rates_usd_h=rates,
         explicit_payroll_m=(
             deck["launcher_payroll"]
@@ -282,6 +320,7 @@ def included(order, before, package, source):
             + shop["finishing_wages"]
             + shop["test_wages"]
             + track["field_wages_usd"]
+            + depot["field_wages_usd"]
         )
         / 1e6,
         shop_pay_m=(shop["frame_wages"] + shop["finishing_wages"] + shop["test_wages"])
@@ -292,6 +331,14 @@ def included(order, before, package, source):
         all_in_labour_m=None,
         support_vehicle_m=None,
     )
+
+
+def depot_parts(stock):
+    length = (
+        stock["storage_m"]
+        + stock["maintenance_bays"] * factory.CAP["depot_bay_length_m"]
+    )
+    return track_parts(dict(service_route_km=length / 2000))
 
 
 def track_parts(q):
@@ -321,6 +368,7 @@ def track_parts(q):
         fastener_sets=sets,
         rail_hours=kg * get("rail_process_h_per_kg"),
         fastener_hours=sets * get("fastener_process_h_per_set"),
+        priced_field_hours=shifts * get("rail_install_crew") * 8,
         field_machine_usd=machine,
         field_geometry_usd=survey,
         field_wages_usd=pay,

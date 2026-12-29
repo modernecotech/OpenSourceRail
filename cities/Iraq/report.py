@@ -99,8 +99,10 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
     )
     from .stage_chapter import chapter
 
-    lead = stages["full"]["terms"]
-    one, two = stages["full"]["facilities"]
+    review = stages["review"]
+    lead = review["alone"]["terms"]
+    one, two = review["both"]["facilities"]
+    year1 = review["alone"]["annual"][0]
     b.kpis(
         (money(one["anchor"]), "Opening subscription"),
         (f"{one['km']:.1f} km", "First order"),
@@ -108,7 +110,7 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
     )
     b.h("How to fund a railway in Baghdad")
     b.p(
-        f"At month 12, call {money(stages['full']['annual'][1]['partner'])} for Stage 1 and seek a new {money(two['anchor'])} for Stage 2. The two orders need {money(lead['additional'])} beyond both subscriptions. See pages 4–13. The nominal pre-tax return assumes equal share prices and construction at 2026 prices. The $2 fare and running costs rise 3% a year from opening. City bids begin on page 30.",
+        f"Start with {money(year1['equity'])} of equity in year one. The $200m lead investment needs other investors from the first year. Secure {money(one['total'])} in total funding. Aim for M09 fares after month 39, subject to approval. The nominal pre-tax lead return assumes Stage 1 alone. See pages 4–13 for the optional extension, premium pay and parallel works. City bids start on page 30.",
         11,
     )
     b.link(
@@ -120,8 +122,8 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
         "cities/Iraq/First-lines/Field-book.pdf",
     )
     b.link(
-        "Read the supplier and loan calculations for both lines",
-        "cities/Iraq/First-lines/Procurement-and-finance.pdf",
+        "Check labour, the production campus and engineering reserves",
+        "cities/Iraq/Reserves/Reserve-review.pdf",
     )
     b.cost_page(first)
     comparison(b, results, offers)
@@ -294,11 +296,24 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
         10.5,
     )
     for i, n in enumerate(
-        names + ["Technical annex", "Illustrated guide", "Baghdad delivery and costs"]
+        names
+        + [
+            "Technical annex",
+            "Illustrated guide",
+            "Commercial delivery review",
+            "Engineering comparison",
+            "Feeder transport",
+        ]
     ):
         y = b.y
+        from . import delivery_pages, reserve_pages
+
         j = 30 + 15 * i if i < 20 else 330 if i == 20 else 330 + len(PLATES)
-        b.box(43, y, 509, 23, MIST if i % 2 else WHITE)
+        if i >= 22:
+            j += reserve_pages.COUNT
+        if i >= 23:
+            j += delivery_pages.COUNT
+        b.box(43, y, 509, 21, MIST if i % 2 else WHITE)
         b.txt(54, y + 16, f"{i+1:02}    {n}", 11, INK, True)
         label = (
             "City proposal"
@@ -318,11 +333,11 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
         b.c.linkRect(
             n,
             "chapter" + str(i),
-            (43, 842 - y - 23, 552, 842 - y),
+            (43, 842 - y - 21, 552, 842 - y),
             relative=0,
             thickness=0,
         )
-        b.y += 23.5
+        b.y += 21.5
     b.y += 4
     b.p(
         "Pages 4-13 cover both rounds of capital in Baghdad. Pages 14-27 explain full-network investment and contracts. Page 29 compares bids. Use the regional offer or its three city alternatives. Returns use nominal dollars.",
@@ -1119,15 +1134,24 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
             single.c.save()
     annex(b, files, first)
     gallery(b, files)
-    from . import delivery_pages
+    from . import delivery_pages, reserve_pages, feeder_pages
 
+    reserve_pages.pages(b, stages["review"], "chapter21")
     delivery_pages.pages(b, stages, files)
+    feeder_pages.pages(b, *stages["feeders"], files, key="chapter23")
     delivery_pages.standalone(
         path.parent.parent / "Baghdad-stages" / "Delivery-and-costs.pdf", stages, files
     )
     if b.y > 784:
         raise ValueError(("Final page overflow", b.y))
     b.c.save()
-    if b.n != 329 + len(PLATES) + delivery_pages.COUNT:
+    if (
+        b.n
+        != 329
+        + len(PLATES)
+        + delivery_pages.COUNT
+        + reserve_pages.COUNT
+        + feeder_pages.COUNT
+    ):
         raise ValueError("Check book pagination")
     return sorted(files)

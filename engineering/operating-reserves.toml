@@ -1,0 +1,70 @@
+# 29 December 2026. Sponsor's engineering comparisons. Trial bounds for engineering,
+# not warranted equipment, regulatory minima, calibrated risks or acceptance.
+revision = "operating-reserves/1"
+preferred = "resilient"
+
+# Multipliers on the chosen railway's own solar case, hours at its annual mean
+# load, fleet relative to the peak working fleet, parts relative to purchase
+# value and plant relative to the actual order. Costs use the same unit prices.
+[minimum]
+pv_factor = 1.0
+storage_hours = 2
+factory_margin = 0.0
+critical_spares = 0.04
+spare_modules_per_face = 0
+depot_land_multiple = 1
+
+[resilient]
+pv_factor = 1.3333333333333333
+storage_hours = 4
+factory_margin = 0.25
+critical_spares = 0.10
+spare_modules_per_face = 1
+depot_land_multiple = 2
+
+[expansion]
+pv_factor = 1.3333333333333333
+storage_hours = 6
+factory_margin = 0.30
+critical_spares = 0.12
+spare_modules_per_face = 1
+depot_land_multiple = 2
+
+[trials]
+# Sponsor's intermediate points for the solar decision.
+intermediate_pv_factor = 1.10
+traction_kwh_per_car = [450,500]
+emergency_kwh = 150
+hvac_kw_per_unit = [45,50]
+# The lower bound of the component stock enquiry.
+parts_low = 0.08
+# Joint queue challenge through a two-year production window.
+bay_down = 1
+end_test_lane_down = 1
+# Compare the same route against these *additional* passenger and plant duties.
+hvac_extra_kg_car = [0,100]
+humidity_pct = [18,25]
+isolation_extra_s = 1
+brake_delay_s = 2  # seconds, coast before full independent braking
+# A second enquiry, tested on the same charging equipment and departure interval.
+baghdad_dwell_s = { M09 = 42, M15 = 42, T03 = 45 }
+# Deliberately illustrative calls per hour in kWh. No financial credit.
+secondary_kwh = [1800,3000,2500,1500,900,8000,750,5000]
+
+[stress]
+# Joint analyst stress, not an annual probability. Hold lost supply through the
+# working day. Sweep the start of a two-hour grid interruption over the year.
+outage_hours = 2
+stationary_unavailable = 0.10
+equipment_unavailable = 0.10
+delivery_delay_days = 90
+lost_charger_modules = 1
+demand_growth = 0.20
+# Keep this share of *usable* energy out of routine secondary dispatch.
+emergency_share = 0.15
+# Worst-case passenger heat trial. Use the train duty from the specific case.
+ambient_c = 48
+
+[priorities]
+# Interruptible users in descending order. Do not invent offtake or income.
+surplus = ["electric_feeders","premises_cooling","workshops","public_charging","water","OpenSourceDataCentre","EcoCollect","authorised_export"]

@@ -277,7 +277,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files, plan):
             [
                 "Factory, tools and rescue",
                 f"{num(stock['vehicle_floor_m2'])} m² hall",
-                money(bid["tooling_recovery"]),
+                money(bid["tooling_recovery"] + bid["factory_completion"]),
             ],
         ],
         [208, 147, 154],
@@ -309,9 +309,9 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files, plan):
                 "Stabling, bays and circulation",
             ],
             [
-                "Depot approaches",
-                num(parcels["approach_m2"]) + " m²",
-                "Check portals and crossings",
+                "Future depot envelope",
+                num(parcels["reserved_depot_m2"]) + " m²",
+                "Hold land for twice the fleet",
             ],
             [
                 "Solar generation",
@@ -319,8 +319,8 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files, plan):
                 "Roof and grant areas, shade",
             ],
             [
-                "Vehicle assembly floor",
-                num(parcels["vehicle_floor_m2"]) + " m²",
+                "Train works with growth",
+                num(parcels["factory_plot_m2"]) + " m²",
                 str(parcels["assembly_bays"]) + " parallel assembly bays",
             ],
             [
@@ -338,13 +338,14 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files, plan):
         22,
         10,
     )
+    site = stock["works"]["site"]
     b.h("How Iraqi suppliers could deliver")
     b.p(
         f"Allow {q['budget_girders']:,} girders and {q['bearings']:,} bearings. Use common moulds and gauges. Check {q['special_bays']:,} short or curved spans and {q['reserved_bays']:,} provisional pairs before placing orders. The trial allows {p['concurrent_moulds']} moulds and {s['workforce']['paid_deck_and_casting_hours']:,.0f} paid hours for erection and casting. The last deck is scheduled for day {base['stock_days']:,.0f}.",
         10.8,
     )
     b.p(
-        f"Start with local inspection, assembly and maintenance of {a['fleet']*6:,} cars. Qualify parts in stages. Check the crane loads, delivery roads, soils, {q['major_bridges']} major water crossings and {q['flyovers']} crossings between lines away from stations. Price exceptional spans before an order.",
+        f"Size {num(stock['vehicle_floor_m2'])} m² indoors for {stock['capacity_sets']} sets. Reserve {site['storage_cars']} car kits, {site['storage_sets']} dispatch spaces and a {site['installed_mva']:.0f} MVA feed. Allow {money(a['factory_m'])} for the works. Prove car handling and a transformer outage at {site['estimated_peak_kw']/1000:.1f} MW.",
         10.8,
     )
     b.p(
@@ -357,7 +358,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files, plan):
         10.6,
     )
     b.p(
-        f"Relative to six-minute running, the bid adds {money(a['extra_stock'])} for trains, {money(a['extra_infrastructure'])} for other works and {money(a['extra_operations'])} a year to operate them. Check slower charging on {sum(not z['reduced_power_clear'] for z in power['lines'].values())} lines.",
+        f"Build civil works, trains, stations and power together. Budget double basic construction pay plus 10% retention. After credits, add {money(a['field_pay_m'])} labour and {money(a['vehicle_transfer_m'])} for car delivery. Fund station minibuses at {money(a['minibus_m'])} annually.",
         10.5,
     )
     link("See service, equipment and construction quantities", "README.md")
