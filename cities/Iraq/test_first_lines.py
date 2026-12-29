@@ -95,13 +95,13 @@ class FirstServices(unittest.TestCase):
 
     def test_integer_revenue_boundary(self):
         for k, lower, limit in (
-            ("First", 62709, 209849),
-            ("Together", 114221, 326295),
+            ("First", 30456, 209849),
+            ("Together", 55493, 326295),
         ):
             case = self.cases[k]
             journey = trips(self.cases, k)
             first, *_, last = engineering(case)
-            params = preparation(k, case, journey, last, first, "base")
+            params = preparation(k, case, journey, last, first, "optimised")
             for paid, pass_case in ((lower - 1, False), (lower, True)):
                 a, c, e, _ = run(
                     params, journey, "boundary", paid, km_price=0.30, debt=0.60
@@ -133,25 +133,26 @@ class FirstServices(unittest.TestCase):
         self.assertTrue(t["lower volume", 120]["clear"])
         self.assertTrue(m["field"]["clear"])
         self.assertTrue(p["field"]["clear"])
-        self.assertAlmostEqual(p["field"]["cover"], 4.783163, places=5)
+        self.assertAlmostEqual(p["field"]["cover"], 10.470316, places=5)
         self.assertEqual(m["field"]["paid"], 183943)
         self.assertAlmostEqual(
-            m["field"]["required_reference_capture"], 0.051137, places=4
+            m["field"]["required_reference_capture"], 0.024836, places=4
         )
         self.assertAlmostEqual(
-            t["interest and lower volume", 120]["cover"], 3.20, places=2
+            t["interest and lower volume", 120]["cover"], 7.15, places=2
         )
         self.assertLess(
             t["interest and lower volume", 120]["cover"],
             t["lower volume", 120]["cover"],
         )
-        self.assertEqual(
-            t["interest ceiling", 120]["installed"], m["cost"]["installed"]
-        )
-        for key in ("5% capture", "flat 0.50", "flat 0.75", "flat 1.00"):
-            self.assertTrue(t[key, 120]["peak_pass"])
-            self.assertFalse(t[key, 120]["finance_pass"])
-            self.assertFalse(t[key, 120]["clear"])
+        self.assertEqual(t["interest paid", 120]["installed"], m["cost"]["installed"])
+        self.assertTrue(t["flat 0.50", 120]["peak_pass"])
+        self.assertFalse(t["flat 0.50", 120]["finance_pass"])
+        self.assertFalse(t["flat 0.50", 120]["clear"])
+        for rate in ("0.20", "0.25", "0.30"):
+            unfunded = t[rate + "/km 100% debt", 120]
+            self.assertFalse(unfunded["clear"])
+            self.assertGreater(unfunded["deposit_shortfall"], 0)
         excess = t["20% capture", 120]
         self.assertTrue(excess["finance_pass"])
         self.assertFalse(excess["peak_pass"])
@@ -161,7 +162,9 @@ class FirstServices(unittest.TestCase):
             "freeze fares",
             "flat 1.50",
             "unhedged",
-            "0.30/km 100% debt",
+            "5% capture",
+            "flat 0.75",
+            "flat 1.00",
         ):
             self.assertTrue(t[key, 120]["clear"])
         self.assertEqual(m["field"]["other"], 0)
@@ -236,10 +239,10 @@ class FirstServices(unittest.TestCase):
                 self.assertGreaterEqual(float(row["fund"]), -1e-7)
             self.assertAlmostEqual(bal, 0, places=6)
         self.assertAlmostEqual(
-            self.choices["First"]["investor"]["irr"], 0.408028, places=5
+            self.choices["First"]["investor"]["irr"], 0.561414, places=5
         )
         self.assertAlmostEqual(
-            self.choices["First"]["cost"]["installed"], 416.476, places=3
+            self.choices["First"]["cost"]["installed"], 205.535, places=3
         )
 
     def test_books(self):
@@ -257,16 +260,16 @@ class FirstServices(unittest.TestCase):
             for phrase in (
                 "M09",
                 "T03",
-                "148,120",
-                "241,960",
-                "27.2%",
-                "19.8%",
-                "$385.1m",
-                "$416.5m",
-                "$813.5m",
+                "Max paid trips/day at 8% peak",
+                "48,878",
+                "139,485",
+                "35.4%",
+                "37.3%",
+                "$397.8m",
+                "$205.5m",
                 "Hillah",
-                "1.74x",
-                "1.67x",
+                "8.85x",
+                "3.19x",
                 "504,334",
                 "90 days",
             ):

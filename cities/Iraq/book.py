@@ -96,13 +96,21 @@ class Book:
         self.txt(
             43,
             810,
-            "IRAQI RAILWAY COMPANY     /     CONCESSION STUDY                                    28 DEC 2026",
+            "IRAQI RAILWAY COMPANY     /     CONCESSION STUDY                                    29 DEC 2026",
             9,
             SLATE,
             True,
         )
         self.txt(552, 810, f"{self.n:03}", 10, SEA, True, True)
         self.y = 121
+
+    def cost_page(self, first):
+        from engineering.cost_page import CostPage, TITLE
+
+        self.page("Design and manufacture", TITLE)
+        drawing = CostPage(first["cost_basis"])
+        drawing.drawOn(self.c, 47, 842 - self.y - drawing.height)
+        self.y += drawing.height
 
     def h(self, t):
         self.txt(43, self.y + 15, t, 15, SEA, True, width=509)

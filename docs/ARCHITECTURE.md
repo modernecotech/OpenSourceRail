@@ -1,6 +1,6 @@
 # OpenSourceRail architecture
 
-OpenSourceRail connects three products: a design and delivery platform, a
+OpenSourceRail connects a design and delivery platform, a
 reference railway and manufacturing system, and open train protection and
 control software under development. The delivery lifecycle covers planning, design, procurement, manufacture,
 construction, commissioning, operation, maintenance and renewal. Local design
@@ -8,8 +8,9 @@ authority, repairability and whole-life affordability are objectives that each
 candidate must demonstrate.
 
 The [v0.7 engineering decision register](ENGINEERING-STATUS.md) tracks the
-selected reference and separate prototype research. The [cost baseline](COST-BASELINE.md)
-and [finite release gate](RELEASE-v0.7.md) govern current public claims.
+selected reference and separate prototype research. The [cost guide](COST-BASELINE.md)
+distinguishes the current Iraqi concession and public planning estimates
+from the original [v0.7 release](RELEASE-v0.7.md) comparisons.
 
 ## Which design is current?
 
@@ -165,8 +166,9 @@ acceptance remain separate records.
 | Delivery | Candidate-matched BOM, manufacturing processes, procurement, assembly, CAD/IFC and maintenance records |
 | Economics | Equal passenger service, routes, reliability, design life, installed scope and price uncertainty |
 
-The integrated v0.6 reference dossier is held at a source-binding mismatch;
-its local packet may be unavailable. The [v0.6 design-closure ledger](design-engine/v06-design-closure/README.md)
+The [current vehicle reference](design-engine/current/README.md) has its own
+source record. The [older integrated studies](design-engine/v07-execution/README.md)
+require their original source revisions for a numerical replay. The [v0.6 design-closure ledger](design-engine/v06-design-closure/README.md)
 records open findings. Candidate twin exports retain their own source identities
 when materialized and verified. The [platform reader](../OpenSourceRail-Book.pdf)
 summarises the published software and current v0.7 work without treating that

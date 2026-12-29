@@ -18,11 +18,9 @@ the comparison is still useful if those unknowns remain visible.
 
 Submit the baseline request and follow its status until the result is ready.
 The summary reports service and fleet, energy assumptions, civil quantity
-classes and the full cost account. A low, base and high estimate shows how
-rates and model assumptions affect the total. A reader should resist the
-temptation to call the base figure “the price.” It is a conditional estimate
-for this source, train and service, with local prices and site quantities
-still to be improved.
+classes and the full cost account. Use only the figures for the selected
+train and timetable. Identify the rates and quantities that a local
+survey or supplier quotation could change.
 
 ## The unchanged request
 

@@ -2,7 +2,7 @@
 
 from itertools import accumulate
 import json, tomllib, csv
-from .finance import P
+from .finance import P, lender_charges
 from math import ceil
 from .inputs import HERE, ROOT, study
 from .construction import CONTROL, SYSTEM
@@ -51,11 +51,19 @@ def equity(a, cash, mode="buyer"):
     working = a["opex"] * REQUEST["working_months"] / 12 + a.get("shop_stock", 0)
     dsra = payment * REQUEST["debt_reserve_months"] / 12
     reserve = working + dsra
-    flows = [-SEED]
+    # Prepay the buyer deposit and up-front charges at signing. The
+    # annual invoice ledger still shows the entire construction bill. Offset
+    # the advance against the equal claims, and the fees against year one.
+    deposit = a.get("buyer_deposit", 0)
+    signing = a.get("signing_charges", 0)
+    charged = loan * P["fee"] + a.get("credit_premium", 0) + a.get("standby_fees", 0)
+    flows = [-SEED - deposit - signing]
     for x in cash:
         y = x["year"]
         flows.append(
             x["equity_cash"]
+            + (deposit / build if y <= build else 0)
+            + (signing if y == 1 else 0)
             + (factor - 1) * (x["draw"] - x["fees"] - x["debt_service"])
             + reserve * ((y == P["years"]) - (y == build))
         )
@@ -77,10 +85,11 @@ def equity(a, cash, mode="buyer"):
         ),
         formation=SEED,
         loan=loan,
-        loan_fee=loan * P["fee"],
+        loan_fee=charged,
+        signing_cash=-flows[0],
         opening_debt=a["opening_debt"] * factor,
         annual_payment=payment,
-        construction_equity=a["installed"] - loan + loan * P["fee"],
+        construction_equity=a["installed"] - loan + charged,
         working=working,
         debt_reserve=dsra,
         through_opening=upfront,
@@ -146,7 +155,7 @@ def investor_cases(folder, results, annual, rows):
         if key[1] in ("independent", "fares alone") or key[1].startswith("matched "):
             offers[key + ("buyer",)] = equity(a, scenarios[key])
             continue
-        if key[1] not in ("central", "bid", "bid downside"):
+        if key[1] != "stop fare":
             continue
         for mode in ("buyer", "unlevered", "full debt"):
             offers[key + (mode,)] = equity(a, scenarios[key], mode)
@@ -183,7 +192,10 @@ def syndicate(a, trial, actual, rate, contract=None):
     """Keep buyer debt fixed. Size partner payments on bid cash only, then freeze."""
     build = a["build"]
     tenor = REQUEST["partner_years"]
-    partner = a["installed"] - a["loan"]
+    # A second lender can be asked about all the local works. Keep the
+    # direct export contribution in equity and pay it at signing.
+    deposit = a["contract"] - a["loan"]
+    partner = a["installed"] - a["contract"]
     if build + tenor > P["years"] or partner <= 0:
         raise ValueError("Invalid parallel loan")
     opening = partner * sum((1 + rate) ** j for j in range(build)) / build
@@ -204,9 +216,10 @@ def syndicate(a, trial, actual, rate, contract=None):
     ]
     reserve = max(service) * REQUEST["debt_reserve_months"] / 12
     working = a["opex"] * REQUEST["working_months"] / 12 + a.get("shop_stock", 0)
-    fee = a["installed"] * P["fee"]
+    charges = lender_charges(a["loan"], partner, build)
+    signing = charges["premium"] + charges["arrangement"]
     escrow = reserve + working
-    flows = [-SEED]
+    flows = [-SEED - deposit - signing]
     rows = []
     balance = 0.0
     minimum = float("inf")
@@ -221,6 +234,7 @@ def syndicate(a, trial, actual, rate, contract=None):
             balance = 0.0
         if balance < 0 or t >= tenor and balance:
             raise ValueError("Unreconciled debt")
+        commitment = charges["standby"][y - 1] if t <= 0 else 0.0
         total = x["debt_service"] + paid
         if total:
             minimum = min(minimum, x["available"] / total)
@@ -228,7 +242,7 @@ def syndicate(a, trial, actual, rate, contract=None):
             x["available"]
             - total
             + x["release"]
-            - fee * (y == 1)
+            - commitment
             + escrow * ((y == P["years"]) - (y == build))
         )
         flows.append(net)
@@ -242,10 +256,10 @@ def syndicate(a, trial, actual, rate, contract=None):
                 buyer_draw=x["draw"],
                 buyer_service=x["debt_service"],
                 buyer_balance=x["debt_balance"],
-                capital=x["capital"],
+                capital=x["capital"] - (deposit / build if t <= 0 else 0),
                 available=x["available"],
                 exit_release=x["release"],
-                fee=fee * (y == 1),
+                fee=commitment,
                 liquidity_deposit=escrow * ((y == build) - (y == P["years"])),
                 equity_cash=net,
             )
@@ -257,7 +271,10 @@ def syndicate(a, trial, actual, rate, contract=None):
         peak_balance=max(x["partner_balance"] for x in rows),
         minimum=minimum,
         peak_service=max(service),
-        fee=fee,
+        fee=charges["total"],
+        deposit=deposit,
+        upfront_charges=signing,
+        signing_cash=-flows[0],
         working=working,
         reserve=reserve,
         seed=SEED,

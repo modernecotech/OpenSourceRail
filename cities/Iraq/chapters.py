@@ -175,15 +175,15 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
     )
 
     page("How much does ground-level track save?")
-    saving = d["savings"]["base"]
-    cap = base["installed"]["base"]
+    saving = d["savings"]["optimised"]
+    cap = base["installed"]["optimised"]
     b.p(
         "First compare the same routes, stations and six-minute service. Both prices include trains, depots, grid connections, control systems, design, tests and risk allowances. All figures are in millions of 2026 US dollars.",
         11,
     )
     b.table(
         [
-            "Construction prices",
+            "Cost basis",
             "All elevated",
             "Mixed levels",
             "Saving",
@@ -204,11 +204,11 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
         10,
     )
     b.p(
-        f"The central saving is {money(saving['per_ground_km_usd_m'])} per kilometre brought to ground, or {saving['installed_usd_m']/other['installed']['base']:.1%} of the complete elevated railway. The 30-year column includes maintenance and renewals at a 4% real discount rate. Negative savings mean an extra cost.",
+        f"The estimated saving is {money(saving['per_ground_km_usd_m'])} per kilometre brought to ground, or {saving['installed_usd_m']/other['installed']['optimised']:.1%} of the complete elevated railway. The 30-year column includes maintenance and renewals at a 4% real discount rate. Negative savings mean an extra cost.",
         10.5,
     )
-    b.h("What the central estimate buys")
-    c = s["cost_cases"]["base"]
+    b.h("What the engineering estimate buys")
+    c = s["cost_cases"]["optimised"]
     direct = c["direct_scope_usd_m"]
     civil = sum(
         v
@@ -307,7 +307,7 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
     )
     b.h("How Iraqi suppliers could deliver")
     b.p(
-        f"Use common forms and inspection gauges for {q['standard_girders']:,} girders, {q['closure_bays']} short bays and {q['standard_bearings']+q['closure_bearings']:,} bearings. The trial allows {p['concurrent_moulds']} moulds and {s['workforce']['paid_deck_and_casting_hours']:,.0f} paid hours for erection and casting. The last standard deck is scheduled for day {base['stock_days']:,.0f}.",
+        f"Allow {q['budget_girders']:,} girders and {q['bearings']:,} bearings. Use common moulds and gauges. Check {q['special_bays']:,} short or curved spans and {q['reserved_bays']:,} provisional pairs before placing orders. The trial allows {p['concurrent_moulds']} moulds and {s['workforce']['paid_deck_and_casting_hours']:,.0f} paid hours for erection and casting. The last deck is scheduled for day {base['stock_days']:,.0f}.",
         10.8,
     )
     b.p(

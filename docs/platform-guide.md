@@ -2,8 +2,8 @@
 
 **Scope of this guide.** The detailed platform history below follows the v0.6
 passive-wheel development reference. The [v0.6 engineering dossier](design-engine/current/README.md)
-records that reference's open propulsion choice. Its integrated dossier has a
-source-binding hold. Motor, service and civil examples retain their original
+records that reference's open propulsion choice. The earlier integrated
+calculations remain available for historical verification at their own revisions. Motor, service and civil examples retain their original
 candidate identities and evidence limits.
 
 The [30 km digital reference](reference-v07/README.md) supplies the separate
@@ -203,7 +203,7 @@ A simple first estimate is **(gross material quantity × material rate + direct 
 
 For example, a **GFRP panel** should be priced from ply areas, glass/resin/core quantities, inserts and fasteners, mould preparation, layup/infusion, curing, trimming, assembly and inspection hours. A **20 m precast span** should include concrete, reinforcement, prestress, mould cycles, curing, crew, transport, lifting, bearings, rail equipment, piers and foundations. Changing the part shape, material, section or method should regenerate **both** its cost and its engineering checks.
 
-Cost records need explicit *low/base/high scenarios*, quantities, source dates, currency, locality, labour and yield assumptions, and one of three statuses: **model-cost complete** (internally estimated), **procurement ready** (reviewed real purchasing basis), or **physically accepted** (separate engineering and safety evidence). A Class C estimate is sufficient for provisional economic ranking, **not** for a supplier commitment, a certified design or passenger operation. Missing parts and costs are never silently valued at zero. [See the detailed implementation and regression plan](design-engine/model-based-cost-and-delivery.md).
+Publish one calculated price for the chosen service. [The Iraqi cost account](../cities/Iraq/COSTS.md) sums the full works and tracks replacements and operating cash separately. Use legacy imported costs for historical comparison only. Keep research sensitivities and stress tests with their own evidence. Identify quantities, source dates, currency, locality, labour and yield. Distinguish an internal estimate from a purchasing basis that suppliers have reviewed. Physical acceptance requires separate engineering and safety evidence. A Class C estimate can support a provisional economic comparison. Keep missing quantities and prices visible. [See the detailed implementation and regression plan](design-engine/model-based-cost-and-delivery.md).
 
 The manufacturing objective is a repeatable system a local builder can fabricate, assemble, inspect and repair. The design search compares frames, sandwich panels, honeycombs, material arrangements, joints, inserts, floors, roofs and integrated service supports. Joining, fire/thermal behaviour, tooling, access and replacement matter alongside stock mass.
 
@@ -227,10 +227,11 @@ The [demand-led outline workflow](design-engine/demand-outline/README.md) connec
 
 The [30 km / 12 station cost benchmark](design-engine/line30-benchmark/README.md) preserves the original generic-rate comparison for equal-service design analysis: a double-track elevated line, 72 km/h, 1.0 m/s², 120-second peak headway and 276 places/train. Its **Class C central estimate is USD 738 million, or USD 24.6 million per route-km**, including **52 six-car trains**, stations, civil works, compact launch/power equipment, depot, production/tooling, testing and contingency. The [versioned criteria](../campaigns/line30-affordable-benchmark.toml) and [analysis selector](../engineering/analysis-baseline.toml) retain the assumptions, full ledger and broad sensitivities. Cable launch is a provisional budget anchor; the selected hardware, engineering acceptance and physical release remain separate. Future comparisons must preserve transport requirements and use the same rate basis; different formations, seating, bogies and propulsion arrangements need their own complete quantities and service calculations.
 
-The [project-volume supply comparison](design-engine/supply-economics/README.md) reprices those same 30 km, 12 stations and 52 trains using Chinese wholesale/manufacturer observations, landed costs and calculated manufacturing alternatives. Its current **Class C central installed estimate is US$548.1m, or US$18.27m per route-km**. Fixed factories, shared premises, freight, QA, duties and future replacement setup are included once. Lower purchasing prices do not change physical acceptance or establish a globally best transport architecture.
+The [project-volume supply comparison](design-engine/supply-economics/README.md) reprices those same 30 km, 12 stations and 52 trains using Chinese wholesale/manufacturer observations, landed costs and calculated manufacturing alternatives. Its retained **Class C installed estimate is US$548.1m, or US$18.27m per route-km**. Fixed factories, shared premises, freight, QA, duties and future replacement setup are included once. Lower purchasing prices do not change physical acceptance or establish a globally best transport architecture.
 
-The integrated v0.6 dossier is held at a source-binding mismatch and may be
-unavailable locally. The [design-closure ledger](design-engine/v06-design-closure/README.md)
+Use [historical verification](design-engine/v07-execution/README.md) for
+the integrated v0.6 calculations. Their source records differ from the
+current vehicle reference. The [design-closure ledger](design-engine/v06-design-closure/README.md)
 records open engineering findings. The [coordinated railway campaign](design-engine/coupled-railway/README.md)
 passes one candidate identity through geometry, mass, analysis, delivery and
 costing. A research scenario may use explicit assumptions to complete a

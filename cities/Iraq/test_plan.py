@@ -1,5 +1,5 @@
 import unittest, json, csv, hashlib
-from .finance import evaluate, fare, tender, P
+from .finance import evaluate, fare, priced, P
 from .inputs import HERE
 from .regional import region, CITIES
 
@@ -15,11 +15,11 @@ class Concessions(unittest.TestCase):
     def test_networks(self):
         self.assertEqual(len(set(r["name"] for r in self.rows)), 18)
         (a,) = [r for r in self.rows if r["name"] == "Baghdad"]
-        self.assertEqual((a["lines"], a["sites"], a["fleet"]), (8, 291, 302))
+        self.assertEqual((a["lines"], a["sites"], a["fleet"]), (8, 291, 317))
         self.assertAlmostEqual(a["km"], 455.930921, 5)
         for r in self.rows:
             if r != a:
-                self.assertGreater(r["base"]["land_saved"], 0)
+                self.assertGreater(r["optimised"]["land_saved"], 0)
         m, detail = region(
             [
                 {
@@ -35,7 +35,7 @@ class Concessions(unittest.TestCase):
         )
         self.assertEqual(m["fleet"], detail["fleet"])
         self.assertAlmostEqual(m["km"], detail["km"])
-        self.assertEqual((m["lines"], m["sites"], m["fleet"]), (10, 156, 229))
+        self.assertEqual((m["lines"], m["sites"], m["fleet"]), (10, 156, 240))
         self.assertEqual(set(detail["city_networks"]), set(CITIES))
         self.assertEqual(
             (detail["fare_zones"], detail["transfer_entry_charge"]), (1, 0)
@@ -56,9 +56,10 @@ class Concessions(unittest.TestCase):
                 high["annual_paid_m"] * high["ticket"], high["fares"]
             )
             self.assertFalse(high["screen"])
-        d = next(a for a in self.rows if a["name"] == "Diwaniyah")
-        # The larger service cannot inherit the expired, smaller city's price.
-        self.assertIsNone(tender(d))
+            self.assertIs(priced(r)["bid"], r["optimised"])
+            self.assertFalse({"low", "base", "high"}.intersection(r))
+            with self.assertRaises(KeyError):
+                evaluate(r, case="high")
 
     def test_strip_exclusions(self):
         from .estate import clear_runs
@@ -128,7 +129,10 @@ class Concessions(unittest.TestCase):
             self.assertEqual(passes(cases["matched private"]), not a["availability"])
             from .mobility import plan, D
 
-            current = plan(r, a["capital_weight"])
+            self.assertEqual(a["cost_basis"], "optimised")
+            self.assertNotIn("capital_weight", a)
+            self.assertNotIn("price_reduction", terms[n])
+            current = plan(r)
             self.assertEqual(a["fleet"], current["fleet"])
             self.assertGreaterEqual(a["fleet"], r["fleet"])
             self.assertAlmostEqual(
@@ -160,9 +164,9 @@ class Concessions(unittest.TestCase):
                     x["peak"] * 11 * 1.8 * ratio, x["daily"] * stops / x["gaps"]
                 )
             if n == "Sulaymaniyah":
-                self.assertEqual(a["fleet"], 85)
+                self.assertEqual(a["fleet"], 87)
                 strong = cases["matched strong"][0]
-                self.assertEqual((strong["fleet"], strong["max_tph"]), (100, 20))
+                self.assertEqual((strong["fleet"], strong["max_tph"]), (104, 20))
                 self.assertFalse(strong["frequency_hold"])
             if n in D["targets"]:
                 for k, target in zip(("low", "high"), D["targets"][n]):
@@ -174,20 +178,30 @@ class Concessions(unittest.TestCase):
                 for case in ("matched ten percent fewer", "matched lower leverage"):
                     self.assertTrue(passes(cases[case]))
                 self.assertTrue(passes(cases["matched resilient"]))
-                self.assertEqual(passes(cases["matched walk"]), n == "Baghdad")
+                self.assertTrue(passes(cases["matched walk"]))
+                walk = cases["matched walk"][0]
+                self.assertAlmostEqual(walk["installed"], a["installed"])
+                self.assertEqual(walk["fleet"], a["fleet"])
+                self.assertLess(walk["annual_paid_m"], a["annual_paid_m"])
+                self.assertAlmostEqual(
+                    walk["min_dscr"], 4.31 if n == "Baghdad" else 2.54, places=2
+                )
+                self.assertGreater(
+                    walk["annual_paid_m"] * 1e6 / 365, a["investor_minimum_daily"]
+                )
                 self.assertEqual(a["availability"], 0)
                 prior = cases["matched prior bid"][0]
                 self.assertGreater(a["annual_paid_m"], prior["annual_paid_m"])
                 self.assertGreater(a["installed"], prior["installed"])
             if n == "Mid-Euphrates":
-                self.assertEqual((a["fleet"], a["max_tph"]), (255, 13))
+                self.assertEqual((a["fleet"], a["max_tph"]), (267, 13))
                 self.assertEqual({l["group"] for l in current["service"]}, {n})
                 self.assertTrue(
                     {"E1", "E2", "E3"} <= {l["line"] for l in current["service"]}
                 )
                 upper = cases["matched range high"][0]
                 self.assertFalse(upper["frequency_hold"])
-                self.assertEqual((upper["fleet"], upper["max_tph"]), (318, 17))
+                self.assertEqual((upper["fleet"], upper["max_tph"]), (336, 17))
             if n == "Baghdad":
                 for key, limit in [
                     ("matched concentrated", 41),
@@ -198,7 +212,7 @@ class Concessions(unittest.TestCase):
                     self.assertEqual(passes(cases[key]), limit <= 30)
             if n == "Baghdad":
                 with self.assertRaises(ValueError):
-                    plan(r, 0, 6)
+                    plan(r, 6)
                 self.assertGreater(a["active_trains"], 400)
             flat = cases["matched flat"][1]
             frozen = cases["matched frozen fares"][1]
@@ -268,8 +282,19 @@ class Concessions(unittest.TestCase):
             self.assertEqual(cases["matched station"][0]["area"], 0)
             self.assertEqual(cases["matched no rent"][0]["commercial"], 0)
             self.assertEqual(cases["matched no rent"][0]["installed"], a["installed"])
-            self.assertGreaterEqual(
-                cases["matched central"][0]["installed"], a["installed"]
+            self.assertNotIn("matched central", cases)
+            self.assertAlmostEqual(
+                -e["flows"][0],
+                e["formation"] + a["buyer_deposit"] + a["signing_charges"],
+            )
+            self.assertAlmostEqual(a["buyer_deposit"], 0.15 * a["contract"])
+            self.assertAlmostEqual(a["credit_premium"], 0.05 * a["buyer_loan"])
+            self.assertAlmostEqual(
+                a["standby_fees"], a["loan"] * 0.005 * (a["build"] + 1) / 2
+            )
+            self.assertAlmostEqual(
+                c[-1]["renewal_or_exit"] / c[-1]["cost_index"],
+                P["handback_share"] * a["installed"],
             )
             self.assertAlmostEqual(a["buyer_loan"], a["contract"] * 0.85)
             self.assertAlmostEqual(a["loan"], a["buyer_loan"] + a["partner"])
@@ -335,8 +360,8 @@ class Concessions(unittest.TestCase):
                     float(line["cycle_minutes"]) * 60 * int(line["circuits"]),
                 )
         b = scenarios["Baghdad", "independent"]
-        self.assertEqual(int(b["fleet"]), 536)
-        self.assertEqual(int(b["active"]), 465)
+        self.assertEqual(int(b["fleet"]), 551)
+        self.assertEqual(int(b["active"]), 478)
 
     def test_staffing_schedule(self):
         with (OUT / "staffing.csv").open() as f:
@@ -421,7 +446,7 @@ class Concessions(unittest.TestCase):
                 self.assertAlmostEqual(subtotal, a["contract"] * share)
             self.assertAlmostEqual(
                 a["construction_equity"] + a["loan"],
-                a["installed"] + a["loan"] * P["fee"],
+                a["installed"] + a["signing_charges"] + a["standby_fees"],
             )
 
     def test_overview_layers(self):
@@ -473,24 +498,29 @@ class Concessions(unittest.TestCase):
         self.assertEqual(len(pages), 347)
         self.assertIn("Iraqi Railway Company", pages[0])
         self.assertIn("How to fund a railway in Baghdad", pages[0])
-        for operator in (
-            "London Underground",
-            "Sydney Metro",
-            "Dubai Metro",
-            "Tokyo Metro",
-        ):
-            self.assertIn(operator, pages[1])
         for phrase in (
-            "465 simultaneous",
-            "$338.84m",
-            "$19.38m",
-            "29.90%",
-            "29.81%",
+            "How OpenSourceRail cuts the cost of a railway",
+            "7.1 seconds",
+            "from 40 to 20",
+            "$200,000",
+            "$100,000",
+            "$1,683.0m",
+            "$11.01m",
+            "$3.75m",
+            "1.9%",
+            "Legacy imported costs",
         ):
-            self.assertIn(phrase, pages[2])
+            self.assertIn(phrase, " ".join(pages[1].split()))
+        for operator in (
+            "London",
+            "Sydney",
+            "Dubai",
+            "Tokyo",
+        ):
+            self.assertIn(operator, pages[2])
         self.assertIn("An origin budget", pages[24])
         self.assertIn("How should Iraq compare the bids?", pages[28])
-        self.assertIn("23.81%", pages[28])
+        self.assertIn("35.53%", pages[28])
         for i, r in enumerate(self.data["inputs"]):
             first = 29 + 15 * i
             self.assertIn(r["name"], pages[first])
@@ -508,10 +538,17 @@ class Concessions(unittest.TestCase):
             )
             self.assertEqual(len([p for p in single if p.strip()]), 15)
             for j in range(15):
-                self.assertEqual(
-                    " ".join(single[j].splitlines()[2:-4]).split(),
-                    " ".join(pages[first + j].splitlines()[2:-4]).split(),
+                chapter_text = " ".join(" ".join(single[j].splitlines()[2:-4]).split())
+                book_text = " ".join(
+                    " ".join(pages[first + j].splitlines()[2:-4]).split()
                 )
+                if j == 0:
+                    self.assertIn("See page 15 for repayment", chapter_text)
+                    chapter_text = chapter_text.replace(
+                        "See page 15 for repayment",
+                        f"See page {first+15} for repayment",
+                    )
+                self.assertEqual(chapter_text, book_text)
             self.assertIn(r["name"], pages[27])
             self.assertIn("What automation changes", pages[first])
             self.assertIn("Protomaps", pages[first + 1])
@@ -535,7 +572,7 @@ class Concessions(unittest.TestCase):
             terms = {
                 (x["network"], x["case"], x["structure"]): x for x in csv.DictReader(f)
             }
-        self.assertEqual(len(terms), 659)
+        self.assertEqual(len(terms), 640)
         with (OUT / "investor-cash.csv").open() as f:
             cash = csv.DictReader(f)
             for key, x in terms.items():
@@ -569,8 +606,8 @@ class Concessions(unittest.TestCase):
                 )
             self.assertIsNone(next(cash, None))
         pilot = terms["Baghdad", "matched buyer", "buyer"]
-        self.assertAlmostEqual(float(pilot["irr"]), 0.205620, 5)
-        self.assertAlmostEqual(float(pilot["through_opening"]), 9032.378, 3)
+        self.assertAlmostEqual(float(pilot["irr"]), 0.282393, 5)
+        self.assertAlmostEqual(float(pilot["through_opening"]), 4385.116, 3)
         private = terms["Baghdad", "independent", "two loans"]
         self.assertLess(
             float(private["through_opening"]), float(pilot["through_opening"])
@@ -602,7 +639,8 @@ class Concessions(unittest.TestCase):
         )
         for k, d in deals.items():
             balance = 0
-            pv = -d["seed"]
+            pv = -d["signing_cash"]
+            self.assertAlmostEqual(-pv, d["seed"] + d["upfront_charges"] + d["deposit"])
             covers = []
             for x in d["annual"]:
                 balance = (
@@ -629,9 +667,9 @@ class Concessions(unittest.TestCase):
             self.assertGreaterEqual(min(covers), 1.3)
             if k == "lower traffic":
                 self.assertLess(min(covers), deals["target"]["minimum"])
-                self.assertAlmostEqual(min(covers), 2.108929, places=5)
+                self.assertAlmostEqual(min(covers), 5.202278, places=5)
             self.assertAlmostEqual(balance, 0, 5)
-        self.assertAlmostEqual(deals["target"]["through_opening"], 1624.48, 2)
+        self.assertAlmostEqual(deals["target"]["through_opening"], 1192.54, 2)
 
     def test_sources(self):
         receipt = json.loads((OUT / "manifest.json").read_text())

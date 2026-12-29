@@ -93,7 +93,9 @@ def operations(term, order, increments, *, ticket, volume, fares, settlement, co
             if not age % item["age"]
         )
         # Hand back serviceable assets. Cover final-year renewals in addition to the exit works.
-        due = replacement + (0.03 * order["installed"] if age == years else 0.0)
+        due = replacement + (
+            P["handback_share"] * order["installed"] if age == years else 0.0
+        )
         bill.append(due * index)
     # Ensure the renewal account covers every due date including handback.
     reserve = max(
@@ -181,7 +183,40 @@ def available(info, margin, rate, prior, limit):
     return min(maximum, max(0, min(capacity))) if limit else maximum
 
 
-def facility(data, bank, order, ops, *, rate, escalation, overrun, costs, bridge):
+def invoices(term, bank, proportional=False):
+    """Draw the local loan only against local work, never against the deposit.
+
+    Use the committed local works equity first unless a bank requires the
+    same debt fraction on every invoice. Export claims are unchanged.
+    """
+    local, buyer = term["local"], term["buyer"]
+    if not 0 <= bank <= local or local <= 0:
+        raise ValueError("Invalid bank fraction")
+    equity = local - bank
+    available = bank
+    draws = []
+    for a, b in zip(
+        M[term["draw"] + "local_draw"], M[term["draw"] + "export_draw"], strict=True
+    ):
+        for _ in range(Q):
+            work = a * local / Q
+            draw = a * bank / Q if proportional else max(0.0, work - equity)
+            draw = min(draw, available)
+            available -= draw
+            equity = max(0.0, equity - work + draw)
+            draws.append((work, draw, b * buyer / Q))
+    if (
+        equity > 1e-7
+        or not isclose(fsum(x[1] for x in draws), bank, abs_tol=1e-7)
+        or not isclose(fsum(x[2] for x in draws), buyer, abs_tol=1e-7)
+    ):
+        raise ValueError("Unallocated contract bill")
+    return draws
+
+
+def facility(
+    data, bank, order, ops, *, rate, escalation, overrun, costs, bridge, proportional
+):
     """Cash deposit up front. Loans only against end-quarter eligible invoices."""
     m = data.copy()
     pay = service(m, bank, rate)
@@ -197,16 +232,8 @@ def facility(data, bank, order, ops, *, rate, escalation, overrun, costs, bridge
     start = m["start"]
     # Optional separate revolver for one quarter of eligible invoices.
     # Pay suppliers first. Both permanent lenders reimburse at quarter end.
-    line = (
-        max(
-            (a * bank + b * buyer) / Q
-            for a, b in zip(
-                M[m["draw"] + "local_draw"], M[m["draw"] + "export_draw"], strict=True
-            )
-        )
-        if bridge
-        else 0.0
-    )
+    claims = invoices(m, bank, proportional)
+    line = max(b + c for _, b, c in claims) if bridge else 0.0
     fees = P["fee"] * (buyer + bank + line)
     premium = M["premium_share"] * buyer
     seed = SEED if m["stage"] == 1 else 0.0
@@ -218,10 +245,8 @@ def facility(data, bank, order, ops, *, rate, escalation, overrun, costs, bridge
         finish = i + 1 == opening
         amount = loan = local = cost = standby = 0.0
         if start <= i < opening:
-            draw = M[m["draw"] + "local_draw"][t // Q] / Q
-            loan = buyer * M[m["draw"] + "export_draw"][t // Q] / Q
-            local = bank * draw
-            amount = m["local"] * draw + loan
+            work, local, loan = claims[t]
+            amount = work + loan
             cost = (x * RATE + y * rate) / Q
             standby = (bank + buyer - x - y) * M["standby_rate"] / Q
         # A cost increase earns no automatic extension of either loan.
@@ -334,6 +359,10 @@ def facility(data, bank, order, ops, *, rate, escalation, overrun, costs, bridge
         cash_at_close=m["deposit"] + fees + premium + seed,
         first_unfunded=bound,
         bank_rate=rate,
+        local_equity_first=not proportional,
+        first_bank_draw=next(
+            (row["q"] for row in rows if row["bank_draw"] > 1e-7), None
+        ),
         ten_percent=T["bank_downpayment_share"] * m["contract"],
         five_percent=m["deposit"] - T["bank_downpayment_share"] * m["contract"],
         works_gap_after_split=m["base"]
@@ -567,13 +596,14 @@ def investors(flow, step_up=0.0):
 def programme(
     label,
     *,
-    level="low",
+    level="optimised",
     interval=PEAK,
     delay=STEP,
     count=2,
     option=1,
     reuse=False,
     bridge=False,
+    proportional=False,
     volume=1.0,
     ticket=TICKET,
     fares=CPI,
@@ -665,6 +695,7 @@ def programme(
             overrun=overrun,
             costs=costs,
             bridge=bridge,
+            proportional=proportional,
         )
         capital.update(
             additional_paid=daily * volume,
@@ -672,9 +703,26 @@ def programme(
             sites=plan["sites"] - (network[0]["sites"] if j else 0),
             order=plan["assembly"],
         )
+        prior = [a + b for a, b in zip(prior, annual(stack, "service"), strict=True)]
+        # Test the amounts actually requested, including fixed principal in
+        # the stress cases. Sizing one loan correctly cannot validate another.
+        stressed = min(
+            (
+                cash / debt
+                for cash, debt in zip(margin, prior, strict=True)
+                if debt > 1e-7
+            ),
+            default=None,
+        )
+        leverage = (capital["buyer"] + bank) / term["base"]
+        capital.update(
+            works_leverage=leverage,
+            leverage_ok=leverage <= LEVERAGE + 1e-9,
+            stress_cover=stressed,
+            stress_ok=stressed is None or stressed >= MIN_COVER - 1e-7,
+        )
         contracts.append(capital)
         stacks.append(stack)
-        prior = [a + b for a, b in zip(prior, annual(stack, "service"), strict=True)]
     flow = waterfall(stacks, contracts[-1]["opening"], label, reuse)
     retained = total(flow, "retained_for_build")
     for x in contracts:
@@ -747,6 +795,8 @@ def programme(
         lead_fraction=owners["start_investor"]["fraction"],
         staged_price_irr=reprice["start_investor"]["irr"],
         within_envelopes=all(x["gap"] < 1e-6 for x in contracts),
+        leverage_ok=all(x["leverage_ok"] for x in contracts),
+        stress_ok=all(x["stress_ok"] for x in contracts),
         increment_npv=gap,
         shareholder_hurdle=all(x["npv"] >= -1e-6 for x in owners.values()),
         cash_test=all(covers)
@@ -756,6 +806,8 @@ def programme(
     )
     key["screen"] = (
         key["cash_test"]
+        and key["leverage_ok"]
+        and key["stress_ok"]
         and key["within_envelopes"]
         and key["shareholder_hurdle"]
         and (count == 1 or gap >= 0)
@@ -834,8 +886,6 @@ def trials():
     yield programme(
         "all local debt", cap=False, locked=[x["local"] for x in base["facilities"]]
     )
-    yield programme("central bids", level="base")
-    yield programme("adverse bids", level="high")
     yield programme("cost increase", overrun=RISKS["cost_overrun"], locked=loans)
     yield programme("build inflation", escalation=TEST["escalation"], locked=loans)
     yield programme("no indexing", fares=0, costs=0, locked=loans)
@@ -853,6 +903,7 @@ def trials():
             "add " + " ".join(case["codes"][len(NETWORK["first"]) :]), option=j
         )
     yield programme("advance invoices", bridge=True, locked=loans)
+    yield programme("pro rata bank", proportional=True, locked=loans)
     yield programme("reuse surplus", reuse=True, locked=loans)
     yield programme("expansion slow", follow_volume=T["volume_stress"], locked=loans)
     yield programme("first only at 90%", count=1, volume=STRESS, locked=loans[:1])
@@ -958,7 +1009,8 @@ def price_second_issue(expanded, first, proposed=None):
                         irr=None if rate is None else (1 + rate) ** Q - 1,
                         floor=floor,
                         ceiling=ceiling,
-                        feasible=possible,
+                        interval_feasible=possible,
+                        feasible=possible and floor <= price <= ceiling,
                     )
                 )
         if not isclose(
@@ -968,7 +1020,8 @@ def price_second_issue(expanded, first, proposed=None):
     return dict(
         minimum=floor,
         maximum=ceiling,
-        midpoint=proposed,
+        midpoint=(floor + ceiling) / 2 if possible else None,
+        proposed_price=proposed,
         possible=possible,
         groups=groups,
     )

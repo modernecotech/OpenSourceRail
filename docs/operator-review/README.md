@@ -15,7 +15,11 @@ Start with Baghdad’s current route, station access, service and delivery costs
 
 ## Open the engineering evidence
 
+[Explore speed and cost in Baghdad](../../cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html). Download the diagram and open it in a browser. Try both bend layouts and change the speed limit of the proposed M09 and T03 services. Identify which costs change with the timetable alone.
+
 The metropolitan package prices its mapped route and construction scope. The **17.46 km Airport** study exercises its own electrical and braking requirements. Obtain matched budgetary supplier returns and identify the measurements needed to close protection and fit. [Airport audit](../../cities/Baghdad/engineering/simulation/AUDIT-RESULTS.md) · [Six-site enquiry](../../cities/Baghdad/engineering/simulation/audited-enquiry.zip) · [Radial enquiry](../../cities/Baghdad/engineering/simulation/audited-enquiry-radial30.zip)
+
+**Airport construction sequence on hold.** The two enquiry files retain the same ten timing tests. All ten show installation of a first girder before the first pier finishes. In normal conditions the figures are 3.456 and 3.786 effective workdays. Use the quantities to ask for budget prices. Keep opening dates and time-dependent cash on hold until each girder has two identified, completed, inspected supports with bearings in place and a feasible dispatch slot. The [Iraqi private proposals](../../cities/Iraq/COSTS.md) use a separate construction calculation.
 
 The [editable route study](../../cities/Baghdad/THREE-RING-STUDY.md) compares changed routes and quantities. The [Standards evidence](../certification/README.md) and [live coherence check](../DESIGN-DECISIONS.md#maintain-the-design-record) tie published claims to controlled sources.
 

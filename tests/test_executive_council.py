@@ -75,6 +75,45 @@ def vote(store, record, identity, verdict='endorse'):
     return store.add_executive_ballot(record['id'], ballot, identity, now=1100)
 
 
+def test_repeated_alarm_needs_its_own_acknowledgement_in_executive_context(store):
+    asset = ('samawah', 'simulation', 'samawah-station:charger')
+    scope = (*asset, 'cooling')
+    start = 1_790_000_000
+    for elapsed in range(0, 307, 6):
+        now = start + elapsed
+        store.ingest(dict(city=asset[0], environment=asset[1], asset_id=asset[2],
+                          source_id='simulator', measurement='temperature_c', unit='degC',
+                          sequence=1 + elapsed // 6, quality='valid',
+                          source_timestamp=iso(now), value=75), 'simulator', now=now)
+        if elapsed == 6:
+            first = store.acknowledge(*scope, 1, 'operator-one', now=now)
+            assert first['created'] and first['occurrence'] == 1
+    with store.connect() as db:
+        state = store._executive_context(db, *asset[:2])
+        events = [json.loads(row['body']) for row in db.execute('SELECT body FROM outbox ORDER BY rowid')]
+    alarm, = [x for x in state['alarms'] if x['rule'] == 'cooling']
+    assert [e['occurrence'] for e in events] == [1, 2]
+    assert alarm['occurrences'] == 2 and alarm['active']
+    assert alarm['acknowledged_by'] is None and alarm['acknowledged_at'] is None
+    with pytest.raises(ValueError, match='occurrence changed'):
+        store.acknowledge(*scope, 1, 'operator-one', now=now)
+    second = store.acknowledge(*scope, 2, 'operator-two', now=now+1)
+    assert second == dict(acknowledged=True, created=True, actor='operator-two',
+                          occurrence=2, acknowledged_at=now+1)
+    assert store.acknowledge(*scope, 2, 'operator-three', now=now+2) == dict(second, created=False)
+    assert store.device(*asset, now=now+2)['alarms'][0]['active']
+
+    # A current acknowledgement survives reopening. A legacy one is stale.
+    reopened = Store(store.path)
+    assert reopened.acknowledge(*scope, 2, 'operator-three', now=now+3) == dict(second, created=False)
+    with reopened.connect() as db:
+        db.execute('UPDATE alarms SET acknowledged_occurrence=1 WHERE rule=?', ('cooling',))
+    restored = Store(store.path)
+    current = restored.device(*asset, now=now+4)['alarms'][0]
+    assert current['acknowledged_by'] is None and current['occurrences'] == 2
+    assert restored.acknowledge(*scope, 2, 'operator-three', now=now+5)['created']
+
+
 def test_no_single_shot_and_independent_quorum_creates_attested_erp_draft(store):
     record = store.create_executive_proposal(proposal(), 'secretary', now=1000)
     assert record['created'] and record['operational_context']['assets']

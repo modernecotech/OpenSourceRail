@@ -31,8 +31,8 @@ Which lines are included? How many trains are implied? What energy and civil
 quantities are counted? Then open the cost view. Its fourteen scopes include
 more than the train or the concrete: construction, stations, power, labour,
 maintenance, replacement and end-of-life work all have to be considered.
-Low, base and high values describe model uncertainty and assumptions; they
-are not three supplier offers.
+Check the scope of each allowance. A dated quote should identify the
+quantity, delivery terms, installation and exclusions.
 
 Next inspect the detailed result and its delivery draft. The result should
 show its inputs and its unresolved questions. The delivery draft translates

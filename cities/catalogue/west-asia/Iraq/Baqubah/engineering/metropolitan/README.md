@@ -23,41 +23,39 @@ Target places without a verified map walk include Miqdadiyah. Survey new paths, 
 
 ## Service and cost comparison
 
-Every row uses a six-minute service in each direction for 18 hours a day. Trains have six cars and a provisional capacity of 700 people. Each loop runs both ways. The investor proposal separately prices higher frequencies, additional trains and the costs of opening the business.
+All costs use the same optimised production rates in 2026 USD. Every row uses a six-minute service in each direction for 18 hours a day. Trains have six cars and a provisional capacity of 700 people. Each loop runs both ways. The investor proposal separately prices higher frequencies, additional trains and the costs of opening the business.
 
 | Route | Calls | One way or loop (km) | Ground (km) | Stop (s) | Minutes | Trains in use |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| T1 | 7 | 9.28 | 0.00 | 35 | 14.0 | 6 |
-| T2 | 14 | 33.35 | 25.02 | 42 | 43.5 | 16 |
+| T1 | 7 | 9.28 | 0.00 | 35 | 14.2 | 6 |
+| T2 | 14 | 33.35 | 25.02 | 42 | 47.0 | 17 |
 
 | Layout | Routes | km | Sites | Residents in reach | Trains incl. spares | Installed ($m) | 30-year present cost ($m) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Trunks | 2 | 20.6 | 13 | 114,472 | 15 | 496.2 | 744.9 |
-| Orbital | 3 | 38.2 | 20 | 152,524 | 27 | 877.2 | 1,312.7 |
-| Gap | 4 | 41.8 | 21 | 161,518 | 30 | 968.8 | 1,448.0 |
-| Shorter core | 2 | 20.6 | 13 | 114,472 | 15 | 496.2 | 744.9 |
-| Proposed | 2 | 42.6 | 20 | 168,204 | 26 | 807.6 | 1,257.7 |
-| Same railway elevated | 2 | 42.6 | 20 | 168,204 | 26 | 866.0 | 1,291.9 |
+| Trunks | 2 | 20.6 | 13 | 114,472 | 17 | 237.4 | 340.1 |
+| Orbital | 3 | 38.2 | 20 | 152,524 | 30 | 441.7 | 624.9 |
+| Gap | 4 | 41.8 | 21 | 161,518 | 34 | 489.5 | 692.3 |
+| Shorter core | 2 | 20.6 | 13 | 114,472 | 17 | 237.4 | 340.1 |
+| Proposed | 2 | 42.6 | 20 | 168,204 | 27 | 354.2 | 533.2 |
+| Same railway elevated | 2 | 42.6 | 20 | 168,204 | 27 | 434.0 | 609.9 |
 
 Compare the proposed railway with the same railway elevated to isolate the effect of elevation. Other layouts serve different places. A positive saving is a reduction against the elevated control. Negative values mean the ground option costs more. All figures are 2026 USD millions.
 
-| Rate assumptions | Proposed | Elevated | Saving | Saving with full station rates | 30-year saving |
+| Cost basis | Proposed | Elevated | Saving | Saving with full station rates | 30-year saving |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Low | 345.5 | 417.7 | 72.2 | 69.3 | 68.8 |
-| Base | 807.6 | 866.0 | 58.4 | 52.5 | 34.2 |
-| High | 2,445.9 | 2,309.7 | -136.1 | -151.7 | -298.3 |
+| Optimised | 354.2 | 434.0 | 79.7 | 76.9 | 76.7 |
 
-Keeping the full station and unsplit common civil allowances changes the base saving to USD 43.2m. Verify each item with priced quantities.
+Keeping the full station and unsplit common civil allowances changes the estimated saving to USD 72.6m. Verify each item with priced quantities.
 
 ## Making the railway in Iraq
 
-Build the guideway from 1,760 standard girders and allow for 2 separate closing bays. The estimate includes 7,056 bearings and 7.1 ha of casting yards. The final standard deck is due on day 327 in this construction test. Station works, special spans and trials could extend the programme.
+Budget for 2,028 girders in 1,014 spans on both tracks. These include 249 short or curved spans and 117 provisional pairs at unresolved interfaces. Check 120 spans in total including the boundaries of surface work. Allow 8,112 bearings and 7.1 ha of casting yards. The deck schedule reaches day 403. Station works, special spans and trials could extend the programme.
 
-Fit out 156 steel cars in Iraqi workshops. Each six-car driverless train carries a 2.4 MWh traction battery and independent emergency supply. The train recharges through isolated contacts while stopped. There are 20 proposed charging sites, no pantographs and no continuous traction rail. Keep the doors, brakes and train protection subject to rail assurance even when using volume-made electronics and bus components.
+Fit out 162 steel cars in Iraqi workshops. Each six-car driverless train carries a 2.4 MWh traction battery and independent emergency supply. The train recharges through isolated contacts while stopped. There are 20 proposed charging sites, no pantographs and no continuous traction rail. Keep the doors, brakes and train protection subject to rail assurance even when using volume-made electronics and bus components.
 
-At six-minute intervals, estimate 79.2 GWh a year, including station and depot loads. An hourly model of 46.1 MWp of solar panels and 18.1 MWh of fixed storage supplies 57.7% of use. Buy 33.5 GWh from the grid. Reserve 36.9 ha of equivalent unshaded panel sites, allowing for roofs and other land in the concession. Budget traction pack replacement every 3 operating years.
+At six-minute intervals, estimate 76.5 GWh a year, including station and depot loads. An hourly model of 44.5 MWp of solar panels and 17.5 MWh of fixed storage supplies 57.7% of use. Buy 32.4 GWh from the grid. Reserve 35.6 ha of equivalent unshaded panel sites, allowing for roofs and other land in the concession. Budget traction pack replacement every 3 operating years.
 
-Allow 180 seconds to reverse at terminals. Elsewhere use the stops in the table. Each route allows six minutes of extra onboard loads per cycle and tests 70% charging power with six seconds lost per connection. The smallest energy margin is 9.3 kWh per cycle. Check station details on the zoomable map or in the stop register. Prove heat rejection, battery life and grid backup. The investment plan reprices the service at its proposed frequency.
+Allow 180 seconds to reverse at terminals. Elsewhere use the stops in the table. Each route allows six minutes of extra onboard loads per cycle and tests 70% charging power with six seconds lost per connection. The smallest energy margin is 35.7 kWh per cycle. Check station details on the zoomable map or in the stop register. Prove heat rejection, battery life and grid backup. The investment plan reprices the service at its proposed frequency.
 
 ## Checks before commitment
 
@@ -65,6 +63,6 @@ Survey 82 mapped crossing groups, 6 surface drainage conflicts, 7 potential brid
 
 Stop spacing needs review on T2. Survey entrances and compare feeders with additional platforms before freezing the timetable.
 
-Study `b81ec5a9a446c8815dee0c45a09abd3f6626fc25c6607806d7c241f45121df59`. The [calculation record](study.json.gz) preserves layouts, walks, costs, holds and delivery orders. It authorises no construction, procurement or operation.
+Study `b90563ca053d19ec0b89906ba05e4a4e06ae4e393441152716c85ca589783c62`. The [calculation record](study.json.gz) preserves layouts, walks, costs, holds and delivery orders. It authorises no construction, procurement or operation.
 
 Map and street data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Population estimates from [WorldPop](https://www.worldpop.org/). See the [sources and limits](../../../../../../Iraq/METROPOLITAN.md) before reuse.

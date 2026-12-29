@@ -43,8 +43,7 @@ limits require appropriate measurements and independent review.
 
 ## A draft is not an order or operating permission
 
-The cost model's low, base and high cases are estimates under stated
-assumptions. Its delivery tasks are planning drafts, not a release to
+The cost model produces a planning estimate with explicit assumptions. Its delivery tasks are planning drafts, not a release to
 manufacture or construct. Business adapters can help prepare reviewed
 records but do not authorize live purchasing. FUXA and gateway examples
 can organize equipment observations but do not command a passenger

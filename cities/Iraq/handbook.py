@@ -8,7 +8,7 @@ from .energy import SUN, BAT, DRIVE, ENERGY, DAY, sun
 from .factory import LOCAL
 from .funding import FULL, HALF, DIRECT, BUYER, CEILING, ASSUMPTIONS
 from .procurement import grouped, export
-from .starter import case_for, bid_limit, COMPANY, FOLDER, cover, percent
+from .starter import case_for, COMPANY, FOLDER, cover, percent
 from .finance import P
 
 REQUEST = "OpenSourceRail   /   Supply enquiry"
@@ -188,7 +188,7 @@ def electricity(b, c, section=REQUEST):
     b.link("Inspect the mean day and unused energy", FOLDER + "hourly-power.csv")
 
 
-def charging(b, case, section=REQUEST):
+def charging(b, case, experiment, section=REQUEST):
     p = case["power"]
     b.page(section, "Charge at stations and run on batteries")
     train_diagram(b, p)
@@ -230,7 +230,7 @@ def charging(b, case, section=REQUEST):
         10.6,
     )
     b.call(
-        f"Test {p['max_face_kw']/1000:.2f} MW per face, about {next(iter(p['lines'].values()))['peak_amps_each']:,.0f} A per coupling at 1,500 V. Prove touch protection, heat removal, alignment, fault isolation and recovery in Iraqi heat before a passenger trial."
+        f"Less than 1 kWh remains at reduced power. Test moving {experiment['M09']['extra_stop_s']} seconds of recovery to each intermediate stop. At {experiment['M09']['dwell_s']} seconds the margin could reach {experiment['M09']['margin_kwh']:.1f} and {experiment['T03']['margin_kwh']:.1f} kWh. Prove isolation, heat removal and failure recovery."
     )
     b.link("Station register and charging interfaces", FOLDER + "charging.csv")
     b.link(
@@ -259,18 +259,18 @@ def development(b, c):
         ["Work package", "Quantity", "What the contractor must return"],
         [
             [
-                "Standard girders",
-                num(q["standard_girders"]),
+                "All girders",
+                num(q["budget_girders"]),
                 "Concrete, steel, spans and lift plan",
             ],
             [
-                "Special closing bays",
-                num(q["closure_bays"]),
+                "Pending design (pairs)",
+                num(q["held_bays"]),
                 "Design and test both end details",
             ],
             [
-                "Bearings incl. closures",
-                num(q["standard_bearings"] + q["closure_bearings"]),
+                "Bearings, both tracks",
+                num(q["bearings"]),
                 "Load, rotation and replacement",
             ],
             [
@@ -327,7 +327,7 @@ def car_cost(b, c):
         "The train price starts with the Iraqi steel design and the pieces a workshop must buy. Obtain competing delivered quotes for electric bus components where the duty matches. Budget for drives, isolation, mounts, cooling and safety assessment separately.",
         10.9,
     )
-    parts = f["prices"]["base"]["parts_usd"]["vehicles"]
+    parts = f["prices"]["optimised"]["parts_usd"]["vehicles"]
     groups = [
         (
             "Steel, frame work, fit and test",
@@ -361,20 +361,16 @@ def car_cost(b, c):
     if sorted(k for _, ks in groups[:-1] for k in ks) != sorted(parts):
         raise ValueError("Car breakdown")
     b.table(
-        ["USD per car", "Optimistic", "Central", "Adverse"],
+        ["Included manufacturing cost", "Per car", "Six-car train", "Full order"],
         [
             [
                 label,
-                *[
-                    "$"
-                    + num(
-                        sum(f["prices"][rate]["parts_usd"]["vehicles"][k] for k in keys)
-                        / f["cars"]
-                    )
-                    for rate in ("low", "base", "high")
-                ],
+                "$" + num(value / f["cars"]),
+                "$" + num(value / f["fleet"]),
+                money(value / 1e6),
             ]
             for label, keys in groups
+            for value in (sum(parts[k] for k in keys),)
         ],
         [223, 94, 95, 97],
         23.5,
@@ -427,9 +423,9 @@ def market(b):
         ("Installed depot turnout", "Listed 25,000", LOCAL["yard"]["turnout"]),
     ]
     b.table(
-        ["Item", "Market reference", "Low", "Central", "High"],
-        [[k, s, *[num(x) for x in l]] for k, s, l in table],
-        [149, 128, 69, 82, 81],
+        ["Item", "Supplier lead or study", "OSR unit estimate"],
+        [[k, source, "$" + num(value)] for k, source, value in table],
+        [196, 166, 147],
         21,
         9.9,
     )
@@ -474,7 +470,7 @@ def scope(b, c):
         "Factory equipment",
         "Engineering",
     ]
-    rows = export(c, "base")
+    rows = export(c, "optimised")
     b.table(
         ["Two-line scope", "Before split", "Share asked", "Outside", "Enquiry*"],
         [
@@ -492,7 +488,7 @@ def scope(b, c):
         10,
     )
     b.p(
-        f"*Add {money(sum(r['uplift_usd_m'] for r in rows))} for sourcing, once. Keep at least the unrequested share, all civil works and other local costs outside the enquiry. Check the actual supply chain line by line. The screen sets aside {money(z['contract'])} of {money(z['installed'])}.",
+        f"*The enquiry already includes {money(sum(r['uplift_usd_m'] for r in rows))} for sourcing. Keep at least the unrequested share, all civil works and other local costs outside the enquiry. Check the actual supply chain line by line. The screen sets aside {money(z['contract'])} of {money(z['installed'])}.",
         10.7,
     )
     b.h("Invite two costed supply packages")
@@ -549,7 +545,7 @@ def loans(b, first):
                 ("Bank lends 10% only", q[DIRECT]),
                 ("15% works equity", q[HALF]),
                 ("5% works equity", t),
-                ("$500m sponsor", a),
+                ("$200m limit", a),
                 ("All works eligible**", q[CEILING]),
             )
         ],
@@ -561,16 +557,15 @@ def loans(b, first):
         "*All investor cash through opening, before any later shortfall. **Arithmetic limit only. Whole-project eligibility is unsupported. A bank guarantee covers lender risk under an agreed facility. It does not pay the buyer’s contribution or remove the debt.",
         10.4,
     )
-    b.h("Why use the $500m plan for discussion?")
+    b.h("What the $200m subscription changes")
     x = q["five per cent at 2.00"]
+    quiet = q["five per cent at 2.00 75%"]
     b.p(
-        f"At 95% borrowing, {money(t['bank_local'])} of the Iraqi loan is for local works. A $2 ticket only covers {x['cover']:.2f} times the first repayment. It would require {num(x['minimum'])} daily sales against capacity for {num(x['capacity'])}. In the $500m plan the buyer pays 15% in cash and the commercial loan goes to local works.",
+        f"With $200m of investor cash by opening, pay the full buyer deposit from equity. Borrow {money(a['bank'])} locally for other works. At $2 a trip, cash covers debt payments at least {a['cover']:.2f} times in the demand test.",
         10.8,
     )
-    low = q["low cost five per cent at 2.00 100%"]
-    quiet = q["low cost five per cent at 2.00 75%"]
     b.call(
-        f"At {money(low['installed'])}, 5% works equity needs {money(low['through_opening'])} by opening and {money(low['bank'])} from a bank. At $2 cover reaches {low['cover']:.2f} times, or {quiet['cover']:.2f} with 25% fewer trips. Confirm premium, security, reserves and debt capacity."
+        f"With 5% equity in the works, seek {money(x['bank'])} of Iraqi bank debt. Investors still need {money(x['through_opening'])} by opening. At $2, cover is {x['cover']:.2f} times, or {quiet['cover']:.2f} with 25% fewer journeys. Confirm all loan terms."
     )
     b.link("Buyer Credit Facility   /   Lender and buyer roles", LINKS["buyer"])
     b.link("Credit terms   /   Direct payment and dates", LINKS["repayment"])
@@ -582,7 +577,7 @@ def ledger(b, first):
     series = first["flows"]["Together", x["case"]]
     b.page(CASH, "When would the founders put money in?")
     b.p(
-        "Both lines at central rates with $500m of investor funds. Draw debt in four equal year-end portions. Pay fees in year one, interest on outstanding principal and six months of peak debt service into reserve at opening. All entries below are USD millions.",
+        "Both lines, USD millions. At signing pay the deposit, 2% lender fees and a 5% buyer loan premium. Draw debt at four year-ends. Pay interest on drawn loans and 0.5% a year on undrawn amounts.",
         10.8,
     )
     b.table(
@@ -609,7 +604,7 @@ def ledger(b, first):
         9.7,
     )
     b.p(
-        f"Year zero is the development cap. Liquidity includes {money(x['working'])} working cash and a {money(x['debt_reserve'])} debt reserve, returned at handback if unspent. The first full operating year would be 2031 on this timetable.",
+        f"Year zero equity also pays {money(x['seed'])} for development. Liquidity includes {money(x['working'])} working cash and a {money(x['debt_reserve'])} debt reserve, returned at handback if unspent. The first full operating year would be 2031 on this timetable.",
         10.4,
     )
     b.h("Cash left after trains start running")
@@ -649,7 +644,7 @@ def ledger(b, first):
 def thresholds(b, first):
     b.page(CASH, "How much sponsor cash is needed?")
     b.p(
-        "Take the central construction estimates and a collected $2 fare. Limit works debt to 95%, pay the entire export deposit directly in cash and increase commercial borrowing only to the point where every repayment still has 1.30 times cover.",
+        "Use the same production rates and a collected $2 fare. Limit works debt to 95%, pay the entire export deposit directly in cash and increase commercial borrowing only to the point where every repayment still has 1.30 times cover.",
         10.9,
     )
     b.table(
@@ -673,7 +668,7 @@ def thresholds(b, first):
         24,
     )
     b.p(
-        "These minimums depend on lenders accepting the structure. More equity improves debt cover. The rates of return are nominal and pre-tax, calculated on all investor contributions. Each row assumes a different loan size agreed before construction.",
+        "In all six cases the assumed 95% ceiling on total works debt limits the loan. Lenders may require more equity. The minimum cash includes the full buyer deposit. Returns are nominal and pre-tax on all investor contributions.",
         10.6,
     )
     b.h("What to request in the first 90 days")
@@ -711,27 +706,29 @@ def pages(path, first):
         "A buying plan for M09 and T03. Compare a locally made railway with what passengers can support and what the founders can invest.",
         14,
     )
-    low, mid, high = [grouped(c, k) for k in ("low", "base", "high")]
+    bill = grouped(c, "optimised")
+    q = case_for(first)
     b.kpis(
-        (money(low["Installed total"]), "Supplier target"),
-        (money(mid["Installed total"]), "Central estimate"),
-        (money(high["Installed total"]), "Adverse cost test"),
+        (money(bill["Installed total"]), "Installed works"),
+        (price(c["cost"]["usd_m_per_km"]) + "m", "Per route kilometre"),
+        (money(q["through_opening"]), "Investor cash to open"),
     )
-    b.h("Where the central estimate goes")
-    bar_rows(b, list(mid.items())[:-1], step=24)
+    b.h("What the two-line order includes")
+    bar_rows(b, list(bill.items())[:-1], step=24)
     b.p(
-        "The same 22.45 km, 20 station sites, 53 trains and 120-second peak service are priced throughout. These are engineering allowances. The numbers do not predict a final tender or specify safe operating limits.",
+        f"Each test uses {c['cost']['km']:.2f} km, {c['cost']['sites']} station sites, {c['cost']['trains']} trains and {c['cost']['headway_s']}-second peak departures. Confirm prices with suppliers. Verify the timetable and operating limits before ordering.",
         10.8,
     )
+    quiet = case_for(first, suffix="three quarters")
     b.call(
-        f"With $200m of investor cash and 25% fewer trips at $2, seek a two-line bid within {money(bid_limit(first,'Together',200,0.75,2))}. Require operating prices and renewal terms to move with the bid. Check a single line if the pair costs more."
+        f"With 25% fewer journeys at $2, the same railway would have {num(quiet['paid'])} daily sales against a minimum of {num(quiet['minimum'])}. Check the demand and the quantities before committing funds."
     )
     b.link("Review the opening routes and maps", FOLDER + "Field-book.pdf")
     b.link("Inspect all prices and quantities", FOLDER + "buy-list.csv")
     development(b, c)
     car_cost(b, c)
     market(b)
-    charging(b, c)
+    charging(b, c, first["cost_basis"]["recovery_trial"])
     electricity(b, c)
     write_csv(path.with_name("hourly-power.csv"), typical_day(c))
     scope(b, c)

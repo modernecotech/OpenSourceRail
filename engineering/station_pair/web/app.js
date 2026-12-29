@@ -126,7 +126,7 @@
       inspect.type = 'button'; inspect.addEventListener('click', () => inspectRow(r)); design.append(node('br'), inspect);
       const cost = node('td');
       const range = r.installed_capital_usd;
-      cost.append(node('span', usd(range?.base ?? r.base_installed_usd), 'cost-base'), node('span', `${usd(range?.low)} / base / ${usd(range?.high)}`, 'range'));
+      cost.append(node('span', usd(range?.base ?? r.base_installed_usd), 'cost-base'));
       cost.append(node('span', 'Pilot total · estimated', 'cell-secondary'));
       tr.append(design, cost,
         cell(`${number(r.actual_peak_km_h) ? fmt(r.actual_peak_km_h) : 'Not evaluated'} / ${fmt(r.speed_cap_km_h, 0)} km/h`, 'Actual peak / speed cap'),
@@ -141,11 +141,16 @@
       const tr = node('tr'); const td = node('td', 'No scenarios match these filters. Reset filters to retain all four propulsion families.', 'empty-state'); td.colSpan = 8; tr.append(td); $('comparison-body').append(tr);
     }
   }
+  // Match the numerical tolerance in the controller. Berth accuracy never extends the route.
+  function overranRoute(result, distance) {
+    return result.end_of_authority_violated === true || result.control?.end_of_authority_violated === true ||
+      (number(distance) && number(result.final_position_m) && result.final_position_m > distance + 1e-8);
+  }
   function controlResult(value, distance) {
     const v = value || {};
     const state = v.state || v.numerical_state || 'Not evaluated';
     const arrived = v.numerical_arrival === true || v.normal_numerical_arrival === true;
-    const overrun = number(distance) && number(v.final_position_m) && v.final_position_m > distance + (study.brief.berth_tolerance_m || 0);
+    const overrun = overranRoute(v, distance);
     if (overrun) return {text: 'Overran route boundary', state, issue: true};
     if (v.departure_held === true) return {text: 'Departure held', state, issue: false};
     if (arrived) return {text: 'Numerical berth arrival', state, issue: false};
@@ -199,7 +204,7 @@
     const range = r.installed_capital_usd || {};
     content.replaceChildren(node('h3', r.name || familyName(r.family)), dl([
       ['Scope', `${fmt(r.distance_m / 1000)} km, two-station pilot`], ['Numerical outcome', outcome(r)[0]],
-      ['Capital low / base / high', `${usd(range.low)} / ${usd(range.base ?? r.base_installed_usd)} / ${usd(range.high)}`],
+      ['Estimated pilot works', usd(range.base ?? r.base_installed_usd)],
       ['Energy from grid', unit(r.full_grid_kwh, 'kWh / journey', 2)],
       ['Propulsion / hotel grid', `${unit(r.grid_propulsion_kwh, 'kWh', 2)} / ${unit(r.hotel_grid_kwh, 'kWh', 2)}`],
       ['Reset energy', unit(r.reset_grid_kwh, 'kWh', 3)],
@@ -293,17 +298,17 @@
   }
   function renderChecks() {
     const f = selectedFinalist('checks-finalist'), r = rowOf(f) || {}, request = requestOf(f);
-    const distance = request.distance_m ?? r.distance_m, tolerance = request.berth_tolerance_m ?? study.brief.berth_tolerance_m;
+    const distance = request.distance_m ?? r.distance_m;
     const checks = checksOf(f);
     let overruns = 0, missed = 0;
     replace('checks-body', checks.map((c) => {
-      const overrun = number(distance) && number(c.final_position_m) && c.final_position_m > distance + (number(tolerance) ? tolerance : 0);
+      const overrun = overranRoute(c, distance);
       const fault = /power.loss|emergency|half.drive/.test(c.name || '');
       const miss = !fault && !c.normal_numerical_arrival;
       if (overrun) overruns++; else if (miss) missed++;
       const tr = node('tr', null, overrun || miss ? 'problem-row' : '');
       const outcomeText = overrun ? 'Overran station-pair boundary' : c.normal_numerical_arrival ? 'Numerical berth arrival' : c.fault_stop_in_route ? 'Fault stop within route' : c.state || 'Not evaluated';
-      const interpretation = overrun ? `${unit(c.final_position_m - distance, 'm', 1)} beyond route end; declared control does not meet this case.` : miss ? 'Missed berth / incomplete under the declared policy.' : c.fault_stop_in_route ? 'Conditional stopping calculation only; no safety approval.' : 'Inspect the declared model and control assumptions.';
+      const interpretation = overrun ? `${unit(c.final_position_m - distance, 'm', 3)} beyond the route end. The berth tolerance gives no additional travel.` : miss ? 'Missed berth / incomplete under the declared policy.' : c.fault_stop_in_route ? 'Conditional stopping calculation only; no safety approval.' : 'Inspect the declared model and control assumptions.';
       tr.append(cell(label(c.name || 'Unnamed case')), cell(outcomeText, c.state), cell(unit(c.final_position_m, 'm', 2), number(distance) ? `Route ends at ${fmt(distance, 0)} m` : ''), cell(unit(c.maximum_absolute_jerk_m_s3, 'm/s³', 3)), cell(c.hold_reason || interpretation, c.hold_reason ? interpretation : ''));
       return tr;
     }));
@@ -311,7 +316,7 @@
       const tr = node('tr'), td = node('td', 'No finalist robustness records exported.', 'empty-state'); td.colSpan = 5; tr.append(td); $('checks-body').append(tr);
     }
     $('checks-summary').textContent = f ? `${overruns} route overrun${overruns === 1 ? '' : 's'}; ${missed} other missed or incomplete berth case${missed === 1 ? '' : 's'}. ${study.control_comparison ? 'Feedback-policy' : 'Fixed-controller'} results expose remaining control and physical limits. Grade, mass, wind, failed drive and braking cases must be resolved before operating claims.` : 'No finalist was admitted to the follow-up calculation. Held alternatives remain available above.';
-    renderDuty(f);
+    renderDuty(f, distance);
   }
   function renderMass() {
     const m = study.mass_summary || {};
@@ -321,14 +326,20 @@
     entries.push(['Passenger load', unit(number(study.brief.normal_people) && number(study.brief.passenger_mass_kg) ? study.brief.normal_people * study.brief.passenger_mass_kg / 1000 : null, 't', 2)], ['Located CG / axle loads', m.located_CG_complete === true && m.axle_loads_complete === true ? 'Inspect source scope' : 'Not complete']);
     replace('mass-summary', [dl(entries)]);
   }
-  function renderDuty(f) {
+  function renderDuty(f, distance) {
     if (!f) { replace('duty-summary', [node('p', 'No finalist refinement or repeated-duty record exported.')]); return; }
     const refinement = f.refinement || {}, duty = f.repeated_duty_proxy || {};
     const cycles = duty.cycles || [];
+    const result = refinement.result || {};
+    const fineBerth = overranRoute(result, distance) ? 'Overran route boundary' :
+      result.normal_numerical_arrival === true ? 'Numerical berth arrival' :
+      result.normal_numerical_arrival === false ? 'Missed berth or incomplete' : 'Not evaluated';
     replace('duty-summary', [dl([
       ['Coarse / refined timestep', `${unit(refinement.coarse_dt_s, 's', 3)} / ${unit(refinement.fine_dt_s, 's', 3)}`],
-      ['Final-position change', unit(refinement.final_position_change_m, 'm', 4)],
-      ['Declared berth refinement screen', refinement.berth_comparison_within_declared_tolerance === true ? 'Met in this comparison' : 'Not met / not reported'],
+      ['Shift in stop position', unit(refinement.final_position_change_m, 'm', 4)],
+      ['Change between timesteps', refinement.berth_comparison_within_declared_tolerance === true ? 'Within comparison tolerance' : 'Outside tolerance or unreported'],
+      ['Refined position relative to target', unit(result.berth_error_m, 'm', 3)],
+      ['Refined stopping result', fineBerth],
       ['Repeated-duty proxy', duty.state || 'Not evaluated'], ['Cycles evaluated', String(cycles.length)],
       ['Thermal qualification', 'Not established'], ['Recovery energy credit', 'None; performance unverified']
     ])]);

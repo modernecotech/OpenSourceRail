@@ -46,12 +46,19 @@ two-station, two-track pilot**, 276 passenger places, 4,000 peak passengers/hour
 direction and 85% planning occupancy. The demand-derived 200 s headway provides
 4,222.8 planning places/hour/direction; timetable protection remains unverified.
 
-| Paired experiment | Actual peak / cap km/h | Feedback berth result | Pilot installed USD low / base / high |
-|---|---:|---:|---:|
-| Cable / 6 motors / 200 m | 41.9 / 50 | Held or missed berth | $9.05 / $24.96 / $75.50m |
-| Powered wheels / 8 driven axles | 59.3 / 60 | 188.0 s | $10.05 / $26.89 / $80.59m |
-| Cable / 6 motors / 350 m | 49.2 / 50 | 185.8 s | $9.10 / $25.06 / $75.78m |
-| Powered wheels / 12 driven axles | 59.3 / 60 | 171.7 s | $10.37 / $27.51 / $82.15m |
+The last two columns repeat the stop at the finer timestep. A small change
+between simulations can still leave a train short of the platform target.
+A negative offset means the train stopped short. Each row gives the original
+research estimate for its design. The source data retain the sensitivity
+calculations. Use the [Iraqi works estimate](../../../cities/Iraq/COSTS.md)
+for Baghdad procurement.
+
+| Paired experiment | Actual peak / cap km/h | Feedback journey | Estimated pilot USD | Refined offset | Refined stop |
+|---|---:|---:|---:|---:|---|
+| Cable / 6 motors / 200 m | 41.9 / 50 | Held or missed berth | $24.96m | -2.263 m | Missed or incomplete |
+| Powered wheels / 8 driven axles | 59.3 / 60 | 188.0 s | $26.89m | -1.351 m | Numerical arrival |
+| Cable / 6 motors / 350 m | 49.2 / 50 | 185.8 s | $25.06m | -2.271 m | Missed or incomplete |
+| Powered wheels / 12 driven axles | 59.3 / 60 | 171.7 s | $27.51m | -1.640 m | Numerical arrival |
 
 Budgets include rolling stock, stations/access, reference-box concrete quantities,
 rails/fasteners, shared supports, erection, propulsion, grid/hotel chargers,
@@ -150,5 +157,5 @@ Installed engineering, robust protected service, manufacturing and operation:
 geometry, axle reactions, receiving/positioning behaviour, civil moving loads and
 prototype correlation before advancing an integrated design.
 
-Study `70798a62fe6725dd582720b1306f7a57eb6d3a96cba54adf6cefb8795bfa2bb6` · body `907da3680bcbd01ffe1223652443e4e34a9f581e201385917a99edf4150bd90a`.
+Study `545f32d13f096a7b2412f04c279087cfe2bd199e346169fdf7b0a5649953eca1` · body `907da3680bcbd01ffe1223652443e4e34a9f581e201385917a99edf4150bd90a`.
 [Canonical source](../../../engineering/station_pair/).

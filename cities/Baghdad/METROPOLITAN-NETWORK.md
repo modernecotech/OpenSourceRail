@@ -24,4 +24,4 @@ The service comparison uses a fixed train-km budget. The delivery estimate uses 
 - At least one named central destination loses too much access.
 - Wide outer-district journeys with up to two changes fall below the service tolerance.
 
-Candidate `baghdad-network-adbde6609af7332f` · publication `b9ed32b34392a7b0e79ac7dd113fcd0a7454e8c299ab887d8560ba40cb1b49ff`.
+Candidate `baghdad-network-adbde6609af7332f` · publication `1d346e246cecf012b6a89331bead40c01ceed93d696651dd66e000c46d0b9773`.

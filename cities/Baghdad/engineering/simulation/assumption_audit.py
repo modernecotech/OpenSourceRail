@@ -375,7 +375,12 @@ def audit(*, headway=30, cars=6, material="steel", ambient=40, grade=None, soil=
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Use the archived schedules for budget enquiries only. "
+               "Erection dates and timed cash remain on hold pending support and bearing checks. "
+               "See audit-production-guide.md.",
+    )
     parser.add_argument("--supply-return", type=Path, help="Candidate-bound feeder equipment ratings and protection evidence with adjacent documents")
     parser.add_argument("--available-stop-m", type=float, help="Front-of-train protection distance in metres, including the reserved overlap")
     parser.add_argument("--overlap-m", type=float, help="Reserved overlap in metres withheld from the stopping distance")
@@ -398,7 +403,7 @@ def main():
     parser.add_argument("--phase-s", type=int, help="Terminal B offset within the chosen headway (seconds)")
     parser.add_argument("--positioning-slack-s", type=int, help="Time added before first and after last empty moves (seconds)")
     parser.add_argument("--ambient", type=int, choices=(32, 40, 48), default=40)
-    parser.add_argument("--grade", type=float, help="Override the submitted grade profile with a signed constant-grade sensitivity (%)")
+    parser.add_argument("--grade", type=float, help="Override the submitted grade profile with a signed constant grade in percent")
     parser.add_argument("--fault-controller-sensitivity", action="store_true", help="Compare an unapproved reserve-limited one-axle-out traction response")
     parser.add_argument("--soil", type=float, default=200, help="Illustrative allowable soil pressure in kPa")
     parser.add_argument("--span", type=int, choices=(10,15,20,25,30), help="Limit the civil quotation comparison to a stock span (m)")

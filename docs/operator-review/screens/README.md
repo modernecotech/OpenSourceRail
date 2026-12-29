@@ -12,6 +12,10 @@ The repository also retains a native FUXA screen from the earlier business pilot
 
 ![Baghdad Airport train stops and return times, with peak separation screen](baghdad-service.png)
 
+**How speed changes the bill.** In the [offline diagram](../../../cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html) choose one of two curves, then test 28 speed limits on the proposed eastern Baghdad lines. Check the fleet and the time needed to turn trains at the ends.
+
+![Two possible bend radii between the same stops with curved girder counts](iraq-speed.png)
+
 **Train movement.** Compare simulated speed against distance between stations for a cable launch and a powered-wheel alternative on the same 1.5 km leg. The curves use assumed force inputs. The interactive study also lets the reviewer compare stopping and fault cases. It belongs to the station-pair research programme. [Open the movement study](../../design-engine/station-pair/index.html)
 
 ![Train speed against distance for a cable launch and powered wheels](train-movement.png)
@@ -58,4 +62,4 @@ OSR_BROWSER_EXECUTABLE=/usr/bin/google-chrome \
   node docs/operator-review/screens/capture.mjs build/operator-screen-review
 ```
 
-To include the ERP screen on an existing demonstration site, set `OSR_ERP_FIXTURE` to its private inspector login fixture. The script authenticates to the historical loopback site at port 18088. Without that variable it captures nine public demonstration views. To update only the Baghdad timetable image and its receipt in the existing gallery, run `node docs/operator-review/screens/capture.mjs docs/operator-review/screens --timetable-only` against the loopback Workbench. `OSR_WORKBENCH` accepts another loopback origin. The receipt records the captured image and source hashes, specific door and Baghdad identities, and browser version. The committed captures use Chromium 156.0.8078.47. [Capture receipt](captures.json) · [Capture script](capture.mjs) · [Gateway replay input and checks](replay.py)
+To include the ERP screen on an existing demonstration site, set `OSR_ERP_FIXTURE` to its private inspector login fixture. The script authenticates to the historical loopback site at port 18088. Without that variable it captures nine public demonstration views. To update only the Baghdad timetable image and its receipt in the existing gallery, run `node docs/operator-review/screens/capture.mjs docs/operator-review/screens --timetable-only` against the loopback Workbench. `OSR_WORKBENCH` accepts another loopback origin. The receipt records the captured image and source hashes, specific door and Baghdad identities, and browser version. The [receipt](captures.json) identifies the browser for each capture. Without the local ERP fixture the script retains the existing ERP capture after checking its original image and input hashes. [Capture receipt](captures.json) · [Capture script](capture.mjs) · [Gateway replay input and checks](replay.py)

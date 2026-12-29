@@ -4,7 +4,7 @@
       "acceptance": "open",
       "deployment_applicability": "open",
       "evidence_sha256": {
-        "cities/Baghdad/engineering/controls/STATION-BENCH.md": "5a16e03f3814994604b77c7a462e4897bc764c59a9341975b8b1b81023a44116",
+        "cities/Baghdad/engineering/controls/STATION-BENCH.md": "ad6e3758e428aec26f99af91ce224ce27847bafe788fb1368adbdf47a727a9f5",
         "cities/Baghdad/engineering/prototype/infrastructure/PLATFORM-SWEEP.md": "65ed8166cd7fb4bc016a744a10d5c9abed32252476e1eb272d8b3fde033ef3fa",
         "cities/Baghdad/engineering/simulation/vehicle-audit-guide.md": "18369174c4a94445ea8fd981c88bcf7f7a4dc41a9b058be547babb8a1dd89bcb"
       },
@@ -27,7 +27,7 @@
       "evidence_sha256": {
         "cities/Baghdad/engineering/simulation/audit_feeder_cost.py": "c44e17a88f83437d9cc9434caa2ba6f5416c527f77baba6a5e82bdfec46c62fc",
         "deployment/erpnext/apps/osr_erpnext/osr_erpnext/field_operations.py": "2b7861c8dacf17d083b1c74ae5fee36a5c68aa9d18faa025947fb88b602ea1e7",
-        "docs/operator-review/screens/README.md": "8a166c50c550c883949ca9ee8c026474b3dc442cf0dc93f927c4011f40a0d4b3"
+        "docs/operator-review/screens/README.md": "0194e8581c5d65e94ff32e47013b51a5d071f9d3d3236a2e6bbe3ca57c5e72a1"
       },
       "gap": "Agree asset-management objectives, owner responsibilities, maintenance intervals and as-installed information. Demonstrate the process on operator records.",
       "match": "The pilot demonstrates serial history. The corrected cost study identifies renewal scope and the timing of owner costs.",
@@ -86,8 +86,8 @@
       "acceptance": "open",
       "deployment_applicability": "open",
       "evidence_sha256": {
-        "cities/Baghdad/engineering/controls/STATION-BENCH.md": "5a16e03f3814994604b77c7a462e4897bc764c59a9341975b8b1b81023a44116",
-        "cities/Baghdad/engineering/controls/bench_trace.py": "b8e60f395ace6ed176551ec246513dd85020b2b397bc2e3b8d786f4fc6d2db7f",
+        "cities/Baghdad/engineering/controls/STATION-BENCH.md": "ad6e3758e428aec26f99af91ce224ce27847bafe788fb1368adbdf47a727a9f5",
+        "cities/Baghdad/engineering/controls/bench_trace.py": "a74852080d6b22d0b93570526038ebd97bc5404a28aaceca0ad11ea077e211ed",
         "deployment/erpnext/apps/osr_erpnext/osr_erpnext/qualification.py": "eabcfc7b501c6e01abc0fb2f9c55366669bf7ddfb3fdc8b3858d350831922d09"
       },
       "gap": "Agree methods, uncertainty and acceptance limits. Obtain authenticated results for the exact article from a laboratory with the required scope.",
@@ -171,12 +171,12 @@
       "acceptance": "open",
       "deployment_applicability": "open",
       "evidence_sha256": {
-        "cities/Baghdad/engineering/controls/STATION-BENCH.md": "5a16e03f3814994604b77c7a462e4897bc764c59a9341975b8b1b81023a44116",
-        "cities/Baghdad/engineering/controls/test_bench_trace.py": "3ad8f5fb494673740fbe70330586b3432f0de8fd5e57c86cfc60b6c1e5bef87d",
+        "cities/Baghdad/engineering/controls/STATION-BENCH.md": "ad6e3758e428aec26f99af91ce224ce27847bafe788fb1368adbdf47a727a9f5",
+        "cities/Baghdad/engineering/controls/test_bench_trace.py": "f1aaa28db00065603bfd99f719a1a49a2b1f75eeef8d492c2ff8e262f4dee407",
         "crates/osr-safety-case/src/lib.rs": "198da047ec877b7d8fc05f6048aa652487e2495114bd379e275c06f5fe602800"
       },
       "gap": "Measure target hardware timing, position and brake feedback. Exercise loss of authority, degraded operations, rescue and evacuation with the operator.",
-      "match": "The station bench specifies signals and fault cases. Its trace tests cover replay validation with simulated inputs.",
+      "match": "The station bench specifies signals and fault cases. Simulated traces check directed effort and continuous brake release through first motion. An interruption before motion restarts the release timing and flags the trace for review.",
       "maturity": "software and test procedure",
       "objective": "Verify the station cycle and degraded responses across train and wayside boundaries.",
       "owner": "Train control integrator and independent safety assessor",

@@ -44,8 +44,9 @@ supplier evidence. These questions are connected: a heavier fitted vehicle
 changes the beam and braking problem, while a changed station changes service
 and energy.
 
-The older integrated reference dossier is retained with a source-binding
-hold. Its attractive global cards are not treated as current supported
-results. Historical maglev and other research remain available to study;
-they do not replace the wheel-supported reference by proximity in a folder
+The earlier integrated studies can be checked against their archived
+sources. Keep their numerical results with the designs they describe.
+Historical maglev research remains available in its original scope.
+The passive-wheel reference has its own evidence record. A design
+does not become the development default through proximity in a folder
 or a book. This separation protects both the history and the present design.

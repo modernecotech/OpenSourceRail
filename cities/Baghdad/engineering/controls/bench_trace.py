@@ -180,8 +180,14 @@ def screen(raw, limits, direction, clock_error):
                 first_release = True
             if "release_request" not in events:
                 faults.add("Physical hold fell before release request")
-        if released:
-            events.setdefault("released", t)
+        # Only a continuous release up to motion can establish departure order.
+        # A later brake application belongs to a different part of the trace.
+        if "motion" not in events:
+            if released:
+                events.setdefault("released", t)
+            elif "released" in events:
+                del events["released"]
+                holds.add("Release interrupted before motion")
         handover = "release_request" in events and "motion" not in events
         if handover and (not effort or v["inverter_inhibited"]):
             faults.add("Starting effort lost through brake handover")

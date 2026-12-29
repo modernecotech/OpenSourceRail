@@ -24,44 +24,42 @@ Target places without a verified map walk include Sekanyan. Survey new paths, al
 
 ## Service and cost comparison
 
-Every row uses a six-minute service in each direction for 18 hours a day. Trains have six cars and a provisional capacity of 700 people. Each loop runs both ways. The investor proposal separately prices higher frequencies, additional trains and the costs of opening the business.
+All costs use the same optimised production rates in 2026 USD. Every row uses a six-minute service in each direction for 18 hours a day. Trains have six cars and a provisional capacity of 700 people. Each loop runs both ways. The investor proposal separately prices higher frequencies, additional trains and the costs of opening the business.
 
 | Route | Calls | One way or loop (km) | Ground (km) | Stop (s) | Minutes | Trains in use |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| T1 | 14 | 25.46 | 8.66 | 38 | 36.0 | 14 |
-| T2 | 14 | 26.59 | 7.61 | 40 | 37.4 | 14 |
-| T3 | 13 | 30.21 | 17.66 | 42 | 39.5 | 15 |
-| O | 14 | 29.97 | 0.00 | 50 | 44.4 | 16 |
-| G | 4 | 4.32 | 0.00 | 35 | 6.4 | 4 |
+| T1 | 14 | 25.46 | 8.66 | 38 | 36.3 | 14 |
+| T2 | 14 | 26.59 | 7.61 | 40 | 37.7 | 14 |
+| T3 | 13 | 30.21 | 17.66 | 40 | 40.7 | 15 |
+| O | 14 | 29.97 | 0.00 | 48 | 49.4 | 18 |
+| G | 4 | 4.32 | 0.00 | 35 | 6.6 | 4 |
 
 | Layout | Routes | km | Sites | Residents in reach | Trains incl. spares | Installed ($m) | 30-year present cost ($m) |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Trunks | 3 | 37.4 | 23 | 418,576 | 26 | 842.9 | 1,270.5 |
-| Orbital | 4 | 67.4 | 31 | 525,282 | 44 | 1,441.4 | 2,149.2 |
-| Gap | 5 | 71.7 | 33 | 551,498 | 49 | 1,554.3 | 2,320.6 |
-| Shorter core | 5 | 71.7 | 33 | 551,498 | 49 | 1,554.3 | 2,320.6 |
-| Proposed | 5 | 116.6 | 49 | 619,058 | 73 | 2,215.8 | 3,393.3 |
-| Same railway elevated | 5 | 116.6 | 49 | 619,058 | 73 | 2,333.1 | 3,490.3 |
+| Trunks | 3 | 37.4 | 23 | 418,576 | 28 | 417.9 | 595.7 |
+| Orbital | 4 | 67.4 | 31 | 525,282 | 49 | 750.2 | 1,052.3 |
+| Gap | 5 | 71.7 | 33 | 551,498 | 53 | 804.6 | 1,129.5 |
+| Shorter core | 5 | 71.7 | 33 | 551,498 | 53 | 804.6 | 1,129.5 |
+| Proposed | 5 | 116.6 | 49 | 619,058 | 75 | 1,083.5 | 1,569.5 |
+| Same railway elevated | 5 | 116.6 | 49 | 619,058 | 75 | 1,193.3 | 1,676.6 |
 
 Compare the proposed railway with the same railway elevated to isolate the effect of elevation. Other layouts serve different places. A positive saving is a reduction against the elevated control. Negative values mean the ground option costs more. All figures are 2026 USD millions.
 
-| Rate assumptions | Proposed | Elevated | Saving | Saving with full station rates | 30-year saving |
+| Cost basis | Proposed | Elevated | Saving | Saving with full station rates | 30-year saving |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Low | 1,032.5 | 1,137.7 | 105.2 | 100.8 | 102.3 |
-| Base | 2,215.8 | 2,333.1 | 117.3 | 108.2 | 97.0 |
-| High | 6,114.4 | 6,120.6 | 6.2 | -17.9 | -131.9 |
+| Optimised | 1,083.5 | 1,193.3 | 109.8 | 105.4 | 107.1 |
 
-Keeping the full station and unsplit common civil allowances changes the base saving to USD 95.6m. Verify each item with priced quantities.
+Keeping the full station and unsplit common civil allowances changes the estimated saving to USD 99.6m. Verify each item with priced quantities.
 
 ## Making the railway in Iraq
 
-Build the guideway from 8,254 standard girders and allow for 6 separate closing bays. The estimate includes 33,064 bearings and 28.3 ha of casting yards. The final standard deck is due on day 990 in this construction test. Station works, special spans and trials could extend the programme.
+Budget for 10,034 girders in 5,017 spans on both tracks. These include 2,025 short or curved spans and 312 provisional pairs at unresolved interfaces. Check 316 spans in total including the boundaries of surface work. Allow 40,136 bearings and 28.3 ha of casting yards. The deck schedule reaches day 839. Station works, special spans and trials could extend the programme.
 
-Fit out 438 steel cars in Iraqi workshops. Each six-car driverless train carries a 2.4 MWh traction battery and independent emergency supply. The train recharges through isolated contacts while stopped. There are 47 proposed charging sites, no pantographs and no continuous traction rail. Keep the doors, brakes and train protection subject to rail assurance even when using volume-made electronics and bus components.
+Fit out 450 steel cars in Iraqi workshops. Each six-car driverless train carries a 2.4 MWh traction battery and independent emergency supply. The train recharges through isolated contacts while stopped. There are 47 proposed charging sites, no pantographs and no continuous traction rail. Keep the doors, brakes and train protection subject to rail assurance even when using volume-made electronics and bus components.
 
-At six-minute intervals, estimate 219.6 GWh a year, including station and depot loads. An hourly model of 127.9 MWp of solar panels and 50.1 MWh of fixed storage supplies 56.8% of use. Buy 94.9 GWh from the grid. Reserve 102.3 ha of equivalent unshaded panel sites, allowing for roofs and other land in the concession. Budget traction pack replacement every 3 operating years.
+At six-minute intervals, estimate 214.0 GWh a year, including station and depot loads. An hourly model of 124.6 MWp of solar panels and 48.9 MWh of fixed storage supplies 56.8% of use. Buy 92.5 GWh from the grid. Reserve 99.7 ha of equivalent unshaded panel sites, allowing for roofs and other land in the concession. Budget traction pack replacement every 3 operating years.
 
-Allow 180 seconds to reverse at terminals. Elsewhere use the stops in the table. Each route allows six minutes of extra onboard loads per cycle and tests 70% charging power with six seconds lost per connection. The smallest energy margin is 5.1 kWh per cycle. Check station details on the zoomable map or in the stop register. Prove heat rejection, battery life and grid backup. The investment plan reprices the service at its proposed frequency.
+Allow 180 seconds to reverse at terminals. Elsewhere use the stops in the table. Each route allows six minutes of extra onboard loads per cycle and tests 70% charging power with six seconds lost per connection. The smallest energy margin is 7.7 kWh per cycle. Check station details on the zoomable map or in the stop register. Prove heat rejection, battery life and grid backup. The investment plan reprices the service at its proposed frequency.
 
 ## Checks before commitment
 
@@ -69,6 +67,6 @@ Survey 63 mapped crossing groups, 6 surface drainage conflicts, 8 potential brid
 
 Stop spacing needs review on T2, T3. Survey entrances and compare feeders with additional platforms before freezing the timetable.
 
-Study `cdcfa210890360fe5984010ac72a9e5b89c18be1b00b0b683a54a416b23f812d`. The [calculation record](study.json.gz) preserves layouts, walks, costs, holds and delivery orders. It authorises no construction, procurement or operation.
+Study `635ed87c9d2970f990295989545c8cfc7bb901036c9a999122ae9c027a8ffcc9`. The [calculation record](study.json.gz) preserves layouts, walks, costs, holds and delivery orders. It authorises no construction, procurement or operation.
 
 Map and street data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Population estimates from [WorldPop](https://www.worldpop.org/). See the [sources and limits](../../../../../../Iraq/METROPOLITAN.md) before reuse.

@@ -2,7 +2,7 @@
 
 from math import ceil
 from .capital import equity, REQUEST, present
-from .finance import evaluate, priced, P, YEARS, fare
+from .finance import lender_charges, evaluate, priced, P, YEARS, fare
 from .inputs import BAGHDAD_PEAK, PROFILE, market
 from .estate import C
 from .automation import roster
@@ -168,6 +168,14 @@ def commercial(
     income = a["ads"] + a["shops"] + a["other"] + retail + services + margin
     upkeep = area * C["owner_upkeep_m2"] / 1e6
     opex = a["opex"] + upkeep + total("fixed") + plan["rail_change"]
+    # The base works and sourcing already provide for expiry. Include
+    # automation, shop installations, other site works and any uplift once.
+    cash[-1]["renewal_or_exit"] += P["handback_share"] * (installed - a["installed"])
+    charges = lender_charges(buyer, extra, build)
+    deposit = a["contract"] - buyer
+    # The full-debt trial can only reimburse the buyer at later draws.
+    # Keep the arithmetic for review and hold the unfunded deposit.
+    deposit_shortfall = max(0, deposit - (installed - debt))
     # Fund every indexed replacement by its due date without assuming
     # interest on the sinking fund. Contributions rise with costs.
     spent = weights_sum = reserve = 0
@@ -175,6 +183,11 @@ def commercial(
         t = x["year"] - build
         index = (1 + inflation) ** max(0, t - 1)
         x.update(cost_index=index, fare_index=1 if freeze else index)
+        automation = P["automation"]
+        if 0 < t < YEARS - build and t % automation["renewal_years"] == 0:
+            x["renewal_or_exit"] += (
+                plan["automation_capex"] * automation["renewal_share"]
+            )
         x["renewal_or_exit"] *= index
         if t > 0:
             spent += x["renewal_or_exit"]
@@ -203,7 +216,11 @@ def commercial(
         x["interest"] += interest
         x["debt_service"] += service
         x["capital"] = installed / build if t <= 0 else 0
-        x["fees"] = debt * P["fee"] if x["year"] == 1 else 0
+        # The annual invoice ledger includes signing charges within year 1.
+        # The dated shareholder schedule prepays them in full at closing.
+        x["fees"] = (charges["arrangement"] + charges["premium"]) * (x["year"] == 1)
+        if t <= 0:
+            x["fees"] += charges["standby"][x["year"] - 1]
         x["paid_m"] *= retention
         index = x["cost_index"]
         x["reserve"] = reserve * index if t > 0 else 0
@@ -261,7 +278,12 @@ def commercial(
         opening_debt=a["opening_debt"] + opening,
         partner_opening=opening,
         installed=installed,
-        construction_equity=installed - debt + debt * P["fee"],
+        construction_equity=installed - debt + charges["total"],
+        buyer_deposit=deposit,
+        deposit_shortfall=deposit_shortfall,
+        signing_charges=charges["arrangement"] + charges["premium"],
+        credit_premium=charges["premium"],
+        standby_fees=sum(charges["standby"]),
         annual_payment=peak,
         retention=retention,
         trip_km=distance / retained,
@@ -292,7 +314,10 @@ def commercial(
         hurdle_fare=hurdle,
         required_paid_daily=trips * 1e6 / r.get("sales_days", 365) * needed,
         required_profile=load * needed,
-        screen=npv >= 0 and cover >= P["coverage"] and not a.get("frequency_hold"),
+        screen=npv >= 0
+        and cover >= P["coverage"]
+        and deposit_shortfall <= 1e-7
+        and not a.get("frequency_hold"),
     )
     e = equity(a, cash)
     a["investor_minimum_daily"] = ceil(
@@ -358,13 +383,10 @@ def options(r):
         previous = baghdad_market(r)
     elif r["name"] == "Mid-Euphrates":
         previous = regional_market(r)
-    for weight in C["capital_weights"]:
-        matched = service_plan(r, weight)
-        if matched["mobility"]["frequency_hold"]:
-            raise ValueError("Redesign required for " + r["name"])
-        grid = [commercial(matched, "matched km " + str(rate), rate) for rate in PRICES]
-        if any(passes(p) for p in grid):
-            break
+    matched = service_plan(r)
+    if matched["mobility"]["frequency_hold"]:
+        raise ValueError("Redesign required for " + r["name"])
+    grid = [commercial(matched, "matched km " + str(rate), rate) for rate in PRICES]
 
     def returns(pair):
         return equity(*pair)["irr"] or 0
@@ -396,13 +418,11 @@ def options(r):
     if not passes(primary):
         raise ValueError(r["name"])
     yield primary
-    yield commercial(
-        service_plan(r, weight, concentrated=True), "matched concentrated", rate
-    )
+    yield commercial(service_plan(r, concentrated=True), "matched concentrated", rate)
     yield run("matched flat", inflation=0)
     yield run("matched frozen fares", freeze=True)
     yield commercial(
-        priced(previous, weight),
+        priced(previous),
         "matched prior bid",
         0.15 if r["name"] == "Baghdad" else 0.05,
         load=0.75,
@@ -417,14 +437,13 @@ def options(r):
         ("range low", "range high"), D["targets"].get(r["name"], [])
     ):
         scale = scale_for(matched, rate, target)
-        yield commercial(service_plan(r, weight, scale), "matched " + label, rate)
+        yield commercial(service_plan(r, scale), "matched " + label, rate)
     yield from grid
     yield commercial(matched, "matched private", rate)
     yield commercial(matched, "fares alone", rate, leases=False)
     yield commercial(matched, "matched base", 0)
-    yield commercial(service_plan(r, 1), "matched central", rate)
     yield run("matched lower", load=0.5)
-    yield commercial(service_plan(r, weight, D["upside"]), "matched strong", rate)
+    yield commercial(service_plan(r, D["upside"]), "matched strong", rate)
     yield run("matched response", elasticity=-1)
     yield run("matched overrun", overrun=0.10)
     yield run("matched no rent", leases=False)
@@ -441,11 +460,15 @@ def options(r):
         yield run("matched " + str(interest), rate=interest)
 
 
-def summary(a, e, baseline, unassisted, private, central, walk, alternative, resilient):
+def summary(a, e, unassisted, private, walk, alternative, resilient):
     return dict(
         network=a["name"],
-        capital_weight=a["capital_weight"],
+        cost_basis=a["cost_basis"],
         opening_population=a["opening_population"],
+        buyer_deposit=a["buyer_deposit"],
+        signing_charges=a["signing_charges"],
+        credit_premium=a["credit_premium"],
+        standby_fees=a["standby_fees"],
         rail_share=a["rail_share"],
         fleet=a["fleet"],
         original_fleet=a["original_fleet"],
@@ -474,7 +497,6 @@ def summary(a, e, baseline, unassisted, private, central, walk, alternative, res
         demand_fraction=a["load"] * a["retention"],
         paid_daily=a["annual_paid_m"] * 1e6 / 365,
         installed_usd_m=a["installed"],
-        price_reduction=1 - a["installed"] / baseline["installed"],
         annual_fares_usd_m=a["fares"],
         annual_service_fee_usd_m=a["availability"],
         fee_years=YEARS - a["build"],
@@ -483,9 +505,6 @@ def summary(a, e, baseline, unassisted, private, central, walk, alternative, res
         unsupported_irr=private["irr"],
         unsupported_dscr=private["min_dscr"],
         unsupported_npv_usd_m=private["npv"],
-        central_installed_usd_m=baseline["installed"],
-        central_irr=central["irr"],
-        central_dscr=central["min_dscr"],
         walking_only_dscr=walk["min_dscr"],
         walking_only_irr=walk["irr"],
         lower_leverage_downside_equity_usd_m=alternative["total_equity_calls"],

@@ -2,6 +2,7 @@
 
 import csv
 import json
+from math import fsum, isclose
 from pathlib import Path
 from engineering.station_rail.common import digest
 
@@ -17,6 +18,7 @@ def sources(root):
         path.as_posix(): digest(root / path)
         for path in (
             COMPANY / "independent.csv",
+            COMPANY / "service.csv",
             COMPANY / "staffing.csv",
             COMPANY / "guideway.csv",
             COMPANY / "financing.csv",
@@ -36,6 +38,10 @@ def offers(root):
     staffing = rows("staffing.csv")
     costs = {(r["network"], r["scenario"]): r for r in staffing}
     bids = rows("independent.csv")
+    services = {}
+    for row in rows("service.csv"):
+        if row["scenario"] == "independent":
+            services.setdefault(row["network"], []).append(row)
     plans = rows("guideway.csv")
     layouts = {p["network"]: p for p in plans}
     loans = rows("financing.csv")
@@ -51,6 +57,7 @@ def offers(root):
     names = {bid["network"] for bid in bids}
     if (
         len(names) != len(bids)
+        or set(services) != names
         or set(layouts) != names
         or len(plans) != len(names)
         or len(costs) != len(staffing)
@@ -69,7 +76,8 @@ def offers(root):
         more = costs[name, "matched more staff"]
         layout = layouts[name]
         if (
-            plan["first_service_year"] != bid["first_service_year"]
+            bid["cost_basis"] != "optimised"
+            or plan["first_service_year"] != bid["first_service_year"]
             or plan["sites"] != layout["stations"]
             or bid["original_fleet"] != layout["fleet"]
             or plan["irr"] != bid["irr"]
@@ -88,7 +96,28 @@ def offers(root):
             or p["fleet"] != int(bid["fleet"])
         ):
             raise ValueError("Mismatched power case for " + name)
+        lines = services[name]
+        if (
+            len(lines) != len({row["line"] for row in lines})
+            or len(lines) != int(layout["services"])
+            or sum(int(row["active"]) for row in lines) != p["active_trains"]
+            or not isclose(
+                fsum(float(row["route_km"]) for row in lines),
+                float(layout["route_km"]),
+                abs_tol=1e-6,
+            )
+            or not isclose(
+                fsum(float(row["paid_daily"]) for row in lines),
+                float(bid["paid_daily"]),
+                abs_tol=1e-6,
+            )
+        ):
+            raise ValueError("Mismatched concession services for " + name)
         result[name] = dict(
+            lines=lines,
+            per_km=f"${p['installed']/float(layout['route_km']):,.2f}m",
+            commercial=f"${float(bid['annual_commercial_usd_m']):,.1f}m",
+            shop_area=f"{float(bid['commercial_m2']):,.0f}",
             solar=f"{p['solar_fraction']:.1%}",
             panel=f"{p['pv_mwp']:,.1f}",
             energy=f"{p['electricity_gwh']:,.1f}",
@@ -104,15 +133,13 @@ def offers(root):
             suburban=f"{float(layout['suburban_km']):,.1f}",
             ramps=f"{float(layout['ramp_km']):,.1f}",
             elevated=f"{float(layout['elevated_km']):,.1f}",
-            credit=f"${float(layout['saving_base_usd_m']):,.1f}m",
+            credit=f"${float(layout['saving_optimised_usd_m']):,.1f}m",
             crossing=layout["crossing_groups"],
             walk=f"{float(layout['walk_people']):,.0f}",
             installed=f"${float(bid['installed_usd_m']):,.1f}m",
-            reduction=f"{float(bid['price_reduction']):.1%}",
             cover=f"{float(bid['unsupported_dscr']):.2f}×",
             fare=f"${float(bid['mean_fare']):.2f}",
             terms=f"${float(bid['km_rate']):.2f}",
-            estimate=f"${float(bid['central_installed_usd_m']):,.1f}m",
             demand=f"{float(bid['paid_daily']):,.0f} paid trips daily against a minimum of {int(bid['minimum_paid_daily']):,}",
             index=f"{float(bid['inflation']):.0%}",
             population=f"{float(bid['opening_population']):,.0f}",
@@ -153,8 +180,9 @@ def opening(root, prefix):
     with (root / COMPANY / "financing.csv").open() as stream:
         loans = {(r["network"], r["case"]): r for r in csv.DictReader(stream)}
     m = loans["First", "sponsor 200 average ticket"]
-    both = loans["Together", "sponsor 500 average ticket"]
-    low = loans["Together", "low cost 200 test"]
+    both = loans["Together", "sponsor 200 average ticket"]
+    single_test = loans["First", "size 200 120 s 5%"]
+    pair_test = loans["Together", "size 200 120 s 5%"]
     if (
         source["physical_acceptance"]
         or source["commercial_approval"]
@@ -170,7 +198,7 @@ def opening(root, prefix):
         raise ValueError("Check the new opening scope")
     return [
         f"**[Two rounds of capital for Baghdad]({staged}/README.md).** Seek ${first['anchor']:,.0f}m initially for {first['km']:.1f} km and another ${next_stage['anchor']:,.0f}m one year later to add {next_stage['km']:.1f} km. "
-        f"At optimistic fixed prices these require ${first['total']:,.1f}m and ${next_stage['total']:,.1f}m including interest, fees and reserves. "
+        f"At fixed 2026 prices these require ${first['total']:,.1f}m and ${next_stage['total']:,.1f}m including interest, fees and reserves. "
         f"Arrange ${first['partner']:,.1f}m and ${next_stage['partner']:,.1f}m in additional equity plus separate bank facilities. The founding investor's nominal pre-tax return is {t['lead_irr']:.2%} at equal share prices. "
         f"[Check the quarterly calls]({staged}/quarterly.csv) before ordering. The short openings and full Baghdad proposal overlap the staged option.",
         "",
@@ -179,26 +207,27 @@ def opening(root, prefix):
         f"At {float(m['paid']):,.0f} daily journeys the pre-tax return on that cash could reach {float(m['irr']):.2%}.",
         "",
         f"Both lines would reach {x['Together']['access']['short_walk']:,.0f} residents within 800 m on foot over {x['Together']['cost']['km']:.2f} km. "
-        f"Test ${float(low['installed']):,.1f}m at optimistic local prices and ${float(both['installed']):,.1f}m at central prices. "
-        f"With ${float(both['through_opening']):,.0f}m from shareholders at central prices, the pair needs {int(both['minimum']):,} paid trips per day. At {float(both['paid']):,.0f} the test gives {float(both['cover']):.2f}× cover and {float(both['irr']):.2%} equity IRR.",
+        f"The optimised works estimate is ${float(both['installed']):,.1f}m. "
+        f"With ${float(both['through_opening']):,.0f}m from shareholders, the pair needs {int(both['minimum']):,} paid trips per day. At {float(both['paid']):,.0f} the test gives {float(both['cover']):.2f}× cover and {float(both['irr']):.2%} equity IRR.",
         "",
-        f"Confirm fares, transfers, component prices and the peak timetable. Both cases pay interest during construction and repay both loans from opening. [Fieldwork guide]({prefix}/Field-book.pdf) · [First routes]({prefix}/network.svg) · [Equipment and financing]({prefix}/Procurement-and-finance.pdf)",
+        f"If rail wins only 5% of journeys at $2, M09 alone covers debt {float(single_test['cover']):.2f} times. "
+        f"Both lines cover {float(pair_test['cover']):.2f} times and would need another ${float(pair_test['later_calls']):.2f}m after opening. "
+        "Count paying passengers before committing to the second line.",
+        "",
+        f"Confirm fares, transfers, component prices and the peak timetable. Both cases pay interest during construction and start repaying debt at opening. [Fieldwork guide]({prefix}/Field-book.pdf) · [First routes]({prefix}/network.svg) · [Equipment and financing]({prefix}/Procurement-and-finance.pdf)",
         "",
     ]
 
 
 def city(root, name):
+    from .render import table
+
     a = offers(root)[name]
     company = "../../../../Iraq/Iraqi-Railway-Company"
     route = (
         "../../../../Baghdad/concession"
         if name == "Baghdad"
         else "engineering/metropolitan"
-    )
-    pricing = (
-        f"a {a['reduction']} reduction against the central {a['estimate']} budget"
-        if a["reduction"] != "0.0%"
-        else "the central estimate"
     )
     return [
         "## Private railway concession",
@@ -207,6 +236,13 @@ def city(root, name):
         f"[National comparison](../NATIONAL-BRIEF.md) · [Operating assumptions]({company}/README.md#driverless-service-after-2030)",
         "",
         *(opening(root, "../../../../Iraq/First-lines") if name == "Baghdad" else []),
+        "## City and network",
+        "",
+        f"**Full {name} proposal** · {a['km']} route km · {a['sites']} stations · {a['fleet']} trains",
+        "",
+        f"The [optimised estimate](../../../../Iraq/COSTS.md) for this network is **{a['installed']} before finance**, or **{a['per_km']} per route km** at 2026 prices. "
+        "The cost includes both tracks. Confirm land, traffic and supplier prices before committing funds.",
+        "",
         f"![{name} concession map]({route}/network.svg)",
         "",
         f"The [current proposal]({route}/README.md) has {a['routes']} services on {a['km']} km. "
@@ -214,7 +250,7 @@ def city(root, name):
         f"The full line includes {a['ramps']} km of ramps and {a['elevated']} km of viaduct. "
         f"Survey {a['crossing']} crossing groups and confirm access for the {a['walk']} residents within a 1,300 m street walk.",
         "",
-        f"At six-minute intervals, this layout saves an estimated {a['credit']} against the same service fully elevated at base prices. "
+        f"At six-minute intervals, this layout saves an estimated {a['credit']} against the same service fully elevated. Both use the same [optimised rates](../../../../Iraq/COSTS.md). "
         f"[Stops]({route}/stations.csv) · [Towns and changes]({route}/settlements.csv) · [Civil works]({route}/guideway.csv) · [GIS]({route}/network.geojson)",
         "",
         *(
@@ -225,31 +261,73 @@ def city(root, name):
             if name in {"Hillah", "Najaf", "Karbala"}
             else []
         ),
+        "### Lines, service and fleet",
+        "",
+        table(
+            [
+                "Line",
+                "Route km",
+                "Calls",
+                "Peak trains per hour per direction",
+                "Trains in use",
+                "Paid trips per day",
+            ],
+            [
+                [
+                    line["line"],
+                    f"{float(line['route_km']):.2f}",
+                    line["calls"],
+                    f"{float(line['tph']):.0f}",
+                    line["active"],
+                    f"{float(line['paid_daily']):,.0f}",
+                ]
+                for line in a["lines"]
+            ],
+        ),
+        "",
+        f"Test {a['population']} residents by opening and {a['share']} rail use for accessible journeys before distance pricing. "
+        f"The [service study]({company}/service.csv) sizes {a['fleet']} trains including spares against {a['original']} at six-minute intervals. "
+        f"The busiest line needs {a['tph']} departures an hour in each direction. Validate loads, junctions, power and depot capacity.",
+        "",
+        "## Energy and propulsion",
+        "",
         f"Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. "
         f"Charge through isolated contacts at stations. At the proposed frequency, {a['panel']} MWp of solar and stationary storage provide {a['solar']} of {a['energy']} GWh a year. "
         f"Buy {a['grid']} GWh from the grid. Seek {a['area']} ha of equivalent solar sites. Allow for pack replacement every {a['pack_years']} years. "
         f"[Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order]({company}/equipment.csv).",
+        "",
+        "## Civil works, depot and manufacture",
+        "",
+        f"Survey [each crossing]({route}/crossings.csv) before specifying fenced ground track. Where elevation is necessary, reuse standard precast spans and check "
+        f"[how a lower speed changes the curve](../../../../Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits). Price exceptional supports and erection access separately. "
+        f"Seek [land for depots and fabrication]({company}/land-concession.csv) for the concession term. Confirm lifting routes, tooling, inspection and spare parts with local workshops.",
+        "",
+        "## Workforce and construction programme",
         "",
         f"The proposed Iraqi Railway Company would open driverless service in {a['year']} under a 35-year concession including construction. "
         f"Electronic gates and help points support one security officer at each of {a['sites']} stations during 18 hours of service. "
         f"The roster allows {a['security']} full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. "
         f"AI would help {a['office']} office staff prepare orders, schedules and accounts. People approve payments and supervise operations.",
         "",
-        f"Test {a['population']} residents by opening and {a['share']} rail use for accessible journeys before distance pricing. "
-        f"The [service study]({company}/service.csv) sizes {a['fleet']} trains including spares against {a['original']} at six-minute intervals. "
-        f"The busiest line needs {a['tph']} departures an hour in each direction. Validate loads, junctions, power and depot capacity.",
+        "## Capital, operating costs and whole-life economics",
+        "",
+        f"The estimate includes railway-operated shops and food outlets, advertising and selected lettings. "
+        f"Test {a['shop_area']} m² of space between stations and a combined annual contribution of {a['commercial']} against "
+        f"[mapped sites]({company}/commercial-sites.csv), permitted uses and observed footfall.",
         "",
         f"Opening annual operating cost is estimated at **{a['budget']}**, compared with {a['alternative']} for more staff on the same timetable, a **{a['saving']}** reduction. "
         f"Both cases include automation. The private bid requires {a['equity']} of shareholder cash and models a nominal pre-tax equity IRR of {a['irr']} with fares and operating prices rising {a['index']} annually after opening. {a['status']}",
         "",
         f"Test {a['daily']} paid journeys per day. A $1 entry fee plus $0.20 per stop and {a['terms']} per km gives a modelled average of {a['fare']}. "
-        f"The bid allows {a['installed']} for construction and opening works, {pricing}. "
         f"Minimum debt cover without public service payments is {a['cover']}. Confirm passenger and shop demand, supplier prices, land rights and approvals.",
         "",
         f"The full bid assumes construction interest is added to debt and lower payments to the second bank for two years. {a['prompt']} "
         f"[Review the borrowing conditions](../../../../Iraq/FUNDING.md) and [alternative loans]({company}/financing.csv).",
         "",
-        "The following outline retains its original route and estimate for comparison. Use the concession map above for the current investment proposal.",
+        "## Site, engineering and delivery evidence",
+        "",
+        f"Inspect the [route and station plan]({route}/network.svg) with the [intersections between lines]({route}/interline.csv) and [survey priorities]({route}/README.md#checks-before-commitment). "
+        f"Review [operating cash and renewals]({company}/annual.csv) and [investor payments]({company}/investor-cash.csv) against each financing offer.",
         "",
     ]
 
@@ -300,12 +378,10 @@ def national(root, cities):
             a["elevated"],
             a["credit"],
             a["installed"],
-            a["reduction"],
             a["cover"],
         ]
 
     held = sum(a["payment"] != "None" for a in data.values())
-    reductions = [name for name, a in data.items() if a["reduction"] != "0.0%"]
     return "\n".join(
         [
             "# Iraq railway concessions",
@@ -327,7 +403,7 @@ def national(root, cities):
             "",
             f"[Equipment price schedule]({company}/equipment.csv) · [Track and cost register]({company}/guideway.csv) · [Method, surveys and limitations](../../../Iraq/METROPOLITAN.md)",
             "",
-            "The first five distances are in km. Ground, ramps and elevated sections make up the route total. Savings compare the same six-minute service fully elevated and with ground sections at base prices. The bid includes the extra trains, infrastructure and shops for the demand test. The reduction shows how far the bid price is below its central estimate. Cover excludes any public payment.",
+            "The first five distances are in km. Ground, ramps and elevated sections make up the route total. Savings compare the same six-minute service fully elevated and with ground sections using the same [optimised rates](../../../Iraq/COSTS.md). The bid includes the extra trains, infrastructure and shops for the demand test. Cover excludes any public payment.",
             "",
             table(
                 [
@@ -337,16 +413,15 @@ def national(root, cities):
                     "Ground",
                     "Ramps",
                     "Elevated",
-                    "Base saving",
+                    "Saving from ground track",
                     "Installed bid",
-                    "Reduction",
                     "Debt cover",
                 ],
                 [civil(name) for name in data],
             ),
             "",
             f"At the tested bids, {len(data)-held} choices clear the 12% equity and 1.30× debt coverage tests without an operating payment. "
-            f"Require lower quotes for {', '.join(reductions)}. Keep Fallujah conditional on the most optimistic price case. No city carries another city's debt.",
+            "Check the fare per kilometre, actual passenger counts and equipment offers in each city. No city carries another city's debt.",
             "",
             "## Where the trains get their power",
             "",
@@ -389,7 +464,7 @@ def national(root, cities):
             "Railway shops have one attendant for eight hours, then automated vending. AI assists a small office with stock, invoices and staffing. "
             "Retain controllers, mobile response, maintenance and rescue. Require trials of accessible assistance, emergency exits and service recovery before award.",
             "",
-            "Both staffing cases include the same trains, fares and technology. The higher case doubles station security and office staffing and covers shops for 18 hours. "
+            "Both staffing cases include the same trains, fares and technology. The comparison doubles station security and office staffing and covers shops for 18 hours. "
             f"Savings compare opening budgets in US dollars. Fares and operating prices rise {data['Baghdad']['index']} annually after opening. "
             "Pages 2 and 3 of the book compare practices in London, Sydney, Dubai and Tokyo.",
             "",
@@ -428,7 +503,7 @@ def national(root, cities):
             "## What the authority and lenders would need",
             "",
             "Seek rent-free use of routes, stations, depots, factories and yards for the concession term. The company would trade at stations and under viaducts and lease other units. "
-            "Compare net margins with rents and test half sales. Confirm fares, land, passenger demand and supplier quotes before relying on the lower bid prices.",
+            "Compare net margins with rents and test half sales. Confirm fares, land, passenger demand and supplier quotes before relying on the estimates.",
             "",
             "OpenSourceRail UK would target 20% UK equipment and advice and 80% Iraqi or other supply within the proposed export package. "
             "Full bids test 80% construction debt with capitalised interest and two reduced commercial payments. Shareholders cover the balance, fees and reserves. "

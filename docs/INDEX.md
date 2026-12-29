@@ -11,16 +11,16 @@ Regenerate from the repository root with:
 python3 tools/automation/generate-doc-index.py
 ```
 
-Indexed Markdown files: **269**.
+Indexed Markdown files: **270**.
 
 ## Sections
 
 | Section | Files |
 |---|---:|
-| [.github](#.github) | 1 |
+| [.github](#github) | 1 |
 | [LICENSES](#licenses) | 1 |
 | [Repository Root](#repository-root) | 6 |
-| [cities](#cities) | 95 |
+| [cities](#cities) | 96 |
 | [crates](#crates) | 2 |
 | [deployment](#deployment) | 3 |
 | [docs](#docs) | 141 |
@@ -142,6 +142,7 @@ Indexed Markdown files: **269**.
 | [`cities/Baghdad/maps/STATION-PRICING.md`](../cities/Baghdad/maps/STATION-PRICING.md) | Baghdad station sites and prices |
 | [`cities/Iraq/BATTERY.md`](../cities/Iraq/BATTERY.md) | Buying parts and building battery trains in Iraq |
 | [`cities/Iraq/Baghdad-stages/README.md`](../cities/Iraq/Baghdad-stages/README.md) | Baghdad • Raising capital in two stages |
+| [`cities/Iraq/COSTS.md`](../cities/Iraq/COSTS.md) | How OpenSourceRail can lower the cost of an urban railway |
 | [`cities/Iraq/FUNDING.md`](../cities/Iraq/FUNDING.md) | How far could $200m to $500m of investor cash go? |
 | [`cities/Iraq/First-lines/README.md`](../cities/Iraq/First-lines/README.md) | Two possible first lines in eastern Baghdad |
 | [`cities/Iraq/Iraqi-Railway-Company/README.md`](../cities/Iraq/Iraqi-Railway-Company/README.md) | Iraqi Railway Company |
@@ -171,7 +172,7 @@ Indexed Markdown files: **269**.
 |---|---|
 | [`docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md) | OpenSourceRail architecture |
 | [`docs/BOOK.md`](../docs/BOOK.md) | OpenSourceRail: a railway designed in the open |
-| [`docs/COST-BASELINE.md`](../docs/COST-BASELINE.md) | v0.7 cost and delivery baseline |
+| [`docs/COST-BASELINE.md`](../docs/COST-BASELINE.md) | Which cost estimate to use |
 | [`docs/DESIGN-DECISIONS.md`](../docs/DESIGN-DECISIONS.md) | Current railway design decisions |
 | [`docs/ENGINEERING-STATUS.md`](../docs/ENGINEERING-STATUS.md) | Railway engineering status |
 | [`docs/INDEX.md`](../docs/INDEX.md) | Maintained Documentation Index |
@@ -207,7 +208,7 @@ Indexed Markdown files: **269**.
 | [`docs/book/23-research.md`](../docs/book/23-research.md) | Research choices and independent checks |
 | [`docs/book/24-inside.md`](../docs/book/24-inside.md) | Inside the vehicle |
 | [`docs/book/25-recovery.md`](../docs/book/25-recovery.md) | Stopping, faults and rescue |
-| [`docs/book/26-benchmark.md`](../docs/book/26-benchmark.md) | A corridor cost comparison |
+| [`docs/book/26-benchmark.md`](../docs/book/26-benchmark.md) | What a whole railway costs |
 | [`docs/book/27-release-orientation.md`](../docs/book/27-release-orientation.md) | The published v0.6.1 platform |
 | [`docs/book/28-first-session.md`](../docs/book/28-first-session.md) | A reader's first session |
 | [`docs/book/29-city-atlas.md`](../docs/book/29-city-atlas.md) | Exploring the city atlas |

@@ -44,6 +44,7 @@ def common():
             "screening",
             "profile",
             "construction",
+            "girder_delivery",
             "evaluation",
         )
     ]
@@ -101,6 +102,14 @@ def challenge(case, system):
             k: row["speed_screen"]["sampled_minimum_radius_m"]
             for k, row in system["service"]["rolling_stock_lines"].items()
         },
+        minimum_inside_m={
+            k: row["speed_screen"]["minimum_inside_radius_m"]
+            for k, row in system["service"]["rolling_stock_lines"].items()
+        },
+        minimum_radius_holds=sum(
+            row["speed_screen"]["minimum_radius_holds"]
+            for row in system["service"]["rolling_stock_lines"].values()
+        ),
         fleet=system["service"]["fleet_trainsets"],
         cars=system["service"]["cars"],
         train_km=system["service"]["running_train_km_year"],
@@ -164,6 +173,11 @@ def assess(gis):
             holds.append(
                 "Trial curvature below the concept target. Recheck speed, transition and vehicle limits."
             )
+        if row["minimum_radius_holds"]:
+            holds.append(
+                f"{row['minimum_radius_holds']} inside radii are below the girder screen. "
+                "Rework the alignment, clearances and structure before setting speeds."
+            )
         if case["checks"]["unlinked_stations"]:
             holds.append("Confirm street entrances at isolated platforms.")
         if any(t["slower_margin_kwh"] < 0 for t in result["power"]["lines"].values()):
@@ -187,8 +201,8 @@ def assess(gis):
                 k: m["settlement_walk_m"].get(k) for k in gis["targets"]
             },
             holds=holds,
-            installed_cost=row["installed"]["base"],
-            whole_life_cost=row["whole_life"]["base"],
+            installed_cost=row["installed"]["optimised"],
+            whole_life_cost=row["whole_life"]["optimised"],
             route_count=row["lines"],
             station_count=row["stations"],
         )
@@ -248,8 +262,8 @@ def worker(name):
         round(x["ground_km"], 2),
         x["stations"],
         x["fleet"],
-        round(x["installed"]["base"]),
-        round(d["savings"]["base"]["installed_usd_m"], 2),
+        round(x["installed"]["optimised"]),
+        round(d["savings"]["optimised"]["installed_usd_m"], 2),
         flush=True,
     )
 

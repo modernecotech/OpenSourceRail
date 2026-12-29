@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>What a few seconds can buy · OpenSourceRail</title>
+{{STYLE}}
+</head>
+<body>
+<header><b>OpenSourceRail</b><span>Baghdad &nbsp; / &nbsp; Design and cost</span></header>
+<main>
+<h1>What a few seconds can buy</h1>
+<p class="lead">A slower turn can fit the railway into a narrower street. Compare the girder orders between the same two stops. Then test what happens when the route stays fixed.</p>
+<noscript>Open this file in a browser with JavaScript enabled to explore the two examples.</noscript>
+<section aria-labelledby="bend">
+<div class="label">01 &nbsp; / &nbsp; Change the design</div>
+<h2 id="bend">Two ways round the same corner</h2>
+<p id="setup"></p>
+<div class="cols">
+<figure>
+<div class="plate">
+<div class="legend"><span class="tight">Tighter bend</span><span class="wide">Wider bend</span></div>
+<svg id="map" viewBox="0 0 620 247" role="img" aria-label="Plan with both inside track alignments, fixed stop positions and tangent points"></svg>
+</div>
+<figcaption>Plan of the inside track. The dots mark the start and end of the selected circular arc. The dashed lines show where the straight approaches meet.</figcaption>
+</figure>
+<div>
+<h3>Choose a design speed</h3>
+<div class="group" aria-label="Speed around the bend" role="group">
+<button type="button" id="fast"></button><button type="button" id="slow"></button>
+</div>
+<dl aria-live="polite" id="geometry"></dl>
+</div>
+</div>
+<p class="call" id="saving"></p>
+<p class="small" id="site"></p>
+</section>
+<section aria-labelledby="duty">
+<div class="label">02 &nbsp; / &nbsp; Keep the railway fixed</div>
+<h2 id="duty">How fast should the trains run?</h2>
+<p id="service"></p>
+<div class="cols">
+<figure>
+<div class="row"><label for="speed"><b>Maximum speed</b></label><output id="cap" for="speed"></output></div>
+<input type="range" id="speed" aria-describedby="service">
+<div class="group" role="group" aria-label="Jump to a tested speed" id="quick"></div>
+<svg id="chart" viewBox="0 0 550 207" role="img" aria-label="Annual grid imports in gigawatt hours for each tested speed"></svg>
+<figcaption>Each point is a complete timetable trial. The train count and charging equipment can change in steps. The turns, viaducts and stations stay in place.</figcaption>
+</figure>
+<div>
+<dl id="operation" aria-live="polite"></dl>
+<p class="small" id="note"></p>
+</div>
+</div>
+<p class="call" id="test"></p>
+</section>
+<section id="bill">
+<div class="label">03 &nbsp; / &nbsp; The separate three-line order</div>
+<h2>Baghdad Stage 1</h2>
+<p id="scope"></p>
+<div class="costs" id="works"></div>
+<h3 id="total"></h3>
+<p id="cash"></p>
+</section>
+</main>
+<footer>
+<a href="https://github.com/modernecotech/OpenSourceRail/blob/main/cities/Iraq/COSTS.md">See the calculation and its limits</a>
+<p>Illustrative geometry and preliminary engineering estimates. Confirm routes, clearances, passenger comfort, turning movements, charging and supplier prices before investing. The examples do not constitute approval to build or operate.</p>
+<details><summary>Study identifiers</summary><p id="source"></p></details>
+</footer>
+<script type="application/json" id="study">{{SPEED_STUDY}}</script>
+{{SCRIPT}}
+</body>
+</html>

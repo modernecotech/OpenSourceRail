@@ -186,7 +186,7 @@ def preparation(key, case, plan, system, base, level, *, constant=False):
     cost["capital"] += uplift
     cost["opex"] += add * D["gate_upkeep"]
     cost["events"].extend([t, add * D["renewal_fraction"]] for t in range(15, life, 15))
-    cost["events"].append([life, 0.03 * uplift])
+    cost["events"].append([life, P["handback_share"] * uplift])
     works = F["works_fraction"] * (direct["elevated_civil"] + direct["stations_access"])
     net = case["net"]
     _, strips = opportunities(key, case, service)
@@ -314,46 +314,6 @@ def payment(a, c, e):
     return max(0, short, -e["npv"] / annuity)
 
 
-def quote(inputs, fraction):
-    """Ask for the same assets at a lower installed price. Keep lifecycle bills."""
-    data, works, uplift, land = inputs
-    bid = data["bid"].copy()
-    for item in ("package", "capital"):
-        bid[item] *= fraction
-    return dict(data, bid=bid), works * fraction, uplift * fraction, land
-
-
-def limit(inputs, journey, paid, pay_interest=False):
-    """Ceiling on installed price up to budget. A threshold, never a booked saving."""
-
-    def clears(x):
-        _, _, e, _ = run(
-            quote(inputs, x),
-            journey,
-            "ceiling",
-            paid,
-            km_price=O["offer_rate"],
-            debt=F["lower_debt_share"],
-            pay_interest=pay_interest,
-        )
-        return (
-            e["min_dscr"] >= P["coverage"] and e["npv"] >= 0 and e["later_calls"] < 1e-7
-        )
-
-    if clears(1):
-        return 1
-    lo, hi = 0.05, 1
-    if not clears(lo):
-        return None
-    for _ in range(28):
-        mid = (lo + hi) / 2
-        if clears(mid):
-            lo = mid
-        else:
-            hi = mid
-    return lo
-
-
 def evaluate_case(key, case, journey, systems):
     """Reprice every service interval. Publish failures alongside the conditional case."""
     base = systems[0]
@@ -368,9 +328,9 @@ def evaluate_case(key, case, journey, systems):
     for s in systems:
         service = s["service"]
         seconds = service["directional_headway_s"]
-        scope = preparation(key, case, journey, s, base, "base")
+        scope = preparation(key, case, journey, s, base, "optimised")
         data, _, uplift, land = scope
-        level = s["cost_cases"]["base"]
+        level = s["cost_cases"]["optimised"]
         direct = level["direct_scope_usd_m"]
         tt = schedule(s)
         caps = {
@@ -406,6 +366,7 @@ def evaluate_case(key, case, journey, systems):
                 e["npv"] >= -1e-7
                 and e["min_dscr"] >= P["coverage"] - 1e-9
                 and e["later_calls"] < 1e-7
+                and a["deposit_shortfall"] < 1e-7
             )
             within = volume <= cap
             if check and volume < need - 1:
@@ -421,6 +382,7 @@ def evaluate_case(key, case, journey, systems):
                 **caps,
                 control_limit=reference,
                 finance_pass=check,
+                deposit_shortfall=a["deposit_shortfall"],
                 peak_pass=within,
                 clear=within and check,
                 required_paid_share=need / market(case),
@@ -519,33 +481,24 @@ def evaluate_case(key, case, journey, systems):
             assembly_id=s["assembly_id"],
             power=s["power"],
             factory=s["factory"],
-            station_items=s["cost_cases"]["base"]["station_items_usd"],
+            station_items=s["cost_cases"]["optimised"]["station_items_usd"],
             station_templates=s["station_templates"],
             programme=s["programme"],
-            plant=s["cost_cases"]["base"]["plant_usd_m"],
-            annual_cost=s["cost_cases"]["base"]["annual_operations_usd_m"],
+            plant=s["cost_cases"]["optimised"]["plant_usd_m"],
+            annual_cost=s["cost_cases"]["optimised"]["annual_operations_usd_m"],
             quantities=s["quantities"],
             orders=s["elevated_orders"],
             renewals=opening_renewals(
-                s["cost_cases"]["base"], P["years"] - F["construction_years"]
+                s["cost_cases"]["optimised"], P["years"] - F["construction_years"]
             ),
             access=case["access"],
             itinerary=journey,
             market=market(case),
             field=item,
-            peak_costs={"base": uplift},
+            peak_costs={"optimised": uplift},
             alternative_accounts={},
             components=s["cost_cases"],
         )
-        # The capital and driverless systems are priced for this option only.
-        # Trials with a smaller vehicle are capacity controls, never cheaper bids.
-        for levelname in ("low", "high"):
-            other = preparation(key, case, journey, s, base, levelname)
-            choice["peak_costs"][levelname] = other[2]
-            a0, c0, _, _ = trial(levelname + " cost", inputs=other)
-            choice["alternative_accounts"][levelname + " cost"] = dict(
-                terms=a0, annual=c0
-            )
         trial(
             "constant peak",
             inputs=preparation(
@@ -560,7 +513,7 @@ def evaluate_case(key, case, journey, systems):
                     headway_s=seconds,
                 ),
                 base,
-                "base",
+                "optimised",
                 constant=True,
             ),
         )
@@ -572,17 +525,6 @@ def evaluate_case(key, case, journey, systems):
             pay_interest=True,
             record=True,
         )
-        if key in MAIN:
-            for label, fraction, bank in (
-                ("budget ceiling", 1, False),
-                ("downside ceiling", risk["demand_down"], False),
-                ("interest ceiling", risk["demand_down"], True),
-            ):
-                test = round(paid * fraction)
-                ceiling = limit(scope, journey, test, bank)
-                if ceiling is not None:
-                    trial(label, test, inputs=quote(scope, ceiling), pay_interest=bank)
-
         trial("freeze fares", freeze=True, record=True)
         a0, c0, _, _ = trial("shops", shops=True, record=True)
         choice["alternative_accounts"]["shops"] = dict(terms=a0, annual=c0)

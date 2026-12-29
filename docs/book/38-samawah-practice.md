@@ -26,8 +26,8 @@ rules, remove a built operational station or one train from the fleet.
 
 ## Follow the changed accounts
 
-The base installed capital estimate falls by about ten thousand dollars.
-The base whole-life present cost rises by about two hundred and thirty
+The outline installed capital estimate falls by about ten thousand dollars.
+The outline whole-life present cost rises by about two hundred and thirty
 thousand dollars. Line 1's one-way travel time grows by roughly one and
 a half seconds; the other four lines do not change. The energy account
 is the main contributor to the higher whole-life result. An access-repair

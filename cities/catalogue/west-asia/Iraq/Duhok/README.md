@@ -1,389 +1,61 @@
-# Duhok — railway design and city programme
-
-**IQ · Calculated outline complete · Class C estimates · Physical verification pending**
-
-[City index](../../../README.md) · [National programme](../NATIONAL-BRIEF.md) · [Interactive map](../../../../../docs/workbench/current/index.html?outlineCity=duhok) · [Planning workspace](../../../../../docs/workbench/planning/index.html?city=duhok) · [Methods and assumptions](../../../../../docs/design-engine/city-dossiers/README.md)
-
-![Duhok current calculated railway network with operational platforms and geographic context](engineering/outline/network.svg)
-
-[Open full-size map](engineering/outline/network.svg) · [Download GIS bundle](engineering/outline/gis.zip) · [Complete dossier data](engineering/outline/summary.json)
+# Duhok railway proposal
 
 ## Private railway concession
 
 [Duhok investment proposal (PDF)](../../../../Iraq/Iraqi-Railway-Company/Proposals/Duhok.pdf) · [National comparison](../NATIONAL-BRIEF.md) · [Operating assumptions](../../../../Iraq/Iraqi-Railway-Company/README.md#driverless-service-after-2030)
 
+## City and network
+
+**Full Duhok proposal** · 50.0 route km · 25 stations · 33 trains
+
+The [optimised estimate](../../../../Iraq/COSTS.md) for this network is **$528.2m before finance**, or **$10.57m per route km** at 2026 prices. The cost includes both tracks. Confirm land, traffic and supplier prices before committing funds.
+
 ![Duhok concession map](engineering/metropolitan/network.svg)
 
 The [current proposal](engineering/metropolitan/README.md) has 3 services on 50.0 km. Of 22.4 suburban km, 7.5 km could run on fenced ground. The full line includes 0.5 km of ramps and 42.0 km of viaduct. Survey 32 crossing groups and confirm access for the 277,636 residents within a 1,300 m street walk.
 
-At six-minute intervals, this layout saves an estimated $10.2m against the same service fully elevated at base prices. [Stops](engineering/metropolitan/stations.csv) · [Towns and changes](engineering/metropolitan/settlements.csv) · [Civil works](engineering/metropolitan/guideway.csv) · [GIS](engineering/metropolitan/network.geojson)
-
-Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. Charge through isolated contacts at stations. At the proposed frequency, 59.5 MWp of solar and stationary storage provide 56.7% of 102.3 GWh a year. Buy 44.3 GWh from the grid. Seek 47.6 ha of equivalent solar sites. Allow for pack replacement every 3 years. [Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order](../../../../Iraq/Iraqi-Railway-Company/equipment.csv).
-
-The proposed Iraqi Railway Company would open driverless service in 2032 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 25 stations during 18 hours of service. The roster allows 92 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 5 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
-
-Test 405,418 residents by opening and 21% rail use for accessible journeys before distance pricing. The [service study](../../../../Iraq/Iraqi-Railway-Company/service.csv) sizes 33 trains including spares against 33 at six-minute intervals. The busiest line needs 10 departures an hour in each direction. Validate loads, junctions, power and depot capacity.
-
-Opening annual operating cost is estimated at **$18.58m**, compared with $20.68m for more staff on the same timetable, a **10.1%** reduction. Both cases include automation. The private bid requires $223.5m of shareholder cash and models a nominal pre-tax equity IRR of 17.29% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 117,243 paid trips daily against a minimum of 112,953.
-
-Test 117,243 paid journeys per day. A $1 entry fee plus $0.20 per stop and $0.20 per km gives a modelled average of $3.28. The bid allows $792.9m for construction and opening works, a 26.3% reduction against the central $1,076.1m budget. Minimum debt cover without public service payments is 1.36×. Confirm passenger and shop demand, supplier prices, land rights and approvals.
-
-The full bid assumes construction interest is added to debt and lower payments to the second bank for two years. With 10% fewer journeys, interest paid during construction and full repayment starting at opening, test $568.8m in shareholder funds through opening. This gives 1.30× cover and 12.3% equity IRR. [Review the borrowing conditions](../../../../Iraq/FUNDING.md) and [alternative loans](../../../../Iraq/Iraqi-Railway-Company/financing.csv).
-
-The following outline retains its original route and estimate for comparison. Use the concession map above for the current investment proposal.
-
-## City and network
-
-This city programme uses its exact selected mapped alignment, vehicle reference, service calculation and cost ledger. Demand, site and unit-rate assumptions support a complete outline for comparison; they do not substitute for surveys, detailed engineering or operational approval.
-
-| Network measure | Current outline |
-|---|---|
-| Population context | 360,000 — retained planning input; not a demand survey |
-| Selected alignment | Original |
-| Route length / trackways | 68.41 km / 2 trackways |
-| Lines / operational platform groups | 4 / 24 |
-| Original access markers / separately costed access sites | 24 / 20 |
-| Explicit interchange references | 4 |
-| Fleet including reserve | 79 six-car trainsets |
-| Train distance | 44,331 train-km/day; 16,180,879 /year |
-| Service span | 18 h/day, 365 days/year; clock timetable not yet assigned |
-| Peak demand brief | 4,000 passengers/h/direction per line — assumed, not additive network ridership |
-| Planning occupancy / availability | 85% / 99% — assumptions |
-
-Operational platform groups are counted per line. Interchange access sites and original markers are separate quantities; none is silently treated as a unique city-wide station count. Catchment and access scenarios are described below; authenticated population coverage and demand forecasts remain open.
+At six-minute intervals, this layout saves an estimated $22.3m against the same service fully elevated. Both use the same [optimised rates](../../../../Iraq/COSTS.md). [Stops](engineering/metropolitan/stations.csv) · [Towns and changes](engineering/metropolitan/settlements.csv) · [Civil works](engineering/metropolitan/guideway.csv) · [GIS](engineering/metropolitan/network.geojson)
 
 ### Lines, service and fleet
 
-| Line | Route km | Platform groups | Headway s | One-way / circuit min | Active + reserve | Usable pphpd | Mapped termini |
-|---|---|---|---|---|---|---|---|
-| line-1 | 17.35 | 7 | 200 | 27.3 | 19 + 3 | 4,181 | E terminal ↔ W terminal |
-| line-2 | 18.31 | 5 | 200 | 23.1 | 16 + 3 | 4,181 | NW terminal ↔ E terminal |
-| line-3 | 21.63 | 7 | 200 | 29.1 | 20 + 3 | 4,181 | W terminal ↔ E terminal |
-| line-4 | 11.13 | 5 | 200 | 17.4 | 13 + 2 | 4,181 | W terminal ↔ SW terminal |
+| Line | Route km | Calls | Peak trains per hour per direction | Trains in use | Paid trips per day |
+|---|---|---|---|---|---|
+| T1 | 17.91 | 9 | 10 | 9 | 52,505 |
+| T2 | 15.36 | 10 | 10 | 9 | 39,025 |
+| O | 16.71 | 11 | 10 | 10 | 46,570 |
 
-Compass termini describe mapped endpoint positions relative to the network centre; official station names require local planning. The six-car reference provides 276 normal passenger places, including wheelchair places, with no planned standing. Headway is a calculated service choice. Journey times are conditional calculations; protected signalling timetables and actual available thrust remain separate work.
-
-[Line details and energy](engineering/outline/lines.csv) · [Station and access register](engineering/outline/stations.csv)
-
-### Connections and access
-
-Declared transfer graph: 1 connected line group(s): line-1, line-2, line-3, line-4. These are explicit planned connections; walking paths and accessible interchange layouts are not yet surveyed.
-
-<details><summary>Access and catchment assumptions</summary>
-
-Geometric access scenarios are separate from measured population coverage. Full assumptions and outputs are in the dossier data.
-
-| Radius m | Straight line walk minutes | Station circle area sum km2 | Overlaps removed | Population coverage |
-|---|---|---|---|---|
-| 400.00 | 6.67 | 12.06 | False | Unestablished |
-| 800.00 | 13.33 | 48.25 | False | Unestablished |
-
-</details>
+Test 405,418 residents by opening and 21% rail use for accessible journeys before distance pricing. The [service study](../../../../Iraq/Iraqi-Railway-Company/service.csv) sizes 33 trains including spares against 33 at six-minute intervals. The busiest line needs 10 departures an hour in each direction. Validate loads, junctions, power and depot capacity.
 
 ## Energy and propulsion
 
-| Energy measure | Daily | Annual |
-|---|---|---|
-| Mechanical traction work | 159,196 kWh mechanical | 58.11 GWh mechanical |
-| Nominal auxiliary load | 257,040 kWh | 93.82 GWh |
-| Auxiliary supply including scenario charging losses | 270,568 kWh | 98.76 GWh |
-| Reserve-fleet auxiliary supply scenario | See annual budget | 1.60 GWh |
-| Total priced grid-supply scenario | See annual budget | 176.41 GWh |
-| Physically supported total grid demand | Unestablished | Unestablished |
-
-| Annual electricity budget | Low | Base | High |
-|---|---|---|---|
-| Priced supply/efficiency scenario | $11.30m | $29.21m | $87.57m |
-
-Mechanical work is distinct from electricity purchased. The monetary electricity scenarios include declared efficiency and site-load assumptions; they do not establish a measured motor map, solar plant, storage installation or self-sufficient energy supply. Each line retains its candidate-specific launch, braking and recovery requirements in the complete record.
-
-| Line | Propulsion research concept | Additional traction mass / car | Additional reserve / car |
-|---|---|---|---|
-| line-1 | Station launch reference | 0 kg | 250 kg |
-| line-2 | Powered axle continuous research | 1,000 kg | 250 kg |
-| line-3 | Powered axle continuous research | 1,000 kg | 250 kg |
-| line-4 | Station launch reference | 0 kg | 250 kg |
-
-The city research configuration is separate from the selected passive reference vehicle. Onboard-traction comparisons carry their own additional mass and cost assumptions; they do not silently change that reference or establish complete installed equipment.
-
-| Line | Motors/car / rated kW per car | Continuous feed | Required train force | Required mechanical peak | Station-fin comparison envelope | Actual force map |
-|---|---|---|---|---|---|---|
-| line-1 | 0 / 0.0 kW | 0.00 km | 156.1 kN | 3.12 MW | 316.5 m | Unestablished |
-| line-2 | 4 / 749.2 kW | 18.31 km | 162.9 kN | 3.26 MW | Other interface | Unestablished |
-| line-3 | 4 / 749.2 kW | 21.63 km | 162.9 kN | 3.26 MW | Other interface | Unestablished |
-| line-4 | 0 / 0.0 kW | 0.00 km | 156.1 kN | 3.12 MW | 316.5 m | Unestablished |
-
-These are declared requirements and equipment hypotheses, not measured motor capability. A station-launch row retains an unselected wayside mechanism and priced equipment provision. The station-fin comparison envelope does not prescribe installed motor length or apply to an onboard-traction interface. Independent friction braking, collector/electrical protection and protected recovery remain required for every concept.
-
-### Why some lines use a research alternative
-
-The table retains the rejected station-only reference screen. An alternative is selected for conditional outline calculation where that reference cannot meet the declared leg; this does not prove every station-powered design impossible or qualify the replacement hardware.
-
-| Line | Affected reference legs | Necessary-bound failure | Longest affected leg | Reference flat coast reach |
-|---|---|---|---|---|
-| line-2 | 1 | Coast stops before receiving zone | 6,114.0 m | 5,554.5 m |
-| line-3 | 1 | Coast stops before receiving zone | 6,295.7 m | 5,554.5 m |
+Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. Charge through isolated contacts at stations. At the proposed frequency, 57.4 MWp of solar and stationary storage provide 56.7% of 98.6 GWh a year. Buy 42.7 GWh from the grid. Seek 45.9 ha of equivalent solar sites. Allow for pack replacement every 3 years. [Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order](../../../../Iraq/Iraqi-Railway-Company/equipment.csv).
 
 ## Civil works, depot and manufacture
 
-| Quantity / resource | Calculated requirement |
-|---|---|
-| At grade route | 14.07 km |
-| Bridge route | 0.19 km |
-| Elevated route | 54.15 km |
-| Tunnel route | 0.00 km |
-| Precast span stock | 5,494 spans |
-| Independent supports | 5,678 |
-| Running rail | 273.65 rail-km / 16,476 t |
-| Complete fastening sets | 478,887 |
-| Protected at-grade crossing packages | 84 |
-| Bridge runs / tunnel portals | 5 / 0 |
-| Additional station track | 0 m |
-| Access connector allowance | 0.0 m; actual accessible paths require survey |
-| Pooled depot area | 55,172 m²; location and line connections require a site plan |
-| Factory / civil working pattern | 2 / 2 shifts/day |
-
-Civil classes and quantities follow the mapped scenario. Foundation capacities, bearings, erection stability, river crossings, utilities and ground conditions require site-specific design. The depot allowance includes pooled storage/workshop scope and budgeted connections; it does not identify an acquired or physically connected depot site.
-
-### Factory capacity and make/buy
-
-| Factory investment | Low | Base | High |
-|---|---|---|---|
-| Vehicle equipment, tooling and premises | $636,311 | $2.12m | $9.20m |
-| Civil production campaign | $2.07m | $9.30m | $53.30m |
-
-Factory capital is already included in the city capital ledger. It must not be added a second time. Make/buy comparisons use committed city volume, equipment/tooling, material, labour, yield and productive capacity; no speculative future-city discount is assumed.
-
-| Component / process | Provisional route |
-|---|---|
-| located-stock/passive-bogie-pair/steel | buy |
-| located-stock/passive-secondary/aluminium | buy |
-| located-stock/retained-comfort/body/composite | buy |
-| located-stock/retained-comfort/body/generic | make |
-| located-stock/retained-comfort/doors/generic | Unestablished |
-| located-stock/retained-comfort/glazing/generic | Unestablished |
-| located-stock/retained-comfort/seating/generic | Unestablished |
-| located-stock/wheel-underframe/aluminium | make |
-| unlocated-account/attachments | Unestablished |
-| unlocated-account/passive-bogie-pair | Unestablished |
-| unlocated-account/retained-comfort/HVAC | Unestablished |
-| unlocated-account/retained-comfort/body | buy |
-| unlocated-account/retained-comfort/doors | Unestablished |
-| unlocated-account/retained-comfort/frame-joints | Unestablished |
-| unlocated-account/retained-comfort/glazing | Unestablished |
-| unlocated-account/retained-comfort/seating | Unestablished |
-| unlocated-account/roof-thermal | Unestablished |
-| unlocated-account/services | Unestablished |
-| six-car-final-vehicle-assembly | Unestablished |
-| reference-factory-to-assembly-delivery | Unestablished |
-
-| Precast case | Selected route | Parallel cells | Required cell-hours | Productive person-hours | Paid person-hours |
-|---|---|---|---|---|---|
-| low | make | 3 | 19,229 | 142,844 | 190,459 |
-| base | make | 6 | 46,699 | 373,592 | 498,123 |
-| high | make | 15 | 126,362 | 1,032,872 | 1,377,163 |
-
-[Complete manufacturing routes and comparisons](engineering/outline/make_buy.csv) · [Quantities and delivery requirements](engineering/outline/delivery_requirements.csv) · [Vehicle, station and civil 3D models](../../../../../docs/engineering-models/README.md)
+Survey [each crossing](engineering/metropolitan/crossings.csv) before specifying fenced ground track. Where elevation is necessary, reuse standard precast spans and check [how a lower speed changes the curve](../../../../Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits). Price exceptional supports and erection access separately. Seek [land for depots and fabrication](../../../../Iraq/Iraqi-Railway-Company/land-concession.csv) for the concession term. Confirm lifting routes, tooling, inspection and spare parts with local workshops.
 
 ## Workforce and construction programme
 
-Production and civil works use two shifts. The operating case uses 18 service hours/day and a 2-shift planning convention; named-worker rosters, shift lengths, relief and local employment requirements need an approved calendar. Extended operation can require three shifts.
-
-| Domain / case | Covered positions per shift | Two-shift people floor | Paid person-hours | Paid FTE equivalent |
-|---|---|---|---|---|
-| Control room and access-site coverage / low | 22 | Unestablished | 158,994 | 79.5 |
-| Vehicle production / low | 12 | 24 | Unestablished | Unestablished |
-| Civil field / low | 20 | 40 | 207,072 | Unestablished |
-| Civil other installation / low | 145 | 290 | 1,499,274 | Unestablished |
-| Civil precast / low | 24 | 48 | 190,459 | Unestablished |
-| Control room and access-site coverage / base | 44 | Unestablished | 361,350 | 180.7 |
-| Vehicle production / base | 32 | 64 | Unestablished | Unestablished |
-| Civil field / base | 74 | 148 | 650,517 | Unestablished |
-| Civil other installation / base | 973 | 1,946 | 8,555,714 | Unestablished |
-| Civil precast / base | 48 | 96 | 498,123 | Unestablished |
-| Control room and access-site coverage / high | 88 | Unestablished | 867,240 | 433.6 |
-| Vehicle production / high | 87 | 174 | Unestablished | Unestablished |
-| Civil field / high | 322 | 644 | 1,803,083 | Unestablished |
-| Civil other installation / high | 9,454 | 18,908 | 52,938,059 | Unestablished |
-| Civil precast / high | 120 | 240 | 1,377,163 | Unestablished |
-
-Paid FTE is a budgeting convention, distinct from simultaneous posts and named employees. Source labour and relief are already in the priced model; this staffing view does not add another payroll charge.
-
-| Function / skills | Base coverage posts | Paid FTE | Authority / staffing boundary |
-|---|---|---|---|
-| Control room / dispatch / response | 4 | 16.4 | Source control/access coverage; operations authority requires separate assurance |
-| Station and access-site service | 40 | 164.2 | Source access coverage; accessible assistance and local duties require roster design |
-| Vehicle workshop / electrical / brakes | Unestablished | Unestablished | Maintenance budget envelope exists; detailed roles, competence and productive hours require routing |
-| Civil infrastructure / track / inspections | Unestablished | Unestablished | Maintenance scope exists; inspection tasks and geographic workload require a site plan |
-| Station power / propulsion / controls | Unestablished | Unestablished | Qualified equipment-specific maintenance and protection work |
-| Cleaning / security / passenger emergencies | Unestablished | Unestablished | Site/service responsibilities and employee/contractor allocation remain to be sized |
-| Programme management / procurement / finance / HR | Unestablished | Unestablished | Business entity, reporting lines and operating overhead allocation require review |
-| Training / competence / independent assurance | Unestablished | Unestablished | Independent release authority and competence records remain mandatory |
-
-**Staffing boundary:** the operations rows size control-room and access-site coverage only. They are not the complete operating company. Unallocated maintenance/support functions have budget envelopes or open allocation; their unknown FTE is not zero. No recruitment or complete-organisation claim follows from this table.
-
-The provisional delivery sequence is: Survey and site investigation → Detailed design and independent review → Factory setup and procurement → Foundation and civil production → Transport and installation → Power controls and access installation → Integration testing and release. Factories, field crews and access must be checked together. Aggregate resource envelopes are distinct from resource-levelled, site-approved construction schedules.
-
-[Workforce cases](engineering/outline/workforce.csv) · [Production and construction requirements](engineering/outline/delivery_requirements.csv)
+The proposed Iraqi Railway Company would open driverless service in 2032 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 25 stations during 18 hours of service. The roster allows 92 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 5 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
 
 ## Capital, operating costs and whole-life economics
 
-| Programme estimate | Low | Base | High |
-|---|---|---|---|
-| Installed capital | $293.25m | $1.032bn | $6.110bn |
-| Installed capital / route-km | $4.29m | $15.09m | $89.31m |
-| 30-year whole-life NPV | $618.13m | $2.176bn | $12.559bn |
-| Annual operating provision | $15.38m | $51.16m | $266.73m |
+The estimate includes railway-operated shops and food outlets, advertising and selected lettings. Test 15,840 m² of space between stations and a combined annual contribution of $5.0m against [mapped sites](../../../../Iraq/Iraqi-Railway-Company/commercial-sites.csv), permitted uses and observed footfall.
 
-US dollars, 4% real discount rate, 30-year horizon. Low/base/high are assumption cases, not statistical confidence intervals. Transferred sourcing and construction rates require local calibration.
+Opening annual operating cost is estimated at **$11.46m**, compared with $13.56m for more staff on the same timetable, a **15.5%** reduction. Both cases include automation. The private bid requires $160.7m of shareholder cash and models a nominal pre-tax equity IRR of 20.37% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 138,100 paid trips daily against a minimum of 109,882.
 
-| Scope | Installed capital · base | Whole-life NPV · base |
-|---|---|---|
-| Rolling stock | $231.25m | $231.25m |
-| Guideway | $86.91m | $86.91m |
-| Stations power | $190.07m | $190.07m |
-| Factory tooling | $11.42m | $11.42m |
-| Construction | $414.71m | $414.71m |
-| Land utilities depot | $67.97m | $67.97m |
-| Fleet | $21.72m | $21.72m |
-| Energy | $0 | $505.04m |
-| Operations | $0 | $48.88m |
-| Maintenance | $0 | $298.91m |
-| Renewals | $0 | $249.57m |
-| Recovery | $8.28m | $16.87m |
-| Reliability | $0 | $23.16m |
-| Disposal | $0 | $9.55m |
+Test 138,100 paid journeys per day. A $1 entry fee plus $0.20 per stop and $0.05 per km gives a modelled average of $2.18. Minimum debt cover without public service payments is 1.70×. Confirm passenger and shop demand, supplier prices, land rights and approvals.
 
-[Full capital and lifecycle ledger](engineering/outline/costs.csv)
-
-### Price inputs and confidence
-
-These are calculated v0.6-derived outline prices. Country-specific demand, ground conditions, local contracts and supplier quotations are not established by this calculation. The price includes the declared mixed propulsion research configurations shown above; it is not a quotation for an already proven station-powered railway.
-
-| Operating input | Low | Base | High |
-|---|---|---|---|
-| Electricity · US$/kWh | 0.066 | 0.166 | 0.464 |
-| Loaded operating wage · US$/paid hour | 6.21 | 7.82 | 10.93 |
-
-Input status: transferred-reference-estimates. Scoped local tariff/wage overrides can replace those accounts; they do not apply a blanket discount to imported equipment or civil quantities. Reserve-fleet auxiliary consumption and charging losses are included in the electricity budget.
-
-| Largest capital allowance | Base estimate | Share of capital |
-|---|---|---|
-| City project risk contingency | $206.47m | 20.0% |
-| Network delivered assembled fleet | $192.48m | 18.6% |
-| Design prototypes independent review | $61.00m | 5.9% |
-| Shared access and transfer complexes | $58.30m | 5.6% |
-| Repeat box beams | $40.43m | 3.9% |
-
-[Annual energy budget](engineering/outline/energy_budget.csv) · [Local operating inputs](engineering/outline/local_cost_inputs.csv)
-
-### Civil classification comparison
-
-The headline retains the mapped civil allowances. A separate alternative uses the retained WorldCover/OSM water evidence to distinguish water crossings from other bridge allowances. Dry land does not establish that a bridge is unnecessary: roads, utilities, clearances and ground conditions remain unsurveyed.
-
-| Same-route, same-service estimate | Low | Base | High |
-|---|---|---|---|
-| Headline installed capital | $293.25m | $1.032bn | $6.110bn |
-| Water-evidence alternative capital | $293.67m | $1.035bn | $6.130bn |
-| Alternative capital / route-km | $4.29m | $15.13m | $89.61m |
-| Alternative whole-life NPV | $618.55m | $2.179bn | $12.579bn |
-| Included non-water obstruction reserve | $4,008 | $26,718 | $187,028 |
-
-0.05 km of legacy bridge allowance is represented as elevated construction plus an explicit obstruction reserve in this alternative. 2 water/civil interface holds require investigation. The reserve is a provisional estimate, not evidence that the crossing work is fully sized. Historical evidence revision: `a0389044828f`. This comparison does not select a new alignment, civil design or physical baseline.
-
-### Passenger receipts and funding scenarios
-
-The following sensitivities use explicitly assumed daily demand profiles, average trip length, transfers, paid-trip collection and fares. They are calculated planning scenarios, not surveyed ridership or an approved financing plan. Import origin and financing source are distinct: no local/import share or foreign-turnkey saving is asserted without an evidenced procurement allocation.
-
-| Demand sensitivity | Assumed annual paid trips | Fare US$ | Annual receipts | Operating balance | 30-year receipts less costs NPV | Post-grace DSCR |
-|---|---|---|---|---|---|---|
-| 50% | 43.12m | 0.25 | $10.78m | $-40.38m | $-1.990bn | -0.60 |
-| 50% | 43.12m | 0.50 | $21.56m | $-29.60m | $-1.803bn | -0.44 |
-| 50% | 43.12m | 1.00 | $43.12m | $-8.04m | $-1.430bn | -0.12 |
-| 75% | 64.67m | 0.25 | $16.17m | $-34.99m | $-1.896bn | -0.52 |
-| 75% | 64.67m | 0.50 | $32.34m | $-18.82m | $-1.617bn | -0.28 |
-| 75% | 64.67m | 1.00 | $64.67m | $13.52m | $-1.058bn | 0.20 |
-| 100% | 86.23m | 0.25 | $21.56m | $-29.60m | $-1.803bn | -0.44 |
-| 100% | 86.23m | 0.50 | $43.12m | $-8.04m | $-1.430bn | -0.12 |
-| 100% | 86.23m | 1.00 | $86.23m | $35.08m | $-684.92m | 0.52 |
-
-This table holds the engineering cost case at **base** and varies demand and fare. A negative balance is retained as a financing/design warning. Operating balance excludes scheduled renewal capital and debt service; the whole-life NPV column uses the complete unfinanced cost.
-
-| Demand hypothesis | Value |
-|---|---|
-| Counter-direction peak fraction | 60% |
-| Mean section / peak section loading | 50% |
-| Average trip / line length | 35% |
-| Boardings per linked trip | 1.25 |
-| Paid collection fraction | 95% |
-| Daily profile | 22.2% of hours at 100% peak flow; 44.4% of hours at 45% peak flow; 33.3% of hours at 15% peak flow |
-
-**Illustrative funding overlay:** 70% financed, 4% real annual interest, 20 years including 3 years without payments and with capitalised interest. The model draws the entire loan at year zero; a real construction draw schedule requires its own dated plan. DSCR compares annual receipts less operating provision with level post-grace debt service; no lender acceptance is implied.
-
-| Cost case | Illustrative loan principal | Equity / grant requirement | Post-grace annual debt service |
-|---|---|---|---|
-| low | $205.27m | $87.97m | $18.98m |
-| base | $722.64m | $309.70m | $66.82m |
-| high | $4.277bn | $1.833bn | $395.47m |
-
-[All demand, fare and funding sensitivities](engineering/outline/finance.csv). Assumptions, cost-covering fares and financing treatment are in [the complete dossier](engineering/outline/summary.json). Funding charges are separate from the canonical unfinanced engineering cost; a loan scenario does not change the railway capital ledger.
+The full bid assumes construction interest is added to debt and lower payments to the second bank for two years. With 10% fewer journeys, interest paid during construction and full repayment starting at opening, test $331.0m in shareholder funds through opening. This gives 1.30× cover and 15.0% equity IRR. [Review the borrowing conditions](../../../../Iraq/FUNDING.md) and [alternative loans](../../../../Iraq/Iraqi-Railway-Company/financing.csv).
 
 ## Site, engineering and delivery evidence
 
-| Work package | Current basis | Next evidence / action |
-|---|---|---|
-| Network and alignment | Mapped selected proposal and explicit interchange references | Survey alignment, land/access, gradients, clearances and crossing interfaces |
-| Demand and accessibility | Declared peak-flow brief and outline passenger configuration | Local OD/demand validation, station naming, accessible walking and evacuation layouts |
-| Ground, flood and utilities | Mapped civil classes and bounded site allowances | Survey control, utility records, geotechnical investigation, flood/drainage and foundation design |
-| Vehicle and civil structure | Identified reference parts, mass allowances and priced quantities | Installed mass/CG, joints, fatigue, stability, bearings, moving loads and erection checks |
-| Propulsion, energy and braking | Conditional force/energy/service model | Achievable force/thermal maps, independent braking, protected recovery and degraded journeys |
-| Manufacturing and workforce | Calculated make/buy, tooling, shifts and resource envelopes | Detailed routing, QA, crew/workstation calendar, supplier confirmation and trial production |
-| Business execution | Candidate-bound disabled procurement/BOM/HR drafts | Target-system schema validation, reviewed masters, permissions and approved release |
+Inspect the [route and station plan](engineering/metropolitan/network.svg) with the [intersections between lines](engineering/metropolitan/interline.csv) and [survey priorities](engineering/metropolitan/README.md#checks-before-commitment). Review [operating cash and renewals](../../../../Iraq/Iraqi-Railway-Company/annual.csv) and [investor payments](../../../../Iraq/Iraqi-Railway-Company/investor-cash.csv) against each financing offer.
 
-Outline completion is recorded positively. Physical engineering, prototype validation, procurement approval, manufacturing release and movement authority remain separate. [Candidate-bound physical evidence record](engineering/current/README.md).
+## Earlier research outline
 
-## Files and reproduction
+The [earlier engineering study](https://github.com/modernecotech/OpenSourceRail/blob/7405e8f6abc9c2bcfac2aea1a86e58379ac9e79e/cities/catalogue/west-asia/Iraq/Duhok/README.md#city-and-network) follows a different route and retains its own assumptions. Use the concession map above for investment decisions.
 
-| File | Contents |
-|---|---|
-| [Summary](engineering/outline/summary.json) | Complete calculation-linked dossier and scenario policy |
-| [Map](engineering/outline/network.svg) | Selected network over verified geographic context |
-| [Lines](engineering/outline/lines.csv) / [stations](engineering/outline/stations.csv) | Service, fleet, section/stop/access references |
-| [GIS bundle](engineering/outline/gis.zip) | Eight GeoJSON layers: routes, platforms, stations, original markers, interchanges, connectors, civil classes and unlocated requirements |
-| [Costs](engineering/outline/costs.csv) / [finance](engineering/outline/finance.csv) | Canonical budgets and separate passenger/funding sensitivities |
-| [Workforce](engineering/outline/workforce.csv) / [make-buy](engineering/outline/make_buy.csv) | Shift, resource and production comparisons |
-| [Delivery requirements](engineering/outline/delivery_requirements.csv) | Provisional phase/resource and site tasks |
-| [Delivery and business drafts](engineering/outline/delivery-draft.json.gz) | Source-bound procurement packages, provisional BOM/routing and disabled ERPNext/Frappe HR records |
-| [Source identities](engineering/outline/manifest.json) | Presentation, atlas, outline, physical candidate and output hashes |
-| [Current outline record](../../../../../docs/design-engine/city-atlas/cities/duhok.json.gz) | Same-candidate service, costs and selected geometry |
-| [Geographic source](city.json) / [context](map-context.json.gz) | Planning inputs and attribution |
+[Research map](engineering/outline/network.svg) · [GIS bundle](engineering/outline/gis.zip) · [Interactive map](../../../../../docs/workbench/current/index.html?outlineCity=duhok) · [Planning workspace](../../../../../docs/workbench/planning/index.html?city=duhok) · [Research city packet](engineering/current/README.md) · [City index](../../../README.md)
 
-```sh
-python -m engineering.city_reports.publication publish
-python -m engineering.city_reports.publication verify
-```
-
-A recalculated local study can be opened, edited and exported in the Workbench. The published city page remains bound to the selected published outline until regenerated.
-
-[Earlier city source dossier](https://github.com/modernecotech/OpenSourceRail/tree/205e8dc158c83fcdc2dca9ceb8bad0a7e8b3f61e/cities/catalogue/west-asia/Iraq/Duhok) preserves the former reports and downloads under their own vehicle, energy and finance assumptions. Those results are not used as current evidence.
-
-<details><summary>Candidate and calculation identities</summary>
-
-| Identity | Value |
-|---|---|
-| city_input_id | `73fe20c9f12bf3403b2eb25f5a0605c4793ca20de73a2b11ab29bee021e673c4` |
-| cost_evaluation_id | `ad994218d7442aa732081e111afed497010be26d5e7362168cff3af6ed326db8` |
-| outline_evaluation_id | `280d0f4450d825a756f62f42b8b5252b77df68c95755a3c8affd489ca2477285` |
-| research_configuration_id | `ed8cdaf43f7f780e68cf0a2d15766537a20d882068e6202222a5a4a92b4fc109` |
-| seed_id | `d93946e7506a99429a4ce6306751c8978e6b42d7497ae7a670586a0d8fa2090d` |
-| selected_alignment_id | `8070080982efc1aa33f2c0fd4e4ee41f25e6016352804b826b8d295336592b37` |
-| selected_alignment_kind | `original` |
-| selection_id | `e56fd43277b64a1c40a30bc2f6c04b74498263b6e3945a6889b01af6f4394803` |
-| service_evaluation_id | `eaa62c93504940e0c9182b341056631f5e5fb4ff9b112c059198f376f1645fb1` |
-| source_result_sha256 | `411bdc35a8602ae657c121788369e67580ad08c1ba74b8b2eddb1bd6fbd60c9e` |
-
-Atlas packet `d60100be61c51190fed31542114ded851ad216ce2455944f96cecfc99291aea9`. Physical reference `756a68870162f7559b052b05c9b201728c9f448e3bb61114f287848c02f2d3a3`.
-
-</details>
-
-[Project introduction](../../../../../README.md) · [Current engineering](../../../../../docs/design-engine/current/README.md)
+Research [calculation record](engineering/outline/summary.json) `280d0f4450d825a756f62f42b8b5252b77df68c95755a3c8affd489ca2477285`

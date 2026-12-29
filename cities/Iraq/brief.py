@@ -20,6 +20,7 @@ def brief(path, rows, results, offers, files, weights, first, view, stages):
 
     lead = stages["full"]["terms"]
     s1, s2 = stages["full"]["facilities"]
+    year_two = stages["full"]["annual"][1]
     raw = {r["name"]: r for r in rows}
 
     def account(n, label=PRIMARY):
@@ -71,7 +72,7 @@ def brief(path, rows, results, offers, files, weights, first, view, stages):
 
     b.page("Founding proposal    /    Iraq", "Iraqi Railway Company", "chapter0", True)
     b.p(
-        "Found a private railway company in Iraq. Build the trains locally and finance Baghdad in two stages.",
+        "Found a private Iraqi railway company. Assemble the trains locally with an OpenSourceRail partner in the UK.",
         14,
     )
     image(b, files, BASE + "hero-elevated-station.webp", 238)
@@ -79,50 +80,23 @@ def brief(path, rows, results, offers, files, weights, first, view, stages):
     b.kpis(
         (money(s1["anchor"]), "Lead subscription"),
         (f"{s1['km']:.1f} km", "First three routes"),
-        (money(s2["anchor"]), "New equity at month 12"),
+        (money(year_two["equity"]), "Total call at month 12"),
     )
     b.h("What the founding investor could earn")
     b.p(
-        f"With both orders and equal share prices, the first investor could earn {lead['lead_irr']:.1%} annually. The company would also need {money(lead['additional'])} in other equity commitments. Pages 3-12 show when cash is due and how much each lender could supply.",
+        f"At month 12, call {money(year_two['partner'])} for Stage 1 and seek {money(s2['anchor'])} to start Stage 2. Beyond the two subscriptions, investors must commit {money(lead['additional'])} in all. At equal share prices the founder could earn {lead['lead_irr']:.2%} annually. See pages 3–12.",
         11.2,
     )
     b.call(
-        "Nominal pre-tax estimates at optimistic fixed prices. Survey M09 and T03 first. No land, tariff, credit or investment has been agreed."
+        "Pre-tax return with construction at 2026 prices. Fares and operating costs rise 3% a year after opening. Survey M09 and T03 first. No offers are binding."
     )
     b.link(
         "Technical and financial reference for each independent concession",
         COMPANY + "Investment-plan.pdf",
     )
 
-    page("The company", "Who would own and run it?")
-    b.p(
-        "Invite one qualified Iraqi lead investor or a consortium with the capital and experience to develop a public railway. Give the founders a limited written mandate. Elect a board, name its independent directors and agree voting, dilution and exit rights.",
-        11.2,
-    )
-    b.h("One national operator with local accountability")
-    b.p(
-        "The Iraqi company would hire and train staff, set common standards and develop the industrial base. A project company for each awarded concession would keep its own bank accounts, debt, performance obligations and audit. Register it when legal authority and procurement rules are clear.",
-        10.9,
-    )
-    b.p(
-        "A proposed UK OpenSourceRail partner would maintain the design and coordinate supply and training. Tender contracts separately from equity. Disclose related parties, compare outside offers and require conflicted directors to step aside.",
-        10.9,
-    )
-    b.table(
-        ["Proposed use of founding capital", "Limit in US dollars"],
-        [[k, "$" + num(v * 1e6)] for k, v in REQUEST["development"].items()],
-        [358, 151],
-        22,
-    )
-    b.call(
-        "Release up to $150,000 initially for legal work and governance. Tie further spending to evidence and invoices. Avoid paying twice for studies. The entire founding budget is at risk."
-    )
-    b.link(
-        "Read the proposed 90-day work programme and tests",
-        opening.FOLDER + "README.md",
-    )
-
-    chapter(b, stages, files)
+    b.cost_page(first)
+    chapter(b, stages, files, first)
     opening.shortlist(b, first)
     opening.route(b, first, view, files)
     opening.demand(b, first)
@@ -155,7 +129,7 @@ def brief(path, rows, results, offers, files, weights, first, view, stages):
     chosen = d["costs"]["extended"]
     b.h("Two more places to board")
     b.p(
-        f"Move three platforms and add stops near Hindiyah and on the Dabun approach. This puts {num(chosen['people']-trial['people'])} more people within walking distance than the first village layout. It adds about a minute each to E1 and E2 and {money(chosen['installed']['base']-trial['installed']['base'])} at six-minute intervals.",
+        f"Move three platforms and add stops near Hindiyah and on the Dabun approach. This puts {num(chosen['people']-trial['people'])} more people within walking distance than the first village layout. It adds about a minute each to E1 and E2 and {money(chosen['installed']['optimised']-trial['installed']['optimised'])} at six-minute intervals.",
         10.6,
     )
     b.p(
@@ -176,11 +150,11 @@ def brief(path, rows, results, offers, files, weights, first, view, stages):
         a = account(n)
         if a["availability"]:
             return "Service payment"
-        return "Lower bid" if a["capital_weight"] < 1 else "Central prices"
+        return f"{cash(n)['irr']:.1%}"
 
     ordered = [BAG, REGION] + [n for n in raw if n not in (BAG, REGION)]
     b.table(
-        ["Concession", "Route km", "Build ($m)", "Equity ($m)", "Condition"],
+        ["Concession", "Route km", "Build ($m)", "Equity ($m)", "Equity IRR"],
         [
             [
                 name(n),
@@ -196,7 +170,7 @@ def brief(path, rows, results, offers, files, weights, first, view, stages):
         9.7,
     )
     b.p(
-        "These full networks use 80% works debt with reduced initial payments on the commercial loan. A lower bid needs confirmed savings against the central estimate. Check repayment from day one before committing to any network.",
+        "These full networks use 80% works debt with reduced initial payments on the commercial loan. Each bid uses the same production rates. Check quotes and test full repayments from opening before committing.",
         10.4,
     )
     link(

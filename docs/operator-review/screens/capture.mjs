@@ -70,6 +70,22 @@ try {
   await page.goto(new URL('/docs/design-engine/station-pair/index.html',origin).href);
   await page.locator('#trace-chart svg').waitFor();
   await capture('train-movement','#traces',['docs/design-engine/station-pair/summary.json','docs/design-engine/station-pair/app.js']);
+  const sheet = 'cities/Iraq/Iraqi-Railway-Company/speed.html';
+  await page.goto(new URL('/'+sheet,origin).href);
+  const data=JSON.parse(await page.locator('#study').textContent());
+  await page.locator('#fast').click();
+  assert.match(await page.locator('#geometry').innerText(),/72\.16 s/);
+  await page.locator('#slow').click();
+  assert.match(await page.locator('#geometry').innerText(),/79\.25 s/);
+  await capture('iraq-speed','section[aria-labelledby="bend"]',[sheet,'cities/Iraq/speed-view.html.in','cities/Iraq/speed-view.css','cities/Iraq/speed-view.js','cities/Iraq/speed_view.py']);
+  for(let i=0;i<data.trial.length;i++){
+    await page.locator('#speed').fill(String(i));
+    const trial=data.trial[i];
+    assert.equal(await page.locator('#cap').innerText(),trial.cap_kmh+' km/h');
+    assert.equal(await page.locator('#operation dd').nth(2).innerText(),String(trial.fleet));
+  }
+  assert.equal(await page.locator('#chart circle').count(),28);
+  assert.equal(await page.locator('#works .item').count(),7);
   await page.goto(new URL('/docs/workbench/current/?outlineCity=samawah',origin).href);
   await page.locator('.atlas-service-table tbody tr').first().waitFor({timeout:60000});
   await capture('route-inspector','.atlas-layout',[cityAtlas,workbench+'city-atlas.js'],820);
@@ -92,10 +108,14 @@ try {
   const door = await (await doorResponse).json();
   records['door-workshop'].part = await page.locator('#samawah-door-part').inputValue();
   records['door-workshop'].identity = Object.fromEntries(Object.entries(door).filter(([key,value]) => key.endsWith('_id') && typeof value === 'string'));
+  for(const selector of ['#worked-railways','#baghdad-system details']){
+    const panel = page.locator(selector).first();
+    if (!await panel.evaluate(e=>e.open)) await panel.locator(':scope > summary').click();
+  }
   const baghdadResponse = page.waitForResponse(r => new URL(r.url()).pathname === '/api/v07/baghdad-system' && r.request().method() === 'POST');
   await page.locator('#baghdad-system-edit button').click();
   await page.locator('#baghdad-system-measures tr').first().waitFor();
-  await capture('baghdad-options','#baghdad-system',['cities/Baghdad/system.toml',workbench+'index.html'],530,'#baghdad-system-status');
+  await capture('baghdad-options','#baghdad-system',['cities/Baghdad/system.toml',workbench+'index.html'],890,'#baghdad-system-status');
   await capture('baghdad-system','#baghdad-system-results table',['cities/Baghdad/system.toml','cities/Baghdad/system-results.json',workbench+'app.js','engineering/outline/baghdad_system.py']);
   const result = await (await baghdadResponse).json();
   records['baghdad-system'].identity = {physical:result.physical_candidate_id,civil:result.civil.physical_candidate_id,evaluation:result.evaluation_id};
@@ -107,6 +127,16 @@ try {
     const card = page.locator('.pilot-card').first();
     await card.locator('summary').click();
     await capture('erp-serial-history','.pilot-card',['deployment/erpnext/apps/osr_erpnext/osr_erpnext/www/maglev-pilot.html']);
+  } else {
+    // Preserve the ERP fixture only while its image and sources are unchanged.
+    const previous = JSON.parse(await readFile(join(here,'captures.json'),'utf8'));
+    const name = 'erp-serial-history';
+    const record = previous.records[name];
+    const image = await readFile(join(here,name+'.png'));
+    assert.equal(digest(image),record.sha256);
+    for (const [file,sha] of Object.entries(record.sources)) assert.equal(await source(file),sha);
+    records[name] = {...record,browser:record.browser || previous.browser};
+    if(out!==here) await writeFile(join(out,name+'.png'),image);
   }
   await writeFile(join(out,'captures.json'),JSON.stringify({browser:browser.version(),records},null,2)+'\n');
 } finally { await browser.close(); }

@@ -2,6 +2,9 @@
 years = 35
 # Independent bids only. Illustrative nominal USD index after opening, 27 Dec 2026.
 inflation = 0.03
+# 29 December. Serviceable concession handback in addition to replacements.
+# Allow 3% of installed works including automation and export sourcing.
+handback_share = 0.03
 entry = 1.00
 stop = 0.20
 uk_share = 0.20
@@ -34,9 +37,7 @@ resilience_debt_share = 0.65
 km_prices = [0.05, 0.10, 0.15, 0.20]
 elasticity = -0.4
 return_target = 0.18
-# Prefer the central engineering budget. Try progressively more demanding
-# bids only when no fare clears the financial screen. No quote is assumed.
-capital_weights = [1.0,0.75,0.50,0.25,0.0]
+# Calculate the service cost before testing fares. Prices are independent of revenue.
 station_buffer_m = 150
 # Additional exclusions along the line on either side of mapped conflicts.
 # 2026 site-search assumptions. Never grant occupancy from these distances.
@@ -93,6 +94,10 @@ response_pay = 12000
 admin_pay = 16000
 integration = 1000000
 station_systems = 75000
+# The same provision across staged, opening and full concessions. Renew
+# automation equipment in service before expiry, separate from staffing.
+renewal_years = 15
+renewal_share = 0.50
 station_support = 12000
 digital_support = 60000
 

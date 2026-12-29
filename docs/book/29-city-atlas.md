@@ -65,7 +65,7 @@ the fixed v0.6.1 package.
 Fourteen cost scopes help a reader ask where a proposed railway's resources
 would go. They connect vehicle, structures, stations, power, construction,
 fleet, staffing, energy, maintenance, renewal and eventual disposal. The
-atlas's low, base and high cases are conditional estimates. A city should
+atlas records provisional local estimates. A city should
 identify transferred rates, missing utility diversions, uncertain ground
 and unpriced assets before treating any value as a budget.
 

@@ -5,9 +5,15 @@ conflicts, commissioning and risk on the entire alignment. All USD millions
 except the original construction work orders and explicitly labelled rates.
 """
 
-from functools import lru_cache
 from dataclasses import replace
 from . import local_cost, energy
+from .girder_delivery import (
+    DELIVERY,
+    E,
+    YARD,
+    delivery,
+    takeoff,
+)
 from .factory import BAT
 from collections import Counter
 from itertools import pairwise
@@ -22,12 +28,9 @@ from cities.Baghdad import (
 )
 from cities.Baghdad.engineering.mechanical.civil import (
     alignment_beams as beams,
-    family_comparison as family,
-    rail_fed_erection as erection,
 )
 from engineering.station_rail.common import identity
-from .profile import quantities, complement, DEFAULTS, P
-from .survey import PARAM
+from .profile import quantities, complement, DEFAULTS, P, union
 from .corridors import route_id
 from .urban import SPEC
 
@@ -35,115 +38,11 @@ CONTROL = iraq_power.read_toml("residential-access.toml")["planning_service"]
 SYSTEM = iraq_power.read_toml("system.toml")
 FX = iraq_power.read_toml("iraq-market.toml")["currency"]["iqd_per_usd"]
 BENCH = iraq_power.read_toml("airport-works.toml")
-DELIVERY = PARAM["delivery"]
-E = erection.load_assumptions()
-YARD = erection.yard_layout(E)
-CASES = systems.CASES
-
-
-@lru_cache(maxsize=1000)
-def work_order(km, deck):
-    if not 0.02 <= km <= 300:
-        raise ValueError("Outside 20 m stock domain")
-    stock = family.evaluate_high_load(
-        route_km=km,
-        selected_family="U",
-        selected_span_m=erection.SPAN_M,
-        high_train_mass_kg=BAT["high_kg"],
-    )
-    trial = next(
-        a for a in stock["rows"] if a["shared_pier"] and a["section"]["depth_m"] == 1.55
-    )
-    if trial["load_case_train_kg"]["high"] != BAT["high_kg"]:
-        raise ValueError("Wrong traction battery load envelope")
-    count = trial["full_standard_bays"]
-    length = km * 1000 - count * erection.SPAN_M
-    key = "rail_24h" if deck else "road_day"
-    act = erection.compare_method(
-        *erection.METHODS[key],
-        bays=count,
-        residual_m=round(length, 6),
-        stock=trial,
-        params=E,
-        exclusion_pct=E["delivery"]["overhead_exclusion_pct"],
-        yard=YARD,
-        shared_offsite_yard=not deck,
-    )
-    # Only count explicitly scoped work. Replace broad kilometre allowances
-    # once at route level with drainage, joints, access and pile takeoffs.
-    charge = {
-        k: a["installed_standard_stock_usd"]
-        - a["common_scope_breakdown_usd"]["common_elevated_scope"]
-        for k, a in act["cases"].items()
-    }
-    closures = int(round(length, 6) > 0)
-    if trial["supports"] != count + 1 + closures or trial["bearings"] != 8 * (
-        count + closures
-    ):
-        raise ValueError("Interface with closure takeoff")
-    provision = {}
-    for i, case in enumerate(CASES):
-        c = act["cases"][case]["common_scope_breakdown_usd"]
-        # One additional pair, including a support. Road lifting, casting
-        # shifts and interfaces for the residual are in the erection model.
-        provision[case] = closures * (
-            (c["materials"] + c["fabrication"] + c.get("stressed_after_landing", 0))
-            * local_cost.STATION["closure_factor"][i]
-            / count
-            + c["bearing_supply_and_install"] / count
-            + c["supports"] / (count + 1)
-        )
-    return dict(
-        closure_usd=provision,
-        closure_bays=closures,
-        closure_bearings=closures * 8,
-        closure_support_positions=closures,
-        route_km=km,
-        standard_bays=count,
-        standard_girders=2 * count,
-        standard_support_positions=count + 1,
-        standard_bearings=8 * count,
-        residual_length_m=round(length, 6),
-        dedicated_yards=2 * int(deck),
-        launcher_sets=2 * int(deck),
-        selected_planning_method=key,
-        civil_physical_id=trial["physical_id"],
-        high_train_kg=trial["load_case_train_kg"]["high"],
-        chart_demand_t=trial["actions"]["chart_demand_t"],
-        failed_checks=trial["failed_checks"],
-        erection_study_id=identity([trial["physical_id"], act, km, BAT["high_kg"]]),
-        calendar_days=act["calendar_days"],
-        paid_total_method_and_casting_hours=act["labour_hours_including_casting"],
-        loaded_beam_trips=act["public_road_beam_trips"],
-        erection_lane_hours=act["road_lane_hours"],
-        temporary_track_km=act["temporary_track_km"],
-        civil_scope_usd=charge,
-        crew_shifts=act["crew_shifts"],
-        casting_shifts=act["yard_shifts"],
-    )
-
-
-def orders(net, profile, *, road=False):
-    for code, line in net["lines"].items():
-        # Approaches use the entire deck proxy. A gap in guideway interrupts
-        # the launcher, and each new section needs new starters and finishes.
-        gaps = [
-            (r["start_m"], r["end_m"])
-            for r in profile[code]["runs"]
-            if r["kind"] == "ground"
-        ]
-        for i, (a, b) in enumerate(complement(gaps, line["one_way_km"] * 1000)):
-            length = round((b - a) / 1000, 9)
-            pair = (
-                not road and not line["loop"] and length >= DELIVERY["launcher_min_km"]
-            )
-            yield dict(
-                work_order(length, pair),
-                section=f"{code}.{i+1}",
-                line=code,
-                from_m=a,
-                to_m=b,
-            )
+CASES = local_cost.CASES
+BASIS = local_cost.LOCAL["price_basis"]
+SHARED_RATE = systems.CASES[0]
+if SHARED_RATE != local_cost.SHARED_RATE:
+    raise ValueError("Incompatible shared construction rates")
 
 
 def ground_cost(q, i):
@@ -159,17 +58,17 @@ def ground_cost(q, i):
             q["ground_concrete_m3"] * concrete
             + q["ground_rebar_t"] * basket["reinforcing_steel_iqd_t"] / FX
         )
-        * P["concrete_delivery_factor"][i]
+        * P["concrete_delivery_factor"]
         / 1e6,
         fence_drain=length * DEFAULTS["at_grade_drain_fence_usd_route_m"][i] / 1e6,
-        intrusion_rescue=length * P["security_usd_metre"][i] / 1e6,
+        intrusion_rescue=length * P["security_usd_metre"] / 1e6,
         grade_separation=q["access_packages"] * package / 1e6,
         culverts=q["ground_culverts"] * package / 1e6,
         common_retained=length
-        * local_cost.ROUTE["evacuation_drainage_m"][i]
+        * local_cost.ROUTE["evacuation_drainage_m"]
         * P["common_retained_share"]
         / 1e6,
-        transitions=q["ramps"] * P["transition_interface_usd_m"][i],
+        transitions=q["ramps"] * P["transition_interface_usd_m"],
     )
 
 
@@ -181,13 +80,10 @@ def crossing(q, i):
     ) / 1e6
 
 
-def special(net, profile, scale):
-    """Use Baghdad's curve and short-piece bounds on a rigid metric copy.
+def orders(net, profile, scale, *, road=False, plans=None):
+    """Price the same girder inventory used to screen curves and crossings."""
+    from .curves import curve_plan
 
-    Only covered deck pieces get the increment. Reprice any partial boundary
-    piece conservatively. Wet spans and station zones have separate holds.
-    """
-    counts = Counter()
     for k, line in net["lines"].items():
         ratio = np.array(scale) / beams.holistic_network.LOCAL_METRES
         mapped = dict(line, geometry=(np.array(line["geometry"]) * ratio).tolist())
@@ -196,12 +92,25 @@ def special(net, profile, scale):
             for s in line["station_ids"]
         }
         geometry = sh.LineString(np.asarray(line["geometry"]) * scale)
-        # Use clipped local wet reaches, retaining the protection margin.
-        # A crossing hold on the girder grid is priced separately below.
+        # Preserve the exact chainage. A round buffer adds centimetres
+        # and can turn an exact multiple of the stock length into a new bay.
+        # The alignment evaluator adds its own approach margin at both ends.
+        approach = beams.WATER_APPROACH_M
+        bridges = profile[k]["bridges_m"]
+        reaches = union(
+            [
+                *profile[k]["wet_m"],
+                *(
+                    (a + approach, b - approach) if b - a > 2 * approach else (a, b)
+                    for a, b in bridges
+                ),
+            ],
+            geometry.length,
+        )
         water = sh.union_all(
             [
-                substring(geometry, a, b).buffer(0.02, quad_segs=2)
-                for a, b in profile[k]["wet_m"]
+                substring(geometry, a, b).buffer(0.02, quad_segs=2, cap_style="flat")
+                for a, b in reaches
             ]
         )
         junctions = [
@@ -214,6 +123,9 @@ def special(net, profile, scale):
             for i, x in enumerate(profile[k]["flyovers"])
         ]
         data = beams._route(k, mapped, sites, water, True, junctions, ())
+        plan = curve_plan(line, scale, data["turns"])
+        if plans is not None:
+            plans[k] = plan
         if not isclose(
             data["reference_length_m"], line["one_way_km"] * 1000, abs_tol=0.001
         ):
@@ -223,15 +135,34 @@ def special(net, profile, scale):
             for r in profile[k]["runs"]
             if r["kind"] == "ground"
         ]
-        for row in data["bays"]:
-            a, b = row["reference_start_m"], row["reference_end_m"]
-            if any(x - 1e-4 <= a and b <= y + 1e-4 for x, y in gaps):
-                continue
-            if row["family"].endswith("_hold"):
-                counts[row["family"] + "_m"] += b - a
-            else:
-                counts[row["family"]] += 2
-    return counts
+        if gaps and line["loop"]:
+            raise ValueError("Recheck the civil seam for a partly surface orbital")
+        for a, b in bridges:
+            unheld = fsum(
+                max(0, min(b, x["reference_end_m"]) - max(a, x["reference_start_m"]))
+                for x in data["bays"]
+                if not x["family"].endswith("_hold")
+            )
+            if unheld > 0.001:
+                raise ValueError(("Check crossing hold", k, a, b, unheld))
+        for i, (a, b) in enumerate(complement(gaps, line["one_way_km"] * 1000)):
+            length = (b - a) / 1000
+            bays = list(takeoff(data["bays"], a, b))
+            method = "road_day"
+            if line["loop"] and length >= DELIVERY["extended_orbital_km"]:
+                method = "road_extended"
+            elif (
+                not road and not line["loop"] and length >= DELIVERY["launcher_min_km"]
+            ):
+                method = "rail_24h"
+            yield dict(
+                delivery(bays, length, method, closed=line["loop"]),
+                section=f"{k}.{i+1}",
+                alignment_id=plan["alignment_id"],
+                line=k,
+                from_m=a,
+                to_m=b,
+            )
 
 
 def delivery_basis(net, profile, scale, *, road=False):
@@ -252,10 +183,16 @@ def delivery_basis(net, profile, scale, *, road=False):
             ):
                 raise ValueError("Civil gap or overlap")
             start = run["end_m"]
-    stock = list(orders(net, profile, road=road))
+    plans = {}
+    stock = list(orders(net, profile, scale, road=road, plans=plans))
     q = quantities(profile)
     routes = [
-        dict(line=k, route_km=l["one_way_km"], double_track_km=2 * l["one_way_km"])
+        dict(
+            line=k,
+            loop=l["loop"],
+            route_km=l["one_way_km"],
+            double_track_km=2 * l["one_way_km"],
+        )
         for k, l in net["lines"].items()
     ]
     km = fsum(x["route_km"] for x in routes)
@@ -269,7 +206,30 @@ def delivery_basis(net, profile, scale, *, road=False):
         abs_tol=0.001,
     ):
         raise ValueError("Unpriced guideway length")
-    programme = works._programme(stock, DELIVERY["pairs"], DELIVERY["road_teams"], YARD)
+    # The shared scheduler assigns one lane and yard per road plant set.
+    # An extended shift uses the same set with a separate afternoon crew.
+    by_plant = [
+        (
+            dict(r, selected_planning_method="road_day")
+            if r["selected_planning_method"] == "road_extended"
+            else r
+        )
+        for r in stock
+    ]
+    programme = works._programme(
+        by_plant, DELIVERY["pairs"], DELIVERY["road_teams"], YARD
+    )
+    long_roads = {
+        r["section"] for r in stock if r["selected_planning_method"] == "road_extended"
+    }
+    programme["afternoon_road_teams"] = len(
+        {
+            r["road_team"]
+            for r in programme["road_line_programmes"]
+            if r["section"] in long_roads
+        }
+    )
+
     # Consumers must take grid site spacing from these whole routes, never the
     # shorter deck orders. Physical overlap is rejected before this evaluator.
     q = Counter(
@@ -291,37 +251,65 @@ def delivery_basis(net, profile, scale, *, road=False):
         }
     )
     for key in (
-        "standard_bays",
-        "standard_girders",
-        "standard_support_positions",
-        "standard_bearings",
-        "closure_bays",
-        "closure_bearings",
-        "closure_support_positions",
-        "residual_length_m",
+        "budget_bays",
+        "budget_girders",
+        "support_positions",
+        "bearings",
+        "straight_bays",
+        "special_bays",
+        "reserved_bays",
+        "held_bays",
+        "held_m",
+        "budget_girder_m",
+        "mould_hours",
+        "assembly_extra_hours",
+        "road_shift_bookings",
         "loaded_beam_trips",
         "erection_lane_hours",
         "temporary_track_km",
     ):
         q[key] = sum(x[key] for x in stock)
-    # Additional support crew required for the closing bay.
     labour = works._workforce(
         stock,
-        dict(
-            q,
-            standard_support_positions=q["standard_support_positions"]
-            + q["closure_support_positions"],
-        ),
+        dict(q, standard_support_positions=q["support_positions"]),
         programme,
         E,
     )
+    # One coordinated haul vehicle and driver per concurrent round trip.
+    # The casting and delivery prices already include these paid hours.
+    drivers = max(x["haul_drivers_per_shift"] for x in stock)
+    posts = (
+        sum(v for k, v in E["road_crew"].items() if not k.startswith("Haul driver"))
+        + drivers
+    )
+    fronts = programme["active_road_day_teams"] + 2 * programme["active_launcher_pairs"]
+    afternoon = programme["afternoon_road_teams"]
+    programme.update(
+        haul_vehicles=drivers * fronts,
+        drivers_day=drivers * fronts,
+        drivers_afternoon=drivers * afternoon,
+    )
+    labour["peak_covered_posts_envelope"].update(
+        road_and_haul_day=fronts * posts, road_and_haul_afternoon=afternoon * posts
+    )
+    hours = "additional_standard_support_and_track_planning_hours"
+    labour[hours] = {BASIS: labour[hours][SHARED_RATE]}
     for i, k in enumerate(CASES):
         other = labour["additional_standard_support_and_track_planning_hours"][k]
-        other["ground_paid_hours"] = P["formation_hours_per_m"][i] * q["ground_m"] + P[
+        other["ground_paid_hours"] = P["formation_hours_per_m"] * q["ground_m"] + P[
             "crossing_hours_per_package"
-        ][i] * (q["access_packages"] + q["ground_culverts"])
+        ] * (q["access_packages"] + q["ground_culverts"])
     costs = local_cost.civil_cost(q, stock, programme, E, YARD)
-    pieces = special(net, profile, scale)
+    pieces = Counter()
+    for order in stock:
+        pieces.update(order["beam_screen"])
+    if (
+        sum(n for k, n in pieces.items() if not k.endswith("_m")) != q["budget_girders"]
+        or q["support_positions"]
+        != q["budget_bays"] + sum(not r["closed"] for r in stock)
+        or q["bearings"] != q["budget_girders"] * 4
+    ):
+        raise ValueError("Inconsistent casting and support orders")
     for i, k in enumerate(CASES):
         c = costs[k]
         direct = c["scope_usd_m"]
@@ -357,28 +345,47 @@ def delivery_basis(net, profile, scale, *, road=False):
         direct.update(ground)
         c["annual_civil_inspection_usd_m"] += (
             sum(ground.values()) + special_works
-        ) * P["ground_annual_share"][i]
+        ) * P["ground_annual_share"]
         c["year15_ground_usd_m"] = (sum(ground.values()) + special_works) * P[
             "ground_year15_share"
-        ][i]
+        ]
     fields = (
         "line",
         "section",
+        "alignment_id",
         "from_m",
         "to_m",
-        "standard_girders",
-        "standard_bearings",
-        "standard_support_positions",
-        "residual_length_m",
-        "closure_bays",
-        "closure_bearings",
-        "closure_support_positions",
-        "closure_usd",
+        "closed",
+        "bay_schedule_id",
+        "budget_bays",
+        "budget_girders",
+        "support_positions",
+        "bearings",
+        "straight_bays",
+        "special_bays",
+        "reserved_bays",
+        "held_bays",
+        "held_m",
+        "budget_girder_m",
+        "beam_screen",
+        "mould_hours",
+        "assembly_extra_hours",
+        "road_shift_bookings",
+        "erection_lane_hours",
+        "temporary_track_km",
+        "measured_adjustment_usd",
         "selected_planning_method",
         "civil_physical_id",
         "high_train_kg",
         "chart_demand_t",
-        "failed_checks",
+        "standard_stock_failed_checks",
+        "rail_feed_screen",
+        "haul_vehicles_per_front",
+        "driver_hours_per_trip",
+        "haul_drivers_per_shift",
+        "holds_on_road",
+        "added_road_trips",
+        "delivery_release",
         "erection_study_id",
         "calendar_days",
         "paid_total_method_and_casting_hours",
@@ -388,8 +395,11 @@ def delivery_basis(net, profile, scale, *, road=False):
     return dict(
         candidate_id=net["candidate_id"],
         quantities=dict(q),
+        foundation_schedule=local_cost.foundation_schedule(q),
         cost_cases=costs,
         orders=routes,
+        curve_plans=plans,
+        alignment_ids={k: v["alignment_id"] for k, v in plans.items()},
         elevated_orders=[{k: x[k] for k in fields} for x in stock],
         workforce=labour,
         programme=programme,
@@ -397,7 +407,71 @@ def delivery_basis(net, profile, scale, *, road=False):
     )
 
 
-def retime(net, scale, policy, service, profile, matched, bands, opening):
+def construction_identity(route, profile, record):
+    """Only physical scope. A supplier quote or crew booking is an evaluation."""
+    fields = (
+        "line",
+        "section",
+        "alignment_id",
+        "from_m",
+        "to_m",
+        "civil_physical_id",
+        "closed",
+        "bay_schedule_id",
+        "budget_bays",
+        "budget_girders",
+        "support_positions",
+        "bearings",
+        "straight_bays",
+        "special_bays",
+        "reserved_bays",
+        "held_bays",
+        "held_m",
+        "budget_girder_m",
+        "beam_screen",
+    )
+    return identity(
+        [
+            route,
+            record["alignment_ids"],
+            {k: r["runs"] for k, r in profile.items()},
+            [{k: row[k] for k in fields} for row in record["elevated_orders"]],
+            record["foundation_schedule"],
+            record["beam_screen"],
+            {
+                k: record["quantities"].get(k)
+                for k in (
+                    "ground_concrete_m3",
+                    "ground_earth_m3",
+                    "ground_rebar_t",
+                    "fencing_m",
+                    "access_packages",
+                    "ground_culverts",
+                    "flyovers",
+                    "bridge_m",
+                    "bridge_supports",
+                    "major_bridges",
+                    "minor_water_deck",
+                    "access_path_m",
+                )
+            },
+        ]
+    )
+
+
+def retime(
+    net,
+    scale,
+    policy,
+    service,
+    profile,
+    matched,
+    bands,
+    opening,
+    plans,
+    speed_cap_kmh=None,
+    traction_policy=None,
+):
     """Time curves, traction and charging before ordering the fleet."""
     from .curves import running
 
@@ -405,13 +479,22 @@ def retime(net, scale, policy, service, profile, matched, bands, opening):
         systems.service_assumptions(policy), acceleration_m_s2=BAT["acceleration_m_s2"]
     )
     train = SYSTEM["vehicle"]
+    if J.speed_cap_km_h != train["speed_cap_kmh"]:
+        raise ValueError("Journey and vehicle design speeds differ")
+    if speed_cap_kmh is not None:
+        if not 0 < speed_cap_kmh <= J.speed_cap_km_h:
+            raise ValueError("Operating speed outside vehicle envelope")
+        J = replace(J, speed_cap_km_h=speed_cap_kmh)
+    service["speed_cap_kmh"] = J.speed_cap_km_h
     active = 0
     energy_lines = {}
     for code, line in net["lines"].items():
         plan = service["rolling_stock_lines"][code]
         timing, energy_lines[code] = energy.timetable(
             line,
-            running(line, scale, J),
+            running(
+                line, scale, J, plans[code], detail=opening, policy=traction_policy
+            ),
             profile[code]["runs"],
             matched[code]["runs"],
             J.dwell_s,
@@ -448,7 +531,17 @@ def retime(net, scale, policy, service, profile, matched, bands, opening):
 
 
 def price(
-    net, profile, scale, *, name, road=False, headway_s=None, bands=None, surface=None
+    net,
+    profile,
+    scale,
+    *,
+    name,
+    road=False,
+    headway_s=None,
+    bands=None,
+    surface=None,
+    speed_cap_kmh=None,
+    traction_policy=None,
 ):
     civil = delivery_basis(net, profile, scale, road=road)
     policy = dict(CONTROL)
@@ -471,6 +564,9 @@ def price(
         surface or profile,
         bands,
         headway_s is not None,
+        civil.pop("curve_plans"),
+        speed_cap_kmh,
+        traction_policy,
     )
     freq = {k: list(bands) for k in net["lines"]}
     trains = sum(a * b for a, b in zip((4, 8, 6), bands, strict=True))
@@ -483,9 +579,7 @@ def price(
         running_train_km_year=km * SYSTEM["vehicle"]["service_days_per_year"],
     )
     power = energy.network(name, net, service, energy_lines, freq)
-    power["grid_kwh_per_train_km_allowance"] = (
-        power["traction_gwh"] * 1e6 / service["running_train_km_year"]
-    )
+    power.update(energy.per_km(power, service["running_train_km_year"]))
     calculation = local_cost.estimate(net, civil, service, power)
     costs = calculation["cost_cases"]
     discount = calculation["discount_rate"]
@@ -527,19 +621,18 @@ def price(
         )
     record = {k: v for k, v in civil.items() if k not in ("cost_cases", "orders")}
     record.update(calculation)
-    record["construction_id"] = identity(
-        [
-            net["candidate_id"],
-            {k: r["runs"] for k, r in profile.items()},
-            record["elevated_orders"],
-        ]
+    record["construction_id"] = construction_identity(
+        net["candidate_id"], profile, record
     )
     record["assembly_id"] = identity(
         [
             record["construction_id"],
             record["factory"]["configuration"],
             record["station_templates"],
-            {k: [v["stations"], v["modules"]] for k, v in power["lines"].items()},
+            {
+                k: [v["stations"], v["faces"], v["modules"], v["kw_per_face"]]
+                for k, v in power["lines"].items()
+            },
             power["pv_mwp"],
             power["stationary_mwh"],
         ]

@@ -45,10 +45,22 @@ def test_published_city_pages_have_the_actual_map_and_city_calculations():
                 "## Site, engineering and delivery evidence",
             ):
                 assert section in front, (row["city"]["slug"], section)
-            assert (
-                "![{} current calculated railway network".format(row["city"]["name"])
-                in front
-            )
+            if folder.parent.name == "Iraq":
+                assert (
+                    f"![{folder.name} concession map](engineering/metropolitan/network.svg)"
+                    in front
+                )
+                assert front.count("![") == 1
+                assert "## Earlier research outline" in front
+                assert "engineering/outline/network.svg" in front
+                assert "7405e8f6abc9c2bcfac2aea1a86e58379ac9e79e" in front
+            else:
+                assert (
+                    "![{} current calculated railway network".format(
+                        row["city"]["name"]
+                    )
+                    in front
+                )
             assert row["outline_evaluation_id"] in front
         svg = (folder / "engineering/outline/network.svg").read_text()
         assert row["packet_id"] in svg
@@ -194,26 +206,38 @@ def test_iraqi_concessions_follow_the_investor_schedules():
     country = ROOT / iraq.COUNTRY
     national = (country / "NATIONAL-BRIEF.md").read_text()
     assert "Arithmetic sum" not in national
+    assert not any(
+        term in national
+        for term in (
+            "optimistic price",
+            "central estimate",
+            "Base saving",
+            "Reduction",
+            "$813.5m",
+        )
+    )
     assert "active eight-service Baghdad" in national
     assert "Mid-Euphrates" in national
     assert "Study Baghdad and the Mid-Euphrates first" in national
     assert "M09 and T03" in national
-    assert "148,120 paid journeys per day" in national
+    assert "48,878 paid journeys per day" in national
     assert "30-page investor brief" in national
-    for term in ("Baghdad-stages/quarterly.csv", "$1,969.2m", "$1,920.5m", "13.35%"):
+    for term in ("Baghdad-stages/quarterly.csv", "$1,977.4m", "$1,978.5m", "13.27%"):
         assert term in national
     for text in (
-        "241,960 paid trips",
-        "$385.1m",
-        "$813.5m",
+        "139,485 paid trips",
+        "$397.8m",
+        "37.26%",
+        "0.73 times",
+        "$8.72m after opening",
         "Solar share",
         "400 kWh",
         "Procurement-and-finance.pdf",
-        "most optimistic price",
+        "optimised rates",
     ):
         assert text in national
-    assert "2,248,499 paid trips daily against a minimum of 1,552,184" in national
-    assert "4,583,779 paid trips daily against a minimum of 2,234,044" in national
+    assert "2,293,469 paid trips daily against a minimum of 751,800" in national
+    assert "4,583,779 paid trips daily against a minimum of 1,046,371" in national
     assert "E1, E2 and E3 continue through villages" in national
     assert "three-million Mid-Euphrates test needs 17" in national
     assert "five-million Baghdad test needs 29" in national
@@ -234,6 +258,10 @@ def test_iraqi_concessions_follow_the_investor_schedules():
         if name != iraq.REGION:
             page = (country / name / "README.md").read_text()
             assert "network.svg" in page and "settlements.csv" in page
+            assert "Low | Base | High" not in page and "Low/base/high" not in page
+            assert f"${float(bid['installed_usd_m']):,.1f}m before finance" in page
+            assert "Paid trips per day" in page and "per route km" in page
+            assert "The following outline" not in page
             assert all(
                 s in page for s in ("400 kWh", "solar", "10% fewer", "financing.csv")
             )
@@ -249,7 +277,7 @@ def test_iraqi_concessions_follow_the_investor_schedules():
             assert (country / unquote(parts.path)).is_file(), target
 
 
-@pytest.mark.parametrize("changed", ["staffing", "capital"])
+@pytest.mark.parametrize("changed", ["staffing", "service", "capital"])
 def test_iraq_publication_rejects_changed_inputs(tmp_path, changed):
     from engineering.city_reports import iraq
 
@@ -261,6 +289,7 @@ def test_iraq_publication_rejects_changed_inputs(tmp_path, changed):
     company.mkdir(parents=True)
     for name in (
         "independent.csv",
+        "service.csv",
         "staffing.csv",
         "guideway.csv",
         "financing.csv",
@@ -285,8 +314,58 @@ def test_iraq_publication_rejects_changed_inputs(tmp_path, changed):
     path.write_bytes(encoded(manifest))
     assert reports._manifest(tmp_path) == manifest
     source = (
-        company / "staffing.csv" if changed == "staffing" else tmp_path / iraq.STAGES
+        company / (changed + ".csv")
+        if changed in {"staffing", "service"}
+        else tmp_path / iraq.STAGES
     )
     source.write_text("changed")
     with pytest.raises(ValueError, match="concession schedules changed"):
         reports._manifest(tmp_path)
+
+
+def test_baghdad_municipal_readers_stay_with_the_private_schedules(
+    tmp_path, monkeypatch
+):
+    from cities.Baghdad import concession_readers as readers
+
+    readers.refresh()
+    receipt = json.loads((readers.HERE / "proposal-pdf.receipt.json").read_bytes())
+    for path in readers.INPUTS:
+        assert (
+            receipt["source_sha256"][path.relative_to(ROOT).as_posix()]
+            == sha256(path.read_bytes()).hexdigest()
+        )
+    for name in readers.SECTIONS:
+        source = (readers.HERE / name).read_text()
+        assert "$397.8m" in source and "139,485" in source
+        assert "$143.13m" in source and "$162.50m" in source
+        (tmp_path / name).write_text(source)
+    monkeypatch.setattr(readers, "HERE", tmp_path)
+    path = tmp_path / "PROPOSAL.md"
+    saved = path.read_text()
+    path.write_text(saved.replace("$397.8m", "$385.1m"))
+    with pytest.raises(ValueError, match="Stale PROPOSAL"):
+        readers.refresh()
+    readers.refresh(write=True)
+    assert path.read_text() == saved
+
+
+def test_city_reader_rejects_mixed_service_quantities(monkeypatch):
+    import csv
+    from engineering.city_reports import iraq
+
+    reader = csv.DictReader
+
+    def corrupt_service(stream):
+        for row in reader(stream):
+            if (
+                Path(stream.name).name == "service.csv"
+                and row["network"] == "Baghdad"
+                and row["scenario"] == "independent"
+            ):
+                row["route_km"] = str(float(row["route_km"]) + 1)
+            yield row
+
+    monkeypatch.setattr(iraq.csv, "DictReader", corrupt_service)
+    with pytest.raises(ValueError, match="Mismatched concession services for Baghdad"):
+        iraq.offers(ROOT)

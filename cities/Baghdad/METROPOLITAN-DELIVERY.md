@@ -11,18 +11,20 @@ The active network has **350.25 service-route km**, **350.25 km of distinct guid
 | Running track km | 1,568.22 | 700.51 |
 | Standard-stock casting, haul and erection paid hours | 6,259,184 | 2,819,784 |
 | Standard-deck handover day from mobilisation | 3,202 | 2,612 |
-| Installed planning allowance, base US$bn | 43.12 | 17.53 |
+| Installed planning allowance, US$bn | 43.12 | 17.53 |
 
-| 2026 real prices | Low | Base | High |
-|---|---:|---:|---:|
-| Direct scopes, US$bn | 9.259 | 13.222 | 20.224 |
-| Installed planning allowance, US$bn | 12.277 | 17.532 | 26.817 |
-| Annual operation, US$bn | 0.430 | 0.486 | 0.541 |
-| 30-year present cost, US$bn | 20.563 | 27.108 | 37.885 |
+| Public planning reference | 2026 US$bn |
+|---|---:|
+| Direct works | 13.222 |
+| Installed planning allowance | 17.532 |
+| Annual operation | 0.486 |
+| 30-year present cost | 27.108 |
+
+These figures follow the 350.25 km [public service in the national accounts](README.md#how-baghdad-enters-the-national-accounts). The [private concession](../Iraq/COSTS.md) has its own routes, train design and orders. The [previous engineering study](https://github.com/modernecotech/OpenSourceRail/blob/7405e8f6abc9c2bcfac2aea1a86e58379ac9e79e/cities/Baghdad/METROPOLITAN-DELIVERY.md) retains the original sensitivities.
 
 The common price basis adds design, tests and project allowance once. The curved and short-beam form premium is added once to both compared erection methods over equivalent stock. Bridge, station transitions, turnout structures, ground-specific changes and other held works require prices. The tables are planning cases in constant 2026 dollars.
 
-| Base direct scope | US$m |
+| Direct scope | US$m |
 |---|---:|
 | Elevated civil | 3,134.56 |
 | Stations access | 3,836.40 |

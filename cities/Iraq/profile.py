@@ -189,13 +189,11 @@ def layout(g, net, boundary):
         special = []
         for a, lo, hi, b in ground_windows(fixed, stations, length):
             # Do not turn dense groups of streets into a string of new overpasses.
-            # Keep those approaches on structure when the crossing works alone
-            # would consume most of a typical elevated civil package.
+            # Screen actual crossing density independently of the prices
+            # used to buy the selected package.
             crossings = clusters(hits, a, b)
-            if (
-                sum(x["packages"] for x in crossings)
-                * DEFAULTS["at_grade_protected_crossing_usd"][1]
-                > (b - a) * P["crossing_budget_usd_metre"]
+            if sum(x["packages"] for x in crossings) * 1000 > (
+                (b - a) * P["max_crossing_packages_per_km"]
             ):
                 continue
             if lo > a:
@@ -331,7 +329,9 @@ def quantities(profile):
         )
         q["major_bridges"] += len(p["bridges_m"])
         q["bridge_m"] += sum(b - a for a, b in p["bridges_m"])
-        q["bridge_supports"] += sum(ceil((b - a) / 20) + 1 for a, b in p["bridges_m"])
+        q["bridge_supports"] += sum(
+            max(1, ceil((b - a - 1e-5) / 20)) + 1 for a, b in p["bridges_m"]
+        )
     q["ground_concrete_m3"] = (
         q["ground_m"] * DEFAULTS["at_grade_concrete_m3_per_route_m"]
     )

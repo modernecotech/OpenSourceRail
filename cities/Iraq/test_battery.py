@@ -104,7 +104,7 @@ class BatteryEquipment(unittest.TestCase):
             )
         self.assertTrue(0.61 < p["solar_fraction"] < 0.62)
         self.assertTrue(0 < p["low_sun_fraction"] < p["solar_fraction"])
-        self.assertEqual(p["traction_years"], 4)
+        self.assertEqual(p["traction_years"], 5)
         replacements = self.pair["renewals"]
         self.assertEqual(
             [x["year"] for x in replacements if x["scope"] == "inverters"], [15, 30]
@@ -112,7 +112,7 @@ class BatteryEquipment(unittest.TestCase):
         self.assertFalse(
             any(
                 x["year"] >= 30
-                for x in opening_renewals(self.pair["components"]["base"], 30)
+                for x in opening_renewals(self.pair["components"]["optimised"], 30)
             )
         )
         self.assertEqual(
@@ -121,14 +121,14 @@ class BatteryEquipment(unittest.TestCase):
                 for x in replacements
                 if x["scope"].startswith("traction storage")
             ],
-            list(range(4, 31, 4)),
+            list(range(5, 31, 5)),
         )
 
     def test_charger_berths_and_dwell(self):
         p = self.pair["power"]
         f = [x for x in read(PILOT / "charging.csv") if x["opening"] == "Together"]
-        self.assertEqual(len(set(x["station"] for x in f)), 16)
-        self.assertEqual(sum(int(x["faces"]) for x in f), 34)
+        self.assertEqual(len(set(x["station"] for x in f)), 14)
+        self.assertEqual(sum(int(x["faces"]) for x in f), 30)
         self.assertEqual(
             sum(int(x["faces"]) * float(x["kw_each"]) for x in f), p["departure_kw"]
         )
@@ -186,33 +186,35 @@ class BatteryEquipment(unittest.TestCase):
         for row in read(PILOT / "export-scope.csv"):
             packages[row["opening"], row["rates"]] += float(row["request_usd_m"])
             self.assertEqual(row["eligibility_confirmed"], "False")
-        self.assertEqual(len(orders), len(self.options) * 3)
+        self.assertEqual(tuple(CASES), ("optimised",))
+        self.assertEqual(set(orders), {(k, "optimised") for k in self.options})
         for n, a in self.options.items():
             for level in CASES:
-                t = (
-                    a["terms"]
-                    if level == "base"
-                    else a["alternative_accounts"][level + " cost"]["terms"]
-                )
+                t = a["terms"]
+                self.assertEqual(set(a["components"]), {level})
                 rows = orders[n, level]
                 self.assertEqual(set(r["assembly"] for r in rows), {a["assembly_id"]})
                 self.assertAlmostEqual(
                     sum(float(x["usd_m"]) for x in rows), t["installed"]
                 )
                 self.assertAlmostEqual(packages[n, level], t["contract"])
-        units = {x["item"]: float(x["quantity"]) for x in orders["Together", "base"]}
-        self.assertEqual(units["wheelset"], 1272)
-        self.assertEqual(units["traction_pack"], 127200)
-        self.assertEqual(units["door_controller"], 2544)
+        units = {
+            x["item"]: float(x["quantity"]) for x in orders["Together", "optimised"]
+        }
+        trains = self.pair["service"]["fleet_trainsets"]
+        self.assertEqual(trains, 56)
+        self.assertEqual(units["wheelset"], trains * 24)
+        self.assertEqual(units["traction_pack"], trains * 2400)
+        self.assertEqual(units["door_controller"], trains * 48)
         self.assertEqual(units["door"], units["door_controller"])
         self.assertEqual(units["platform_doors"], 21 * 48)
         self.assertEqual(units["lift"], 40)
         f = self.pair["factory"]
-        self.assertEqual(f["cars"], 318)
-        self.assertEqual(sum(x["cars"] for x in f["frame_orders"]), 318)
-        self.assertAlmostEqual(units["steel"] / 318, 5905.82958611)
-        self.assertGreater(units["steel"], f["gross_car_kg"] * 318)
-        self.assertEqual(f["direct_hours"], 318000)
+        self.assertEqual(f["cars"], trains * 6)
+        self.assertEqual(sum(x["cars"] for x in f["frame_orders"]), trains * 6)
+        self.assertAlmostEqual(units["steel"] / (trains * 6), 5905.82958611)
+        self.assertGreater(units["steel"], f["gross_car_kg"] * trains * 6)
+        self.assertEqual(f["direct_hours"], trains * 6000)
         self.assertLess(f["frame_hours"], f["direct_hours"])
 
     def test_network_price_conditions_apply_to_every_order(self):
@@ -221,14 +223,12 @@ class BatteryEquipment(unittest.TestCase):
         for row in read(COMPANY / "equipment.csv"):
             name = row["network"]
             a = bids[name]
-            w = a["capital_weight"]
+            self.assertEqual(a["cost_basis"], "optimised")
             self.assertEqual(row["supplier_price_verified"], "False")
             self.assertEqual(int(row["trains"]), a["fleet"])
             self.assertEqual(row["study"], study(name)["study_id"])
-            self.assertAlmostEqual(
-                float(row["bid_unit_usd"]),
-                float(row["low_usd"]) * (1 - w) + float(row["base_usd"]) * w,
-            )
+            self.assertFalse({"low_usd", "base_usd", "high_usd"} & set(row))
+            self.assertGreater(float(row["bid_unit_usd"]), 0)
             self.assertAlmostEqual(
                 float(row["bid_unit_usd"]) * float(row["quantity"]) / 1e6,
                 float(row["bid_total_usd_m"]),
@@ -243,18 +243,41 @@ class BatteryEquipment(unittest.TestCase):
             self.assertEqual(quantities["vehicles", "traction_pack"], fleet * 2400)
             self.assertEqual(quantities["vehicles", "motor_gear"], fleet * 24)
 
+    def test_funding_note_uses_the_matched_sales_cases_and_binding_loan_limit(self):
+        cases = {(r["network"], r["case"]): r for r in read(COMPANY / "financing.csv")}
+        note = (HERE / "FUNDING.md").read_text()
+        weak = cases["Together", "sponsor 200 three quarters"]
+        self.assertIn(
+            f"cover drops to {float(weak['cover']):.2f}× and its nominal pre-tax equity IRR "
+            f"falls to {float(weak['irr']):.1%}.",
+            note,
+        )
+        for name in ("First", "Together"):
+            for load in (100, 90, 75):
+                trial = cases[name, f"minimum cash {load}%"]
+                extra = 0.95 * float(trial["installed"]) - float(trial["eligible_loan"])
+                self.assertLess(extra, float(trial["outside"]))
+                self.assertAlmostEqual(float(trial["bank"]), extra, delta=0.002)
+                self.assertGreater(float(trial["cover"]), 1.30)
+        self.assertIn("95% ceiling on total works debt", note)
+        self.assertIn(f"${float(trial['through_opening']):.3f}m through opening", note)
+
     def test_funding_does_not_extend_the_export_contract_to_all_works(self):
         cases = {(r["network"], r["case"]): r for r in read(COMPANY / "financing.csv")}
-        for n, limit, threshold in (("First", 200, 148120), ("Together", 500, 241960)):
+        for n, cash, threshold in (
+            ("First", 167.6999, 48878),
+            ("Together", 200, 139485),
+        ):
+            limit = 200
             r = cases[n, f"sponsor {limit} average ticket"]
             self.assertEqual(r["screen"], "True")
-            self.assertAlmostEqual(float(r["through_opening"]), limit, places=5)
+            self.assertAlmostEqual(float(r["through_opening"]), cash, places=4)
             self.assertEqual(float(r["minimum"]), threshold)
             self.assertAlmostEqual(float(r["equity_down"]), 0.15 * float(r["export"]))
             self.assertLess(float(r["eligible_loan"]), 0.3 * float(r["installed"]))
             self.assertLess(float(r["burden_10"]), float(r["burden_3"]))
             s = cases[n, "five per cent at 2.00"]
-            self.assertEqual(s["screen"], "False")
+            self.assertEqual(s["screen"], "True")
             self.assertAlmostEqual(
                 float(s["equity_works"]), 0.05 * float(s["installed"])
             )
@@ -264,21 +287,37 @@ class BatteryEquipment(unittest.TestCase):
                 float(cases[n, f"minimum cash {v}%"]["through_opening"])
                 for v in (100, 90, 75)
             ]
-            self.assertLess(needed[0], needed[1])
-            self.assertLess(needed[1], limit)
-            self.assertGreater(needed[2], limit)
-        top = cases["Together", "ceiling 200 at 75% and 2.00"]
-        self.assertAlmostEqual(float(top["installed"]), 534.974, places=3)
+            self.assertEqual(needed, sorted(needed))
+            self.assertLess(needed[-1], limit)
+            self.assertTrue(
+                all(
+                    x["installed"] == r["installed"]
+                    for (network, label), x in cases.items()
+                    if network == n
+                    and label.startswith(
+                        (
+                            "sponsor",
+                            "threshold",
+                            "minimum cash",
+                            "five per cent",
+                            "fifteen per cent",
+                        )
+                    )
+                )
+            )
+            self.assertGreaterEqual(float(r["capacity"]), threshold)
+        alternate = cases["Together", "sponsor 500 average ticket"]
+        self.assertAlmostEqual(float(alternate["through_opening"]), 320.011, places=3)
+        self.assertEqual(float(alternate["bank"]), 0)
         self.assertEqual(
-            cases["Together", "low cost 200 three quarters"]["screen"], "True"
+            cases["Together", "sponsor 200 three quarters"]["screen"], "True"
         )
-        cheap = cases["Together", "low cost five per cent at 2.00 100%"]
-        quiet = cases["Together", "low cost five per cent at 2.00 75%"]
+        leveraged = cases["Together", "five per cent at 2.00"]
+        quiet = cases["Together", "five per cent at 2.00 75%"]
         self.assertEqual(quiet["screen"], "True")
-        self.assertAlmostEqual(float(cheap["equity_works"]), 19.254, places=3)
-        self.assertAlmostEqual(float(cheap["through_opening"]), 98.711, places=3)
-        self.assertAlmostEqual(float(quiet["cover"]), 1.69, places=2)
-        self.assertEqual(cheap["bank"], quiet["bank"])
-        self.assertLess(float(quiet["irr"]), float(cheap["irr"]))
-        stretch = cases["Together", "five per cent at 2.00"]
-        self.assertGreater(float(stretch["minimum"]), float(stretch["capacity"]))
+        self.assertAlmostEqual(float(leveraged["equity_works"]), 19.892, places=3)
+        self.assertAlmostEqual(float(leveraged["through_opening"]), 114.883, places=3)
+        self.assertAlmostEqual(float(quiet["cover"]), 1.65, places=2)
+        self.assertEqual(leveraged["bank"], quiet["bank"])
+        self.assertLess(float(quiet["irr"]), float(leveraged["irr"]))
+        self.assertLess(float(leveraged["minimum"]), float(leveraged["capacity"]))

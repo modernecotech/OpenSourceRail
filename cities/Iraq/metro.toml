@@ -66,25 +66,29 @@ water_buffer_m = 20
 street_packages = 2
 arterial_packages = 5
 rail_packages = 7
-# 2026 planning USD, low/base/high. Estimates for field verification.
+# 2026 USD, optimised local production. Estimates for field verification.
 # Allow formation, drainage and fencing from city_civil.DEFAULTS, then price
 # electronic detection, gated rescue access and protection of charging equipment.
-security_usd_metre = [95,180,320]
-concrete_delivery_factor = [1.4,1.8,2.5]
+security_usd_metre = 95
+concrete_delivery_factor = 1.4
 # Keep drainage and civil protection on the surface after pricing fences,
 # earthwork and slab. Hold the platform equipment and accessible routes.
 common_retained_share = 0.35
 ground_rebar_t_per_m3 = 0.16
 # Retained approach, to abutment, paid as full deck plus the interface.
-transition_interface_usd_m = [0.2,0.45,1.15]
-ground_annual_share = [0.009,0.015,0.025]
-ground_year15_share = [0.06,0.12,0.24]
-formation_hours_per_m = [1.5,2.5,4.5]
-crossing_hours_per_package = [500,1000,2000]
+transition_interface_usd_m = 0.2
+ground_annual_share = 0.009
+ground_year15_share = 0.06
+formation_hours_per_m = 1.5
+crossing_hours_per_package = 500
 # Outer sites are not free to build. Only the lease is assumed nil.
 ground_width_m = 18
 
-crossing_budget_usd_metre = 4600
+# Preliminary alignment density screen, 29 Dec 2026. Retain the protective
+# limit implied by the former 4600 USD/m / 400000 USD/package geography
+# screen. A cheap quote must not move a dense urban crossing to the ground.
+# This is a route planning assumption, subject to a local access survey.
+max_crossing_packages_per_km = 11.5
 
 [delivery]
 # Two-end erection trial on longer independent sections, and road cranes
@@ -92,6 +96,11 @@ crossing_budget_usd_metre = 4600
 launcher_min_km = 12
 pairs = 3
 road_teams = 2
+# 29 Dec 2026. Try 06:00–22:00 on long orbitals to keep within the civil
+# calendar. Cost two crews, one road plant set and a second-shift premium
+# transferred from the rail crew estimate. Verify permits and bids by site.
+extended_orbital_km = 20
+late_shift_premium = 0.10
 
 
 # Named outer destinations for comparison, not an instruction to retain an old line.
@@ -140,6 +149,10 @@ target_radius_m = 180
 margin_m = 19
 weights_m = [370, 460, 295, 590, 220, 155]
 lateral_acceleration_m_s2 = 0.8
+# Iraq planning trial, 29 December 2026. Use one acceleration and one
+# braking phase per interval on level track. Bound the cruise speed by
+# the tighter physical track at every turn. No cant or grade credit.
+traction_policy = "single_peak"
 # Trial entrances on mapped streets to clear sharp corners near restricted
 # land. WGS84 longitude / latitude. Apply the same moves on every service.
 [realign.Baghdad]

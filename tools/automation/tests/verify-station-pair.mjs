@@ -38,6 +38,8 @@ try {
   await page.locator('#study-content:not([hidden])').waitFor();
   assert.equal(await page.locator('#comparison-body tr').count(), summary.rows.length);
   assert.equal(await page.locator('.family-card').count(), 4);
+  assert.equal(await page.locator('#comparison-body .cost-base').count(), summary.rows.length);
+  assert(!/low \/ base \/ high|\/ base \//i.test(await page.locator('.comparison-table').innerText()));
   assert.equal(await page.locator('#study-id').innerText(), summary.study_id);
   record('Initial row count, all four families, exact exported study identity');
   await page.selectOption('#speed-filter', '60');
@@ -80,7 +82,12 @@ try {
       const text=await page.locator('#control-pairs').innerText();
       if(pairs.some((p)=>(p.feedback?.control_bounds_supported ?? p.feedback?.bounds_supported)===false)) assert(text.includes('Outside declared bounds'));
       if(pairs.some((p)=>p.feedback?.departure_held===true)) assert(text.includes('Departure held'));
-      if(pairs.some((p)=>p.fixed?.final_position_m>p.distance_m+summary.brief.berth_tolerance_m)) assert(text.includes('Overran route boundary'));
+      for (const [column,key] of [[2,'fixed'],[3,'feedback']]) {
+        const past = pairs.filter((p) => p[key]?.end_of_authority_violated === true ||
+          p[key]?.final_position_m > p.distance_m + 1e-8).length;
+        const cells = await page.locator(`#control-pairs td:nth-child(${column})`).allTextContents();
+        assert.equal(cells.filter((t) => t.includes('Overran route boundary')).length, past);
+      }
     }
     await page.selectOption('#distance-filter','1500');
     await page.selectOption('#speed-filter','60');
@@ -113,7 +120,16 @@ try {
       await page.selectOption('#checks-finalist', String(i));
       const f = summary.finalists[i], checks=f.checks || [], distance=f.request?.distance_m;
       assert.equal(await page.locator('#checks-body tr').count(), Math.max(1,checks.length));
-      if (checks.some((c) => c.final_position_m > distance + summary.brief.berth_tolerance_m)) assert((await page.locator('#checks-body').innerText()).includes('Overran station-pair boundary'));
+      const past = checks.filter((c) => c.end_of_authority_violated || c.final_position_m > distance + 1e-8);
+      const outcomes = await page.locator('#checks-body td:nth-child(2)').allTextContents();
+      assert.equal(outcomes.filter((s) => s.includes('Overran station-pair boundary')).length, past.length);
+      const fine = f.refinement?.result;
+      if (fine) {
+        const duty = await page.locator('#duty-summary').innerText();
+        assert(duty.includes(fine.berth_error_m.toFixed(3) + ' m'));
+        assert(duty.includes(fine.control?.end_of_authority_violated ? 'Overran route boundary' :
+          fine.normal_numerical_arrival ? 'Numerical berth arrival' : 'Missed berth or incomplete'));
+      }
     }
     record('Declared-controller check counts and actual route overruns remain visible');
   }
@@ -125,7 +141,7 @@ try {
     const response = await page.request.get(new URL(path,url).href); assert.equal(response.status(),200);
   }
   record('Relative evidence and combined manufacturing/business draft downloads resolve');
-  assert((await page.locator('main').innerText()).includes('not a 30 km city estimate'));
+  assert((await page.locator('main').innerText()).includes('Use a route survey for city budgets.'));
   assert((await page.locator('main').innerText()).includes('Terminal jerk is unresolved'));
   await page.selectOption('#trace-metric','speed');
   for (const [name,width,height] of [['desktop',1500,1050],['mobile',390,844]]) {

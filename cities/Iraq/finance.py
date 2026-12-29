@@ -5,7 +5,29 @@ from .inputs import HERE, PROFILE
 
 P = tomllib.loads((HERE / "plan.toml").read_text())
 YEARS = P["years"]
-BASE = "central"
+# Apply the staged financing allowances to the annual loan enquiries too.
+FINANCE = tomllib.loads((HERE / "raises.toml").read_text())["mandate"]
+
+
+def lender_charges(buyer, bank, years, bank_advance=0):
+    """USD m. Commitment fee on the balance before each year-end draw."""
+    if not (
+        0 <= bank_advance <= bank and buyer >= 0 and type(years) is int and years > 0
+    ):
+        raise ValueError("Check the facility, signing draw and construction period")
+    fee = (buyer + bank) * P["fee"]
+    premium = buyer * FINANCE["premium_share"]
+    standby = (buyer + bank - bank_advance) * FINANCE["standby_rate"]
+    annual = [standby * (years - i) / years for i in range(years)]
+    return dict(
+        arrangement=fee,
+        premium=premium,
+        standby=annual,
+        total=fee + premium + sum(annual),
+    )
+
+
+BASE = "stop fare"
 
 
 def fare(stops):
@@ -15,7 +37,7 @@ def fare(stops):
 
 
 def evaluate(
-    r, case="base", rate=None, load=0.75, rents=True, scenario=BASE, availability=0
+    r, case="optimised", rate=None, load=0.75, rents=True, scenario=BASE, availability=0
 ):
     if rate is None:
         rate = P["rates"][1]
@@ -55,6 +77,9 @@ def evaluate(
         if not 1 <= t <= life:
             raise ValueError("Renewal outside concession")
         events[t] += cost
+    # The package premium is incremental installed scope above the
+    # physical order, which already includes its own expiry provision.
+    events[life] += P["handback_share"] * uplift
     # Uniform sinking fund sized to meet every interim bill. Release excess at handback.
     reserve = max(sum(events[: i + 1]) / i for i in range(1, life + 1))
     cash = []
@@ -173,52 +198,15 @@ def scenarios(r):
         (BASE, {}),
         ("7%", dict(rate=P["rates"][0])),
         ("7.5%", dict(rate=P["rates"][2])),
-        ("low cost", dict(case="low")),
-        ("high cost", dict(case="high")),
         ("no leases", dict(rents=False)),
         ("half demand", dict(load=0.5)),
         ("full demand", dict(load=1)),
-        ("stress", dict(load=0.5, case="high", rate=P["rates"][2], rents=False)),
-        ("opportunity", dict(load=1, case="low", rate=P["rates"][2], rents=False)),
+        ("stress", dict(load=0.5, rate=P["rates"][2], rents=False)),
+        ("opportunity", dict(load=1, rate=P["rates"][2], rents=False)),
     ]:
         yield evaluate(r, scenario=label, **kwargs)
 
 
-def priced(r, x):
-    """Keep the quoted scope and replacement dates together at one cost weight."""
-    a, b = r["low"], r["base"]
-    bid = {
-        k: a[k] * (1 - x) + b[k] * x
-        for k in ("capital", "package", "opex", "workforce")
-    }
-    bid["events"] = [
-        [t, c * w] for row, w in ((a, 1 - x), (b, x)) for t, c in row["events"]
-    ]
-    return dict(r, bid=bid)
-
-
-def tender(r, load=0.75):
-    """Interpolate full cost paths, including renewals. Require a margin at 7.5%."""
-
-    def trial(x, demand=0.75):
-        return evaluate(
-            priced(r, x),
-            case="bid",
-            rate=P["rates"][-1],
-            rents=False,
-            load=demand,
-            scenario="bid" if demand == 0.75 else "bid downside",
-        )
-
-    lo, hi = 0.0, 1.0
-    if not trial(lo)[0]["screen"]:
-        return None
-    for _ in range(36):
-        mid = (lo + hi) / 2
-        if trial(mid)[0]["screen"]:
-            lo = mid
-        else:
-            hi = mid
-    limit = trial(lo)[0]
-    sample, cash = trial(0.8 * lo, load)
-    return dict(sample, ceiling=limit["installed"], bid_weight=0.8 * lo), cash
+def priced(r):
+    """The service quantities and all renewals use the same series rates."""
+    return dict(r, bid=r["optimised"])

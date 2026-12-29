@@ -9,7 +9,7 @@ from itertools import accumulate
 import tomllib
 from math import ceil, isclose
 from .capital import SEED, REQUEST, irr, present, write_csv
-from .finance import HERE, P, YEARS
+from .finance import HERE, P, YEARS, FINANCE, lender_charges
 from .first_routes import OPEN
 
 SPEC = HERE / "funding.toml"
@@ -59,8 +59,9 @@ def account(
 ):
     """Fund the direct payment and the part outside the export package once.
 
-    Equal end-of-year draws. The project pays construction interest in cash,
-    pays bank fees on signing in year one and sets aside liquidity at opening.
+    Pay the deposit, lender charges and buyer premium at signing. Draw
+    remaining loans in equal year-end amounts. Pay construction interest
+    and commitment fees in cash. Set aside liquidity at opening.
     All debt amortises from the first operating year. No recycling of interest.
     """
     a = terms
@@ -103,15 +104,22 @@ def account(
     dsra = REQUEST["debt_reserve_months"] / 12
     interest_factor = (built - 1) / 2
 
-    def sponsor(bank):
+    deposit = export - guaranteed
+
+    def interest(bank, advance):
+        return (
+            guaranteed * export_rate + (bank - advance) * bank_rate
+        ) * interest_factor + advance * bank_rate * built
+
+    def sponsor(bank, advance):
         return (
             works
             - guaranteed
             - bank
             + SEED
             + working
-            + (guaranteed + bank) * P["fee"]
-            + (guaranteed * export_rate + bank * bank_rate) * interest_factor
+            + lender_charges(guaranteed, bank, built, advance)["total"]
+            + interest(bank, advance)
             + (annual_export + bank * k) * dsra
         )
 
@@ -119,14 +127,22 @@ def account(
     if sponsor_limit is not None:
         if sponsor_limit <= 0 or structure != FULL or overrun:
             raise ValueError("Invalid sponsor limit")
-        saving = sponsor(0) - sponsor(1)
+        # Borrow on local works first. A bank contribution to the deposit
+        # costs interest from signing, unlike a year-end drawing. Solve each
+        # linear section separately and retain an unaffordable result if the
+        # sponsor limit cannot be met within eligible borrowing.
+        local_limit = min(maximum, balance)
+        saving = sponsor(0, 0) - sponsor(1, 0)
         if saving <= 0:
             raise ValueError("Borrowing cannot reduce the cash requirement")
-        # A lender may prefer a cash down payment if the company has funds.
-        # Draw the bank increment on local works first. The direct contribution
-        # still comes from the buyer, pending written approval of any debt.
-        bank = min(maximum, max(0, (sponsor(0) - sponsor_limit) / saving))
-        drawdown = max(0, bank - balance)
+        bank = min(local_limit, max(0, (sponsor(0, 0) - sponsor_limit) / saving))
+        drawdown = 0.0
+        shortfall = sponsor(bank, 0) - sponsor_limit
+        if shortfall > 1e-7 and bank == balance:
+            saving = sponsor(bank, 0) - sponsor(bank + 1, 1)
+            if saving > 0:
+                drawdown = min(maximum - bank, bank_part * export, shortfall / saving)
+                bank += drawdown
     elif structure in (DIRECT, BUYER, CEILING):
         bank = drawdown
     elif structure in (HALF, FULL):
@@ -149,7 +165,8 @@ def account(
     ):
         raise ValueError("Funding overlap")
     rate = ticket if ticket is not None else a["ticket"]
-    fee = (guaranteed + bank) * P["fee"]
+    charges = lender_charges(guaranteed, bank, built, drawdown)
+    signing = charges["arrangement"] + charges["premium"]
     service = annual_export + bank * k
     liquidity = service * dsra + working
     annual = a["annual_paid_m"]
@@ -167,15 +184,16 @@ def account(
         spent += x["renewal_or_exit"] / x["cost_index"] * j
         reserve = max(reserve, spent / weight)
     ledgers = []
-    flows = [-SEED]
-    urs = iraq = fund = 0.0
+    flows = [-SEED - deposit + drawdown - signing]
+    urs = fund = 0.0
+    iraq = drawdown
     cov = float("inf")
     necessary = 0.0
     pv_trips = []
     for y, x in enumerate(cash, 1):
         t = y - built
         draw_e = guaranteed / built if t <= 0 else 0
-        draw_i = bank / built if t <= 0 else 0
+        draw_i = local / built if t <= 0 else 0
         support = urs * export_rate
         commercial = iraq * bank_rate
         p1 = p2 = 0.0
@@ -226,8 +244,8 @@ def account(
                 * (P["coverage"] * debt + operating + contribution - independent)
                 / (receipts + margin * volume),
             )
-        capital_call = works / built if t <= 0 else 0.0
-        fees = fee if y == 1 else 0.0
+        capital_call = (works - deposit) / built if t <= 0 else 0.0
+        fees = charges["standby"][y - 1] if t <= 0 else 0.0
         escrow = liquidity * ((y == built) - (y == YEARS))
         net = (
             draw_e + draw_i - capital_call - fees - debt + available + release - escrow
@@ -250,6 +268,7 @@ def account(
                 bank_balance=iraq,
                 debt_payment=debt,
                 fee=fees,
+                formation=0.0,
                 liquidity=escrow,
                 paid_m=x["paid_m"] * volume,
                 fares=receipts,
@@ -283,7 +302,7 @@ def account(
         and minimum_budget < 1e-6
         and not a.get("frequency_hold")
     )
-    if not isclose(before, sponsor(bank), abs_tol=1e-6) or not isclose(
+    if not isclose(before, sponsor(bank, drawdown), abs_tol=1e-6) or not isclose(
         ledgers[built]["debt_payment"], service
     ):
         raise ValueError("Opening reconciliation")
@@ -318,9 +337,12 @@ def account(
         equal_principal=equal_principal,
         bank_term=bank_years,
         bank_rate=bank_rate,
-        fees=fee,
-        construction_interest=interest_factor
-        * (guaranteed * export_rate + bank * bank_rate),
+        fees=charges["total"],
+        arrangement_fee=charges["arrangement"],
+        premium=charges["premium"],
+        undrawn_fee=sum(charges["standby"]),
+        signing_equity=-flows[0],
+        construction_interest=interest(bank, drawdown),
         seed=SEED,
         working=working,
         debt_reserve=liquidity - working,
@@ -355,7 +377,18 @@ def account(
         commitment=False,
     )
     seed = dict.fromkeys(ledgers[0], 0)
-    seed.update(network=name, case=label, year=0, equity_cash=-SEED, cover=None)
+    seed.update(
+        network=name,
+        case=label,
+        year=0,
+        formation=SEED,
+        capital=deposit,
+        bank_draw=drawdown,
+        bank_balance=drawdown,
+        fee=signing,
+        equity_cash=flows[0],
+        cover=None,
+    )
     return result, [seed, *ledgers]
 
 
@@ -389,6 +422,7 @@ def headroom(name, a, cash, days, label, volume, cap=None):
         1
         - P["fee"]
         - BANK * (a["build"] - 1) / 2
+        - FINANCE["standby_rate"] * (a["build"] + 1) / 2
         - k * REQUEST["debt_reserve_months"] / 12
     )
     needs = buyer["through_opening"] - loan * saving
@@ -488,7 +522,7 @@ def publish(out, first, results, annual):
     years = []
     first["flows"] = {}
     findings = {}
-    ceilings = []
+    thresholds = []
 
     def store(key, pair):
         row, flow = pair
@@ -520,8 +554,8 @@ def publish(out, first, results, annual):
                         structure=s,
                     ),
                 )
-        ceilings.extend(opening_cases(key, c, store))
-    write_csv(out / "bid-limits.csv", ceilings)
+        thresholds.extend(opening_cases(key, c, store))
+    write_csv(out / "funding-thresholds.csv", thresholds)
     for (network, scenario), a in results.items():
         if scenario != "matched private":
             continue
@@ -535,112 +569,65 @@ def publish(out, first, results, annual):
     write_csv(out / "financing.csv", rows)
     write_csv(out / "loan-cash.csv", years)
     first["funding"] = findings
-    first["ceilings"] = ceilings
+    first["thresholds"] = thresholds
     return findings
-
-
-def quote_limit(name, case, limit, volume, ticket):
-    """Maximum price between the two evaluated rate sets. No service reduction.
-
-    Rebuild the reserve and the two loans on each step. The two endpoints
-    have the same installation, demand, wear years and cash flow calendar.
-    """
-    low = case["alternative_accounts"]["low cost"]
-
-    def blend(a, b, x):
-        return a + (b - a) * x
-
-    def attempt(x):
-        a = case["terms"]
-        l = low["terms"]
-        for k in ("build", "km", "fleet", "annual_paid_m", "ticket", "shop_stock"):
-            if a[k] != l[k]:
-                raise ValueError("Mixed quote scope")
-        terms = dict(
-            a, **{k: blend(l[k], a[k], x) for k in ("installed", "contract", "opex")}
-        )
-        cash = [
-            dict(
-                y, renewal_or_exit=blend(z["renewal_or_exit"], y["renewal_or_exit"], x)
-            )
-            for y, z in zip(case["annual"], low["annual"], strict=True)
-        ]
-        return account(
-            terms,
-            cash,
-            name,
-            days=O["equivalent_days"],
-            cap=case["field"]["peak_limit"],
-            label=f"ceiling {limit} at {volume:.0%} and {ticket:.2f}",
-            volume=volume,
-            ticket=ticket,
-            sponsor_limit=limit,
-        )
-
-    lo, hi = 0.0, 1.0
-    lower = attempt(0)
-    upper = attempt(1)
-    if not lower[0]["screen"]:
-        return 0.0, lower
-    if upper[0]["screen"]:
-        return 1.0, upper
-    for _ in range(36):
-        mid = (lo + hi) / 2
-        if attempt(mid)[0]["screen"]:
-            lo = mid
-        else:
-            hi = mid
-    return lo, attempt(lo)
 
 
 def opening_cases(key, c, store):
     days = O["equivalent_days"]
     peak = c["field"]["peak_limit"]
     rows = []
-    # Isolate the effect of the proposed blend at the same service, fare and
-    # passenger count. The earlier alternatives use the distance tariff.
-    local = c["alternative_accounts"]["low cost"]
+    # One engineering order. Vary the purchaser's cash and actual takings.
     for structure in (DIRECT, HALF, FULL):
-        for volume in ((1.0,) if structure == DIRECT else (1.0, T["volume_stress"])):
+        volume = 1.0 if structure == DIRECT else T["volume_stress"]
+        store(
+            key,
+            account(
+                c["terms"],
+                c["annual"],
+                key,
+                label=f"{structure} at {T['test_ticket']:.2f} {volume:.0%}",
+                days=days,
+                cap=peak,
+                structure=structure,
+                ticket=T["test_ticket"],
+                volume=volume,
+            ),
+        )
+    for limit in LIMITS:
+        shops = c["alternative_accounts"]["shops"]
+        for label, volume in (
+            ("test", 1.0),
+            ("quieter", OPEN["trials"]["demand_down"]),
+            ("three quarters", T["volume_stress"]),
+        ):
             store(
                 key,
                 account(
-                    local["terms"],
-                    local["annual"],
+                    shops["terms"],
+                    shops["annual"],
                     key,
-                    label=f"low cost {structure} at {T['test_ticket']:.2f} {volume:.0%}",
+                    label=f"shops {limit} {label}",
                     days=days,
                     cap=peak,
-                    structure=structure,
                     ticket=T["test_ticket"],
                     volume=volume,
+                    sponsor_limit=limit,
                 ),
             )
-    for limit in LIMITS:
-        for level in ("low cost", "high cost", "shops"):
-            scope = c["alternative_accounts"][level]
-            for label, volume in (
-                ("test", 1.0),
-                ("quieter", OPEN["trials"]["demand_down"]),
-                ("three quarters", T["volume_stress"]),
-            ):
-                store(
-                    key,
-                    account(
-                        scope["terms"],
-                        scope["annual"],
-                        key,
-                        label=f"{level} {limit} {label}",
-                        days=days,
-                        cap=peak,
-                        ticket=T["test_ticket"],
-                        volume=volume,
-                        sponsor_limit=limit,
-                    ),
-                )
         for price in (OPEN["trials"]["public_ticket"], T["test_ticket"]):
             for volume in (OPEN["trials"]["demand_down"], T["volume_stress"]):
-                weight, pair = quote_limit(key, c, limit, volume, price)
+                pair = account(
+                    c["terms"],
+                    c["annual"],
+                    key,
+                    label=f"threshold {limit} at {volume:.0%} and {price:.2f}",
+                    days=days,
+                    cap=peak,
+                    ticket=price,
+                    volume=volume,
+                    sponsor_limit=limit,
+                )
                 store(key, pair)
                 r = pair[0]
                 rows.append(
@@ -650,12 +637,11 @@ def opening_cases(key, c, store):
                         limit=limit,
                         ticket=price,
                         load=volume,
-                        low_weight=1 - weight,
-                        base_weight=weight,
-                        maximum_tested_usd_m=r["installed"] if r["screen"] else None,
+                        installed_usd_m=r["installed"],
                         iraqi_bank=r["bank"],
                         export_loan=r["eligible_loan"],
                         through_opening=r["through_opening"],
+                        tested_paid=r["paid"],
                         minimum_paid=r["minimum"],
                         coverage=r["cover"],
                         irr=r["irr"],

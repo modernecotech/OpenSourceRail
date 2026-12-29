@@ -1,59 +1,92 @@
-# A corridor cost comparison
+# What a whole railway costs
 
-Costs become more useful when tied to a service a city could recognize.
-OpenSourceRail retains a thirty-kilometre elevated, double-track comparison
-with twelve stations. It assumes a 72 km/h speed limit, one metre per second
-squared acceleration, a two-minute peak interval and 276 named places per
-reference train. The calculation uses 52 six-car trains, including its
-fleet and spare assumptions. This is a design-stage benchmark, not a
-priced order or a decision to build that particular corridor.
+An investor considering the first three Baghdad lines needs to know
+how much the railway costs, when the company must pay and what it will
+take to keep the service running. The same project has three useful
+figures. Each answers a different question.
 
-## Two prices can describe different assumptions
-
-One generic-rate Class C central estimate is about US$738 million, or
-US$24.6 million per route-kilometre. It includes trainsets, stations,
-civil works, a provisional compact launch and power concept, depot,
-production and tooling, testing and contingency under its declared rates.
-A separate project-volume supply comparison reprices the same corridor
-and fleet using wholesale and manufacturer observations and calculated
-manufacturing alternatives. Its central installed estimate is about
-US$548.1 million, or US$18.27 million per route-kilometre. Shared premises,
-freight, quality work, duties and future replacement setup are counted in
-that comparison.
-
-The difference is not a verified saving available to every city. The two
-studies test price and supply assumptions, while the physical design and
-service control remain provisional. Neither has supplier quotations for a
-complete qualified railway or a surveyed site. A local owner would need to
-replace transferred prices, ground assumptions, access, land and utilities,
-construction method, tax and financing terms with its own evidence.
-
-| What is held in the benchmark | What a new city must establish |
+| Question | Stage 1 on its own |
 |---|---|
-| Thirty-kilometre, twelve-station study scope | Actual route, access, land and ground |
-| Reference train, places and two-minute control | Demand, operating plan and protected headway |
-| Provisional drive and civil families | Candidate-specific equipment and structure |
-| Scenario rates and model quantities | Supplier bids, local labour and site quantities |
+| What does the company build? | 152.9 km, 109 stations and 129 six-car trains |
+| What does the installed railway cost? | $1,683.0m at 2026 prices, including testing and contingency |
+| How much cash must be available through opening? | $1,977.4m including formation, financing and liquidity |
+| What would the company spend over 35 years? | $5,664.7m in nominal dollars, including operating costs, renewals, handback and interest |
 
-## Use a benchmark to ask better questions
+The company can spend a dollar only once. A bank loan helps pay for
+a train. Counting the train purchase and the loan principal as separate
+costs would count that dollar twice. Interest is an additional cost.
+The same distinction applies to the cash put aside for new batteries
+and the bill paid on replacement day.
 
-If civil work dominates the price, a city may investigate span form, station
-placement, construction access and utility diversions. If rolling stock
-or propulsion dominates, it can compare formations and drive families at
-equal passenger service. If the fleet is large because round-trip time is
-long, a station or route change might have more value than a small saving
-on each car. The point of a model is to direct evidence-gathering and
-design effort toward the choices that matter most.
+## What the bend on page two means
 
-The Samawah case illustrates a different scale of question. Its midpoint
-station edit barely changes the modelled capital total yet increases the
-whole-life present cost through energy. That is not contradictory. Capital,
-operating cost and passenger usefulness respond to different parts of the
-design. A lower first cost does not guarantee a better whole-life choice.
+Two stops sit 400 m either side of a street corner, measured along
+their respective straight approaches. The railway turns 45 degrees.
+At 0.8 m/s² of lateral acceleration, 72 km/h calls for a 500 m
+inside radius without banking the track. At 50.9 km/h it needs only 250 m.
+At 0.6 m/s² acceleration and braking the trip takes 79.25 seconds
+on the inside track, up from 72.16. The smaller curve passes 20.6 m
+closer to the corner.
 
-Affordability should be measured alongside journey quality, availability,
-accessibility and local support. Mandatory safety and passenger protection
-are constraints on every candidate. The benchmark's figures make the
-discussion concrete; they become investment evidence only when the selected
-physical candidate, service, site, suppliers and risks have been reviewed
-together.
+The longer straight approaches add about 11 m to the route overall.
+Both designs need 40 spans. With two tracks, the tighter bend uses
+20 curved girders in place of 40 and makes up the difference with
+standard pieces. At $5,000 extra per curved girder the premium falls
+from $200,000 to $100,000. With track, foundations and site works,
+the direct bill falls from $3.894m to $3.820m. These two options share
+a casting yard and station works. To halve the bill the tighter bend
+would need to avoid a further $3.747m of work on the fast alignment.
+Survey both alignments, including transitions and clearances.
+
+## Where protected ground track pays
+
+The six-minute service study for all of Baghdad keeps 317 trains
+and the same stations in both layouts. Building 128 km at ground
+level replaces $511.2m of elevated structures with $185.8m of
+protected ground works. Allow for 1,009 crossing packages, culverts,
+fencing and ramps. That 64% reduction on affected structures becomes
+an 8.1% saving on the entire installed railway. The main bridges,
+urban viaducts and trains still need funding. The estimate already
+includes this choice. Survey each crossing before committing to it.
+
+## Why maximum speed belongs in the investment decision
+
+On eastern Baghdad’s 22.45 km opening, consider the T03 bend at km
+8.408. The inside track radius of 397.75 m limits speed to 64.2 km/h
+without banking. Its 18.26 m outside arc fits one span. To run
+at 72 km/h the curve would need 22.90 m, taking two spans and
+doubling the curved-girder premium from $10,000 to $20,000.
+Check adjacent spans and foundations on both layouts.
+
+A driverless train can accelerate once, hold the
+speed the leg allows and brake for the platform. Repeated acceleration
+after each bend would use more energy.
+
+On these two lines the steadier trip adds eight seconds along T03.
+M09 takes ten seconds less because trains can leave the chargers
+sooner. The railway needs one extra train. Annual traction energy
+falls from 127.1 to 99.5 GWh. Lower power and charging costs more
+than pay for the extra train, saving $15.8m on installed works.
+That saving is already in the opening estimate.
+
+The [speed study](../../cities/Iraq/Iraqi-Railway-Company/speed-tests.csv)
+keeps two-minute peak departures and the same track. A 72 km/h
+ceiling calls for 56 trains. The lowest installed cost among 28
+trials comes at 58 km/h, with just 14 seconds spare per peak cycle.
+At 57 km/h, a fleet of 57 gives the lowest 30-year present cost,
+assuming trains can rotate between lines to spread battery wear.
+
+Check the timetable at either end. At 72 km/h, leaving all the spare
+time at the terminals gives too little time to clear the platform.
+Moving six seconds to each intermediate stop gives M09 about
+50 seconds to clear each berth. At reduced power the extra time
+could lift the charging margin from 0.29 to 78.7 kWh per round trip.
+Verify the crossovers, charging, battery life and demand before ordering.
+On an unchanged route, running more slowly saves no concrete.
+
+## Legacy imported costs for comparison only
+
+The [cost account](../../cities/Iraq/COSTS.md) shows why the historic
+Lahore estimate is useful for scale. To establish what a local order
+would save, ask for a delivered import offer on the same route, with
+the same capacity, duty, acceptance tests and support period.

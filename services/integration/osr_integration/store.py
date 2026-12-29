@@ -76,6 +76,12 @@ class Store:
             if 'acknowledged_occurrence' not in alarm_columns:
                 db.execute('ALTER TABLE alarms ADD COLUMN acknowledged_occurrence INTEGER')
 
+            # Old pilot databases may display an acknowledgement from a prior
+            # repeat. Keep the audit entries and retire only the stale display.
+            db.execute("""UPDATE alarms SET acknowledged_by=NULL,acknowledged_at=NULL,
+                acknowledged_occurrence=NULL WHERE acknowledged_by IS NOT NULL
+                AND acknowledged_occurrence IS NOT occurrences""")
+
             outbox_columns = {row['name'] for row in db.execute('PRAGMA table_info(outbox)')}
             for column in ('city', 'environment', 'asset_id'):
                 if column not in outbox_columns:
@@ -492,16 +498,15 @@ class Store:
             pending = source_time if alarm['pending'] is None or gap else alarm['pending']
             db.execute('UPDATE alarms SET pending=? WHERE key=?', (pending, key))
             if source_time - pending >= rule['delay_seconds'] and (not alarm['active'] or now - alarm['last_event'] >= rule['repeat_seconds']):
-                new_activation = not alarm['active']
                 new_case = not alarm['active'] and alarm['erp_status'] in ('Closed', 'Resolved')
                 incident = uuid.uuid4().hex if new_case else alarm['incident'] or uuid.uuid4().hex
                 occurrence = 1 if new_case else alarm['occurrences'] + 1
                 if new_case:
                     db.execute('UPDATE alarms SET case_id=NULL,erp_status=NULL WHERE key=?', (key,))
-                if new_activation:
-                    # Acknowledgement applies only to the occurrence an operator saw.
-                    db.execute('UPDATE alarms SET acknowledged_by=NULL,acknowledged_at=NULL,acknowledged_occurrence=NULL WHERE key=?', (key,))
-                db.execute('UPDATE alarms SET active=1,incident=?,last_event=?,occurrences=? WHERE key=?', (incident, now, occurrence, key))
+                # A repeat keeps its incident, but starts a fresh acknowledgement.
+                db.execute("""UPDATE alarms SET active=1,incident=?,last_event=?,occurrences=?,
+                    acknowledged_by=NULL,acknowledged_at=NULL,acknowledged_occurrence=NULL
+                    WHERE key=?""", (incident, now, occurrence, key))
                 self.audit(db, a['source_id'], 'alarm-active', scope, {'rule': rule['id'], 'incident': incident, 'occurrence': occurrence})
                 if rule.get('maintenance'):
                     self._enqueue(db, a, rule, incident, occurrence, 'active', now)

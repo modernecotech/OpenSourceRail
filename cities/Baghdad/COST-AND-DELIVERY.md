@@ -1,6 +1,10 @@
 # Baghdad system cost and delivery
 
-The [current housing-to-centre delivery estimate](NETWORK-DELIVERY.md) prices the latest mapped layout, operating offer and work orders. The [20 m shared-pier delivery studies](engineering/mechanical/civil/rail-fed/network-delivery.md) retain the earlier schemes. The comparison below preserves their original prices, quantities and schedule.
+For an investor, start with the [private railway estimate](../Iraq/COSTS.md) and [equity and loan schedule](../Iraq/FUNDING.md). For Iraq’s national planning accounts, use the separate [350.25 km public network](METROPOLITAN-DELIVERY.md).
+
+## Earlier Baghdad comparisons
+
+This page keeps the original protected-conductor studies for engineering review. The [housing network](NETWORK-DELIVERY.md) and [20 m shared-pier delivery studies](engineering/mechanical/civil/rail-fed/network-delivery.md) have their own maps and work orders. The [retained revision](https://github.com/modernecotech/OpenSourceRail/tree/7405e8f6abc9c2bcfac2aea1a86e58379ac9e79e/cities/Baghdad) preserves the calculations and original scope. Keep their prices separate from either current proposal.
 
 **OpenSourceRail planning estimate · Iraq prices updated 20 November 2026 · 2026 US dollars**
 

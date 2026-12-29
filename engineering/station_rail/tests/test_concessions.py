@@ -9,7 +9,7 @@ from engineering.station_rail import ROOT, concessions
 
 def test_live_service_to_shareholder_cash():
     result = concessions.verify()
-    assert result == {"bids": 19, "cases": 69, "lines": 330, "financing": 512}
+    assert result == {"bids": 19, "cases": 69, "lines": 330, "financing": 458}
 
 
 @pytest.mark.parametrize(
@@ -64,6 +64,7 @@ def test_wrong_interest_in_a_balanced_package(tmp_path):
                 for row in rows:
                     if (row["network"], row["case"]) not in {
                         ("Together", "sponsor 500 average ticket"),
+                        ("Together", "sponsor 200 average ticket"),
                         ("First", "sponsor 200 average ticket"),
                     }:
                         continue
@@ -78,6 +79,7 @@ def test_wrong_interest_in_a_balanced_package(tmp_path):
                 tomllib.loads((terms / name).read_text())
                 for name in ("plan.toml", "opening.toml", "mandate.toml")
             ),
+            tomllib.loads((terms / "raises.toml").read_text())["mandate"],
         )
 
 

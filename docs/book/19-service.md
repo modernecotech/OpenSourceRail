@@ -18,10 +18,10 @@ operating capacity until station dwell, safe train separation, terminal
 turnback, boarding patterns, availability and passenger demand have been
 shown to support it together.
 
-The project retains a 120-person-per-train comparison that yields 14,400
-places per hour at the same two-minute interval. That is an alternative
-formation and accommodation question, not a property of the seated reference
-train. The 160-person-per-car crowd load is a structural control. It asks
+The earlier comparison puts 120 people in each of six cars. At one
+train every three minutes, 720 people per train times 20 departures
+gives 14,400 places per hour per direction. The seated reference has
+a different occupancy policy and frequency. The 160-person-per-car crowd load is a structural control. It asks
 whether the body can withstand a demanding occupancy case; it does not tell
 the operator to plan standing passengers in everyday service. Keeping these
 three quantities distinct prevents a strong beam calculation from becoming

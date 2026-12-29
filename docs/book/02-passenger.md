@@ -35,9 +35,9 @@ The familiar two-minute interval is a named comparison case. With 276 planned
 places per train it yields 8,280 places per hour in one direction by arithmetic.
 It does not establish that train protection, dwell, terminal turnback, power or
 fleet availability can deliver such a service. A different formation or
-headway could be better for a specific city. An earlier 120-person train and
-14,400-place comparison remains available for research, but its occupancy and
-service assumptions cannot be substituted for those of the current reference.
+headway could be better for a specific city. The historical 14,400-place
+comparison assumes six cars with 120 people each and a three-minute
+interval. Its occupancy and service assumptions belong to that study.
 
 A credible timetable needs the route geometry, gradients and curves; the
 available traction force rather than only the required force; independent

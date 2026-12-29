@@ -163,7 +163,7 @@ def funding_guide(b, results, offers):
             for k, v in [
                 ("Construction after borrowing", "construction_cash"),
                 ("Company formation and first bid", "formation"),
-                ("Loan fees", "loan_fee"),
+                ("Fees, premium and undrawn charges", "loan_fee"),
                 ("Operating cash", "working"),
                 ("Debt payment reserve", "debt_reserve"),
                 ("Cash needed by opening", "through_opening"),
@@ -267,7 +267,9 @@ def city_chart(b, n, a, cash):
         )
     )
     b.h("Cash paid out to investors or needed from them")
-    values = [x["equity_cash"] for x in cash]
+    values = [-SEED - a["buyer_deposit"] - a["signing_charges"]] + [
+        x["equity_cash"] for x in cash
+    ]
     y = b.y + 10
     lo = min(values + [0])
     hi = max(values + [0])
@@ -281,7 +283,7 @@ def city_chart(b, n, a, cash):
         b.txt(98, level(val) + 3, f"{val:,.1f}", 9, SLATE, True, True)
         b.box(103, level(val), 448, 0.7, GRID if val else SLATE)
     for i, v in enumerate(values):
-        x = 104 + i * 12.8
+        x = 104 + i * (448 / len(values))
         b.box(
             x,
             min(level(0), level(v)),
@@ -289,11 +291,11 @@ def city_chart(b, n, a, cash):
             abs(level(v) - level(0)),
             SEA if v > 0 else RUST,
         )
-        if i == 0 or (i + 1) % 5 == 0:
-            b.txt(x + 9, y + 138, i + 1, 9, SLATE, True, True)
+        if i % 5 == 0:
+            b.txt(x + 9, y + 138, i, 9, SLATE, True, True)
     b.y += 169
     b.p(
-        "Each bar is one concession year. Orange means investors must pay in. Green means the project has money left. The last bar includes any reserve release. The detailed figures follow on the next page.",
+        "Start at signing in year 0, then read one bar per year. Orange means investors must pay in. Green means the project has money left. The last bar includes any reserve release. The detailed figures follow on the next page.",
         10,
     )
     b.p(

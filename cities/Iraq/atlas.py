@@ -145,7 +145,11 @@ def summary(d):
         crossing_packages=q["access_packages"],
         bridges=q["major_bridges"],
         flyovers=q["flyovers"],
-        standard_girders=q["standard_girders"],
+        budget_girders=q["budget_girders"],
+        bearings=q["bearings"],
+        support_positions=q["support_positions"],
+        held_bays=q["held_bays"],
+        reserved_bays=q["reserved_bays"],
         fleet=e["fleet"],
         cars=e["cars"],
         train_km=e["train_km"],
@@ -158,16 +162,16 @@ def summary(d):
         pv_land_m2=s["power"]["area_m2"],
         cycle_renewal_years=s["power"]["traction_years"],
         battery_train=s["power"]["train"]["revision"],
-        residual_bays=q["closure_bays"],
+        special_bays=q["special_bays"],
         yard_ha=p["concurrent_yard_area_ha"],
         deck_days=e["stock_days"],
         walk_people=a["people"],
         walk_800m=a["people_800m"],
         places=len(a["settlements"]),
         destinations=a["near"],
-        mixed_base_usd_m=e["installed"]["base"],
-        raised_base_usd_m=c["raised"]["installed"]["base"],
-        mixed_usd_m_per_route_km=e["installed"]["base"] / e["route_km"],
+        mixed_optimised_usd_m=e["installed"]["optimised"],
+        raised_optimised_usd_m=c["raised"]["installed"]["optimised"],
+        mixed_usd_m_per_route_km=e["installed"]["optimised"] / e["route_km"],
         **{
             "saving_" + k + "_usd_m": x["installed_usd_m"]
             for k, x in d["savings"].items()
@@ -176,7 +180,9 @@ def summary(d):
             "whole_life_" + k + "_saving_usd_m": x["present_usd_m"]
             for k, x in d["savings"].items()
         },
-        uncut_base_saving_usd_m=d["savings"]["base"]["full_common_and_stations_usd_m"],
+        uncut_optimised_saving_usd_m=d["savings"]["optimised"][
+            "full_common_and_stations_usd_m"
+        ],
     )
 
 
@@ -234,7 +240,7 @@ def note(d):
         other = d["costs"]
         active = other["extended"]
         villages = other["villages"]
-        delta = active["installed"]["base"] - villages["installed"]["base"]
+        delta = active["installed"]["optimised"] - villages["installed"]["optimised"]
         out += [
             "### Choosing stops along the connecting sections",
             "",
@@ -299,7 +305,7 @@ def note(d):
     out += [
         "## Service and cost comparison",
         "",
-        "Every row uses a six-minute service in each direction for 18 hours a day. Trains have six cars and a provisional capacity of 700 people. Each loop runs both ways. The investor proposal separately prices higher frequencies, additional trains and the costs of opening the business.",
+        "All costs use the same optimised production rates in 2026 USD. Every row uses a six-minute service in each direction for 18 hours a day. Trains have six cars and a provisional capacity of 700 people. Each loop runs both ways. The investor proposal separately prices higher frequencies, additional trains and the costs of opening the business.",
         "",
         "| Route | Calls | One way or loop (km) | Ground (km) | Stop (s) | Minutes | Trains in use |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -329,13 +335,13 @@ def note(d):
             "core": "Shorter core",
         }.get(key, key.replace("-", " ").title())
         out.append(
-            f"| {title} | {c['lines']} | {c['route_km']:.1f} | {c['stations']} | {c['people']:,.0f} | {c['fleet']} | {c['installed']['base']:,.1f} | {c['whole_life']['base']:,.1f} |"
+            f"| {title} | {c['lines']} | {c['route_km']:.1f} | {c['stations']} | {c['people']:,.0f} | {c['fleet']} | {c['installed']['optimised']:,.1f} | {c['whole_life']['optimised']:,.1f} |"
         )
     out += [
         "",
         "Compare the proposed railway with the same railway elevated to isolate the effect of elevation. Other layouts serve different places. A positive saving is a reduction against the elevated control. Negative values mean the ground option costs more. All figures are 2026 USD millions.",
         "",
-        "| Rate assumptions | Proposed | Elevated | Saving | Saving with full station rates | 30-year saving |",
+        "| Cost basis | Proposed | Elevated | Saving | Saving with full station rates | 30-year saving |",
         "| --- | ---: | ---: | ---: | ---: | ---: |",
     ]
     for k, v in d["savings"].items():
@@ -344,11 +350,11 @@ def note(d):
         )
     out += [
         "",
-        f"Keeping the full station and unsplit common civil allowances changes the base saving to USD {row['uncut_base_saving_usd_m']:,.1f}m. Verify each item with priced quantities.",
+        f"Keeping the full station and unsplit common civil allowances changes the estimated saving to USD {row['uncut_optimised_saving_usd_m']:,.1f}m. Verify each item with priced quantities.",
         "",
         "## Making the railway in Iraq",
         "",
-        f"Build the guideway from {q['standard_girders']:,} standard girders and allow for {q['closure_bays']} separate closing bays. The estimate includes {q['standard_bearings']+q['closure_bearings']:,} bearings and {row['yard_ha']:.1f} ha of casting yards. The final standard deck is due on day {row['deck_days']:,.0f} in this construction test. Station works, special spans and trials could extend the programme.",
+        f"Budget for {q['budget_girders']:,} girders in {q['budget_bays']:,} spans on both tracks. These include {q['special_bays']:,} short or curved spans and {q['reserved_bays']:,} provisional pairs at unresolved interfaces. Check {q['held_bays']:,} spans in total including the boundaries of surface work. Allow {q['bearings']:,} bearings and {row['yard_ha']:.1f} ha of casting yards. The deck schedule reaches day {row['deck_days']:,.0f}. Station works, special spans and trials could extend the programme.",
         "",
         f"Fit out {row['cars']:,} steel cars in Iraqi workshops. Each six-car driverless train carries a 2.4 MWh traction battery and independent emergency supply. The train recharges through isolated contacts while stopped. There are {row['supply_sites']} proposed charging sites, no pantographs and no continuous traction rail. Keep the doors, brakes and train protection subject to rail assurance even when using volume-made electronics and bus components.",
         "",

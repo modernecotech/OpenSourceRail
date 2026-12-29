@@ -1,6 +1,12 @@
-# v0.7 cost and delivery baseline
+# Which cost estimate to use
 
-**2026 US dollars. One planning estimate per named configuration.** These are OpenSourceRail engineering budgets, not supplier bids. The quantities, rates, fleet and programme for each configuration are in the linked ledger.
+For an Iraqi investor or concession authority, use the [optimised bill](../cities/Iraq/COSTS.md), [cash requirements](../cities/Iraq/FUNDING.md) and [independent proposals](../cities/Iraq/Iraqi-Railway-Company/README.md). Each uses the same 2026 series-production rates. Scope, quantity and service determine cost. Separate the cost of installing the railway from the cash needed at opening and the amounts paid over 35 years.
+
+The [public Baghdad network](../cities/Baghdad/METROPOLITAN-DELIVERY.md) supplies the national planning comparison. Its service and procurement assumptions differ from the private battery railway. Only the [legacy imported example](../cities/Iraq/COSTS.md#legacy-imported-costs-for-comparison-only) provides outside price context for the investment exercise.
+
+## Retained v0.7 cost and delivery baseline
+
+The [original estimates](https://github.com/modernecotech/OpenSourceRail/blob/7405e8f6abc9c2bcfac2aea1a86e58379ac9e79e/docs/COST-BASELINE.md) below describe earlier hardware and networks in 2026 US dollars. Reuse them only to reproduce their named engineering studies. Each amount is a planning allowance requiring verification.
 
 | Configuration | Installed capital | Per route-km | 30-year real present cost | Delivery programme |
 |---|---:|---:|---:|---|

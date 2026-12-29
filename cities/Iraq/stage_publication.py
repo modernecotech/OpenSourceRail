@@ -136,7 +136,7 @@ def record(folder, cases):
         folder / "bills.csv",
         [
             dict(stage=j, level=level, group=kind, scope=k, amount=v)
-            for level in ("low", "base", "high")
+            for level in ("optimised",)
             for j, order in enumerate(works(level), 1)
             for kind in ("build", "components", "upkeep")
             for k, v in order[kind].items()
@@ -146,7 +146,7 @@ def record(folder, cases):
         folder / "renewals.csv",
         [
             dict(stage=j, level=level, item=k, **v)
-            for level in ("low", "base", "high")
+            for level in ("optimised",)
             for j, order in enumerate(works(level), 1)
             for k, v in order["renewals"].items()
         ],
@@ -231,7 +231,9 @@ def year_end_renewals(full):
     """Bill at expiry for the second fleet, after construction and ramp-up."""
     f, g = full["facilities"]
     age = len(full["annual"]) - g["opening"] // 4
-    system = works("low")[1]["renewals"]["traction storage and thermal protection"]
+    system = works("optimised")[1]["renewals"][
+        "traction storage and thermal protection"
+    ]
     cost = system["amount"] if age % system["age"] == 0 else 0.0
     return cost * (1 + full["terms"]["costs"]) ** (
         len(full["annual"]) - f["opening"] // 4 - 1
@@ -254,6 +256,7 @@ def reader(folder, p):
     lead, _, entrant, _ = issue["groups"][4:]
     bridge = case["advance invoices"]
     bl1, bl2 = bridge["facilities"]
+    pro1, pro2 = case["pro rata bank"]["facilities"]
     maxq = max(full["quarterly"], key=lambda x: x["before_reimbursement"])
     limit = case["all local debt"]
     nominal = year_end_renewals(full)
@@ -277,18 +280,27 @@ def reader(folder, p):
         ("second delayed", "Raise Stage 2 a year late"),
         ("reuse surplus", "Reinvest available cash"),
         ("advance invoices", "Banks reimburse a quarter later"),
+        ("pro rata bank", "Local bank funds each invoice pro rata"),
+        ("no buyer loan", "No buyer loan"),
+        ("higher rate", "Local bank at 11%"),
         ("all local debt", "Bank funds all remaining works"),
         ("90% traffic", "10% fewer journeys"),
         ("75% traffic", "25% fewer journeys"),
-        ("central bids", "Central construction prices"),
         ("build inflation", "Construction prices rise 3% a year"),
         ("fixed fares", "Costs rise, fares freeze"),
         ("higher receipt", "$2.50, lower volume"),
         ("longer export term", "22-year export enquiry"),
     ]:
         x = case[key]["terms"]
+        one, *other = case[key]["facilities"]
+        later = money(other[0]["total"]) if other else "—"
+        result = (
+            "Pass"
+            if x["screen"]
+            else "Over budget" if not x["within_envelopes"] else "Fails"
+        )
         trials_table.append(
-            f"| {heading} | {money(x['all_in'])} | {money(x['equity'])} | {x['coverage']:.2f}× | {x['lead_irr']:.1%} | {x['irr']:.1%} |"
+            f"| {heading} | {money(one['total'])} | {later} | {money(x['equity'])} | {x['coverage']:.2f}× | {x['lead_irr']:.1%} | {x['irr']:.1%} | {result} |"
         )
     options = []
     for key, data in case.items():
@@ -315,7 +327,7 @@ One 35-year Baghdad concession would contain two orders. Start with complete lin
 
 ## What the company needs to raise
 
-| At the proposed low prices | Stage 1 | Added in Stage 2 |
+| Optimised local production | Stage 1 | Added in Stage 2 |
 |---|---:|---:|
 | Routes | {f['km']:.2f} km | {g['km']:.2f} km |
 | Stations | {f['sites']} | {g['sites']} |
@@ -339,6 +351,8 @@ The first order needs **{money(f['partner'])} more equity** after the lead payme
 
 Seek bids from Iraqi industrial investors and infrastructure funds for the remaining ordinary shares. Ask a local arranging bank to invite other lenders into the construction loan. Request a funded equity commitment, evidence of liquidity for each annual call and a remedy for default. Keep guarantees separate from paid-in capital. No investors or lenders have committed.
 
+**Use the local works equity first.** Ask the Iraqi bank to commit at close and lend only when paid local bills would exceed the equity assigned to them. The first such draws fall in quarters {f['first_bank_draw']} and {g['first_bank_draw']} from formation. Export claims keep their own dates. This requires earlier equity calls. If the local bank funds the same share of every invoice from the start, the identical works and loan amounts need **{money(pro1['total'])} and {money(pro2['total'])}** through opening. Both exceed the limit after interest and commitment fees.
+
 **Protect the construction price.** The unspent margins are {money(-f['gap'])} and {money(-g['gap'])}. At fixed loan amounts these absorb annual increases of just {rates[0]:.2%} and {rates[1]:.2%}, respectively, on invoices after the deposit. Both use the same price date at formation. At 3%, the orders require {money(inflation[0]['total'])} and {money(inflation[1]['total'])}. Secure fixed rates, a funded contingency or a smaller scope before proceeding.
 
 ## The first eight years
@@ -358,7 +372,7 @@ The last column includes earmarked cash. The [annual accounts](annual.csv) also 
 
 Arrange direct settlement with suppliers on each agreed draw date. If the company pays invoices before receiving that quarter's loans, the maximum shortfall across the two dedicated accounts is **{money(maxq['before_reimbursement'])} in quarter {maxq['q']}**. That figure allows for the unspent equity in each account.
 
-Ask for separate revolving limits of {money(bl1['bridge_limit'])} and {money(bl2['bridge_limit'])} against all qualifying bills for up to one quarter. In the [advance invoices test](tests.csv), each draw clears at quarter end. The two limits peak at different times. Price 9% on amounts used, 2% upfront and 0.5% a year on the rest. Interest and fees add {money(bridge['terms']['all_in']-r['all_in'])}. Stage totals rise to {money(bl1['total'])} and {money(bl2['total'])}. A longer delay would need another test. This facility cannot replace an equity commitment.
+Ask for separate revolving limits of {money(bl1['bridge_limit'])} and {money(bl2['bridge_limit'])} against all qualifying bills for up to one quarter. In the [advance invoices test](tests.csv), each draw clears at quarter end. The two limits peak at different times. Price 9% on amounts used, 2% upfront and 0.5% a year on the rest. Interest and fees add {money(bridge['terms']['all_in']-r['all_in'])}. Stage totals rise to {money(bl1['total'])} and {money(bl2['total'])}. That breaches the Stage 1 limit. Negotiate direct payment or resize the first order. A longer delay would need another test. This facility cannot replace an equity commitment.
 
 ## What a UK guarantee could support
 
@@ -370,17 +384,17 @@ The two [buyer loans](lenders.csv) would require limits totalling **{money(r['bu
 
 On 28 December 2026, [UKEF’s Iraq entry](https://www.gov.uk/guidance/country-cover-policy-and-indicators#iraq) indicated medium and long-term cover with location checks. It quoted a market risk appetite of £1bn to £2bn for the country. This is guidance across transactions. It gives Baghdad no reserved allocation. Ask about the exact route locations, sterling conversion, other exposures and security at both closes. Keep the orders and accounts in US dollars for this comparison.
 
-Even if banks financed every dollar of work outside the export packages, other subscribers would still have to provide {money(limit['facilities'][0]['partner'])} and {money(limit['facilities'][1]['partner'])} beyond the two opening cheques. That deliberately high borrowing test exceeds both budgets and leaves only {limit['terms']['coverage']:.2f}× debt cover. It fails the minimum.
+Even if banks financed every dollar of work outside the export packages, other subscribers would still have to provide {money(limit['facilities'][0]['partner'])} and {money(limit['facilities'][1]['partner'])} beyond the two opening cheques. That deliberately high borrowing test exceeds both budgets and leaves only {limit['terms']['coverage']:.2f}× annual debt cover. It fails the minimum.
 
 Ask separately about eligible local costs. [OECD category II for Iraq](https://www.oecd.org/content/dam/oecd/en/topics/policy-sub-issues/aid-and-export-credits/cty-class-en.pdf#page=4) and [Arrangement article 11](https://one.oecd.org/document/TAD/PG%282026%291/en/pdf#page=9) give a 50% outer limit relative to export contract value. The amounts to investigate are at most {money(f['local_ceiling'])} and {money(g['local_ceiling'])}. Support above 15% is subject to prior notification. No such support is included. Replace or reduce existing funding for any approved amount, verify the UK content basis and obtain fresh consent on both packages.
 
 ## Return on cash actually subscribed
 
-| Test | All-in uses | Equity | Min cover | Lead IRR | All equity IRR |
-|---|---:|---:|---:|---:|---:|
+| Test | Stage 1 | Stage 2 | Equity | Min annual cover | Lead IRR | All equity IRR | Financial screen |
+|---|---:|---:|---:|---:|---:|---:|---|
 {chr(10).join(trials_table)}
 
-These results use optimistic unit rates unless specified. Check the price limits and confirm the terms of both loans. No binding quote, tariff, passenger survey, project approval, credit decision or equity subscription exists. The calculations exclude taxes, currency hedging, government payments, resale, shop earnings and advertising income. They assume rent-free rights for the concession. A positive IRR alone cannot establish debt capacity.
+All trials start from [the same optimised unit rates](../COSTS.md). Check both funding limits and confirm the terms of the two loans. No binding quote, tariff, passenger survey, project approval, credit decision or equity subscription exists. The calculations exclude taxes, currency hedging, government payments, resale, shop earnings and advertising income. They assume rent-free rights for the concession. A positive IRR alone cannot establish debt capacity.
 
 At one issue price the founder ultimately holds {own['start_investor']['fraction']:.2%} and could earn {own['start_investor']['irr']:.2%} annually. If new shares cost 12% more for each year elapsed, the founder retains {step['start_investor']['fraction']:.2%} and earns {step['start_investor']['irr']:.2%}. This redistributes returns. The railway earns the same cash. Require valuation and shareholder approval for each issue. [Compare subscriptions](subscriptions.csv).
 
@@ -390,7 +404,7 @@ At one price, expanding reduces the founder’s present value by {money(-issue['
 
 Set one price for committed Stage 1 shares, including later calls. Quote the Stage 2 shares separately. At a 12% discount rate, the lower price that preserves the original shareholders’ present value is about {issue['minimum']:.3f} times the first issue price. The highest multiple at which the new lead subscriber can still earn 12% is about {issue['maximum']:.3f}. At the midpoint of {issue['midpoint']:.2f}, the founder holds {lead['fraction']:.2%} and earns {lead['irr']:.2%} a year. The new lead holds {entrant['fraction']:.2%} and earns {entrant['irr']:.2%}. These are negotiation tests. No valuation is agreed.
 
-[Compare four investor groups and five cases](issues.csv). Use dividends discounted to formation. Divide their present value by issued shares to compare each old share with its value without expansion. The earliest new subscriber pays at the second close and sets the upper price. With 10% fewer journeys, **no single issue price meets both conditions**. Revisit the scope and value at that point.
+[Compare four investor groups and five cases](issues.csv). Check `interval_feasible` for whether any price could work. Check `feasible` for the price on that row. Use dividends discounted to formation. Divide their present value by issued shares to compare each old share with its value without expansion. The earliest new subscriber pays at the second close and sets the upper price. With 10% fewer journeys, **no single issue price meets both conditions**. Revisit the scope and value at that point.
 
 ## Which expansion merits the second raise?
 
@@ -407,13 +421,13 @@ Pool receipts only inside the proposed Baghdad concession. Stage 2 in isolation 
 Read [the construction and finance inputs](../raises.toml), [capital model](../raises.py), [order calculation](../stage_orders.py), [street survey](walks.json), [equipment lives](renewals.csv) and [complete order record](plan.json). All figures are millions of US dollars unless stated. Work uses fixed prices at the optimistic 2026 rates. Quotes must cover procurement, construction, acceptance and cost risk. The initial power and construction assumptions are in the [local manufacturing study](../BATTERY.md).
 
 - Count each resident once at the shortest walk on the street graph. Split exact ties. Give full weight within 800 m and half from 800 to 1,300 m. Test 2.4 linked trips per person, 15% by rail, 95% collected and 350 equivalent paid days. Test $2 net per paid trip. No extra airport, visitor or growth premium. Allow 1.25 boardings per linked journey, 8.5 km maximum assumed mean per boarding and unequal onboard loads. Check actual platform movements and origin-destination flows.
-- Run trains every {PEAK} seconds at peak and every six minutes in the shoulders and evenings. Run for 18 hours every day. Allow {RULES['mandate']['build_quarters']} quarters to build the first lines, with the next close {RULES['mandate']['interval_quarters']} quarters after the first. Allow seven years for the extension with an extra road crew and casting yard. Include at least {RULES['mandate']['trial_months']} months to test each order. Survey sites, validate 270-tonne braking and charging, prove production and certify unattended running before accepting the timetable. Keep the six-minute proposal as a failed first-stage peak comparison.
+- Run trains every {PEAK} seconds at peak and every six minutes in the shoulders and evenings. Run for 18 hours every day. Allow {RULES['mandate']['build_quarters']} quarters to build the first lines, with the next close {RULES['mandate']['interval_quarters']} quarters after the first. Allow seven years for the extension with a third road plant set and casting yard. On the long rings, price distinct morning and afternoon crews and verify the access permits. Include at least {RULES['mandate']['trial_months']} months to test each order. Survey sites, validate 270-tonne braking and charging, prove production and certify unattended running before accepting the timetable. Keep the six-minute proposal as a failed first-stage peak comparison.
 - Each order repays its own 7.5% 15-year export loan with equal principal every half year and a 9% 20-year bank loan with level quarterly payments from service. Cap debt at 80% of installed cost and bank lending at remaining local scope. Reduce lending to keep annual cover at least 1.30× with 10% fewer journeys. Confirm the bank appetite and draw dates. Test 2% fees, a 5% allowance on buyer principal for insurance and 0.5% a year on undrawn loans. Obtain a premium quote.
 - Spend 15% of the export package at each close. Apportion other annual invoices evenly over four quarter ends. Pay construction interest on prior balances. Set aside six months of highest annual service and three months of running costs. Start each passenger increment at 60%, then 80%, then full demand. Fares, operations and renewal costs rise by 3% per year from first service. Size quarterly deposits to fund each replacement when due and 3% handback cost on expiry.
 - Allow 50% of the initial automation equipment price for replacement after 15 years. At year 35, spend {money(yr[-1]['renewal_bill'])} on renewals and handback including {money(nominal)} on traction storage for the second fleet. This assumes a serviceable fleet on return. Verify the transfer contract, duty cycles, battery warranties and disposal costs.
 - Apply available receipts first to operations, scheduled replacement contributions and loans. Retain surpluses until both orders in the case operate and cover passes. Pay dividends at year end. Return residual reserves at year 35. Terminal land and railway value to shareholders is zero. Record any cash deficit as a separate emergency subscription. The tests distinguish debt cover, shareholders’ present value, capacity and the funding limit for each order.
 
-In [the funding tests](tests.csv), `cash_test` requires adequate capacity and annual cover, no rescue subscription and positive equity value at 12%. The full `screen` also requires both the individual $2bn limits and a nonnegative present value for each subscribing group at equal prices. An extension must preserve the combined equity value of the first order on matching terms. The [separate share negotiation](issues.csv) also tests whether early shareholders retain their personal value. All these are comparisons, subject to the stated settlement terms and outstanding evidence.
+In [the funding tests](tests.csv), `cash_test` requires adequate capacity and annual cover, no rescue subscription and positive equity value at 12%. The full `screen` also checks the actual debt share of each order, 90% traffic cover at each close and the two $2bn limits. It requires a nonnegative present value for each subscribing group at equal prices. An extension must preserve the combined equity value of the first order on matching terms. The [separate share negotiation](issues.csv) also tests whether early shareholders retain their personal value. All these are comparisons, subject to the stated settlement terms and outstanding evidence.
 
 Run `python3 -m cities.Iraq.stage_access --data PATH --check` against the [retained inputs](../METROPOLITAN.md), then `python3 -m cities.Iraq.publish --check`. The cash records use consecutive quarters from formation. Each start-of-year subscription precedes that year's invoices. Rows in [tranches.csv](tranches.csv) describe the two orders. [Quarterly cash](quarterly.csv) and [annual accounts](annual.csv) describe the concession by scenario. Settlement between accounts cancels in the cash check. A blank return indicates no unique nonnegative result under the model.
 """)

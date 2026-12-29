@@ -18,9 +18,9 @@ both. Passenger demand by time of day matters as much as a total city
 population.
 
 The software can model station counts, route lengths, timetables, fleet and
-energy under stated assumptions. It can compare low, base and high cost cases
-across capital, operating, renewal and financing accounts. These are design
-stage scenarios. They cannot replace observed demand, protected headway,
+energy under stated assumptions. Those quantities drive construction,
+operating, renewal and financing costs. The estimates are provisional.
+They cannot replace observed demand, protected headway,
 supplier prices, actual ground conditions or approved operations. Where a
 route is drawn through uncertain terrain, the corresponding civil and risk
 cost should remain provisional.

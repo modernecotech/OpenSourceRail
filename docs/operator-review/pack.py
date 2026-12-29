@@ -35,11 +35,12 @@ a:hover,a:focus{text-decoration:underline}nav strong,small{display:block}small{c
 <a href="cities/Baghdad/METROPOLITAN-DELIVERY.md"><strong>Current Baghdad delivery estimate</strong><small>Review the selected layout’s track, construction shifts, fleet and cost.</small></a>
 <a href="docs/operator-review/screens/supervision.html"><strong>Control room</strong><small>Replay equipment trips, a stale signal and restoration.</small></a>
 <a href="docs/operator-review/finance/index.html"><strong>Funding and fares</strong><small>Compare debt payments and test the public funding requirement.</small></a>
-<a href="docs/operator-review/finance/purchasing.html"><strong>Supplier enquiries</strong><small>Review the corrected Airport scope or compare first-article prices and local value for the other references.</small></a>
-<a href="cities/Baghdad/engineering/simulation/audited-enquiry.zip" download><strong>Corrected Airport budgetary enquiry</strong><small>Download the paired supply comparison, scoped price lots and return forms for the 17.46 km study.</small></a>
+<a href="docs/operator-review/finance/purchasing.html"><strong>Supplier enquiries</strong><small>Use the Airport quantities for budget prices. The erection timetable remains on hold.</small></a>
+<a href="cities/Baghdad/engineering/simulation/audited-enquiry.zip" download><strong>Corrected Airport budgetary enquiry</strong><small>Price lots and return forms for the 17.46 km study. Its schedule puts the first girder before its supports. Keep dates and timed cash on hold.</small></a>
 <a href="docs/operator-review/delivery/README.md"><strong>Workforce and training</strong><small>Inspect shift coverage, hiring and training provision.</small></a>
 <a href="cities/Baghdad/engineering/simulation/AUDIT-RESULTS.md"><strong>Corridor assumption audit</strong><small>Review service delivered, electrical outages, civil quantities and the priced scope.</small></a>
-<a href="cities/Baghdad/Baghdad-Metro-Proposal.pdf"><strong>Baghdad investment proposal</strong><small>Read the routes, local delivery options and the purchasing case.</small></a>
+<a href="cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html"><strong>What a few seconds can buy</strong><small>Compare two bends and try different speed limits on the proposed M09 and T03 lines. Inspect the separate Stage 1 bill.</small></a>
+<a href="cities/Baghdad/Baghdad-Metro-Proposal.pdf"><strong>Baghdad metropolitan study</strong><small>Read the routes, local delivery options and the purchasing case.</small></a>
 </nav><p><a href="docs/operator-review/delivery/vehicle-works.svg">Vehicle works plan</a> · <a href="cities/Baghdad/engineering/mechanical/civil/LIVE-STOCK.md">Live viaduct stock</a> · <a href="cities/Baghdad/engineering/mechanical/civil/rail-fed/terminal-yard.png">Terminal yard plan</a> · <a href="cities/Baghdad/METROPOLITAN-NETWORK.md">Baghdad network logic and walking coverage</a></p>
 <p>Use the included documents for design review and indicative quotations. References to the wider engineering repository open with an internet connection. <a href="https://github.com/modernecotech/OpenSourceRail/tree/main/docs/operator-review">Full workplan, screens and sources</a></p></main></html>"""
 
@@ -111,6 +112,7 @@ def workshop_files():
         if f.suffix in {'.md', '.html', '.css', '.js', '.png', '.json', '.ifc', '.svg', '.pdf'} and f.is_file():
             files.add(f)
     files.update(ROOT / f for f in ('LICENSE.md', 'cities/Baghdad/Baghdad-Metro-Proposal.pdf',
+                 'cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html',
                  'cities/Baghdad/IRAQ-CAPITAL.md', 'cities/Baghdad/IRAQ-ESTIMATES.md', 'cities/Baghdad/IRAQ-POWER.md',
                  'cities/Baghdad/airport-integration.html', 'cities/Baghdad/airport-integration.css',
                  'cities/Baghdad/CITYWIDE-SERVICE.md', 'cities/Baghdad/citywide-service.json',

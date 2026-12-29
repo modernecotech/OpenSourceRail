@@ -1,10 +1,10 @@
 # OpenSourceRail Baghdad metropolitan railway
 
-**Proposal to Amanat Baghdad · 27 December 2026 · planning prices in 2026 US dollars**
+**Proposal to Amanat Baghdad · 29 December 2026 · planning prices in 2026 US dollars**
 
 <!-- current housing budget -->
 
-**Current metropolitan planning case.** 350.25 km of distinct mapped guideway, 700.51 running-track km and 256 station sites. The base installed planning allowance is **US$17.53bn**. Standard casting, haul and erection account for 2.82 million paid hours. [Quantities, labour and costs](METROPOLITAN-DELIVERY.md) · [Network and map](METROPOLITAN-NETWORK.md)
+**Public planning reference.** 350.25 km of distinct mapped guideway, 700.51 running-track km and 256 station sites. The national accounts use an installed allowance of **US$17.53bn**. Standard casting, haul and erection account for 2.82 million paid hours. [Quantities, labour and costs](METROPOLITAN-DELIVERY.md) · [Network and map](METROPOLITAN-NETWORK.md)
 
 <!-- end current housing budget -->
 
@@ -20,13 +20,13 @@ The planning network joins three rings and four cross-Tigris trunks at shared pa
 
 <!-- current route programme -->
 
-The active layout has 4 cross-Tigris trunks and 3 rings. The planning inventory identifies **1,560 curved girder pieces** and **34.68 service-route km** of interfaces that need detailed geometry and engineering.
+The public layout has 4 cross-Tigris trunks and 3 rings. The planning inventory identifies **1,560 curved girder pieces** and **34.68 service-route km** of interfaces that need detailed geometry and engineering.
 
-| 2026 planning scope | Low | Base | High |
-|---|---:|---:|---:|
-| Installed allowance | US$12.28bn | US$17.53bn | US$26.82bn |
-| Annual operation | US$0.43bn | US$0.49bn | US$0.54bn |
-| 30-year present cost | US$20.56bn | US$27.11bn | US$37.88bn |
+| Public planning scope | 2026 US dollars |
+|---|---:|
+| Installed allowance | US$17.53bn |
+| Annual operation | US$0.49bn |
+| 30-year present cost | US$27.11bn |
 
 The six-minute costing offer uses 227 trainsets including reserves, 104 nominal supply sites and 978.3 GWh per year. The project opening date depends on the complete construction and commissioning programme. [Delivery programme](METROPOLITAN-DELIVERY.md) · [Beam designs and work orders](engineering/mechanical/civil/CURVED-BEAM-PROGRAMME.md)
 
@@ -90,11 +90,15 @@ Request local tenders for civil stock, carbody work, stations, installation, ins
 
 ### Could a private operator deliver the service?
 
-The [Iraqi Railway Company](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) would seek a separate 35-year concession. Its enlarged [455.93 km plan](concession/README.md) allows nine construction years, access to the outer towns and 128.04 km of protected track at ground level. The land request covers the railway, factories, depot access, assembly, solar sites and commercial space. The authority would retain oversight of fares, passenger protection and asset condition.
+The [Iraqi Railway Company](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) would seek a 35-year concession. The city would retain oversight of fares, passenger protection and asset condition. The land request covers track, depots, factories, assembly, solar sites and commercial space. The following options overlap. Choose one starting scope.
 
-A [two-stage investment option](../Iraq/Baghdad-stages/README.md) would start with 152.9 km. Seek $200m from a founder, $678m from other investors and $1,091m in loans. After a year, a second $200m subscription could help fund another 135.0 km if $532m of other equity and $1,188m of loans are secured. Test these optimistic prices before contracting. The smaller opening and the full eight-line bid overlap these routes.
+**[Three complete lines](../Iraq/Baghdad-stages/README.md).** M09, M15 and T03 would cover 152.9 km with 109 stations. The [optimised estimate](../Iraq/COSTS.md) is $1,683.0m before finance, or $11.01m per route km. Through opening the order needs $1,977.4m. Seek $200m from a founder, $685.3m from other shareholders and $1,092.2m in loans.
 
-Start with a [survey of two crossing lines in eastern Baghdad](../Iraq/First-lines/Field-book.pdf). Compare M09 alone at $416.5m with M09 and T03 at $813.5m at central prices. With a $2 average fare, the two lines would need 241,960 paid trips per day on $500m of investor funding. Seek competing offers for [local battery trains and stationary chargers](../Iraq/First-lines/Procurement-and-finance.pdf).
+**A year later.** A further 135.0 km including the airport needs a separate $1,978.5m closing. Seek a new $200m subscription, $523.6m of other equity and $1,255.0m in loans. Check the [quarterly calls](../Iraq/Baghdad-stages/quarterly.csv) and the [30-page investor brief](../Iraq/Iraqi-Railway-Company/Investor-brief.pdf). Funding remains conditional.
+
+**[Smaller opening](../Iraq/First-lines/README.md).** Survey the crossing near Sadr City. M09 alone covers 11.66 km for $205.5m. With T03 the pair covers 22.45 km for $397.8m. At a $2 net fare, M09 needs 48,878 paid journeys a day with $167.7m of equity. Both lines need 139,485 with $200m, including $31.86m at signing. Seek [equipment and loan quotations](../Iraq/First-lines/Procurement-and-finance.pdf).
+
+**[Full private network](concession/README.md).** The 8 services cover 455.93 km with 291 station sites and 128.04 km of protected ground track. Allow 9 construction years and $5,496.6m of installed works. Test 551 locally assembled [battery trains](../Iraq/BATTERY.md), including 73 spares, with up to 26 departures per hour each way. Solar and storage supply an estimated 58% of annual electricity.
 
 ### What changes with more staff?
 
@@ -103,16 +107,16 @@ Start with a [survey of two crossing lines in eastern Baghdad](../Iraq/First-lin
 | Station security during service | One officer per site | Two officers per site |
 | Railway shops | One attendant for eight hours, then vending | One attendant for 18 hours |
 | AI-assisted office | 9 full-time roles | 18 full-time roles |
-| Annual operations | $338.84m | $358.22m |
-| Minimum loan coverage | 3.08 times | 3.06 times |
+| Annual operations | $143.13m | $162.50m |
+| Minimum loan coverage | 6.86 times | 6.83 times |
 
-The $19.38m annual difference compares two driverless rosters, both with automation. The first needs 1,063 full-time security positions covering 291 stations with relief. Prove safe boarding, assistance, outage recovery, fire response and emergency access. Keep the public timetable and costs in this proposal separate from the concession.
+The $19.38m annual difference compares two [driverless rosters](../Iraq/Iraqi-Railway-Company/staffing.csv) with automation. The proposed roster needs 1,063 full-time security roles with relief. Prove safe boarding, protected movement authority, outage recovery, rescue and passenger assistance.
 
-The full private bid tests 4,583,779 paid journeys a day, 536 trainsets and a $2.98 average fare. The 29.90% nominal pre-tax return on $3.332bn in shareholder funds assumes 3% fare and cost growth, accrued construction interest and two reduced commercial payments. Check [repayment from the first operating year](../Iraq/FUNDING.md) and [other cities](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) before choosing where to invest.
+The full concession tests 4,583,779 paid trips per day at a $2.98 average fare against a minimum of 1,046,371. With 3% annual fare and cost growth, $1.787bn of investor cash could earn a 35.53% nominal pre-tax return. This assumes 80% construction borrowing, capitalised interest and two reduced payments to the second bank. With 10% fewer trips, interest paid during construction and [full payments from opening](../Iraq/FUNDING.md), the model tests $3.024bn of equity and a 31.6% return. Keep the municipal programme and its accounts separate.
 
 ### What the city would need to pay
 
-Use the installed, recurring and present-cost results above as planning allowances. Construction cash depends on land and utility release, route phasing, common equipment commitments, supplier payment terms, training and the safely deliverable opening sequence. Assess fare and public-service contributions using locally measured demand. [Current scope and price cases](METROPOLITAN-DELIVERY.md)
+Use the installed, recurring and present-cost results above as planning allowances. Construction cash depends on land and utility release, route phasing, common equipment commitments, supplier payment terms, training and the safely deliverable opening sequence. Assess fare and public-service contributions using locally measured demand. [Municipal estimate and construction scope](METROPOLITAN-DELIVERY.md)
 
 Ask each bidder for a delivered cash price and a financed price against the same components, service, renewals, warranty, imported scope and domestic content. Require editable interfaces, tooling rights and a witnessed local repair trial where these are part of the offer. [Matching bidder returns](PROCUREMENT.md)
 

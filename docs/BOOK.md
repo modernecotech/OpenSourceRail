@@ -16,4 +16,4 @@ A **proposal** describes an intended design. A **calculated result** follows fro
 
 When a design changes, follow its geometry, loads, power, construction and cost together. The source receipt beside this PDF identifies the inputs and illustrations for this edition.
 
-**Edition of 24 November 2026.** The v0.8 first-article packages are in preparation. Each supplier enquiry identifies the drawing revision and inspection evidence needed for the buyer’s next decision.
+**Edition of 29 December 2026.** The v0.8 first-article packages are in preparation. Each supplier enquiry identifies the drawing revision and inspection evidence needed for the buyer’s next decision.

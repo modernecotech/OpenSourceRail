@@ -3,7 +3,8 @@
 from functools import lru_cache
 from math import ceil, floor, isclose
 from .automation import roster
-from .construction import CASES, CONTROL, price, E, YARD, DELIVERY, family
+from cities.Baghdad.engineering.mechanical.civil import family_comparison as family
+from .construction import CASES, CONTROL, price, E, YARD, DELIVERY
 from .local_cost import upfront
 from engineering.station_rail.common import identity
 from .finance import P
@@ -102,10 +103,10 @@ def calendar(system, ring):
         jobs = [r for r in orders if (r["line"] in NETWORK["first"]) == (stage == 1)]
         for job in sorted(jobs, key=lambda x: (-x["calendar_days"], x["section"])):
             mode = job["selected_planning_method"]
-            lanes = groups[mode]
+            lanes = groups["road_day" if mode.startswith("road_") else mode]
             indices = (
                 ([share] if job["line"] == "M16" else range(share))
-                if mode == "road_day"
+                if mode.startswith("road_")
                 else range(len(lanes))
             )
             slot = min(indices, key=lambda i: lanes[i])
@@ -126,8 +127,23 @@ def calendar(system, ring):
                     begin_day=before,
                     finish_day=after,
                     spare_days=slack,
-                    standard_girders=job["standard_girders"],
-                    closures=job["closure_bays"],
+                    budget_girders=job["budget_girders"],
+                    straight_bays=job["straight_bays"],
+                    special_bays=job["special_bays"],
+                    reserved_bays=job["reserved_bays"],
+                    held_bays=job["held_bays"],
+                    bearings=job["bearings"],
+                    supports=job["support_positions"],
+                    mould_hours=job["mould_hours"],
+                    assembly_extra_hours=job["assembly_extra_hours"],
+                    booked_road_shifts=job["road_shift_bookings"],
+                    haul_drivers_per_front_per_shift=job["haul_drivers_per_shift"],
+                    haul_vehicles_per_front=job["haul_vehicles_per_front"],
+                    held_pairs_on_road=job["holds_on_road"],
+                    added_road_trips=job["added_road_trips"],
+                    feed_requires_review=job["rail_feed_screen"] is not None,
+                    delivery_release=job["delivery_release"],
+                    inventory=job["bay_schedule_id"],
                 )
             )
     if len(records) != len(orders):
@@ -220,7 +236,10 @@ def costs(system, level, ring):
                 raise ValueError("Non-recurring renewal: " + k)
         else:
             items[k] = dict(age=age, amount=value)
-    items["automation"] = dict(age=15, amount=staffing["automation_capex"] * 0.5)
+    items["automation"] = dict(
+        age=P["automation"]["renewal_years"],
+        amount=staffing["automation_capex"] * P["automation"]["renewal_share"],
+    )
     items["additional service"] = dict(age=15, amount=increment * D["renewal_fraction"])
     return dict(
         installed=installed,
@@ -318,7 +337,7 @@ def difference(larger, smaller):
     return {k: v - smaller[k] for k, v in larger.items()}
 
 
-def works(level="low", interval=NETWORK["interval_s"], option=1):
+def works(level="optimised", interval=NETWORK["interval_s"], option=1):
     """Difference two complete orders, keeping the same unit prices and duty."""
     one, both = orders()[interval][0], orders()[interval][option]
     a, b = one["rates"][level], both["rates"][level]

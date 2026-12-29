@@ -67,7 +67,7 @@ is closed is not necessarily a repairable railway part.
 
 ## Cost the route, not just the material
 
-The project calculates provisional low, base and high direct parts and
+The project calculates provisional direct parts and
 process allowances. These help compare design families, but the amount
 for a stock item is not a finished train purchase price. Factory space,
 shared tooling, final assembly, rejected work, qualification, delivery,

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import html
 import json
+from math import fsum, isclose
 from hashlib import sha256
 from urllib.parse import urljoin
 from io import BytesIO
@@ -11,6 +12,11 @@ from pathlib import Path
 
 import cairosvg
 import mistune
+
+if __package__:
+    from . import concession_readers
+else:
+    import concession_readers
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.pagesizes import A4
@@ -78,7 +84,8 @@ class ProposalFigure(Flowable):
 def render():
     record = HERE / "metropolitan-network.json"
     source = HERE / "PROPOSAL.md"
-    inputs = {record, source, Path(__file__).resolve()}
+    concession_readers.refresh()
+    inputs = {record, source, Path(__file__).resolve(), *concession_readers.INPUTS}
     cost = json.loads(record.read_text())["cost"]["cost_cases"]
     styles = getSampleStyleSheet()
     styles.add(ParagraphStyle(name="TitleOSR", parent=styles["Title"], fontName="Helvetica-Bold",
@@ -155,16 +162,38 @@ def render():
                 story.append(Paragraph("• " + text, styles["BodyOSR"]))
     story.append(PageBreak())
     story.append(Paragraph("Appendix · Metropolitan planning allowances by scope", styles["SectionOSR"]))
-    cases = ("low", "base", "high")
-    rows = [["US$ million", "Low", "Base", "High"]]
-    for key in cost["base"]["direct_scope_usd_m"]:
-        rows.append([key.replace("_", " ").capitalize(),
-                     *(f"{cost[case]['direct_scope_usd_m'][key]:,.3f}" for case in cases)])
-    for key, label in (("design_usd_m", "Design"), ("testing_usd_m", "Testing and commissioning"),
-                       ("allowance_usd_m", "Project allowance"), ("installed_planning_usd_m", "Installed planning allowance")):
-        rows.append([label, *(f"{cost[case][key]:,.3f}" for case in cases)])
-    table = Table([[Paragraph(html.escape(value), styles["CellOSR"]) for value in row]
-                   for row in rows], colWidths=[76 * mm, 33 * mm, 33 * mm, 33 * mm], repeatRows=1)
+    allowance = cost["base"]
+    labels = {
+        "brake_protection_recovery": "Braking, train protection and recovery",
+        "depots_control": "Depots and control centres",
+        "elevated_civil": "Elevated structures",
+        "grid_charging_buffers": "Grid connections, charging and storage",
+        "land_utilities_disruption": "Land, utilities and disruption",
+        "line_traction_supply": "Traction power along the line",
+        "signalling_comms": "Signalling and communications",
+        "special_beam_increment": "Extra cost for special beams",
+        "stations_access": "Stations and access",
+        "tooling_recovery": "Tooling",
+        "track_walkways": "Track and walkways",
+        "vehicles": "Trains",
+    }
+    direct = allowance["direct_scope_usd_m"]
+    items = [(labels[key], value) for key, value in direct.items()]
+    items += [("Design", allowance["design_usd_m"]),
+              ("Testing and commissioning", allowance["testing_usd_m"]),
+              ("Project allowance", allowance["allowance_usd_m"])]
+    total = allowance["installed_planning_usd_m"]
+    if set(direct) != set(labels) or not isclose(fsum(amount for _, amount in items), total):
+        raise ValueError("Reconcile the public planning estimate before publishing")
+    story.append(Paragraph("This estimate covers the 350.25 km municipal network. "
+                           "It uses its own train, power supply and station designs. The private concession "
+                           "has a separate bill. The two networks overlap.", styles["BodyOSR"]))
+    rows = [["Work package", "2026 US$ million", "Share of works"]]
+    for label, amount in sorted(items, key=lambda item: -item[1]):
+        rows.append([label, f"{amount:,.3f}", f"{amount/total:.2%}"])
+    rows.append(["Installed planning allowance", f"{total:,.3f}", "100%"])
+    table = Table([[Paragraph(html.escape(row[0]), styles["CellOSR"]), *row[1:]]
+                   for row in rows], colWidths=[99 * mm, 43 * mm, 33 * mm], repeatRows=1)
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#deebef")),
         ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#deebef")),
@@ -172,6 +201,10 @@ def render():
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
         ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("FONTSIZE", (1, 0), (-1, -1), 8.5),
+        ("FONTNAME", (1, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTNAME", (1, -1), (-1, -1), "Helvetica-Bold"),
         ("BOX", (0, 0), (-1, -1), .4, colors.HexColor("#afc2cb")),
     ]))
     story.append(table)

@@ -84,16 +84,16 @@ measured trips, terminal and interchange opportunities, a chosen train
 formation and a station pattern. Only then would it make sense to compare
 construction quantities and fleet requirements under equal service. A
 cost from the larger outline cannot be divided by kilometres and called
-the price of that pilot: a short stage may carry depot, power or factory
+the price of that pilot. A short stage may carry depot, power or factory
 costs that the network total spreads across many lines.
 
 ## Who would operate the railway?
 
 The [Iraqi Railway Company proposal](../../cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf) tests separate 35-year concessions. A depot, a factory and trained staff are needed even when the first line is short. The [first two routes in eastern Baghdad](../../cities/Iraq/First-lines/README.md) illustrate this. One could open first. The second would provide a transfer and reach another 184,318 people within an 800 m walk. Count actual trips before ordering the trains.
 
-How far would a first $200m go? In the [Baghdad capital plan](../../cities/Iraq/Baghdad-stages/README.md) it pays for studies, loan fees, the deposit and early bills. At optimistic prices, 152.9 km needs another $678m of equity plus loans. A new investor could subscribe $200m a year later for an extension of 135.0 km. Check the [cash by quarter](../../cities/Iraq/Baghdad-stages/quarterly.csv). The first order must stand on its own if the second investor declines.
+How far would a first $200m go? In the [Baghdad capital plan](../../cities/Iraq/Baghdad-stages/README.md) it pays for studies, loan fees, the deposit and early bills. At fixed 2026 prices, a 152.9 km first order needs another $685.3m of equity and $1,092.2m of loans. A new investor could subscribe $200m a year later for an extension of 135.0 km. Check the [cash by quarter](../../cities/Iraq/Baghdad-stages/quarterly.csv). The first order must stand on its own if the second investor declines.
 
-A driverless train still needs people to help passengers and recover a failed service. In the private Samawah study, one security officer on duty per station takes 117 full-time posts to cover the roster. Proposed annual operating costs are $21.18m with the smaller team and $23.66m with more staff. In Baghdad the comparison is $338.84m and $358.22m. Both budgets pay for automation. Ask how the operator will assist a wheelchair user at a busy station during a lift failure.
+A driverless train still needs people to help passengers and recover a failed service. In the private Samawah study, one security officer on duty per station takes 117 full-time posts to cover the roster. The full private Samawah concession allows $15.89m a year for operations, including automation and support. The independent Baghdad concession allows $143.13m. These estimates use the services in the city bids. Ask how the operator will assist a wheelchair user at a busy station during a lift failure.
 
 The larger private Baghdad network includes suburban extensions on fenced track. The [factory and power study](../../cities/Iraq/BATTERY.md) tests steel cars assembled in Iraq, batteries charged at stops and solar electricity. Longer station stops can mean extra trains to keep the same interval. Include the additional cars, depot space, battery replacements and reserve staff when comparing offers.
 

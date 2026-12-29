@@ -99,11 +99,19 @@ def service(case, lines, policy, collection):
     return revenue * 365 / 1e6
 
 
-def shareholder(bid, annual, cash, years):
+def shareholder(bid, annual, cash, years, policy, finance):
     name = bid["network"]
     if set(cash) != set(range(years + 1)):
         raise ValueError(f"Incomplete shareholder schedule for {name}")
-    equal(cash[0], -float(bid["formation"]), (name, "formation"))
+    deposit = float(bid["export_loan"]) * (1 / policy["loan_share"] - 1)
+    equal(bid["buyer_deposit"], deposit, (name, "deposit"))
+    signing = (
+        float(bid["loan"]) * policy["fee"]
+        + float(bid["export_loan"]) * finance["premium_share"]
+    )
+    equal(bid["signing_charges"], signing, (name, "signing charges"))
+    equal(cash[0], -float(bid["formation"]) - deposit - signing, (name, "formation"))
+    equal(bid["signing_cash"], -cash[0], (name, "initial cash"))
     opening = (
         min(year for year, row in annual.items() if float(row["debt_service"])) - 1
     )
@@ -131,6 +139,20 @@ def shareholder(bid, annual, cash, years):
             + draw
             + held * ((year == years) - (year == opening))
         )
+        # The annual project ledger is gross of the deposit. The investor
+        # already paid it and the up-front lender charges at signing.
+        standby = (
+            float(bid["loan"])
+            * finance["standby_rate"]
+            * max(0, opening + 1 - year)
+            / opening
+        )
+        equal(
+            amount("fees"),
+            signing * (year == 1) + standby,
+            (name, year, "lender charges"),
+        )
+        net += (deposit / opening if year <= opening else 0) + signing * (year == 1)
         equal(cash[year], net, (name, year, "shareholder cash"))
     equal(debt, 0, (name, "final debt"))
     equal(
@@ -223,17 +245,30 @@ def guideway(root, plan, bid, lines, receipt):
     for key in ("ground", "elevated", "ramp"):
         equal(plan[key + "_km"], totals[key], (name, key))
     equal(plan["route_km"], sum(totals.values()), name)
-    for level in ("low", "base", "high"):
-        for scope, key in (
-            ("installed", f"saving_{level}_usd_m"),
-            ("whole_life", f"whole_life_{level}_saving_usd_m"),
-        ):
-            budget = study["costs"]
-            delta = budget["raised"][scope][level] - budget["extended"][scope][level]
-            equal(plan[key], delta, (name, scope, level))
+    budget = study["costs"]
+    level = "optimised"
+    for scope, key in (
+        ("installed", f"saving_{level}_usd_m"),
+        ("whole_life", f"whole_life_{level}_saving_usd_m"),
+    ):
+        for layout in ("raised", "extended"):
+            if set(budget[layout][scope]) != {level}:
+                raise ValueError((name, layout, scope, "price basis"))
+        delta = budget["raised"][scope][level] - budget["extended"][scope][level]
+        equal(plan[key], delta, (name, scope, level))
+    equal(
+        plan["mixed_optimised_usd_m"],
+        budget["extended"]["installed"][level],
+        (name, "mixed"),
+    )
+    equal(
+        plan["raised_optimised_usd_m"],
+        budget["raised"]["installed"][level],
+        (name, "raised"),
+    )
 
 
-def funding_checks(folder, policy, opening, mandate):
+def funding_checks(folder, policy, opening, mandate, finance):
     """Read the ordinary CSV files, without importing the finance calculator."""
     with (folder / "financing.csv").open(newline="") as f:
         proposals = indexed(csv.DictReader(f), "network", "case")
@@ -248,7 +283,7 @@ def funding_checks(folder, policy, opening, mandate):
     cases = set(proposals)
     if cases != set(schedules) or not cases:
         raise ValueError("Missing loan account")
-    for name, amount in (("First", 200), ("Together", 500)):
+    for name, amount in (("First", 200), ("Together", 200), ("Together", 500)):
         if (name, f"sponsor {amount} average ticket") not in cases:
             raise ValueError(("Missing entry proposal", name))
     required = set(range(policy["years"] + 1))
@@ -277,11 +312,36 @@ def funding_checks(folder, policy, opening, mandate):
         check("principal", value("eligible_loan") + value("bank"))
         check("installed", value("outside") + value("export"))
         check("installed", value("equity_works") + value("principal"))
-        check("fees", policy["fee"] * value("principal"))
+        check("arrangement_fee", policy["fee"] * value("principal"))
+        check("premium", finance["premium_share"] * value("eligible_loan"))
+        check(
+            "undrawn_fee",
+            finance["standby_rate"]
+            * (value("principal") - value("iraqi_down"))
+            * (build + 1)
+            / 2,
+        )
+        check(
+            "fees", value("arrangement_fee") + value("premium") + value("undrawn_fee")
+        )
         check("seed", sum(mandate["development"].values()))
         opening_balance = value("working") + value("debt_reserve")
-        balances = {"export": 0.0, "bank": 0.0}
-        flows = [-value("seed")]
+        advance = value("iraqi_down")
+        signing = value("arrangement_fee") + value("premium")
+        balances = {"export": 0.0, "bank": advance}
+        flows = [-value("seed") - value("equity_down") - signing]
+        check("signing_equity", -flows[0])
+        first = schedules[key][0]
+        year_zero = dict(
+            formation=value("seed"),
+            capital=value("down_payment"),
+            bank_draw=advance,
+            bank_balance=advance,
+            fee=signing,
+            equity_cash=flows[0],
+        )
+        for field in first.keys() - {"network", "case", "cover", "year"}:
+            equal(first[field], year_zero.get(field, 0), (*key, "signing", field))
         equal(schedules[key][0]["equity_cash"], flows[0], (*key, "formation"))
         fund = interest = 0
         coverage = []
@@ -301,7 +361,11 @@ def funding_checks(folder, policy, opening, mandate):
                 rate = value(lender + "_rate")
                 years = int(data[lender + "_term"])
                 principal = value(field)
-                drawn = principal / build if t <= 0 else 0
+                drawn = (
+                    (principal - (advance if lender == "bank" else 0)) / build
+                    if t <= 0
+                    else 0
+                )
                 accrued = balances[lender] * rate
                 part = 0
                 if 0 < t <= years:
@@ -330,8 +394,18 @@ def funding_checks(folder, policy, opening, mandate):
                 ]:
                     reconcile(lender + "_" + label, v)
             reconcile("debt_payment", pay)
-            reconcile("capital", value("installed") / build if t <= 0 else 0)
-            reconcile("fee", value("fees") if y == 1 else 0)
+            reconcile("formation", 0)
+            reconcile(
+                "capital",
+                (value("installed") - value("down_payment")) / build if t <= 0 else 0,
+            )
+            reconcile(
+                "fee",
+                finance["standby_rate"]
+                * (value("principal") - advance)
+                * max(0, build + 1 - y)
+                / build,
+            )
             reconcile(
                 "liquidity", opening_balance * ((y == build) - (y == policy["years"]))
             )
@@ -627,11 +701,14 @@ def verify(root=ROOT):
             return list(csv.DictReader(stream))
 
     policy = tomllib.loads((root / IRAQ / "plan.toml").read_text())
+    finance = tomllib.loads((root / IRAQ / "raises.toml").read_text())["mandate"]
     profile = json.loads(
         (root / "engineering/city_reports/planning-policy.json").read_bytes()
     )["finance"]
     cases = indexed(rows("demand.csv"), "network", "scenario")
     bids = indexed(rows("independent.csv"), "network")
+    if any(r["cost_basis"] != "optimised" for r in bids.values()):
+        raise ValueError("Unexpected concession price basis")
     plans = indexed(rows("guideway.csv"), "network")
     if (
         plans.keys() != bids.keys()
@@ -661,7 +738,13 @@ def verify(root=ROOT):
         "investor-cash.csv",
         "financing.csv",
         "loan-cash.csv",
-        "bid-limits.csv",
+        "funding-thresholds.csv",
+        "cost-basis.json",
+        "speed-tests.csv",
+        "deck-orders.csv",
+        "turn-limits.csv",
+        "Speed-and-cost.html",
+        "speed.html",
         "equipment.csv",
     }
     extra = {
@@ -678,6 +761,7 @@ def verify(root=ROOT):
     if not all("First-lines/" + item in manifest["outputs"] for item in extra):
         raise ValueError("Missing opening evidence")
     for name in (
+        "cost-basis.toml",
         "energy.toml",
         "local-production.toml",
         "funding.toml",
@@ -757,12 +841,13 @@ def verify(root=ROOT):
             for field in ("paid_daily", "max_tph", "fleet", "irr"):
                 equal(bid[field], float(case[field]), (key, field))
             guideway(root, plans[key[0],], bid, lines[key], manifest["inputs"])
-            shareholder(bid, schedule, investors[key[0]], years)
+            shareholder(bid, schedule, investors[key[0]], years, policy, finance)
     totals = funding_checks(
         folder,
         policy,
         tomllib.loads((root / IRAQ / "opening.toml").read_text()),
         tomllib.loads((root / IRAQ / "mandate.toml").read_text()),
+        finance,
     )
     return dict(
         bids=len(bids),

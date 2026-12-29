@@ -17,9 +17,8 @@ from hiding a large station or maintenance cost. They also make a route
 edit easier to understand: a changed station may affect access, energy
 or operating work even if guideway length does not change.
 
-Low, base and high figures are scenarios under declared quantities, rates
-and uncertainty. They are not a probability distribution by themselves,
-and they are not three competing contractor bids. A rate may come from
+Use one declared set of quantities, rates and exclusions. Record what
+could change each item and who will check it. A rate may come from
 a dated observation, an engineering calculation or a transferred
 assumption from another place. A reader should look for that distinction
 before comparing totals. Supplier quotations, local wages, actual ground
@@ -86,8 +85,6 @@ renewal consequences must remain in the same estimate. Mandatory safety
 and accessibility costs cannot be excluded to make a design look
 affordable.
 
-If low, base and high ranges overlap, the result may be “more evidence
-needed” rather than a winner. The platform can then direct attention to
-the rate or physical quantity with the strongest influence. This is a
-productive outcome: a targeted ground survey or supplier quotation may
+When the decision turns on one unknown, find the quantity or price
+that would reverse the choice. A targeted survey or supplier offer may
 resolve more uncertainty than a broad round of numerical refinement.

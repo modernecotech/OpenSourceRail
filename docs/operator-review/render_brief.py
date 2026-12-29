@@ -132,8 +132,8 @@ table(35,160,[490,400],['Planning quantity','Baghdad metropolitan'],[
     ['Direction interval / offered places per hour', f"{service['directional_headway_s']/60:g} min / {service['nominal_places_per_hour_direction']:,.0f}"],
     ['Fleet including reserves', f"{service['fleet_trainsets']:,} sets"],
     ['Power collection','Protected conductor'],
-    ['Base installed planning allowance', f"US${base_cost['installed_planning_usd_m']/1000:.2f} billion"],
-    ['Base annual operation', f"US${base_cost['annual_operations_total_usd_m']/1000:.2f} billion"]],39)
+    ['Public installed allowance', f"US${base_cost['installed_planning_usd_m']/1000:.2f} billion"],
+    ['Public annual operation', f"US${base_cost['annual_operations_total_usd_m']/1000:.2f} billion"]],39)
 para(37,492,862,'Confirm route geometry, accessibility, safe separation and peak power. Obtain contractor prices for river structures and special interfaces.',12.4)
 link('Service, works and lifecycle costs','../../cities/Baghdad/METROPOLITAN-DELIVERY.md')
 start('Baghdad / location', 'One connected route and station plan',
@@ -178,14 +178,17 @@ link('Open the gallery and workshop screens','screens/README.md')
 link('ERPNext and Frappe HR setup','../../deployment/erpnext/README.md',489)
 start('Finance / public budget','Price the works and annual operation',
       'Use equal service and construction scope. The project cash profile depends on approved phasing, access, renewals and actual rates.')
-table(35,160,[360,175,175,180],['US$ billion','Low','Base','High'],[
-    [label, *(f"{baghdad['cost']['cost_cases'][case][key]/1000:.2f}" for case in ('low','base','high'))]
-    for key,label in [('installed_planning_usd_m','Installed planning allowance'),
-                      ('annual_operations_total_usd_m','Annual operation'),
-                      ('whole_life_present_usd_m','30-year present cost')]],62)
+table(35,160,[326,135,429],['Public planning scope','US$ billion','What to check for this service'],[
+    [label, f"{base_cost[key]/1000:.2f}", check]
+    for key,label,check in [
+        ('installed_planning_usd_m','Installed planning allowance','Obtain bids for sites, guideway, trains and power.'),
+        ('annual_operations_total_usd_m','Annual operation','Check service hours, energy bills and staffing.'),
+        ('whole_life_present_usd_m','30-year present cost','Include planned renewals and asset support once.'),
+    ]],62)
 point(36,429,416,'Funding needs','Build annual draws from the purchasable scope and dated opening phases. Model fare receipts, borrowing fees, currency and public-service obligations with dated local inputs.')
 point(491,429,416,'Scope still open','Obtain prices for river crossings, special structures and site-specific access before relying on a total construction cash requirement.')
-link('Matched base scope and lifecycle quantities','../../cities/Baghdad/METROPOLITAN-DELIVERY.md')
+link('Public service, production and maintenance','../../cities/Baghdad/METROPOLITAN-DELIVERY.md')
+link('Private concession costs and speed choices','../../cities/Iraq/COSTS.md',491)
 start('Build / vehicle works','Lay out the assembly and repair shops',
       'Price a repeatable factory module against the modelled fleet orders. Frame fixtures, inspection points, bogie access and a separate repair road need space before the first car arrives.')
 two_column_figure('delivery/vehicle-works.svg',[

@@ -4,7 +4,7 @@ The active proposal has three rings, four cross-Tigris trunks and one urban serv
 
 <!-- current housing budget -->
 
-**Current metropolitan planning case.** 350.25 km of distinct mapped guideway, 700.51 running-track km and 256 station sites. The base installed planning allowance is **US$17.53bn**. Standard casting, haul and erection account for 2.82 million paid hours. [Quantities, labour and costs](METROPOLITAN-DELIVERY.md) · [Network and map](METROPOLITAN-NETWORK.md)
+**Public planning reference.** 350.25 km of distinct mapped guideway, 700.51 running-track km and 256 station sites. The national accounts use an installed allowance of **US$17.53bn**. Standard casting, haul and erection account for 2.82 million paid hours. [Quantities, labour and costs](METROPOLITAN-DELIVERY.md) · [Network and map](METROPOLITAN-NETWORK.md)
 
 <!-- end current housing budget -->
 
@@ -16,17 +16,29 @@ The active proposal has three rings, four cross-Tigris trunks and one urban serv
 
 ## Private concession alternative
 
-[First two lines](../Iraq/First-lines/README.md) · [Baghdad’s 35-year bid](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) · [Compare Iraqi concessions](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
+The [Iraqi Railway Company](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) would seek a 35-year concession. The city would retain oversight of fares, passenger protection and asset condition. The land request covers track, depots, factories, assembly, solar sites and commercial space. The following options overlap. Choose one starting scope.
 
-**[Start with three complete lines](../Iraq/Baghdad-stages/README.md).** M09, M15 and T03 would give Baghdad 152.9 km and 109 stations for $1,969m including finance at optimistic prices. Secure $678m from other shareholders alongside the founder’s $200m. A second $200m investor a year later could lead a new $1,921m financing for 135.0 km, including the airport. That needs another $532m of co-investment and fresh credit approval. [Trace the calls and loans](../Iraq/Baghdad-stages/quarterly.csv) in the [30-page investor brief](../Iraq/Iraqi-Railway-Company/Investor-brief.pdf).
+**[Three complete lines](../Iraq/Baghdad-stages/README.md).** M09, M15 and T03 would cover 152.9 km with 109 stations. The [optimised estimate](../Iraq/COSTS.md) is $1,683.0m before finance, or $11.01m per route km. Through opening the order needs $1,977.4m. Seek $200m from a founder, $685.3m from other shareholders and $1,092.2m in loans.
 
-**Survey the M09 and T03 crossing near Sadr City.** Test 11.66 km for M09 and 22.45 km for both. The two-line estimate is $385m at optimistic local rates and $814m at central rates. At a $2 net fare the central case needs 241,960 paid trips per day with $500m of shareholder funds. M09 alone needs 148,120 with $200m. Seek operating evidence and [matched equipment and loan quotations](../Iraq/First-lines/Procurement-and-finance.pdf) before funding either option.
+**A year later.** A further 135.0 km including the airport needs a separate $1,978.5m closing. Seek a new $200m subscription, $523.6m of other equity and $1,255.0m in loans. Check the [quarterly calls](../Iraq/Baghdad-stages/quarterly.csv) and the [30-page investor brief](../Iraq/Iraqi-Railway-Company/Investor-brief.pdf). Funding remains conditional.
 
-The [full private network](concession/README.md) serves outer neighbourhoods and towns on eight services, 455.93 km and 291 station sites. Of these routes, 128.04 km could use protected ground track. The operator would assemble [battery trains](../Iraq/BATTERY.md) in Iraq. At the proposed frequency the solar and storage plan covers about 58% of annual demand. Verify site availability, actual wheel loads, braking and charger performance.
+**[Smaller opening](../Iraq/First-lines/README.md).** Survey the crossing near Sadr City. M09 alone covers 11.66 km for $205.5m. With T03 the pair covers 22.45 km for $397.8m. At a $2 net fare, M09 needs 48,878 paid journeys a day with $167.7m of equity. Both lines need 139,485 with $200m, including $31.86m at signing. Seek [equipment and loan quotations](../Iraq/First-lines/Procurement-and-finance.pdf).
 
-For a 2036 opening, test 536 trains including 71 spares and up to 26 departures per hour each way. Driverless trains, one security officer per station during service, mostly automated shops and nine AI-assisted office roles give an opening operating budget of $338.84m. The [staffing comparison](../Iraq/Iraqi-Railway-Company/staffing.csv) gives $358.22m with more staff. Retain human control, protected movement authority, rescue and passenger assistance.
+**[Full private network](concession/README.md).** The 8 services cover 455.93 km with 291 station sites and 128.04 km of protected ground track. Allow 9 construction years and $5,496.6m of installed works. Test 551 locally assembled [battery trains](../Iraq/BATTERY.md), including 73 spares, with up to 26 departures per hour each way. Solar and storage supply an estimated 58% of annual electricity.
 
-The full concession tests 4,583,779 paid trips per day at a $2.98 average fare against a minimum of 2,234,044. At 3% annual fare and cost growth, $3.332bn of investor cash could earn 29.90% nominal pre-tax IRR. That requires 80% construction borrowing, capitalised interest and two reduced payments to the second bank. With 10% fewer trips, interest paid during construction and full payments from opening, the [alternative funding plan](../Iraq/FUNDING.md) tests $5.884bn in equity and 24.0% IRR. The published public programme below covers overlapping works. Keep its 350.25 km scope and accounts separate.
+### What changes with more staff?
+
+| Same full-network timetable in 2036 | Proposed staffing | More staff |
+|---|---|---|
+| Station security during service | One officer per site | Two officers per site |
+| Railway shops | One attendant for eight hours, then vending | One attendant for 18 hours |
+| AI-assisted office | 9 full-time roles | 18 full-time roles |
+| Annual operations | $143.13m | $162.50m |
+| Minimum loan coverage | 6.86 times | 6.83 times |
+
+The $19.38m annual difference compares two [driverless rosters](../Iraq/Iraqi-Railway-Company/staffing.csv) with automation. The proposed roster needs 1,063 full-time security roles with relief. Prove safe boarding, protected movement authority, outage recovery, rescue and passenger assistance.
+
+The full concession tests 4,583,779 paid trips per day at a $2.98 average fare against a minimum of 1,046,371. With 3% annual fare and cost growth, $1.787bn of investor cash could earn a 35.53% nominal pre-tax return. This assumes 80% construction borrowing, capitalised interest and two reduced payments to the second bank. With 10% fewer trips, interest paid during construction and [full payments from opening](../Iraq/FUNDING.md), the model tests $3.024bn of equity and a 31.6% return. Keep the municipal programme and its accounts separate.
 
 ## Building and operating the railway
 

@@ -78,7 +78,11 @@ def test_owned_context_cannot_overwrite_source_bound_evidence(tmp_path, monkeypa
 def assert_current_workflow_labels(text):
     """Preserve pinned history; prevent old applications becoming current claims."""
     text=text.lower()
-    assert not any(label in text for label in ('legacy','city studio','sim gui','occ gui'))
+    # The historical cost benchmark has a labelled scope. Keep checking
+    # application names throughout the paragraph, including the same line.
+    scope = 'legacy imported costs for comparison only'
+    labels = text.replace('**' + scope + '.**', '').replace('#' + scope.replace(' ', '-'), '')
+    assert not any(label in labels for label in ('legacy','city studio','sim gui','occ gui'))
     historical_link=re.compile(
         r'\[[^\]]+\]\(https://github\.com/modernecotech/opensourcerail/tree/'
         r'(?:v0\.4\.0|v0\.5\.1)\)')
@@ -107,9 +111,18 @@ def test_pinned_release_links_remain_allowed_with_explicit_historical_scope():
     'The [v0.4 release](https://github.com/modernecotech/OpenSourceRail/tree/v0.4.0) is the current selected reference. Historical data is retained.',
     'Historical [current reference v0.4](https://github.com/modernecotech/OpenSourceRail/tree/v0.4.0).',
     'Current City Studio application',
+    'Start the legacy application.',
+    'Use the [older panel](tools.md#legacy-ui).',
+    '**Legacy imported costs for comparison only.** Run the legacy application.',
+    '**Legacy imported costs for comparison only.** Use the OCC GUI.',
 ])
 def test_current_claims_and_unscoped_release_references_still_fail(text):
     with pytest.raises(AssertionError):assert_current_workflow_labels(text)
+
+
+def test_imported_cost_context_is_allowed_alongside_current_workflows():
+    assert_current_workflow_labels(
+        '**Legacy imported costs for comparison only.** [Scope](cities/Iraq/COSTS.md#legacy-imported-costs-for-comparison-only).')
 
 
 def test_current_front_door_readmes_describe_current_workflows_without_old_app_labels():

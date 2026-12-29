@@ -9,7 +9,9 @@ build_quarters = 24
 # Earlier studies fit the full manufacturing order into two production years.
 # Retain that allowance and six months for site acceptance as separate checks.
 trial_months = 6
-# Six annual shares of drawn local work and the financed export balance.
+# Six annual shares of invoiced local work and the financed export balance.
+# 29 Dec 2026. Use the equity allocated to local works before the bank
+# facility. Retest in raises.py if loans must fund every invoice pro rata.
 # 15% direct export payment on signing, all other claims quarterly in arrears.
 local_draw = [0.05, 0.13, 0.22, 0.26, 0.23, 0.11]
 export_draw = [0.01, 0.04, 0.12, 0.30, 0.38, 0.15]

@@ -62,8 +62,8 @@ many connections behind a simple visual concept. They are not a released
 manufacturing bill: some masses are allowances, some fit positions remain
 generic and some supplier internals are not fully counted. A complete
 installed mass must reconcile the physical item, its quantity, location,
-fixings, protection and replacement route. The low, base and high stock
-allowances are useful for sensitivity, but the selected vehicle must be
+fixings, protection and replacement route. Weigh the stock and installed
+assembly separately. The selected vehicle must be
 weighed and checked at the relevant build stages.
 
 ## The interior deserves its own tests

@@ -130,7 +130,13 @@ def cycle(line, leg, dwell, turn, loop, rises=None):
         raise ValueError("Check cyclic stopping pattern")
     # Equal opportunity charging on either face, with both directions and
     # reversal berths covered. The line energy is evaluated per round trip.
-    strokes = list(zip(km, leg["leg_seconds"], leg["kinetic_j_per_kg"], strict=True))
+    # Keep the centreline service distance. Bound resistance by the longer
+    # physical track for each leg, with the same limit on both tracks.
+    strokes = list(
+        zip(leg["rolling_km"], leg["leg_seconds"], leg["kinetic_j_per_kg"], strict=True)
+    )
+    if len(strokes) != len(km) or any(d <= 0 for d, _, _ in strokes):
+        raise ValueError("Traction plan does not cover the measured stops")
     paths = []
     for reverse in [False, True]:
         seq = []
@@ -213,9 +219,8 @@ def choose(line, plan, ramps, dwell, turn, rises, hold_s, short=False):
             # Double-sided charging. Reserve two turnback positions at each end.
             faces = 2 * len(stations)
             target = (
-                faces
-                * (kw * BAT["charger_per_kw"][1] + BAT["station_coupling_per_face"][1])
-                + len(stations) * BAT["grid_protection_per_site"][1]
+                faces * (kw * BAT["charger_per_kw"] + BAT["station_coupling_per_face"])
+                + len(stations) * BAT["grid_protection_per_site"]
             )
             tried += 1
             deficits = []
@@ -225,7 +230,7 @@ def choose(line, plan, ramps, dwell, turn, rises, hold_s, short=False):
                 2
                 * kw
                 * len(stations)
-                * BAT["network_feed_per_kw"][1]
+                * BAT["network_feed_per_kw"]
                 / BAT["charger_efficiency"]
             )
             target += price
@@ -512,10 +517,10 @@ def profile(name, lines, frequencies, sites, sets, depots):
         )
         for t in range(3)
     ]
-    pressure = sites * OPEX["station_aux_kw"][1] + depots * SITE["depot_aux_kw"]
+    pressure = sites * OPEX["station_aux_kw"] + depots * SITE["depot_aux_kw"]
     standby = (
         depots * SITE["depot_aux_kw"]
-        + sites * OPEX["station_aux_kw"][1] * BAT["standby_fraction"]
+        + sites * OPEX["station_aux_kw"] * BAT["standby_fraction"]
     )
     auxiliary = pressure * SHIFTS + standby * (24 - SHIFTS)
     supply = dispatch(name, *trains, pressure, standby)
@@ -667,7 +672,7 @@ def network(name, net, service, lines, periods):
     )
     extra = (
         sum(x["selected_extra_usd"] for x in lines.values())
-        - (duplicates - prior_duplicates) * BAT["grid_protection_per_site"][1]
+        - (duplicates - prior_duplicates) * BAT["grid_protection_per_site"]
     )
     return dict(
         **supply,
@@ -685,9 +690,21 @@ def network(name, net, service, lines, periods):
     )
 
 
+def per_km(power, train_km):
+    """Attribute purchased electricity separately from train charging before solar."""
+    if train_km <= 0 or not isclose(
+        power["annual_grid_gwh"] + power["solar_used_gwh"], power["annual_load_gwh"]
+    ):
+        raise ValueError("Check annual import, solar and service quantities")
+    return dict(
+        grid_kwh_per_train_km_allowance=power["annual_grid_gwh"] * 1e6 / train_km,
+        traction_kwh_per_train_km=power["traction_gwh"] * 1e6 / train_km,
+    )
+
+
 def plant(power, i):
-    solar = power["pv_mwp"] * SUN["pv_per_kw"][i] / 1000
-    storage = power["stationary_mwh"] * SUN["storage_per_kwh"][i] / 1000
+    solar = power["pv_mwp"] * SUN["pv_per_kw"] / 1000
+    storage = power["stationary_mwh"] * SUN["storage_per_kwh"] / 1000
     return solar, storage
 
 
@@ -695,12 +712,12 @@ def charger(power, sites, km, i):
     stations = power["nominal_supply_sites"]
     kw = power["departure_kw"] + sites * BAT["isolated_depot_charger_kw"]
     control = (
-        stations * BAT["grid_protection_per_site"][i]
-        + kw * BAT["network_feed_per_kw"][i] / BAT["charger_efficiency"]
-        + km * 1000 * BAT["distribution_per_m"][i]
+        stations * BAT["grid_protection_per_site"]
+        + kw * BAT["network_feed_per_kw"] / BAT["charger_efficiency"]
+        + km * 1000 * BAT["distribution_per_m"]
     )
     hardware = (
-        kw * BAT["charger_per_kw"][i]
-        + power["nominal_protection_sections"] * BAT["station_coupling_per_face"][i]
+        kw * BAT["charger_per_kw"]
+        + power["nominal_protection_sections"] * BAT["station_coupling_per_face"]
     )
     return control / 1e6, hardware / 1e6

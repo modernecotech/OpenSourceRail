@@ -18,8 +18,8 @@ integration, testing and eventual renewal. A unit price with no scope
 definition can hide any of these steps.
 
 The platform keeps factory, delivered, installed and whole-life costs
-separate. It compares low, base and high design-stage scenarios with explicit
-rates and allowances. Fourteen cost scopes connect different parts of the
+separate. For a proposal the team applies one set of dated rates and
+checks how changes in scope or demand affect the result. Fourteen cost scopes connect different parts of the
 railway, including rolling stock, guideway, stations, propulsion and power,
 construction, operations, maintenance and finance. A rate borrowed from
 another city is a provisional assumption. A supplier quotation can strengthen
@@ -32,15 +32,15 @@ one account without making all the other accounts certain.
 | Installed | What civil works, wiring, lifts, testing and site access are needed? |
 | Whole life | How often are parts renewed, what energy and staff are needed, and what remains at disposal? |
 
-The vehicle's detailed parts proposal has a base direct parts-and-process
-subtotal of about $1.064 million across six cars. It excludes final assembly,
-shared plant, delivery, qualification, warranty and many whole-life accounts.
-It is not the purchase price of a finished train. Likewise, the Samawah
-comparison's base installed capital is about $1.14 billion and its whole-life
-present cost about $2.26 billion under its own planning assumptions. Neither
-figure is a construction bid or a city budget.
+A parts bill covers one stage of the work. Add assembly labour,
+shared equipment, qualification, delivery and warranty once. In the
+Iraqi study the price for a completed train includes both the metal
+bought for the body and the cost of turning it into inspected frames.
+The cost of the workshop and its tooling belongs in the first order.
+If another city uses that workshop, charge the extra capacity, wear
+and transport the new work requires.
 
-## Price service, not just hardware
+## What the timetable costs
 
 Fleet size follows route time, frequency, availability and spare policy. A
 station change can alter energy or access even if it leaves the number of

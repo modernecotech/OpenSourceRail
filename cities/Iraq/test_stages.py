@@ -67,7 +67,7 @@ class Orders(unittest.TestCase):
             )
             self.assertLessEqual(trips["peak"], trips["usable"])
         self.assertAlmostEqual(
-            self.main["terms"]["installed"], b["rates"]["low"]["installed"]
+            self.main["terms"]["installed"], b["rates"]["optimised"]["installed"]
         )
         self.assertAlmostEqual(self.main["terms"]["daily"], b["boarding"]["paid"])
         self.assertAlmostEqual(
@@ -94,7 +94,17 @@ class Orders(unittest.TestCase):
             self.assertGreaterEqual(begin, (stage - 1) * 365)
             self.assertLessEqual(end + 365 / 2, 365 * (6 if stage == 1 else 8))
             self.assertGreater(end, begin)
-            runs[x["method"], x["crew"]].append((begin, end))
+            method = "road" if x["method"].startswith("road_") else x["method"]
+            runs[method, x["crew"]].append((begin, end))
+            self.assertEqual(
+                int(x["budget_girders"]),
+                2
+                * sum(
+                    int(x[k])
+                    for k in ("straight_bays", "special_bays", "reserved_bays")
+                ),
+            )
+            self.assertEqual(int(x["bearings"]), 4 * int(x["budget_girders"]))
         for work in runs.values():
             ordered = sorted(work)
             for (_, finish), (start, _) in zip(ordered, ordered[1:]):
@@ -120,11 +130,58 @@ class Orders(unittest.TestCase):
             with self.assertRaises(ValueError):
                 raises.programme("invalid", **bad)
 
+    def test_local_debt_follows_work_and_does_not_advance_the_deposit(self):
+        baseline = self.main["facilities"]
+        alternative = [x for x in rows("facilities") if x["case"] == "pro rata bank"]
+        self.assertEqual(len(alternative), 2)
+        self.assertEqual(self.terms["pro rata bank"]["screen"], "False")
+        for f, alt in zip(baseline, alternative, strict=True):
+            principal = 0.0
+            installed = 0.0
+            for row in rows("tranches"):
+                if int(row["stage"]) != f["stage"]:
+                    continue
+                installed += float(row["work_after_deposit"]) - float(row["buyer_draw"])
+                principal += float(row["bank_draw"])
+                self.assertAlmostEqual(
+                    principal, max(0, installed - (f["local"] - f["bank"]))
+                )
+            self.assertAlmostEqual(installed, f["local"])
+            self.assertAlmostEqual(principal, f["bank"])
+            self.assertEqual(f["local_equity_first"], True)
+            self.assertGreater(f["first_bank_draw"], f["start"] + 1)
+            for k in ("installed", "bank", "buyer", "deposit"):
+                self.assertAlmostEqual(f[k], float(alt[k]))
+            self.assertLess(
+                f["interest"] + f["undrawn_fee"],
+                float(alt["interest"]) + float(alt["undrawn_fee"]),
+            )
+            self.assertGreater(float(alt["total"]), 2000)
+            # A zero local borrowing offer cannot generate a rounding draw.
+            self.assertEqual(sum(x[1] for x in raises.invoices(f, 0)), 0)
+
+    def test_fixed_commitment_policy_checks(self):
+        loans = [f["bank"] for f in self.main["facilities"]]
+        both = raises.programme("locked", locked=loans)
+        first = raises.programme("first", count=1, locked=loans[:1])
+        above = raises.programme("locked plus one", locked=[x + 1 for x in loans])
+        self.assertTrue(both["terms"]["screen"])
+        self.assertFalse(above["terms"]["screen"])
+        self.assertFalse(above["facilities"][0]["stress_ok"])
+        self.assertFalse(above["facilities"][1]["leverage_ok"])
+        later = raises.programme("delayed", delay=8, locked=loans)
+        test = raises.price_second_issue(later, first, self.data["issue"]["midpoint"])
+        self.assertAlmostEqual(
+            test["midpoint"], (test["minimum"] + test["maximum"]) / 2
+        )
+        self.assertGreater(test["minimum"], test["proposed_price"])
+        self.assertFalse(test["groups"][-1]["feasible"])
+
     def test_first_order_survives_a_failed_raise(self):
         first = self.data["first"]
         self.assertEqual(first["facilities"], self.main["facilities"][:1])
         a, b = self.main["facilities"]
-        self.assertEqual([x["first_unfunded"] for x in (a, b)], [8, 15])
+        self.assertEqual([x["first_unfunded"] for x in (a, b)], [5, 10])
         self.assertEqual(first["investors"]["start_investor"]["paid"], 200)
         self.assertGreater(first["terms"]["lead_irr"], self.main["terms"]["lead_irr"])
         for x in (a, b):
@@ -141,13 +198,15 @@ class Orders(unittest.TestCase):
             "first only",
             "two closes",
             "second delayed",
-            "advance invoices",
         ):
             self.assertEqual(self.terms[label]["screen"], "True", label)
         for label in (
+            "advance invoices",
+            "higher receipt",
+            "higher rate",
+            "no buyer loan",
             "expansion slow",
             "build inflation",
-            "central bids",
             "all local debt",
             "80% debt",
             "longer interval",
@@ -179,7 +238,7 @@ class Orders(unittest.TestCase):
             max(normal, key=lambda x: float(x["before_reimbursement"]))["q"], "20"
         )
         self.assertAlmostEqual(
-            max(float(x["before_reimbursement"]) for x in normal), 134.026, 3
+            max(float(x["before_reimbursement"]) for x in normal), 181.049, 3
         )
         self.assertLess(max(float(x["before_reimbursement"]) for x in early), 1e-6)
         for l, r in zip(normal, early, strict=True):
@@ -191,7 +250,7 @@ class Orders(unittest.TestCase):
                 float(r["bridge_interest"]), float(r["bridge_draw"]) * 0.09 / 4
             )
             self.assertAlmostEqual(float(r["works"]), float(l["works"]))
-        replacement = [x for x in rows("renewals") if x["level"] == "low"]
+        replacement = [x for x in rows("renewals") if x["level"] == "optimised"]
         for y, record in enumerate(self.main["annual"], 1):
             base = fsum(
                 float(x["amount"])
@@ -203,7 +262,7 @@ class Orders(unittest.TestCase):
                 self.assertGreater(base, 0)
                 base += self.main["terms"]["installed"] * 0.03
             self.assertAlmostEqual(record["renewal_bill"], base * 1.03 ** (y - 7))
-        self.assertAlmostEqual(self.main["annual"][-1]["renewal_bill"], 292.945, 3)
+        self.assertAlmostEqual(self.main["annual"][-1]["renewal_bill"], 307.535, 3)
 
     def test_second_round_preserves_value_only_at_agreed_terms(self):
         groups = defaultdict(list)
@@ -211,6 +270,11 @@ class Orders(unittest.TestCase):
             groups[x["case"], float(x["second_price"])].append(x)
         self.assertEqual(len(groups), 10)
         for (case, price), group in groups.items():
+            for x in group:
+                floor = float(x["floor"]) if x["floor"] else float("inf")
+                ceiling = float(x["ceiling"])
+                self.assertEqual(x["interval_feasible"] == "True", floor <= ceiling)
+                self.assertEqual(x["feasible"] == "True", floor <= price <= ceiling)
             self.assertAlmostEqual(fsum(float(x["fraction"]) for x in group), 1)
             self.assertAlmostEqual(
                 fsum(float(x["npv"]) for x in group), float(self.terms[case]["npv"])
@@ -279,6 +343,28 @@ class Orders(unittest.TestCase):
             )
             self.assertAlmostEqual(projected(0.03), float(inflation["total"]), 6)
 
+    def test_funding_note_and_covers_follow_the_cash_schedule(self):
+        note = (HERE / "FUNDING.md").read_text()
+        flat = self.terms["no indexing"]
+        self.assertIn(f"the founder {float(flat['lead_irr']):.2%}", note)
+        self.assertIn(
+            f"reduce present value by ${-float(flat['increment_npv']):.1f}m", note
+        )
+        year = self.main["annual"][1]
+        self.assertAlmostEqual(year["equity"], year["anchor"] + year["partner"])
+        self.assertIn(f"${year['equity']:.1f}m", note)
+        for name in ("Investor-brief", "Investment-plan"):
+            path = HERE / "Iraqi-Railway-Company" / (name + ".pdf")
+            text = subprocess.check_output(
+                ["pdftotext", "-f", "1", "-l", "1", str(path), "-"], text=True
+            )
+            self.assertIn(
+                f"month 12, call ${year['partner']:.1f}m", " ".join(text.split())
+            )
+            self.assertIn(f"${year['anchor']:.1f}m", text)
+            if name == "Investor-brief":
+                self.assertIn(f"${year['equity']:.1f}m", text)
+
     def test_identical_financing_pages(self):
         def pages(name, first):
             pdf = HERE / "Iraqi-Railway-Company" / (name + ".pdf")
@@ -308,11 +394,11 @@ class Orders(unittest.TestCase):
                 "Two investment decisions",
                 "M09",
                 "$2 billion",
-                "$433.2m",
-                "$8.2m",
-                "$134.0m",
-                "$80.1m",
-                "13.35%",
+                "$431.3m",
+                "$143.3m",
+                "$181.0m",
+                "$45.6m",
+                "13.27%",
                 "1.30x",
                 "M16",
             )

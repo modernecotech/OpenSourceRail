@@ -16,7 +16,6 @@ from .estate import opportunities, C
 class Metropolitan(unittest.TestCase):
     def test_equal_service_and_profile(self):
         self.assertEqual(len(NAMES), 19)
-        high = []
         for name in NAMES:
             with self.subTest(name=name):
                 d = study(name)
@@ -36,6 +35,33 @@ class Metropolitan(unittest.TestCase):
                 self.assertIsNone(d["comparison"]["eligible_economic_lead"])
                 self.assertEqual(net["candidate_id"], s["candidate_id"])
                 self.assertEqual(s["service"], other["service"])
+                for trial in (s, other):
+                    jobs = trial["elevated_orders"]
+                    qty = trial["quantities"]
+                    n = qty["budget_bays"]
+                    self.assertEqual(qty["budget_girders"], 2 * n)
+                    self.assertEqual(qty["bearings"], 8 * n)
+                    self.assertEqual(
+                        qty["support_positions"], n + sum(not z["closed"] for z in jobs)
+                    )
+                    self.assertEqual(
+                        trial["foundation_schedule"]["route_supports"],
+                        qty["support_positions"],
+                    )
+                    self.assertEqual(
+                        2 * n,
+                        sum(
+                            v
+                            for k, v in trial["beam_screen"].items()
+                            if not k.endswith("_m")
+                        ),
+                    )
+                    self.assertEqual(
+                        len(jobs),
+                        len(trial["programme"]["road_line_programmes"])
+                        + len(trial["programme"]["paired_line_programmes"]),
+                    )
+                    self.assertFalse(any(x["delivery_release"] for x in jobs))
                 self.assertNotEqual(s["evaluation_id"], other["evaluation_id"])
                 self.assertEqual(s["service"]["directional_headway_s"], 360)
                 self.assertEqual(s["service"]["operating_hours_day"], 18)
@@ -62,7 +88,7 @@ class Metropolitan(unittest.TestCase):
                 self.assertEqual(other["quantities"].get("ground_m", 0), 0)
                 for k, amount in quantities(case["profile"]).items():
                     self.assertAlmostEqual(q[k], amount)
-                self.assertGreater(d["savings"]["base"]["installed_usd_m"], 0)
+                self.assertGreater(d["savings"]["optimised"]["installed_usd_m"], 0)
                 for level, delta in d["savings"].items():
                     a, b = (z["cost_cases"][level] for z in (s, other))
                     self.assertAlmostEqual(
@@ -82,8 +108,9 @@ class Metropolitan(unittest.TestCase):
                     )
                     self.assertGreater(a["direct_scope_usd_m"]["grade_separation"], 0)
                     self.assertGreater(a["direct_scope_usd_m"]["intrusion_rescue"], 0)
-                if d["savings"]["high"]["present_usd_m"] < 0:
-                    high.append(name)
+                self.assertEqual(set(d["savings"]), {"optimised"})
+                self.assertEqual(set(s["cost_cases"]), {"optimised"})
+                self.assertGreater(d["savings"]["optimised"]["present_usd_m"], 0)
                 self.assertGreaterEqual(
                     min(d["costs"]["extended"]["radius_m"].values()),
                     PARAM["alignment"]["target_radius_m"],
@@ -121,7 +148,6 @@ class Metropolitan(unittest.TestCase):
                     self.assertGreaterEqual(
                         min(b - a for a, b in pairwise(at)), 750 - 1e-3
                     )
-        self.assertTrue({"Baghdad", REGION} <= set(high))
 
     def test_no_commercial_credit_in_exclusions(self):
         for n in NAMES:
@@ -179,7 +205,7 @@ class Metropolitan(unittest.TestCase):
             b = extended["lines"][k]["station_ids"]
             self.assertEqual(a, b[b.index(a[0]) : b.index(a[-1]) + 1])
         self.assertAlmostEqual(
-            d["savings"]["base"]["installed_usd_m"], 282.3395, places=4
+            d["savings"]["optimised"]["installed_usd_m"], 406.6426, places=4
         )
 
     def test_one_region(self):
@@ -206,7 +232,7 @@ class Metropolitan(unittest.TestCase):
         self.assertEqual(len(paths), 4)
         self.assertEqual(sum(x["budget_m"] for x in paths), 2438)
         self.assertGreater(
-            d["systems"]["cost_cases"]["base"]["direct_scope_usd_m"][
+            d["systems"]["cost_cases"]["optimised"]["direct_scope_usd_m"][
                 "village_airport_paths"
             ],
             0,
@@ -226,8 +252,8 @@ class Metropolitan(unittest.TestCase):
         self.assertGreater(costs["extended"]["people"], costs["through"]["people"])
         self.assertGreater(costs["extended"]["people"], costs["villages"]["people"])
         self.assertGreater(
-            costs["extended"]["installed"]["base"],
-            costs["villages"]["installed"]["base"],
+            costs["extended"]["installed"]["optimised"],
+            costs["villages"]["installed"]["optimised"],
         )
         self.assertLess(costs["infill"]["radius_m"]["E2"], 180)
         self.assertGreater(costs["extended"]["radius_m"]["E2"], 180)

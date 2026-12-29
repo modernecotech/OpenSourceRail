@@ -1,7 +1,6 @@
 """Operator examples are context only. Every cash comparison uses local scenarios."""
 
 from .book import money, SEA, INK, MIST
-from .visuals import bar_rows
 
 EXAMPLES = [
     (
@@ -31,80 +30,35 @@ EXAMPLES = [
 ]
 
 
-def comparison(b, rows, results, offers, files):
-    name = "Baghdad"
-    active = results[name, "independent"]["active_trains"]
-    a = results[name, "independent"]
-    high = results[name, "matched more staff"]
-    old = results[name, "matched previous"]
+def comparison(b, results, offers):
+    a = results["Baghdad", "independent"]
+    expanded = results["Baghdad", "matched more staff"]
 
-    def terms(key):
-        return offers[name, key, "buyer"]
+    def value(key):
+        return offers["Baghdad", key, "buyer"]["npv"]
 
-    b.page("The operating proposal", "Where Iraq could improve on current metros")
+    b.page("The operating proposal", "What Iraq can learn from other metros")
     b.p(
-        "Design the railway, its shops and its office together before construction. A passenger could get help at a gate and buy dinner after the counter closes. The operator could add a train without waiting for a driver and earn a margin on that meal."
+        "Run trains, local workshops and station shops as one business. Staff the places where passengers need help. Give each concession its own accounts and require independent review of safety and service.",
+        11.4,
     )
     for i, (city, label, body, url) in enumerate(EXAMPLES, 1):
-        b.box(43, b.y, 509, 25, MIST)
-        b.txt(53, b.y + 17, f"0{i}    {city}", 12, INK, True)
-        b.txt(540, b.y + 17, label, 11, SEA, True, True)
-        b.y += 30
-        b.p(body, 11)
+        b.box(43, b.y, 509, 22, MIST)
+        b.txt(53, b.y + 15, f"0{i}    {city}", 11.5, INK, True)
+        b.txt(540, b.y + 15, label, 10.5, SEA, True, True)
+        b.y += 26
+        b.p(body, 10.5)
         b.link(f"Read the operator’s account    /    {city}", url)
-    b.call(
-        "These examples show what other operators already do. The next page tests the Iraqi proposal against local alternatives at the same fare and service level. International costs and reliability have yet to be matched on equal terms."
-    )
-
-    b.page("Baghdad   /   Investment case", "Where automation earns its keep")
-    b.kpis(
-        (str(active), "Active trains in the plan"),
-        (str(a["driver_posts"]), "Onboard drivers"),
-        (str(a["admin_fte"]), "Office roles"),
+    b.h("What automation could mean for full Baghdad")
+    b.p(
+        f"Test {a['active_trains']} driverless trains in service, {a['controller_posts']} controllers per shift, mobile response teams, one officer per station and {a['admin_fte']} office roles. Allow {money(a['automation_capex'])} for automation. No driver wage is deducted from the original train price.",
+        10.5,
     )
     b.p(
-        f"Applying London’s one-operator pattern, the eight lines would need {active} simultaneous driving posts at full deployment. The proposed railway uses {a['controller_posts']} controllers per shift and mobile response teams. The earlier budget had no separate driver payroll, so the model credits no driver savings.",
-        11,
-    )
-    b.h("Annual operating budget for the same timetable")
-    bar_rows(
-        b,
-        [
-            ("Proposed staffing", a["opex"]),
-            ("Extra staff", high["opex"]),
-            ("Earlier budget", old["opex"]),
-        ],
-        lambda x: f"${x:.2f}m",
-        23,
-    )
-    b.p(
-        f"One officer covers each station with electronic gates and help points. Shops have one attendant for eight hours, then vending. AI handles routine paperwork for human review. Doubling security and office staff and extending shop cover to 18 hours costs ${high['opex']-a['opex']:.2f}m more a year.",
-        11,
-    )
-    b.table(
-        ["Investment choice", "Equity paid", "Annual IRR", "Value at 12%"],
-        [
-            [label, money(e["total_equity_calls"]), f"{e['irr']:.2%}", money(e["npv"])]
-            for label, k in [
-                ("Proposed staffing", "independent"),
-                ("Extra staff", "matched more staff"),
-                ("Earlier budget", "matched previous"),
-                ("Lease all shops", "matched leases"),
-                ("Half the orders", "matched half orders"),
-            ]
-            for e in [terms(k)]
-        ],
-        [194, 103, 100, 112],
-        21,
-    )
-    b.p(
-        f"Compared with the earlier budget, explicit staffing and support add {money(a['opex']-old['opex'])} a year. Systems cost {money(a['automation_capex'])} up front. Running shops adds {money(terms('independent')['npv']-terms('matched leases')['npv'])} in value over leasing. At half the orders the difference is {money(terms('matched half orders')['npv']-terms('matched leases')['npv'])}.",
-        11,
-    )
-    b.call(
-        "Before award, measure passenger waiting times, accessible assistance, alarm response and cash earned per shop. Require a safe fallback for power or communications failures. Retain extra staff wherever the trial falls short."
+        f"Extending shop cover and doubling security and office staffing adds {money(expanded['opex']-a['opex'])} a year. Running shops changes equity value at 12% by {money(value('independent')-value('matched leases'))} against leasing. Check sales, passenger assistance and incident response in service trials.",
+        10.5,
     )
     b.link(
-        "Compare staffing and annual costs by concession",
+        "Check staffing and coverage for each concession",
         "cities/Iraq/Iraqi-Railway-Company/staffing.csv",
     )

@@ -106,23 +106,26 @@ def readers(record):
     q, service, power = civil["quantities"], system["service"], system["power"]
     summary = record["summary"]
     costs = system["cost_cases"]
-    figures = lambda field: " | ".join(f"US${costs[case][field]/1000:.2f}bn" for case in ("low", "base", "high"))
-    headline = (f"**Current metropolitan planning case.** {q['unique_guideway_km']:,.2f} km of distinct mapped "
+
+    def figure(field):
+        return f"US${costs['base'][field]/1000:.2f}bn"
+
+    headline = (f"**Public planning reference.** {q['unique_guideway_km']:,.2f} km of distinct mapped "
                 f"guideway, {q['double_track_km']:,.2f} running-track km and {q['station_sites']} station sites. "
-                f"The base installed planning allowance is **US${costs['base']['installed_planning_usd_m']/1000:.2f}bn**. "
+                f"The national accounts use an installed allowance of **US${costs['base']['installed_planning_usd_m']/1000:.2f}bn**. "
                 f"Standard casting, haul and erection account for "
                 f"{civil['workforce']['paid_deck_and_casting_hours']/1e6:.2f} million paid hours. "
                 "[Quantities, labour and costs](METROPOLITAN-DELIVERY.md) · [Network and map](METROPOLITAN-NETWORK.md)")
     curves = sum(row["girders"] for family, row in beam["by_family"].items() if "curved_ugirder" in family)
     programme = (
-        f"The active layout has {summary['through_count']} cross-Tigris trunks and {len(summary['rings'])} rings. "
+        f"The public layout has {summary['through_count']} cross-Tigris trunks and {len(summary['rings'])} rings. "
         "The planning inventory identifies "
         f"**{curves:,} curved girder pieces** and **{beam['totals']['held_route_length_m']/1000:.2f} service-route km** "
         "of interfaces that need detailed geometry and engineering.\n\n"
-        "| 2026 planning scope | Low | Base | High |\n|---|---:|---:|---:|\n"
-        f"| Installed allowance | {figures('installed_planning_usd_m')} |\n"
-        f"| Annual operation | {figures('annual_operations_total_usd_m')} |\n"
-        f"| 30-year present cost | {figures('whole_life_present_usd_m')} |\n\n"
+        "| Public planning scope | 2026 US dollars |\n|---|---:|\n"
+        f"| Installed allowance | {figure('installed_planning_usd_m')} |\n"
+        f"| Annual operation | {figure('annual_operations_total_usd_m')} |\n"
+        f"| 30-year present cost | {figure('whole_life_present_usd_m')} |\n\n"
         f"The six-minute costing offer uses {service['fleet_trainsets']:,} trainsets including reserves, "
         f"{power['nominal_supply_sites']} nominal supply sites and {power['annual_grid_gwh']:,.1f} GWh per year. "
         "The project opening date depends on the complete construction and commissioning programme. "
@@ -139,12 +142,40 @@ def readers(record):
     return result
 
 
+def delivery_report(record):
+    """Keep the public service and its national planning basis together."""
+    text = stock.delivery_report(record).replace("Earlier central ring", "Two-ring benchmark")
+    start = text.index("| 2026 real prices |")
+    end = text.index("\n\n", start)
+    budget = record["cost"]["cost_cases"]["base"]
+    length = record["civil"]["quantities"]["unique_guideway_km"]
+    body = ["| Public planning reference | 2026 US$bn |", "|---|---:|"]
+    for key, label in (
+        ("direct_total_usd_m", "Direct works"),
+        ("installed_planning_usd_m", "Installed planning allowance"),
+        ("annual_operations_total_usd_m", "Annual operation"),
+        ("whole_life_present_usd_m", "30-year present cost"),
+    ):
+        body.append(f"| {label} | {budget[key]/1000:.3f} |")
+    body.append("")
+    body.append(
+        f"These figures follow the {length:.2f} km [public service in the national accounts]"
+        "(README.md#how-baghdad-enters-the-national-accounts). The [private concession]"
+        "(../Iraq/COSTS.md) has its own routes, train design and orders. "
+        "The [previous engineering study](https://github.com/modernecotech/OpenSourceRail/"
+        "blob/7405e8f6abc9c2bcfac2aea1a86e58379ac9e79e/cities/Baghdad/METROPOLITAN-DELIVERY.md) "
+        "retains the original sensitivities."
+    )
+    return (text[:start] + "\n".join(body) + text[end:]).replace(
+        "base US$bn", "US$bn").replace("Base direct scope", "Direct scope")
+
+
 def outputs(record, comparison, context):
     code = record["display_trial"]
     gis = comparison_view.geojson(comparison, code)
     gis.update(publication_id=record["publication_id"], study_status="active-metropolitan-planning")
     beam = record["beam_schedule"]
-    delivery = stock.delivery_report(record).replace("Earlier central ring", "Two-ring benchmark")
+    delivery = delivery_report(record)
     return {
         RECORD: access.encode(resources.public_record(record)),
         REPORT: report(record).encode(),

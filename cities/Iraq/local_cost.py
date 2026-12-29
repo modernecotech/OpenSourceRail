@@ -12,6 +12,7 @@ from .factory import (
     CAP,
     CAR,
     CASES,
+    SHARED_RATE,
     CIVIL,
     ELECTRONICS,
     FX,
@@ -31,6 +32,7 @@ TARIFF = iraq_power.rates()
 # Only support and mix inputs from the high-load girder study. No metro price
 # for a complete vehicle, station, yard or workshop enters the account.
 MIX = iraq_power.read_toml("iraq-capital.toml")["civil"]
+SITE = LOCAL["civil_quantities"]
 ROUTE = LOCAL["route"]
 STATION = LOCAL["station"]
 O = LOCAL["operation"]
@@ -49,12 +51,48 @@ def concrete(mix):
     ) / FX
 
 
+def pile_count(n):
+    """Extra shafts, rounded separately for the guideway and each station."""
+    if (
+        n < 0
+        or not 0 <= SITE["affected_support_share"] <= 1
+        or SITE["bored_length_m"] <= 0
+    ):
+        raise ValueError("Invalid preliminary foundation quantities")
+    return (
+        ceil(n * SITE["affected_support_share"])
+        * BASKET["ground"]["piles_per_affected_support"]
+    )
+
+
+def station_piers():
+    panels, remainder = divmod(
+        PLATFORM["panel_count_template"], CONCEPT["platform"]["panels_across"]
+    )
+    if remainder:
+        raise ValueError("Check the station panel count")
+    return (panels + 1) * STATION["column_lines"]
+
+
+def foundation_schedule(q):
+    route = q["support_positions"]
+    islands = q["station_line_platform_packages"] - q["ground_sites"]
+    guideway = pile_count(route)
+    platforms = pile_count(station_piers()) * islands
+    return dict(
+        route_supports=route,
+        elevated_platforms=islands,
+        extra_guideway_shafts=guideway,
+        extra_station_shafts=platforms,
+        bored_m=(guideway + platforms) * SITE["bored_length_m"],
+        diameter_m=BASKET["ground"]["diameter_m"],
+        **SITE,
+    )
+
+
 def foundations(n, i):
     g = BASKET["ground"]
-    quantity = (
-        ceil(n * g["affected_support_share"][i]) * g["piles_per_affected_support"]
-    )
-    volume = quantity * pi * (g["diameter_m"] / 2) ** 2 * g["bored_length_m"][i]
+    volume = pile_count(n) * pi * (g["diameter_m"] / 2) ** 2 * SITE["bored_length_m"]
     return (
         volume
         * (concrete(g) + STEEL * g["rebar_t_per_m3"])
@@ -76,7 +114,7 @@ def station_cost(q, i):
     ):
         raise ValueError("Platform and train mismatch")
     area = length * g["island_width_m"]
-    piers = (rows + 1) * p["column_lines"]
+    piers = station_piers()
     b = CONCEPT["pier"]
     support = piers * (
         b["column_width_m"] ** 2 * b["column_height_m"]
@@ -84,7 +122,7 @@ def station_cost(q, i):
     )
     support += (rows + 1) * PLATFORM["head_volume_m3"]
     rate = (
-        STEEL * MIX["rebar_t_per_m3"][i]
+        STEEL * SITE["station_rebar_t_per_m3"]
         + concrete(MIX) * family.TRIALS["material_delivery_multiplier"][i]
     )
     elevated = (
@@ -94,17 +132,17 @@ def station_cost(q, i):
             * concrete(MIX)
             * family.TRIALS["material_delivery_multiplier"][i]
             + PLATFORM["counted_straight_stock_kg"]
-            * p["steel_detail_factor"][i]
+            * p["steel_detail_factor"]
             * STEEL
             / 1000
-            + p["panel_cast_lift"][i]
+            + p["panel_cast_lift"]
         )
         + support * rate
-        + piers * p["column_field"][i]
-        + (rows + 1) * p["head_form_work"][i]
+        + piers * p["column_field"]
+        + (rows + 1) * p["head_form_work"]
         + foundations(piers, i)
     )
-    grade = area * p["slab_depth_m"] * rate * p["slab_install_factor"][i]
+    grade = area * p["slab_depth_m"] * rate * p["slab_install_factor"]
     calls = q["station_line_platform_packages"]
     n = q["station_sites"]
     low = q["ground_sites"]
@@ -114,13 +152,13 @@ def station_cost(q, i):
     charges = dict(
         island_and_supports=(calls - low) * elevated,
         ground_structure=low * grade,
-        roof_finishes=calls * area * p["shelter"][i],
-        lighting_fire=calls * area * p["lighting_fire_services"][i],
-        access=n * (2 * (p["lift"][i] + p["stairs"][i]) + p["covered_approach"][i]),
-        circulation=(calls - n) * p["interchange_link"][i],
-        platform_doors=calls * doors * p["edge_door"][i],
-        distribution=n * p["station_local_distribution"][i],
-        dispatch=calls * ELECTRONICS["station_dispatch_controller"][i],
+        roof_finishes=calls * area * p["shelter"],
+        lighting_fire=calls * area * p["lighting_fire_services"],
+        access=n * (2 * (p["lift"] + p["stairs"]) + p["covered_approach"]),
+        circulation=(calls - n) * p["interchange_link"],
+        platform_doors=calls * doors * p["edge_door"],
+        distribution=n * p["station_local_distribution"],
+        dispatch=calls * ELECTRONICS["station_dispatch_controller"],
     )
     return charges, low * (elevated - grade) / 1e6
 
@@ -154,9 +192,7 @@ def civil_cost(q, stock, programme, erection, yard):
     shared = programme["shared_offsite_yards"]
     for i, level in enumerate(CASES):
         rates = rail_rates(i)
-        girder = sum(
-            r["civil_scope_usd"][level] + r["closure_usd"][level] for r in stock
-        )
+        girder = sum(r["civil_scope_usd"][level] for r in stock)
         if girder < 0:
             raise ValueError("Deck scope")
         forms = (
@@ -178,21 +214,23 @@ def civil_cost(q, stock, programme, erection, yard):
             * yard["area_m2"]
             * prices["yard_temporary_land_lease_usd_m2_day"][i]
         )
-        detail = (q["elevated_m"] + q["ramp_m"]) * ROUTE["evacuation_drainage_m"][i]
+        detail = (q["elevated_m"] + q["ramp_m"]) * ROUTE["evacuation_drainage_m"]
         detailing = (
-            (q["standard_girders"] + 2 * q["closure_bays"])
+            q["budget_girders"]
             * BENCH["process_assumptions"][
                 "end_joint_drains_lifting_hardware_iqd_per_span"
             ][i]
             / FX
         )
-        pile = foundations(
-            q["standard_support_positions"] + q["closure_support_positions"], i
-        )
+        pile = foundations(q["support_positions"], i)
         run_m = q["service_route_km"] * 1000
         track = 2 * run_m
         welds = sum(
-            4 * (ceil(r["route_km"] * 1000 / BENCH["beam"]["span_m"]) - 1)
+            4
+            * (
+                ceil(r["route_km"] * 1000 / BENCH["beam"]["span_m"])
+                - int(not r.get("loop", False))
+            )
             for r in q["route_register"]
         )
         steel = track * rates["rail_kg_m"] * rates["rail"]
@@ -211,12 +249,12 @@ def civil_cost(q, stock, programme, erection, yard):
             stations_access=sum(stations.values()) / 1e6,
             track_walkways=track_cost / 1e6,
             land_utilities_disruption=(
-                run_m * ROUTE["access_management_m"][i]
+                run_m * ROUTE["access_management_m"]
                 + q["service_route_km"] * CAP["utilities_iqd_per_route_km"][i] / FX
             )
             / 1e6,
         )
-        bearings = q["standard_bearings"] + q["closure_bearings"]
+        bearings = q["bearings"]
         out[level] = dict(
             scope_usd_m=scope,
             station_items_usd=stations,
@@ -224,8 +262,7 @@ def civil_cost(q, stock, programme, erection, yard):
             lease_credit_usd_m=dict(terminal=lease / 1e6, offsite=offsite / 1e6),
             annual_civil_inspection_usd_m=(
                 bearings * family.TRIALS["annual_inspection_usd_bearing"][i]
-                + (q["standard_girders"] + 2 * q["closure_bays"])
-                * family.TRIALS["inspection_usd_span_year"][i]
+                + q["budget_girders"] * family.TRIALS["inspection_usd_span_year"][i]
             )
             / 1e6,
             year20_bearing_renewal_usd_m=bearings
@@ -251,10 +288,10 @@ def upfront(direct, i):
             "tooling_recovery",
         )
     )
-    design = value * K["design"][i]
-    tests = value * K["test"][i]
-    duties = equipment * K["logistics_and_duty_on_equipment"][i]
-    provision = (value + design + tests + duties) * K["contingency"][i] + duties
+    design = value * K["design"]
+    tests = value * K["test"]
+    duties = equipment * K["logistics_and_duty_on_equipment"]
+    provision = (value + design + tests + duties) * K["contingency"] + duties
     return dict(
         direct_scope_usd_m=direct,
         direct_total_usd_m=value,
@@ -271,8 +308,8 @@ def increased_service(direct, ratio, i):
     if ratio < 0:
         raise ValueError("Use the service floor for this comparison")
     return ratio * (
-        K["station_increment"][i] * direct["stations_access"]
-        + K["systems_increment"][i]
+        K["station_increment"] * direct["stations_access"]
+        + K["systems_increment"]
         * (direct["signalling_comms"] + direct["brake_protection_recovery"])
     )
 
@@ -289,26 +326,27 @@ def operations(i, power, fleet, km, sites, service_km):
     variable = dict(
         **quantities,
         line_traction_supply=feed + charging,
-        grid_charging_buffers=pv + storage
+        grid_charging_buffers=pv + storage,
     )
     service = SYSTEM["operation_rates"]
     life = SYSTEM["comparison_years"]
-    labour = O["technician_usd_h"][i]
+    labour = O["technician_usd_h"]
     annual = dict(
         vehicles_and_operations=service_km
         * CAR["cars_per_train"]
         * (
-            O["vehicle_parts_per_car_km"][i]
-            + labour * O["vehicle_hours_per_1000_car_km"][i] / 1000
+            O["vehicle_parts_per_car_km"]
+            + labour * O["vehicle_hours_per_1000_car_km"] / 1000
         )
         / 1e6,
-        electricity=power["annual_grid_gwh"] * TARIFF[case]["delivered_usd_per_kwh"],
-        line_power_maintenance=(pv + storage) * SUN["solar_upkeep"][i]
-        + (feed + charging) * BAT["test_maintenance"][i],
+        electricity=power["annual_grid_gwh"]
+        * TARIFF[SHARED_RATE]["delivered_usd_per_kwh"],
+        line_power_maintenance=(pv + storage) * SUN["solar_upkeep"]
+        + (feed + charging) * BAT["test_maintenance"],
         works_and_control=(
             quantities["tooling_recovery"] + quantities["depots_control"]
         )
-        * O["fixed_upkeep"][i],
+        * O["fixed_upkeep"],
     )
     events = []
 
@@ -385,33 +423,29 @@ def estimate(net, civil, service, power):
             signalling_comms=(
                 km
                 * (
-                    1000 * ROUTE["comms_route_m"][i]
-                    + ELECTRONICS["train_detection_per_route_km"][i]
+                    1000 * ROUTE["comms_route_m"]
+                    + ELECTRONICS["train_detection_per_route_km"]
                 )
                 + ends
                 * (
-                    ROUTE["interlocking_per_end"][i]
+                    ROUTE["interlocking_per_end"]
                     + CAP["terminal_layout_iqd_per_end"][i] / FX
                 )
             )
             / 1e6,
-            brake_protection_recovery=sites * ROUTE["recovery_point"][i] / 1e6
+            brake_protection_recovery=sites * ROUTE["recovery_point"] / 1e6,
         )
         annual = dict(
             **priced["annual"],
-            stations=sites
-            * O["station_hours_day"][i]
-            * 365
-            * O["technician_usd_h"][i]
-            / 1e6
-            + direct["stations_access"] * O["station_upkeep"][i],
+            stations=sites * O["station_hours_day"] * 365 * O["technician_usd_h"] / 1e6
+            + direct["stations_access"] * O["station_upkeep"],
             civil_inspection=c["annual_civil_inspection_usd_m"],
             track_and_signals=(
                 direct["track_walkways"]
                 + direct["signalling_comms"]
                 + direct["brake_protection_recovery"]
             )
-            * O["route_upkeep"][i]
+            * O["route_upkeep"],
         )
         renewal = SYSTEM["operation_rates"][
             "year_15_common_systems_replacement_fraction"
@@ -445,7 +479,7 @@ def estimate(net, civil, service, power):
             plant_usd_m=priced["plant_usd_m"],
             annual_operations_usd_m=annual,
             renewal_series=priced["events"],
-            renewals=events
+            renewals=events,
         )
     return dict(
         candidate_id=net["candidate_id"],

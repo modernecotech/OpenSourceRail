@@ -98,10 +98,10 @@ def allocate(r):
     return population, share, urban
 
 
-def plan(r, weight, scale=1, *, concentrated=False):
+def plan(r, scale=1, *, concentrated=False):
     """Preserve the costed timetable as a service floor. Add whole departures as needed."""
-    if scale <= 0 or not 0 <= weight <= 1:
-        raise ValueError("Invalid demand or capital weight")
+    if scale <= 0:
+        raise ValueError("Invalid demand scale")
     if (
         not 0 < D["reach"] <= 1
         or not 0 < D["section"] <= 1
@@ -110,7 +110,7 @@ def plan(r, weight, scale=1, *, concentrated=False):
         or D["spares"] != CONTROL["spare_fraction"]
     ):
         raise ValueError("Invalid mobility fractions")
-    row = priced(r, weight)
+    row = priced(r)
     bid = row["bid"]
     population, share, urban = allocate(r)
     if not 0 < share * scale <= 1 or population <= 0:
@@ -224,7 +224,7 @@ def plan(r, weight, scale=1, *, concentrated=False):
     )
     power = dict(sys["power"], **power, frequencies=duties)
     km = sum(x["train_km"] for x in service)
-    power["grid_kwh_per_train_km_allowance"] = power["traction_gwh"] * 1e6 / km
+    power.update(energy.per_km(power, km))
     if power["active_fleet"] != sum(x["active"] for x in service):
         raise ValueError("Traction and service rotations differ")
     repriced = {}
@@ -258,11 +258,8 @@ def plan(r, weight, scale=1, *, concentrated=False):
             plant_usd_m=full["plant_usd_m"],
             yard_rent_removed_usd_m=control["yard_rent_removed_usd_m"]
         )
-        if i < 2:
-            vehicles += (weight if i else 1 - weight) * (
-                direct["vehicles"] - control["direct_scope_usd_m"]["vehicles"]
-            )
-    revised = priced(budgets(dict(cost_cases=repriced), r["build"]), weight)["bid"]
+        vehicles += direct["vehicles"] - control["direct_scope_usd_m"]["vehicles"]
+    revised = budgets(dict(cost_cases=repriced), r["build"])[factory.BASIS]
     works = revised["capital"] - bid["capital"] - vehicles
     operating = revised["opex"] - bid["opex"]
     if (
@@ -310,7 +307,7 @@ def plan(r, weight, scale=1, *, concentrated=False):
             active_trains=sum(x["active"] for x in service),
             market_scale=scale,
             concentrated=concentrated,
-            capital_weight=weight,
+            cost_basis=factory.BASIS,
             max_tph=max(x["tph"] for x in service),
             frequency_hold=any(x["tph"] > D["max_tph"] for x in service),
         ),

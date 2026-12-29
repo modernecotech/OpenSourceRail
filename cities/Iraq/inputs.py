@@ -128,7 +128,7 @@ def export_policy():
 
 
 def budgets(cost, build):
-    from .finance import YEARS
+    from .finance import YEARS, P
 
     data = {}
     for c, row in cost["cost_cases"].items():
@@ -150,7 +150,7 @@ def budgets(cost, build):
                 for e in row["renewals"]
                 if 0 < e["year"] < YEARS - build
             ]
-            + [[YEARS - build, 0.03 * row["installed_planning_usd_m"]]],
+            + [[YEARS - build, P["handback_share"] * row["installed_planning_usd_m"]]],
         )
     return data
 

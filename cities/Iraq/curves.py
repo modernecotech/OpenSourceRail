@@ -223,66 +223,231 @@ def refine(g, index, item):
     return revised, record
 
 
-def running(line, scale, assumptions):
-    """Planar point-mass speed screen with stops, no cant credit and no grade credit.
+def curve_plan(line, scale, turns):
+    """Bind the civil calculator's tangent points and inside radii to this route.
 
-    Apply the tighter sampled curvature of either end to each chord. The
-    kinematic envelope between stops includes acceleration and braking on
-    the approach. It is not evidence of an actual safe speed or brake curve.
+    The deck uses the original centreline for chainage. At each turn the
+    calculator fits a circular arc and keeps interface holds. Apply the
+    same fit to ground track, including the two offsets from the centreline.
     """
+    from engineering.station_rail.common import identity
+
+    spans = [
+        {
+            k: t[k]
+            for k in (
+                "vertex",
+                "vertex_chainage_m",
+                "trace_start_m",
+                "trace_end_m",
+                "candidate_inside_radius_m",
+                "candidate_outside_radius_m",
+                "signed_sweep_deg",
+                "status",
+            )
+        }
+        for t in turns
+    ]
+    return dict(
+        alignment_id=identity([line, list(scale), spans]),
+        turns=spans,
+    )
+
+
+def _single_peak(lengths, bounds, stops, accel):
+    """Fastest trapezoid or triangle that respects every speed limit.
+
+    A low limit near a stop may already be satisfied by accelerating from
+    rest or braking to rest. Only a limit below the unconstrained peak
+    reached within its segment restricts the common cruise speed.
+    """
+    caps = bounds.copy()
+    for start, end in pairwise(stops):
+        leg = slice(start, end)
+        x = np.cumsum(lengths[leg])
+        y = x[-1] - x + lengths[leg]
+        fastest_squared = np.minimum(accel * x[-1], 2 * accel * np.minimum(x, y))
+        critical = bounds[leg][fastest_squared > bounds[leg] ** 2 + 1e-10]
+        if len(critical):
+            caps[leg] = np.minimum(critical.min(), bounds[leg])
+    return caps
+
+
+def _run_profile(lengths, bounds, stops, accel, policy):
+    """Maximum kinematic speed, tracing the approach to every lower limit."""
     from math import sqrt
 
-    xy = np.array(line["geometry"]) * scale
+    if policy == "single_peak":
+        bounds = _single_peak(lengths, bounds, stops, accel)
+    elif policy != "reaccelerate":
+        raise ValueError("Unknown interstation traction policy")
+    speed = np.minimum(np.r_[bounds[0], bounds], np.r_[bounds, bounds[-1]])
+    speed[stops] = 0
+    for j, x in enumerate(lengths):
+        speed[j + 1] = min(speed[j + 1], sqrt(speed[j] ** 2 + 2 * accel * x))
+    for j in reversed(range(len(lengths))):
+        speed[j] = min(speed[j], sqrt(speed[j + 1] ** 2 + 2 * accel * lengths[j]))
+    top = np.minimum(
+        bounds, np.sqrt((speed[:-1] ** 2 + speed[1:] ** 2) / 2 + accel * lengths)
+    )
+    cruise = np.maximum(
+        0, lengths - (2 * top**2 - speed[:-1] ** 2 - speed[1:] ** 2) / (2 * accel)
+    )
+    seconds = (2 * top - speed[:-1] - speed[1:]) / accel + cruise / top
+    work = np.maximum(0, top**2 - speed[:-1] ** 2) / 2
+    if not np.all(np.isfinite(seconds)) or np.any(seconds < -1e-8):
+        raise ValueError("Invalid time at a turn or station")
+
+    def legs(values):
+        return np.diff(np.r_[0, np.cumsum(values)][stops])
+
+    peaks = np.maximum.reduceat(top, stops[:-1])
+    if policy == "single_peak" and not np.allclose(
+        legs(work), peaks**2 / 2, rtol=1e-8, atol=1e-7
+    ):
+        raise ValueError("Unexpected acceleration between stops")
+    return top, legs(seconds), legs(work), legs(lengths), peaks
+
+
+def running(line, scale, assumptions, plan, *, detail=False, policy=None):
+    """Point-mass timing on both tracks of the proposed girder alignment.
+
+    The mapped chord screen remains a second precaution. Split it at the
+    actual tangent points. Apply one common speed to both directions based
+    on the inside track. Time both arc lengths, then budget the larger time,
+    acceleration work and rolling distance per leg. Assumes level track,
+    no cant, symmetric acceleration and braking. Provisional geometry at a
+    hold remains a cost allowance, never a released speed.
+    """
+    from math import isclose, radians, sqrt
+    from cities.Baghdad.engineering.mechanical.civil import alignment_beams as beams
+    from engineering.station_rail.common import identity
+
+    turns = plan["turns"]
+    if identity([line, list(scale), turns]) != plan["alignment_id"]:
+        raise ValueError("Different motion and civil alignment")
+    xy = np.asarray(line["geometry"]) * scale
     radius, angle = gauge(xy, line["loop"])
     v = np.diff(xy, axis=0)
     length = np.linalg.norm(v, axis=1)
-    unit = v / length[:, None]
-    # |sin(theta)| via vector product avoids loss of precision for shallow bends.
-    sine = abs(unit[1:, 0] * unit[:-1, 1] - unit[1:, 1] * unit[:-1, 0])
-    radii = np.linalg.norm(v[1:] + v[:-1], axis=1) / (2 * np.maximum(1e-10, sine))
     limit = assumptions.speed_cap_km_h / 3.6
     accel = assumptions.acceleration_m_s2
-    capped = np.minimum(np.sqrt(radii * T["lateral_acceleration_m_s2"]), limit)
-    caps = np.r_[limit, capped, limit]
-    edges = np.minimum(caps[:-1], caps[1:])
+    lateral = T["lateral_acceleration_m_s2"]
+    if np.any(length <= 0) or min(limit, accel, lateral) <= 0:
+        raise ValueError("Nonpositive chord or speed assumption")
     chain = np.r_[0.0, np.cumsum(length)]
-    targets = [1000 * line["station_chainage_km"][sid] for sid in line["station_ids"]]
+    end = chain[-1]
+    targets = np.array(
+        [1000 * line["station_chainage_km"][sid] for sid in line["station_ids"]]
+    )
     if line["loop"]:
-        targets.append(chain[-1])
-    # A retained station may have been projected between stored GIS vertices.
-    # Split the relevant simulation step without moving the platform.
-    points = np.unique(np.r_[chain, targets])
-    points = points[points <= chain[-1]]
+        targets = np.r_[targets, end]
+    if (
+        len(targets) < 2
+        or abs(targets[0]) > 0.001
+        or abs(targets[-1] - end) > 0.001
+        or np.any(np.diff(targets) <= 0)
+    ):
+        raise ValueError("Unpriced approach or invalid stopping sequence")
+    targets[0], targets[-1] = 0.0, end
+
+    # Reference-chainage intervals. A turn at a loop seam straddles zero.
+    pieces = []
+    for i, t in enumerate(turns):
+        lo, hi = t["trace_start_m"], t["trace_end_m"]
+        inside, outside = (
+            t["candidate_inside_radius_m"],
+            t["candidate_outside_radius_m"],
+        )
+        width = hi - lo
+        if (
+            not 0 < inside < outside
+            or not isclose(outside - inside, beams.PITCH_M)
+            or not 0 < width < end
+            or not lo < t["vertex_chainage_m"] < hi
+            or abs(chain[t["vertex"]] - t["vertex_chainage_m"]) > 0.001
+        ):
+            raise ValueError("Invalid civil turn")
+        if lo < 0 or hi > end:
+            if not line["loop"]:
+                raise ValueError("Open route cannot wrap a curve")
+            pieces.extend([(0.0, hi % end, i), (lo % end, end, i)])
+        else:
+            pieces.append((lo, hi, i))
+    pieces.sort()
+    if any(a[1] > b[0] + 1e-6 for a, b in pairwise(pieces)):
+        raise ValueError("Overlapping civil curves")
+    points = np.unique(
+        np.r_[chain, targets, [p for lo, hi, _ in pieces for p in (lo, hi)]]
+    )
+    stops = np.searchsorted(points, targets)
     dist = np.diff(points)
+    lengths = np.tile(dist, (2, 1))
+    unit = v / length[:, None]
+    sine = abs(unit[1:, 0] * unit[:-1, 1] - unit[1:, 1] * unit[:-1, 0])
+    radii = np.linalg.norm(v[1:] + v[:-1], axis=1) / (2 * np.maximum(1e-10, sine))
+    if np.any(radii <= beams.PITCH_M / 2):
+        raise ValueError("Sampled turn leaves no inside track")
+    caps = np.r_[limit, np.sqrt((radii - beams.PITCH_M / 2) * lateral), limit]
+    edges = np.minimum(np.minimum(caps[:-1], caps[1:]), limit)
     bounds = edges[np.searchsorted(chain, points[:-1], side="right") - 1]
-    cap = np.minimum(np.r_[limit, bounds], np.r_[bounds, limit])
-    stopped = np.searchsorted(points, np.minimum(targets, chain[-1]))
-    cap[stopped] = 0
-    speed = cap.copy()
-    for j, x in enumerate(dist):
-        speed[j + 1] = min(speed[j + 1], sqrt(speed[j] ** 2 + 2 * accel * x))
-    for j in reversed(range(len(dist))):
-        speed[j] = min(speed[j], sqrt(speed[j + 1] ** 2 + 2 * accel * dist[j]))
-    top = np.minimum(
-        bounds, np.sqrt((speed[:-1] ** 2 + speed[1:] ** 2) / 2 + accel * dist)
+    owner = np.full(len(bounds), -1)
+    for lo, hi, i in pieces:
+        t = turns[i]
+        indices = slice(*np.searchsorted(points, [lo, hi]))
+        owner[indices] = i
+        inside = t["candidate_inside_radius_m"]
+        bounds[indices] = np.minimum(bounds[indices], sqrt(inside * lateral))
+        sweep = radians(t["signed_sweep_deg"])
+        track_radii = [inside, t["candidate_outside_radius_m"]]
+        if sweep < 0:
+            track_radii.reverse()
+        # Replace the occupied tangent lengths with actual inside/outside arcs.
+        factor = abs(sweep) / (t["trace_end_m"] - t["trace_start_m"])
+        lengths[:, indices] *= np.asarray(track_radii)[:, None] * factor
+    policy = T["traction_policy"] if policy is None else policy
+    profiles = [_run_profile(x, bounds, stops, accel, policy) for x in lengths]
+    top, seconds, work, travelled, leg_peaks = (
+        np.maximum(a, b) for a, b in zip(*profiles, strict=True)
     )
-    cruise = np.maximum(
-        0, dist - (2 * top**2 - speed[:-1] ** 2 - speed[1:] ** 2) / (2 * accel)
-    )
-    elapsed = np.r_[
-        0, np.cumsum((2 * top - speed[:-1] - speed[1:]) / accel + cruise / top)
-    ]
+    physical = owner >= 0
+    peaks = np.zeros(len(turns))
+    np.maximum.at(peaks, owner[physical], top[physical])
+    inside = np.asarray([t["candidate_inside_radius_m"] for t in turns])
+    achieved = peaks**2 / inside
+    if np.any(achieved > lateral + 1e-10):
+        raise ValueError("Speed exceeds curve allowance on the inside track")
+    review = []
+    for t, peak, lat in zip(turns, peaks, achieved, strict=True):
+        tight = t["candidate_inside_radius_m"] < beams.MIN_RADIUS_M
+        if detail or tight:
+            review.append(
+                dict(
+                    **t,
+                    minimum_radius_hold=tight,
+                    uncanted_cap_kmh=3.6
+                    * sqrt(t["candidate_inside_radius_m"] * lateral),
+                    peak_kmh=float(peak * 3.6),
+                    lateral_m_s2=float(lat),
+                )
+            )
     return dict(
+        alignment_id=plan["alignment_id"],
+        traction_policy=policy,
+        lateral_screen_m_s2=lateral,
+        leg_peak_kmh=np.round(3.6 * leg_peaks, 6).tolist(),
+        turn_count=len(turns),
+        held_turns=sum(t["status"] == "held" for t in turns),
+        minimum_radius_holds=int(np.sum(inside < beams.MIN_RADIUS_M)),
+        minimum_inside_radius_m=float(min(inside)) if turns else None,
+        max_lateral_m_s2=float(achieved.max(initial=0)),
+        turn_review=review,
         sampled_minimum_radius_m=round(radius, 2),
         largest_vertex_turn_deg=round(angle, 3),
         restricted_m=round(float(np.sum(dist[bounds < limit])), 2),
-        kinetic_j_per_kg=np.round(
-            np.diff(
-                np.r_[0, np.cumsum(np.maximum(0, top**2 - speed[:-1] ** 2) / 2)][
-                    stopped
-                ]
-            ),
-            6,
-        ).tolist(),
-        leg_seconds=np.round(np.diff(elapsed[stopped]), 6).tolist(),
+        arc_limits_m=round(float(np.sum(dist[physical & (bounds < limit)])), 2),
+        track_m=np.round(lengths.sum(axis=1), 4).tolist(),
+        kinetic_j_per_kg=np.round(work, 6).tolist(),
+        rolling_km=np.round(travelled / 1000, 8).tolist(),
+        leg_seconds=np.round(seconds, 6).tolist(),
     )

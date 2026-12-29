@@ -1,0 +1,40 @@
+# Publication evidence, 29 December 2026. The financial models never read
+# these comparator amounts. The Iraqi works and service use measured layout
+# quantities and preliminary 2026 USD rates from local-production and energy.
+[legacy_imported]
+# Lahore Orange Line PC-I, April 2015, works summary, PDF p.47.
+# Historic USD, unindexed. The four rounded rows sum to $1 above the printed
+# total. The published total governs. Imported rolling stock, local civil work.
+# Compare published works per kilometre only. Exclude loan and operating costs.
+year = 2015
+civil_usd = 535641720
+equipment_usd = 922500000
+premium_usd = 22282696
+contingency_usd = 145814172
+total_usd = 1626238587
+length_km = 27.12
+cut_cover_km = 1.72
+stations = 26
+sets = 27
+cars_per_set = 5
+cost_source = "https://pma.punjab.gov.pk/system/files/pcI.pdf#page=47"
+scope_source = "https://www.cpec.gov.pk/project-details/46"
+train_source = "https://www.crrcgc.cc/en/2017-05/23/article_14DDF7DB0DD748B9AD4940F24808A36F.html"
+
+[corner]
+# Illustrative design question, not a surveyed turn. The two stops and
+# tangent directions stay fixed. Derive the larger radius from operating
+# speed and the local lateral acceleration screen in metro.toml. Try half
+# that radius and re-time the entire interval at its lower cap.
+turn_degrees = 45
+stop_to_intersection_m = 400
+radius_ratio = 0.5
+
+[operating_trial]
+# First M09 and T03 sections. Hold the 72 km/h vehicle design, passenger
+# target, station sequence and peak service fixed. Vary only the operating
+# cap. One-km/h increments down to 45 km/h span several fleet changes.
+# These controls describe an experiment, not a limit on future research.
+minimum_kmh = 45
+increment_kmh = 1
+comparison_kmh = [69, 60]

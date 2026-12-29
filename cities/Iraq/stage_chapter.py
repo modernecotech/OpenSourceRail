@@ -70,7 +70,7 @@ def timeline(b):
     b.y += 156
 
 
-def chapter(b, p, files):
+def chapter(b, p, files, first):
     start = b.n
     plan = p["full"]
     a, both = p["order"]
@@ -86,6 +86,7 @@ def chapter(b, p, files):
     escalated = case["build inflation"]["facilities"]
     bridge = case["advance invoices"]
     late = max(plan["quarterly"], key=lambda x: x["before_reimbursement"])
+    pro1, pro2 = case["pro rata bank"]["facilities"]
     maxbank = case["all local debt"]
     alone = p["first"]["terms"]
     bd = p["boundary"]
@@ -128,11 +129,11 @@ def chapter(b, p, files):
         10,
     )
     b.p(
-        f"Obtain written commitments for the entire first order before starting works. If the second investor or either lender declines, finish Stage 1 on its own. Its estimated annual return on all equity is {pct(alone['irr'])}. The founder receives {pct(alone['lead_irr'])} if everyone buys shares at the same price.",
+        f"Obtain written commitments for the entire first order before starting works. If Stage 2 falls through, proceed only with all Stage 1 loans and equity secured. Its estimated annual return on all equity is {pct(alone['irr'])}. The founder receives {pct(alone['lead_irr'])} if everyone buys shares at the same price.",
         10.8,
     )
     b.call(
-        "These figures require optimistic, fixed prices and unverified demand. First release $150,000 for governance within a $1.5m diligence cap. Protect the remaining subscription until the conditions are met."
+        "Confirm the proposed fixed prices and passenger volumes. First release $150,000 for governance within a $1.5m diligence cap. Protect the remaining subscription until the conditions are met."
     )
     link("Read the full capital plan and supporting schedules", "README.md")
 
@@ -172,9 +173,11 @@ def chapter(b, p, files):
         20.3,
         9.8,
     )
+    from .starter import capture_warning
+
     b.p(
-        "Survey the two short eastern sections first. They lie inside these routes. The later pages on shorter openings and full networks describe alternatives. Keep their costs and their passengers out of this account.",
-        10.5,
+        "Survey the shorter eastern sections within Stage 1. " + capture_warning(first),
+        10.3,
     )
     link("Explore the six routes and locate the 202 stations", "network.svg")
 
@@ -207,16 +210,15 @@ def chapter(b, p, files):
         10.8,
     )
     b.p(
-        f"Allow up to {both['yards']} concurrent yards and a third road crew for the outer ring. Its standard deck takes about {(both['deck_day']-365)/365:.1f} years from the new order. Confirm the final spans, utilities, platform works, rescue and commissioning windows. Survey each protected ground section.",
+        f"Use up to {both['yards']} yards and a third road crane team for the outer ring. Its deck takes about {(both['deck_day']-365)/365:.1f} years with separate crews on two shifts. Verify the working hours, all span details, crossings, access and crane limits before relying on that programme.",
         10.6,
     )
     b.p(
         f"With both loans fixed, the budgets allow annual price increases of only {rates[0]:.2%} and {rates[1]:.2%} on later invoices from today’s prices. At 3% a year the orders need {money(escalated[0]['total'])} and {money(escalated[1]['total'])}. Agree who pays any increase before signing.",
         10.6,
     )
-    central = case["central bids"]["facilities"]
     b.call(
-        f"The total at central unit rates rises to {money(central[0]['total'])} and {money(central[1]['total'])}. If fixed bids are too high, return to the smaller opening before committing money."
+        "Ask for fixed prices against the full list of quantities. Include civil exceptions, protection, training and replacement parts. If quotations break the limit, shorten the order or secure funds before award."
     )
     link(
         "Check the equipment, civil work, staffing and operating allowances",
@@ -348,7 +350,7 @@ def chapter(b, p, files):
         9.4,
     )
     b.p(
-        "Interest is paid on outstanding draws. Other payments cover formation, fees and insurance. Test a 2% arrangement fee on both loans, 5% of the buyer loan for insurance and 0.5% a year on undrawn limits. Replace all three with lender quotes.",
+        f"Commit the bank loans at each close. Use local works equity first and start bank draws in quarters {f['first_bank_draw']} and {g['first_bank_draw']}. Lending on every invoice from day one would take the orders to {money(pro1['total'])} and {money(pro2['total'])}. Both would exceed $2bn.",
         10.3,
     )
     b.p(
@@ -388,6 +390,10 @@ def chapter(b, p, files):
     )
 
     page("Can passenger fares cover the debt?")
+    weakest = min(
+        (q for q in case["90% traffic"]["quarterly"] if q["service"] > 0),
+        key=lambda q: q["cfads"] / q["service"],
+    )
     b.p(
         f"Test {num(f['additional_paid'])} paid journeys a day on the first three lines, rising to {num(t['daily'])} on all six. Charge an average $2 after passes and discounts. Give each new group of riders three years to reach full volume, starting at 60% and then 80%.",
         11,
@@ -420,11 +426,11 @@ def chapter(b, p, files):
         9.5,
     )
     b.p(
-        "Repay the 7.5% export loan over 15 years with half-yearly principal payments. Pay 9% over 20 years on the other loan, quarterly. Both start when their own lines open. With prices and costs up 3% a year, fixed loan payments become easier to carry. Both loans end by year 28.",
+        "Pay the 7.5% buyer loan half-yearly over 15 years and the 9% bank loan quarterly over 20. Start when each order opens. Fares and costs rise 3% a year. Both loans end by year 28.",
         10.6,
     )
     b.call(
-        f"Allow at least $1.30 for every dollar due. With 10% fewer riders the low point is {case['90% traffic']['terms']['coverage']:.2f}x. Stage 2 alone reaches {g['incremental_cover']:.2f}x. Agree shared Baghdad security before proceeding."
+        f"With 10% fewer trips, annual cover falls to {case['90% traffic']['terms']['coverage']:.2f}x. Quarter {weakest['q']} generates {money(weakest['cfads'])} against {money(weakest['service'])} due. Retain cash for the gap. Stage 2 alone reaches {g['incremental_cover']:.2f}x annually. Agree shared Baghdad security."
     )
     b.p(
         f"The year 35 transfer budget of {money(years[-1]['renewal_bill'])} includes {money(year_end_renewals(plan))} for new traction batteries on the second fleet. Check the agreed condition of the trains at handback.",
@@ -486,7 +492,7 @@ def chapter(b, p, files):
 
     page("What could change the investment?")
     b.p(
-        "The first check is whether the company can pay every bill on time. The second is whether investors earn enough for the risk. The same high long-term return can accompany an early loan shortfall.",
+        f"Check annual debt cover and investor returns separately. Without fare and cost increases, the founder’s return falls to {case['no indexing']['terms']['lead_irr']:.2%}. A high long-term return can still leave an early cash shortfall.",
         11.3,
     )
     tests = [
@@ -497,37 +503,41 @@ def chapter(b, p, files):
         ("75% traffic", "25% fewer journeys"),
         ("collection loss", "15% lost in conversion"),
         ("build inflation", "Works rise 3% a year"),
-        ("central bids", "Central unit costs"),
         ("fixed fares", "Freeze ticket prices"),
         ("higher rate", "11% bank rate"),
+        ("no buyer loan", "No buyer loan"),
         ("higher receipt", "$2.50 with fewer trips"),
         ("longer export term", "22-year export enquiry"),
     ]
     b.table(
-        ["Condition", "Total uses", "Equity", "Cover", "Lead IRR", "All IRR"],
+        ["Condition", "Stage 1", "Stage 2", "Cover", "Lead IRR", "Result"],
         [
             [
                 name,
-                tag(c["all_in"]),
-                tag(c["equity"]),
+                tag(case[key]["facilities"][0]["total"]),
+                tag(case[key]["facilities"][1]["total"]) if c["stages"] == 2 else "—",
                 f"{c['coverage']:.2f}x",
                 pct(c["lead_irr"]),
-                pct(c["irr"]),
+                (
+                    "Pass"
+                    if c["screen"]
+                    else "Over $2bn" if not c["within_envelopes"] else "Fails"
+                ),
             ]
             for key, name in tests
             for c in (case[key]["terms"],)
         ],
         [157, 78, 73, 59, 72, 70],
-        21.5,
-        9.4,
+        20.1,
+        9.2,
     )
     b.p(
-        "Amounts are $m. Hold loans fixed for traffic, currency, rate and inflation tests. Recalculate borrowing for new price, fare and loan term proposals. Test a 4% reduction in demand for a 10% fare increase near the starting fare. Survey discounts and purchasing power.",
+        "Amounts in $m. Hold loans fixed for traffic, currency, rate and inflation tests. Resize them for new fares and loan terms. Test a 4% demand loss per 10% fare increase near the opening fare.",
         10.4,
     )
     b.h("The conditions for a construction order")
     b.p(
-        f"Prove about {num(t['first_threshold'])} paid journeys a day at maturity on Stage 1 for 1.30x cover. Cap the loans at 80% of installed works. Size them down until a 10% traffic loss still meets the test. Reprice or shorten the order if a lender asks for more security.",
+        f"A $2.50 fare supports a larger loan. That raises interest and reserves, taking Stage 1 to {money(case['higher receipt']['facilities'][0]['total'])}. At $2, count at least {num(t['first_threshold'])} paid trips a day for 1.30x annual cover. Check each $2bn limit separately.",
         10.9,
     )
     b.call(

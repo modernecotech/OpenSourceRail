@@ -24,7 +24,7 @@ Baghdad powered-wheel station controls and software bench. [IEC 62425:2025](http
 
 **Control objective.** Verify the station cycle and degraded responses across train and wayside boundaries.
 
-**OSR evidence (software and test procedure).** The station bench specifies signals and fault cases. Its trace tests cover replay validation with simulated inputs. [STATION-BENCH.md](../../cities/Baghdad/engineering/controls/STATION-BENCH.md) · [test_bench_trace.py](../../cities/Baghdad/engineering/controls/test_bench_trace.py) · [lib.rs](../../crates/osr-safety-case/src/lib.rs)
+**OSR evidence (software and test procedure).** The station bench specifies signals and fault cases. Simulated traces check directed effort and continuous brake release through first motion. An interruption before motion restarts the release timing and flags the trace for review. [STATION-BENCH.md](../../cities/Baghdad/engineering/controls/STATION-BENCH.md) · [test_bench_trace.py](../../cities/Baghdad/engineering/controls/test_bench_trace.py) · [lib.rs](../../crates/osr-safety-case/src/lib.rs)
 
 **Open work for the train control integrator and independent safety assessor.** Measure target hardware timing, position and brake feedback. Exercise loss of authority, degraded operations, rescue and evacuation with the operator.
 

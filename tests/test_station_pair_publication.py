@@ -137,6 +137,18 @@ def test_resealed_study_cannot_mix_candidate_cost_or_release(packet,change):
     with pytest.raises(ValueError):publication.verify(root=ROOT,output=packet)
 
 
+def test_refinement_comparison_cannot_stand_in_for_final_stop(packet):
+    study=json.loads(gzip.decompress((packet/'study.json.gz').read_bytes()))
+    flags=[f['refinement'] for f in study['finalists']]
+    assert any(r['berth_comparison_within_declared_tolerance']
+               and abs(r['result']['berth_error_m'])>study['brief']['berth_tolerance_m']
+               and not r['result']['normal_numerical_arrival'] for r in flags)
+    flags[0]['berth_comparison_within_declared_tolerance']=not flags[0]['berth_comparison_within_declared_tolerance']
+    reseal_artifacts(packet,study,regenerate=True)
+    with pytest.raises(ValueError,match='timestep sensitivity'):
+        publication.verify(root=ROOT,output=packet)
+
+
 def test_resealed_native_request_is_checked_against_the_declared_nominal_case(packet):
     s=json.loads(gzip.decompress((packet/'study.json.gz').read_bytes()))
     c=s['cases'][0];q=c['request'];q['mass_kg']+=1000

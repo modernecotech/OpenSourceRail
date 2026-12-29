@@ -42,7 +42,13 @@ IQ = tomllib.loads(LINE.read_text())
 CAP = IQ["capital"]
 BENCH = json.loads(TRACK.read_bytes())["civil"]
 LAND = tomllib.loads((HERE / "mandate.toml").read_text())["industrial_land"]
-CASES = RAPID.RATE_CASES
+BASIS = LOCAL["price_basis"]
+CASES = (BASIS,)
+# Shared engineering studies retain their full historical sensitivity tables.
+# Slot 0 is the series-production schedule used for the original staged order.
+SHARED_RATE = "low"
+if BASIS != "optimised" or RAPID.RATE_CASES[0] != SHARED_RATE:
+    raise ValueError("Check the series-production rate mapping")
 
 
 def sources():
@@ -128,12 +134,12 @@ def article():
         raise ValueError("Wrong assembly or labour edition")
     names = {r["id"] for r in shop["resources"] if r["shop"] == "Vehicle works"}
     if set(LOCAL["workshop"]) != names or any(
-        len(v) != 3 or v != sorted(v) or min(v) <= 0 for v in LOCAL["workshop"].values()
+        not isinstance(v, (int, float)) or v <= 0 for v in LOCAL["workshop"].values()
     ):
-        raise ValueError("Match every operation to three local rates")
+        raise ValueError("Match every operation to one local rate")
     local = {
         "rates": {
-            k: dict(basis=rates["rates"][k]["basis"], usd=v)
+            k: dict(basis=rates["rates"][k]["basis"], usd=[v] * len(RAPID.RATE_CASES))
             for k, v in LOCAL["workshop"].items()
         }
     }
@@ -193,7 +199,7 @@ def frames(cars):
         days=r["last_coated_frame_set_shift_days"],
         crew_hours=r["direct_local_crew_hours"],
         machines=r["machine_counts"],
-        price=r["price_cases"],
+        price={BASIS: r["price_cases"][SHARED_RATE]},
     )
 
 
@@ -277,7 +283,7 @@ def fitout(cars, years, i):
 
 def rail_rates(i):
     track = BENCH["beam"]
-    rate = BENCH["unit_rates"][CASES[i]]
+    rate = BENCH["unit_rates"][SHARED_RATE]
     process = BENCH["process_assumptions"]
     return dict(
         rail_kg_m=track["running_rail_kg"] / track["span_m"],
@@ -310,16 +316,16 @@ def depot(dim, i):
         ground=dim["depot_m2"] * c["depot_earthworks_iqd_per_m2"][i] / FX,
         workshops=dim["workshop_m2"] * c["depot_building_iqd_per_m2"][i] / FX,
         stabling=length * c["depot_trackbed_iqd_per_track_m"][i] / FX + ways,
-        turnouts=dim["turnouts"] * LOCAL["yard"]["turnout"][i],
-        yard_access=dim["approach_length_m"] * LOCAL["yard"]["approach_usd_metre"][i]
-        + dim["approaches"] * LOCAL["yard"]["connection_signals"][i],
+        turnouts=dim["turnouts"] * LOCAL["yard"]["turnout"],
+        yard_access=dim["approach_length_m"] * LOCAL["yard"]["approach_usd_metre"]
+        + dim["approaches"] * LOCAL["yard"]["connection_signals"],
         workshop_kit=bays * c["depot_workshop_equipment_iqd_per_bay"][i] / FX,
         services=dim["depots"] * c["depot_services_iqd"][i] / FX,
         control=centres
         * (
             r["control_area_m2"] * c["depot_building_iqd_per_m2"][i] / FX
-            + r["control_backup"][i]
-            + ELECTRONICS["occ_equipment_set"][i]
+            + r["control_backup"]
+            + ELECTRONICS["occ_equipment_set"]
         ),
     )
 
@@ -382,7 +388,9 @@ def order(sets, lines):
         kit, hire, lanes, bookings = fitout(cars, years, i)
         frame = [f["price"][key] for f in lots]
         setup = sum(t["setup_tooling_usd"] for t in frame)
-        labour_rate = direct["cases"][key]["usd_per_car"] / direct["hours_per_car"]
+        labour_rate = (
+            direct["cases"][SHARED_RATE]["usd_per_car"] / direct["hours_per_car"]
+        )
         # Credit all local frame labour before loading the remaining assembly
         # hours. Hired operations and the full powered fit-out stay separate.
         vehicle = dict(
@@ -391,10 +399,10 @@ def order(sets, lines):
             * BASKET["materials"]["reinforcing_steel_iqd_t"]
             / 1000
             / FX
-            * V["stock_multiplier"][i],
+            * V["stock_multiplier"],
             frame_work=sum(t["total_usd"] - t["setup_tooling_usd"] for t in frame),
             assembly=(total_hours - frame_hours) * labour_rate + hire,
-            trial_checks=V["final_test_hours"][i] * cars * labour_rate,
+            trial_checks=V["final_test_hours"] * cars * labour_rate,
         )
         for driver, item in [
             ("Wheelset", "wheelset"),
@@ -405,17 +413,17 @@ def order(sets, lines):
             ("Door opening and controller", "door"),
             ("Roof HVAC module", "hvac"),
         ]:
-            vehicle[item] = quantities[driver] * V[item][i]
+            vehicle[item] = quantities[driver] * V[item]
         for k in (
             "enclosure_interior",
             "couplers_gangways_recovery",
             "harness_cooling_auxiliaries",
         ):
-            vehicle[k] = cars * V[k][i]
+            vehicle[k] = cars * V[k]
         for k in ("motor_gear", "drive_module", "mounting_protection"):
-            vehicle[k] = quantities["Axle drive module"] * V[k][i]
+            vehicle[k] = quantities["Axle drive module"] * V[k]
         vehicle["control"] = sum(
-            quantities[field] * ELECTRONICS[name][i]
+            quantities[field] * ELECTRONICS[name]
             for field, name in [
                 ("atp_channels", "atp_channel"),
                 ("radio_links", "radio_link"),
@@ -427,19 +435,19 @@ def order(sets, lines):
                 ("inverter_control_units", "inverter_control_unit"),
             ]
         )
-        vehicle["emergency"] = sets * BAT["service_kwh"] * BAT["emergency_per_kwh"][i]
-        vehicle["traction_pack"] = cars * BAT["per_car_kwh"] * BAT["pack_per_kwh"][i]
+        vehicle["emergency"] = sets * BAT["service_kwh"] * BAT["emergency_per_kwh"]
+        vehicle["traction_pack"] = cars * BAT["per_car_kwh"] * BAT["pack_per_kwh"]
         vehicle["thermal_and_fire"] = (
-            cars * BAT["per_car_kwh"] * BAT["thermal_fire_enclosure_per_kwh"][i]
+            cars * BAT["per_car_kwh"] * BAT["thermal_fire_enclosure_per_kwh"]
         )
-        vehicle["sockets"] = cars * BAT["train_socket_per_car"][i]
+        vehicle["sockets"] = cars * BAT["train_socket_per_car"]
         vehicle["spares"] = (
             sum(
                 v
                 for n, v in vehicle.items()
                 if n not in ("steel", "frame_work", "assembly", "trial_checks")
             )
-            * V["spares_share"][i]
+            * V["spares_share"]
         )
         facilities = depot(sizes_, i)
         tooling = dict(
@@ -448,8 +456,8 @@ def order(sets, lines):
             hall=sizes_["vehicle_floor_m2"]
             * CAP["factory_building_iqd_per_m2"][i]
             / FX,
-            article=V["first_off"][i] * 1e6,
-            recovery=sizes_["depots"] * LOCAL["route"]["rescue_vehicle"][i],
+            article=V["first_off"] * 1e6,
+            recovery=sizes_["depots"] * LOCAL["route"]["rescue_vehicle"],
         )
         costs = dict(
             vehicles=vehicle, depots_control=facilities, tooling_recovery=tooling
@@ -465,7 +473,9 @@ def order(sets, lines):
         configuration=identity(
             [
                 shop["candidate_id"],
-                LOCAL["revision"],
+                shop["frame_revision"],
+                V["motor_kw_per_axle"],
+                V["converter_kva_per_axle"],
                 ENERGY["revision"],
                 BAT["per_car_kwh"],
                 BAT["service_kwh"],

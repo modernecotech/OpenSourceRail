@@ -47,19 +47,22 @@ def allocation(a, weights):
 
 
 def funding(b, a):
-    fee = a["loan"] * P["fee"]
+    fee = a["signing_charges"] + a["standby_fees"]
     b.table(
         ["Capital at financial close", "USD millions"],
         [
             ["Equipment and advisory package", money(a["contract"])],
             ["Other installed works", money(a["installed"] - a["contract"])],
-            ["Financing fee allowance", money(fee)],
+            ["Fees, buyer premium and undrawn charges", money(fee)],
             ["Total uses before construction interest", money(a["installed"] + fee)],
             ["Proposed export loan", money(a["buyer_loan"])],
             ["Second bank", money(a["partner"])],
-            ["Shareholders’ 20% of construction", money(a["installed"] - a["loan"])],
             [
-                "Investor cash for construction and loan fees",
+                "Works paid by investors (included below)",
+                money(a["installed"] - a["loan"]),
+            ],
+            [
+                "Investor cash for works and all lender charges",
                 money(a["construction_equity"]),
             ],
             [
@@ -76,6 +79,7 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
     names = [a["name"] for a in base] + ["Mid-Euphrates"]
 
     full_network = results["Baghdad", PRIMARY]
+    regional = results[REGION, PRIMARY]
 
     def page(title):
         b.page("Company and mandate", title)
@@ -103,7 +107,7 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
     )
     b.h("How to fund a railway in Baghdad")
     b.p(
-        f"Seek a second {money(two['anchor'])} after one year. The two orders also need {money(lead['additional'])} in other equity. Pages 4-13 show how the cash could be raised. The nominal pre-tax return assumes optimistic fixed prices, equal share prices and an unverified $2 average fare. City bids begin on page 30.",
+        f"At month 12, call {money(stages['full']['annual'][1]['partner'])} for Stage 1 and seek a new {money(two['anchor'])} for Stage 2. The two orders need {money(lead['additional'])} beyond both subscriptions. See pages 4–13. The nominal pre-tax return assumes equal share prices and construction at 2026 prices. The $2 fare and running costs rise 3% a year from opening. City bids begin on page 30.",
         11,
     )
     b.link(
@@ -118,14 +122,15 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
         "Read the supplier and loan calculations for both lines",
         "cities/Iraq/First-lines/Procurement-and-finance.pdf",
     )
-    comparison(b, rows, results, offers, files)
-    chapter(b, stages, files)
+    b.cost_page(first)
+    comparison(b, results, offers)
+    chapter(b, stages, files, first)
     passenger(b, files, full_network["km_rate"])
     funding_guide(b, results, offers)
     pitch(b, results, offers)
     page("An Iraqi operator for the full concession")
     b.p(
-        "Each bid has its own company, assets and debt. From a 2027 start, test opening M09 in 2031, Central Euphrates in 2035 or full Baghdad in 2036. All require independent approval for unattended service."
+        f"Each bid has its own company, assets and debt. From a 2027 start, test opening M09 in 2031, Central Euphrates in {regional['first_service_year']} or full Baghdad in {full_network['first_service_year']}. All require independent approval for unattended service."
     )
     b.h("Who carries each obligation")
     b.table(
@@ -220,7 +225,7 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
     page("How a project would be funded")
     a = results["Baghdad", PRIMARY]
     b.p(
-        "Baghdad funding example before formation and liquidity reserves. A buyer-credit lender would finance up to 85% of an eligible export contract. A second bank would bring borrowing to 80% of the build. Investors fund the balance and loan fees."
+        "Baghdad funding example before formation and liquidity reserves. A buyer-credit lender would finance up to 85% of an eligible export contract. A second bank would bring borrowing to 80% of the build. Investors pay the balance, 2% fees, a 5% buyer loan premium and 0.5% a year on undrawn commitments."
     )
     funding(b, a)
     b.h("Two different percentages")
@@ -371,7 +376,7 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
     )
 
 
-def investment(b, i, n, a, original, e, without, higher):
+def investment(b, i, n, a, e, without, higher):
     b.page(
         "Iraqi Railway Company",
         n + "  /  Investment proposal",
@@ -435,12 +440,10 @@ def investment(b, i, n, a, original, e, without, higher):
         21,
     )
     b.p(
-        f"Building for {money(a['installed'])} requires a {1-a['installed']/original['installed']:.1%} reduction against the {money(original['installed'])} central estimate. Verify operating costs and renewals at the same price level before bidding."
-        if a["capital_weight"] < 1
-        else f"The bid uses the central estimate of {money(a['installed'])}. Verify the quantities with suppliers and test fare acceptance on ordinary working days. No quotation or loan is in place."
+        f"Allow {money(a['installed'])} for the installed railway and opening works. All city bids use the same optimised rates. Check quantities, delivered prices and demand on ordinary weekdays. No quotation or loan is in place."
     )
     b.p(
-        "Ask for land for the railway, factory, depots and solar arrays. The return assumes 80% works debt, accrued construction interest and two reduced payments to the second lender. See the last page for repayment from opening. No land or finance is secured.",
+        f"Seek land for track, depots, factories and solar panels. Assume 80% debt on works, accrued construction interest and two reduced payments to the second bank. See page {b.n + 14} for repayment from opening. No land or finance is secured.",
         10.5,
     )
     if n == "Baghdad":
@@ -450,7 +453,7 @@ def investment(b, i, n, a, original, e, without, higher):
         )
     else:
         b.link(
-            "Compare London, Sydney, Dubai and Tokyo on pages 2 and 3 of the investment book",
+            "Compare London, Sydney, Dubai and Tokyo on page 3 of the investment book",
             "cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf",
         )
 
@@ -468,13 +471,12 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         i,
         n,
         a,
-        case("matched central"),
         launch,
         offers[n, "fares alone", "buyer"],
         case("matched more staff"),
     )
     lines, points, d = network(r, detail, files)
-    plan = service_plan(r, a["capital_weight"])
+    plan = service_plan(r)
     work = plan["service"]
     for l, x in zip(lines, work, strict=True):
         if l["code"] != x["line"]:
@@ -516,7 +518,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     )
     old = case("matched prior bid")
     b.p(
-        f"A six-minute utilisation test gives {num(old['annual_paid_m']*1e6/365)} paid trips a day at {price(old['ticket'])}. The bid assigns 80% of demand by stops and length, 20% by nearby destinations. Neither estimate comes from ticket sales.",
+        f"The six-minute service at {price(old['km_rate'])}/km gives {num(old['annual_paid_m']*1e6/365)} paid trips a day at {price(old['ticket'])}. The bid at {price(a['km_rate'])}/km assigns 80% of demand by stops and length, 20% by nearby destinations. Neither estimate comes from ticket sales.",
         10,
     )
     b.h("Ticket sales as passenger numbers grow")
@@ -618,7 +620,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     )
     page("What would the shops earn?")
     b.p(
-        f"Test {r['sites']} station shops and {a['blocks']} railway grocery and parcel counters between stations. Each has one attendant for eight hours daily. Assume 180 separate orders a day at $3.50, excluding purchases counted at stations. No parcel fees are assumed."
+        f"Allow one attendant per outlet for eight hours a day. The {r['sites']} station shops average {num(a['station_orders_m']*1e6/365/r['sites'])} orders a day at {price(a['station_sales']/a['station_orders_m'])}. Test 180 separate orders at $3.50 per neighbourhood shop at {a['blocks']} sites between stations. Exclude parcel fees."
     )
     b.table(
         ["One settled year", "Stations", "Under viaducts"],
@@ -724,7 +726,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     )
     funding(b, a)
     b.p(
-        f"Draw {money(a['loan']/build)} at each year end. Construction interest adds {money(a['opening_debt']-a['loan'])} to the balance at opening. Repayment starts in concession year {build+1} and ends in year {build+20}. The 9% second loan starts at 20% and 60% of its normal annual payment. Confirm deferred interest."
+        f"Allow 2% for fees, 5% on buyer credit for insurance and 0.5% yearly on undrawn loans. Draw {money(a['loan']/build)} yearly. Accrued interest adds {money(a['opening_debt']-a['loan'])}. Repay in years {build+1} to {build+20}. The 9% bank starts at 20% and 60% of normal payments."
     )
     b.h("How much difference does the interest rate make?")
     b.table(
@@ -743,13 +745,13 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     )
 
     b.call(
-        f"To reach {money(launch['through_opening'])} by opening, add development {money(SEED)}, operating cash {money(launch['working'])} and a loan reserve of {money(launch['debt_reserve'])} to investor cash for construction and fees."
+        f"Pay {money(launch['signing_cash'])} at signing for formation, the deposit and up-front charges. Total investor cash of {money(launch['through_opening'])} by opening includes that payment, {money(launch['working'])} for operations and {money(launch['debt_reserve'])} in debt reserves."
     )
     cash = [dict(x, equity_cash=launch["flows"][x["year"]]) for x in cash]
     city_chart(b, n, a, cash)
     page("The 35-year cash schedule")
     b.p(
-        f"Nominal US$ millions. After opening, fares, trading, operating costs and renewal prices rise {P['inflation']:.0%} yearly. Debt and any public fee follow fixed schedules. Net includes fees and reserves. Investors also pay $1.5m at year zero.",
+        f"Nominal USD millions. Fares and costs rise {P['inflation']:.0%} a year from opening. Net cash includes fees and reserves. The {money(launch['signing_cash'])} paid at year zero reduces later investor calls. Build shows gross works before deposit credit.",
         10,
     )
     b.table(
@@ -786,7 +788,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         9,
     )
     b.p(
-        f"Annual deposits pay renewal and exit bills of {money(sum(x['renewal_or_exit'] for x in cash))} in total. The model releases {money(cash[-1]['release'])} at expiry. No land or asset sale is credited.",
+        f"Renewal and exit bills total {money(sum(x['renewal_or_exit'] for x in cash))}. At expiry the renewal fund returns {money(cash[-1]['release'])}. Working cash and debt reserves return another {money(launch['working']+launch['debt_reserve'])}. No land or asset sale is credited.",
         10,
     )
     b.link(
@@ -830,7 +832,6 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
                 ("Price response", "matched response"),
                 ("Single lender", "matched buyer"),
                 ("Build +10%", "matched overrun"),
-                ("Central costs", "matched central"),
             ]
             for e in [offers[n, k, "buyer"]]
         ],
@@ -842,7 +843,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         10.5,
     )
     b.p(
-        "The walk test caps demand at measured street reach. It and central costs exclude public payments. Both lower debt cases assume 10% fewer trips. Investors fund overruns. All returns exclude tax.",
+        "The walk test caps demand at measured street reach. It excludes public payments. Both lower debt cases assume 10% fewer trips. Investors fund overruns. All returns exclude tax.",
         10.5,
     )
     b.h("If interest must be paid during construction")
@@ -911,13 +912,11 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
             summary(
                 results[n, PRIMARY],
                 offers[n, PRIMARY, "buyer"],
-                results[n, "matched central"],
                 offers[n, "fares alone", "buyer"],
                 *[
                     offers[n, k, "buyer"]
                     for k in (
                         "matched private",
-                        "matched central",
                         "matched walk",
                         "matched lower leverage",
                         "matched resilient",
@@ -948,7 +947,6 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
             e = offers[n, k, "buyer"]
             plan = service_plan(
                 r,
-                a["capital_weight"],
                 a["market_scale"],
                 concentrated=k == "matched concentrated",
             )

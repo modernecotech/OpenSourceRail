@@ -41,7 +41,7 @@ def purchases(factory, power, platforms, sites, km, level, group, item, cost):
                 ("socket_monitors", "socket_monitor"),
                 ("inverter_control_units", "inverter_control_unit"),
             ):
-                quote(label, q[source], "assembly", ELECTRONICS[label][i])
+                quote(label, q[source], "assembly", ELECTRONICS[label])
         else:
             quantity, unit = {
                 "steel": (car * factory["stock_car_kg"], "kg purchased"),
@@ -70,46 +70,44 @@ def purchases(factory, power, platforms, sites, km, level, group, item, cost):
                 "station_chargers",
                 power["departure_kw"],
                 "kW DC",
-                BAT["charger_per_kw"][i],
+                BAT["charger_per_kw"],
             )
-            quote("maintenance_chargers", depot, "kW DC", BAT["charger_per_kw"][i])
+            quote("maintenance_chargers", depot, "kW DC", BAT["charger_per_kw"])
             quote(
                 "coupling",
                 power["nominal_protection_sections"],
                 "face",
-                BAT["station_coupling_per_face"][i],
+                BAT["station_coupling_per_face"],
             )
         else:
             quote(
                 "grid_protection",
                 power["nominal_supply_sites"],
                 "site",
-                BAT["grid_protection_per_site"][i],
+                BAT["grid_protection_per_site"],
             )
             quote(
                 "network_feed",
                 kw / BAT["charger_efficiency"],
                 "kW AC",
-                BAT["network_feed_per_kw"][i],
+                BAT["network_feed_per_kw"],
             )
-            quote(
-                "distribution", km * 1000, "route metre", BAT["distribution_per_m"][i]
-            )
+            quote("distribution", km * 1000, "route metre", BAT["distribution_per_m"])
     elif group == "stations_access" and item == "access":
         for label, multiple in (("lift", 2), ("stairs", 2), ("covered_approach", 1)):
-            quote(label, sites * multiple, "installation", LOCAL["station"][label][i])
+            quote(label, sites * multiple, "installation", LOCAL["station"][label])
     elif group == "depots_control" and item == "yard_access":
         quote(
             "approach",
             factory["approach_length_m"],
             "track metre",
-            LOCAL["yard"]["approach_usd_metre"][i],
+            LOCAL["yard"]["approach_usd_metre"],
         )
         quote(
             "connection_signals",
             factory["approaches"],
             "approach",
-            LOCAL["yard"]["connection_signals"][i],
+            LOCAL["yard"]["connection_signals"],
         )
     elif not cost:
         quote(item, 1, "no work in this scope")
@@ -146,11 +144,7 @@ def purchases(factory, power, platforms, sites, km, level, group, item, cost):
 
 
 def orders(candidate, level):
-    a = (
-        candidate["terms"]
-        if level == "base"
-        else candidate["alternative_accounts"][level + " cost"]["terms"]
-    )
+    a = candidate["terms"]
     prices = candidate["components"][level]
     amounts = prices["direct_scope_usd_m"]
     ledger = []
@@ -218,11 +212,7 @@ def orders(candidate, level):
 
 def export(candidate, level):
     c = candidate["components"][level]
-    a = (
-        candidate["terms"]
-        if level == "base"
-        else candidate["alternative_accounts"][level + " cost"]["terms"]
-    )
+    a = candidate["terms"]
     rows = []
     for r in export_lines(c):
         before = r["included"]
@@ -318,10 +308,9 @@ def publish(folder, options):
 
 
 def fleet_enquiry(plan):
-    """Average and low quotes for a single bid. Each row is part of the works."""
+    """Quantities and unit estimates for a single bid. Each row is part of the works."""
     factory = plan["series"]
     power = plan["supply"]
-    weight = plan["mobility"]["capital_weight"]
     costs = plan["installed"]
     prices = {}
     for level in CASES:
@@ -368,15 +357,13 @@ def fleet_enquiry(plan):
                         row["quantity"], rec["quantity"]
                     ):
                         raise ValueError("Incompatible bid prices")
-                    rec[level + "_usd"] = row["unit_usd"]
+                    rec["bid_unit_usd"] = row["unit_usd"]
                     total += row["usd_m"]
             if not isclose(total, raw["direct_scope_usd_m"][group]):
                 raise ValueError("Equipment differs from priced scope " + group)
     for row in prices.values():
-        price = row["base_usd"] * weight + row["low_usd"] * (1 - weight)
         yield dict(
             row,
-            bid_unit_usd=price,
-            bid_total_usd_m=price * row["quantity"] / 1e6,
+            bid_total_usd_m=row["bid_unit_usd"] * row["quantity"] / 1e6,
             supplier_price_verified=False,
         )

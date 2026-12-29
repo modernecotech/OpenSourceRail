@@ -14,6 +14,8 @@ from .report import report
 from .fronts import readers
 from . import (
     first_cash,
+    affordability,
+    speed_view,
     first_routes,
     funding,
     factory,
@@ -102,6 +104,7 @@ def save(folder, rows):
         )
     )
     funding.publish(out, first, results, annual)
+    affordability.publish(out, first, stages)
     book_sources = report(
         out / "Investment-plan.pdf",
         base,
@@ -127,6 +130,11 @@ def save(folder, rows):
         HERE / "BATTERY.md",
         HERE / "METROPOLITAN.md",
         funding.SPEC,
+        affordability.SPEC,
+        speed_view.TEMPLATE,
+        speed_view.SCRIPT,
+        speed_view.STYLE,
+        ROOT / "engineering/cost_page.py",
         HERE / "local-production.toml",
         HERE / "energy.toml",
         HERE / "sun-hours.json.gz",

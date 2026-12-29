@@ -14,6 +14,19 @@ from cities.Baghdad.engineering.simulation import (
 )
 
 
+class AuditCommandTests(unittest.TestCase):
+    def test_help_explains_grade_and_schedule_limits_without_an_evaluation(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        text = StringIO()
+        with patch("sys.argv", ["audit", "--help"]), redirect_stdout(text), self.assertRaises(SystemExit) as exit_status:
+            audit.main()
+        self.assertEqual(exit_status.exception.code, 0)
+        lines = " ".join(text.getvalue().split())
+        self.assertIn("signed constant grade in percent", lines)
+        self.assertIn("Erection dates and timed cash remain on hold", lines)
+
+
 class AssumptionAuditTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

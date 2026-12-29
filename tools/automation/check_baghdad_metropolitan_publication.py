@@ -25,7 +25,7 @@ from cities.Baghdad import residential_delivery
 from cities.Baghdad.engineering.mechanical.civil import family_comparison, rail_fed_erection
 
 
-RETAINED_PUBLICATION = "b9ed32b34392a7b0e79ac7dd113fcd0a7454e8c299ab887d8560ba40cb1b49ff"
+RETAINED_PUBLICATION = "1d346e246cecf012b6a89331bead40c01ceed93d696651dd66e000c46d0b9773"
 MAX_DELTAS = 12
 _calculate_delivery = publication.resources._selected_resources
 encode = publication.access.encode

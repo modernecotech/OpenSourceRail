@@ -107,7 +107,7 @@ def generate() -> str:
         ]
     )
     for section in sorted(grouped):
-        anchor = section.lower().replace(" ", "-")
+        anchor = section.lower().replace(".", "").replace(" ", "-")
         lines.append(f"| [{section}](#{anchor}) | {len(grouped[section])} |")
 
     for section in sorted(grouped):

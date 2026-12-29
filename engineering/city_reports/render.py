@@ -182,12 +182,32 @@ def city(model,packet,detail,row,root):
         return '\n'.join([
             '# Baghdad railway planning data','',
             *concession,
+            '## Separate metropolitan planning study','',
             'The [current Baghdad network]('+network+') connects the Airport approach, central routes and outer districts. '
             'The active proposal has eight services. The [earlier layout](../../../../Baghdad/NETWORK.md) is retained for comparison.','',
             '[Full-size Baghdad rail map]('+network_map+') · [Network GIS]('+gis+') · [Baghdad proposal]('+proposal+')','',
             'The [earlier estimates]('+costs+') retain their 148.2 km and 605.65 km comparison scopes. '
             'The calculated outline in `engineering/outline/` is a separate research scenario.','',
             '[Planning workspace]('+planning+') · [Research city packet](engineering/current/README.md)','',
+        ])
+    if concession:
+        # The full research outline used different routes and cost assumptions.
+        # Preserve the study and its local evidence behind an explicit link.
+        revision='7405e8f6abc9c2bcfac2aea1a86e58379ac9e79e'
+        archive=f'https://github.com/modernecotech/OpenSourceRail/blob/{revision}/{quote(directory.as_posix())}/README.md#city-and-network'
+        planning=link(directory,'docs/workbench/planning/index.html?city='+slug)
+        workspace=link(directory,'docs/workbench/current/index.html?outlineCity='+slug)
+        return '\n'.join([
+            f'# {name} railway proposal','',
+            *concession,
+            '## Earlier research outline','',
+            f'The [earlier engineering study]({archive}) follows a different route and retains its own assumptions. '
+            'Use the concession map above for investment decisions.','',
+            f'[Research map](engineering/outline/network.svg) · [GIS bundle](engineering/outline/gis.zip) · '
+            f'[Interactive map]({workspace}) · [Planning workspace]({planning}) · '
+            '[Research city packet](engineering/current/README.md) · [City index](../../../README.md)','',
+            'Research [calculation record](engineering/outline/summary.json) '
+            f'`{packet["identity"]["outline_evaluation_id"]}`','',
         ])
     p='engineering/outline/';policy=packet['assumptions']['policy'];cost=packet['costs'];r=packet['resources'];q=packet['civil']['quantities']
     lines=sorted(packet['lines'],key=lambda x:_natural(x['line_id']));stats=packet['summary'];w=detail['delivery_draft']['workforce']
@@ -202,7 +222,6 @@ def city(model,packet,detail,row,root):
         f"[Methods and assumptions]({rel('docs/design-engine/city-dossiers/README.md')})",'',
         f'![{name} current calculated railway network with operational platforms and geographic context]({p}network.svg)','',
         f'[Open full-size map]({p}network.svg) · [Download GIS bundle]({p}gis.zip) · [Complete dossier data]({p}summary.json)','',
-        *concession,
         '## City and network','',
         'This city programme uses its exact selected mapped alignment, vehicle reference, service calculation and cost ledger. '
         'Demand, site and unit-rate assumptions support a complete outline for comparison; they do not substitute for surveys, detailed engineering or operational approval.','']

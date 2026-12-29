@@ -3,7 +3,7 @@
 from io import BytesIO
 from reportlab.lib.utils import ImageReader
 from cairosvg import svg2png
-from .inputs import ROOT
+from .inputs import ROOT, study
 from .finance import P
 
 
@@ -82,7 +82,7 @@ def annex(b, files, first):
     b.h("Baghdad paired girder geometry")
     drawing(mech + "civil/curved-beam-families.svg", 300)
     b.p(
-        "The metropolitan study uses a 20 m reference pair and 4.5 m track pitch. Its fit exercise uses a 120 m minimum inside radius, a preferred 400 m route radius and a maximum 200 mm chord sweep. Inside and outside pieces have distinct lengths and moulds."
+        "The metropolitan study uses a 20 m reference pair and 4.5 m track pitch. Aim for a 400 m route radius and check the 120 m inside minimum and 200 mm chord sweep. Time both tracks on these same curves. Set speed by the tighter inside radius."
     )
     b.call(
         "Keep short closures, river crossings, turnout zones and unresolved curves in the register. Check passenger comfort, wheel and rail forces, drainage and support rotations against the final geometry."
@@ -110,17 +110,26 @@ def annex(b, files, first):
         [162, 347],
         28,
     )
-    b.h("Field programme for the metropolitan case")
-    b.p(
-        "Standard-stock delivery compares 16,028 loaded trips under rail-fed erection with 35,034 using road delivery. The model allows 64,432 erection lane-hours in the former case. Verify the starter works, night windows, traffic diversions and return journey of the transporter."
+    b.h("Delivering the Baghdad concession")
+    order = study("Baghdad")["systems"]
+    q = order["quantities"]
+    fleet = order["programme"]
+    check = next(
+        r["rail_feed_screen"] for r in order["elevated_orders"] if r["rail_feed_screen"]
     )
     b.p(
-        "The eight concurrent yards need mould cycles, stores, plant, crews, road access and buffer space. A mould count alone cannot establish throughput. Match every fabricated part to a delivery slot and a surveyed bearing seat."
+        f"Allow {q['budget_girders']:,} girders, {q['bearings']:,} bearings and {q['loaded_beam_trips']:,} loaded road trips. Reserve crane delivery on {q['held_bays']:,} unresolved spans. Confirm street access, crane loads and a way to resume work beyond every gap."
+    )
+    b.p(
+        f"Up to {fleet['concurrent_yard_sites']} yards and {fleet['haul_vehicles']} haul vehicles could work at once. Allow two drivers and two vehicles per active road front. Cover afternoon shifts on the long rings separately."
     )
     b.call(
-        "Price road fallback where launching continuity is unavailable. Reconcile curved work orders with the standard-stock account before adding labour or plant."
+        f"Hold rail delivery. The loaded flatbed averages {check['mean_axle_t']:.2f} t per axle against {check['operating_max_axle_t']:.2f} t for the heaviest operating axle. A {check['girder_width_m']:.1f} m girder needs a cradle above a {check['clear_channel_m']:.1f} m channel. Verify axle groups, clearance and deck strength."
     )
-    link("Metropolitan works programme and alternative delivery methods", delivery)
+    b.link(
+        "Check every section, road shift and delivery hold",
+        "cities/Iraq/Iraqi-Railway-Company/deck-orders.csv",
+    )
     page("Stations, access and commercial space")
     drawing(city + "station-interface.svg", 172)
     b.p(
@@ -213,7 +222,7 @@ def annex(b, files, first):
         "Record clamping and distortion on a representative door sidewall. Verify the bolster load path, door clearances and platform fit under operating load. Update installed mass with hardware, wiring, joints, coatings and service access."
     )
     link("First-article quotation schedule and mechanical drawings", mech + "README.md")
-    charging(b, pair, "Technical annex")
+    charging(b, pair, first["cost_basis"]["recovery_trial"], "Technical annex")
     electricity(b, pair, "Technical annex")
     page("Which systems can move a train?")
     b.p(
@@ -390,7 +399,7 @@ def annex(b, files, first):
         f"After opening, raise fares, trading income, costs and renewals by {P['inflation']:.0%} annually. Keep trips unchanged. Size rising deposits to cover every indexed bill. Release unused funds at expiry. Discount at 12% nominal and require 1.30 times loan cover."
     )
     b.p(
-        "Test the central local estimate first. If necessary, test costs in quarter steps towards the optimistic estimate. Require written quotations at those prices. Test lower traffic and a full payment schedule separately. Resolve tax, currency, insurance and delays before bidding."
+        "Calculate cost once from the local order. Require delivered bids, preservation of the safety scope and the same replacement schedule. Check fewer trips, full repayments, tax, currency, insurance and delays before bidding."
     )
     b.call(
         "Measure returns on cash investors supply. Include formation, fees, three months of costs, shop stock, six months of peak loan payments and any later calls. Release remaining reserves at expiry. No land sale is assumed."

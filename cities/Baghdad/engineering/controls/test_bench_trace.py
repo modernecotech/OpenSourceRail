@@ -49,6 +49,36 @@ def analyze(docs, verifier=None, opening=None):
 
 
 class HandoverTest(unittest.TestCase):
+    def test_release_must_be_continuous_until_first_motion(self):
+        for channel, value in (("hold_force", 6), ("hold_force", 2), ("parking_applied", 1)):
+            for last, uncertain in ((74, False), (75, True), (76, True)):
+                with self.subTest(channel=channel, value=value, last=last):
+                    docs = fixture()
+                    samples = docs["raw"]["channels"][channel]["samples"]
+                    for sample in samples[70:last + 1]:
+                        sample[1] = value
+                    report = analyze(docs)
+                    self.assertAlmostEqual(report["events_ms"]["released"], samples[last + 1][0])
+                    self.assertEqual("Sampling cannot resolve released before motion"
+                                     in report["holds"], uncertain)
+                    self.assertIn("Release interrupted before motion", report["holds"])
+                    self.assertEqual(report["disposition"], "held")
+
+        docs = fixture()
+        for sample in docs["raw"]["channels"]["parking_applied"]["samples"][70:]:
+            sample[1] = 1
+        report = analyze(docs)
+        self.assertNotIn("released", report["events_ms"])
+        self.assertNotIn("motion", report["events_ms"])
+        self.assertIn("Missing observed milestone: released", report["holds"])
+        self.assertTrue(report["observed_faults"])
+
+    def test_brake_changes_after_motion_do_not_move_departure(self):
+        docs = fixture()
+        for sample in docs["raw"]["channels"]["hold_force"]["samples"][83:87]:
+            sample[1] = 6
+        self.assertEqual(analyze(docs)["events_ms"], analyze(fixture())["events_ms"])
+
     def test_opposing_start_is_retained_after_correct_effort(self):
         for sign in (1, -1):
             with self.subTest(direction=sign):

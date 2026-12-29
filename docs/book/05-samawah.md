@@ -24,8 +24,8 @@ pedestrian geometry have not been surveyed or approved.*
 | Raw station markers | 26 | 25 |
 | Operational complexes | 25 | 25 |
 | Modelled trainsets | 81 | 81 |
-| Base installed capital | about $1.141491 billion | about $1.141481 billion |
-| Base whole-life present cost | about $2.258426 billion | about $2.258656 billion |
+| Outline installed capital | about $1.141491 billion | about $1.141481 billion |
+| Outline whole-life present cost | about $2.258426 billion | about $2.258656 billion |
 
 The model's installed capital falls by roughly $10,000, yet its whole-life
 present cost rises by roughly $230,000. The selected line's one-way time grows
@@ -48,7 +48,8 @@ The comparison also keeps its adverse findings. A line-1 coast-reach question,
 actual propulsion and braking evidence, transferred prices, platform fit,
 catchment and walking access still need work. A separate compact-drive research
 case once examined a similar midpoint idea with a different body candidate.
-Its fleet or cost result is not transferred into this passive-wheel comparison.
+The line 1 estimate includes continuous powered axles. It carries its own
+fleet and costs, separate from the passive-wheel vehicle reference.
 
 ## The next on-site decision
 

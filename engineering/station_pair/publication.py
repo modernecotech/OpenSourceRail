@@ -160,7 +160,11 @@ def readme(study):
         r=next(x for x in s['rows'] if x['candidate_id']==f['candidate_id'] and x['speed_cap_km_h']==f['speed_cap_km_h'])
         prices=r['installed_capital_usd'];arrival=f"{r['journey_s']:.1f} s" if r['journey_s'] is not None else 'Held or missed berth'
         speed=f"{r['actual_peak_km_h']:.1f}" if r['actual_peak_km_h'] is not None else 'Not run'
-        rows.append(f"| {r['name']} | {speed} / {r['speed_cap_km_h']:.0f} | {arrival} | ${prices['low']/1e6:.2f} / ${prices['base']/1e6:.2f} / ${prices['high']/1e6:.2f}m |")
+        result=f['refinement']['result']
+        offset=f"{result['berth_error_m']:+.3f} m"
+        outcome=('Overrun' if result['control']['end_of_authority_violated'] else
+                 'Numerical arrival' if result['normal_numerical_arrival'] else 'Missed or incomplete')
+        rows.append(f"| {r['name']} | {speed} / {r['speed_cap_km_h']:.0f} | {arrival} | ${prices['base']/1e6:.2f}m | {offset} | {outcome} |")
     return f'''# Candidate-linked station-pair comparison
 
 **[Open the interactive comparison](index.html)** · [Full results and traces](study.json.gz) ·
@@ -209,8 +213,15 @@ two-station, two-track pilot**, 276 passenger places, 4,000 peak passengers/hour
 direction and 85% planning occupancy. The demand-derived 200 s headway provides
 4,222.8 planning places/hour/direction; timetable protection remains unverified.
 
-| Paired experiment | Actual peak / cap km/h | Feedback berth result | Pilot installed USD low / base / high |
-|---|---:|---:|---:|
+The last two columns repeat the stop at the finer timestep. A small change
+between simulations can still leave a train short of the platform target.
+A negative offset means the train stopped short. Each row gives the original
+research estimate for its design. The source data retain the sensitivity
+calculations. Use the [Iraqi works estimate](../../../cities/Iraq/COSTS.md)
+for Baghdad procurement.
+
+| Paired experiment | Actual peak / cap km/h | Feedback journey | Estimated pilot USD | Refined offset | Refined stop |
+|---|---:|---:|---:|---:|---|
 '''+ '\n'.join(rows)+f'''
 
 Budgets include rolling stock, stations/access, reference-box concrete quantities,
@@ -446,7 +457,13 @@ def verify(*,root=ROOT,output=None,replay=False,state=None):
         q=dict(nominal['request'],dt_s=brief['refined_dt_s']);q['id']=identity({k:v for k,v in q.items() if k!='id'})
         r=f['refinement']['result'];native_record(q,r)
         change=r['final_position_m']-nominal['journey']['final_position_m']
-        if f['refinement']['final_position_change_m']!=change:raise ValueError('Coupled timestep sensitivity differs')
+        refinement=f['refinement']
+        if (refinement['final_position_change_m']!=change
+                or refinement['coarse_dt_s']!=nominal['request']['dt_s']
+                or refinement['fine_dt_s']!=q['dt_s']
+                or refinement['berth_comparison_within_declared_tolerance'] is not (abs(change)<=q['berth_tolerance_m'])
+                or not isclose(r['berth_error_m'],r['final_position_m']-q['distance_m'],abs_tol=1e-8)):
+            raise ValueError('Coupled timestep sensitivity differs')
     for n,raw in artifacts(study,reconciliation,bundle,root).items():
         got=(output/n).read_bytes()
         if n.endswith('.gz'):got=gzip.decompress(got);raw=gzip.decompress(raw)

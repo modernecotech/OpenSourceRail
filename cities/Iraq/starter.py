@@ -46,7 +46,7 @@ def shortlist(b, first):
     m = v["First"]
     b.page("The choice of corridor", "Why start in eastern Baghdad?")
     b.p(
-        f"We examined {num(first['windows'])} sections in 18 city plans. M09 has the most residents within walking distance. It puts homes, schools, clinics and shops within a short walk of the same line. The next step is to see where people actually go."
+        f"Of {num(first['windows'])} sections in 18 cities, {num(first['eligible'])} reach at least four types of destination. M09 reaches the most residents within 800 m on foot among those sections. The next step is to see where people actually go."
     )
     b.h("Residents within an 800 m walk of a proposed stop")
     tags = [
@@ -113,7 +113,7 @@ def route(b, first, view, files):
 
 
 def case_for(first, key="Together", suffix="average ticket"):
-    budget = 200 if key == "First" else 500
+    budget = 200
     return first["funding"][key][f"sponsor {budget} {suffix}"]
 
 
@@ -135,8 +135,8 @@ def demand(b, first):
                 ("Within 800 m on foot", "access", "short_walk", num),
                 ("Within 1.3 km on foot", "access", "long_walk", num),
                 ("Paid trips tested per day", "field", "paid", num),
-                ("Capacity at the tested peak", "field", "peak_limit", num),
-                ("Installed, central rates", "cost", "installed", money),
+                ("Max paid trips/day at 8% peak", "field", "peak_limit", num),
+                ("Installed works", "cost", "installed", money),
             ]
         ],
         [200, 103, 103, 103],
@@ -200,16 +200,19 @@ def service(b, first):
     )
     b.h("If the counts come back lower")
     a = first["funding"]["First"]["size 200 180 s 10%"]
+    smaller = next(v for v in m["costs"] if v["headway_s"] == 180)
     b.p(
-        f"With about {num(a['paid'])} paid trips, the three-minute option uses 18 trains. Its minimum debt cover is {a['cover']:.2f} times with the same $200m investor limit. Match the fleet to measured demand and keep room to add trains.",
+        f"With about {num(a['paid'])} paid trips, the three-minute option uses {smaller['trains']} trains. Its minimum debt cover is {a['cover']:.2f} times with the same $200m investor limit. Match the fleet to measured demand and keep room to add trains.",
         10.7,
     )
     b.p(
         f"The six-car Baghdad design allows 700 places, 85% usable and 99% availability. The separate 276-place seated reference could handle {num(c['control_limit'])} paid trips per day. Even the larger train falls to {num(c['cap_10'])} if the peak share rises to 10%.",
         10.7,
     )
+    checks = first["cost_basis"]["speed_test"]["control"]
+    test = first["cost_basis"]["recovery_trial"]["M09"]
     b.call(
-        f"Test {c['peak']}, {c['shoulder']} and {c['late']} trains per hour over four, eight and six hours. A {s['terminal_turnback_s']:.0f}-second turn every two minutes needs two positions at each end. Demonstrate crossovers, dwell, boarding, charging and recovery."
+        f"On the pair, two berths and all recovery at the ends leave just {checks['two_berth_free_s']:.1f} seconds for moves needing at least {checks['stub_clear_lower_bound_s']:.1f}. Test {test['dwell_s']} seconds at intermediate stops. M09 could then have {test['free_berth_s']:.1f} seconds free. Verify the layout and route release."
     )
     b.link("See timetable, fleet, power and installed costs", FOLDER + "costs.csv")
 
@@ -219,35 +222,42 @@ def budget(b, first):
 
     m, p = (first["candidate"][k] for k in ("First", "Together"))
     c = p["cost"]
-    low, mid, high = [grouped(p, k) for k in ("low", "base", "high")]
+    bill = grouped(p, "optimised")
+    total = bill["Installed total"]
     b.page("Iraqi production   /   M09 and T03", "What would the first two lines cost?")
     b.kpis(
         (f"{c['km']:.2f} km", "Double-track route"),
         (str(c["trains"]), "Trains including spares"),
-        (money(low["Installed total"] / c["km"]), "Optimistic per km"),
+        (money(total / c["km"]), "Per route kilometre"),
     )
     b.p(
-        "Price the same service three ways. The first column assumes competitive orders for Chinese components, productive Iraqi workshops and straightforward ground. Confirm each allowance with delivered offers and a site investigation.",
-        10.8,
+        f"Build and equip {c['sites']} stations, {c['cars']} cars, the depot, two access tracks and a factory. Buy common components in volume. Assemble and test the trains in Iraq. Require a delivered offer for every item.",
+        11,
     )
     b.table(
-        ["Two lines, US dollars", "Optimistic", "Central", "Adverse"],
-        [[k, *[money(t[k]) for t in (low, mid, high)]] for k in mid],
-        [221, 95, 96, 97],
-        21.6,
+        ["Both lines at 2026 rates", "Amount", "Share", "Per route km"],
+        [
+            [name, money(v), f"{v/total:.1%}", price(v / c["km"]) + "m"]
+            for name, v in bill.items()
+        ],
+        [236, 91, 75, 107],
+        21.4,
         10,
     )
+    b.h("What a shorter line still has to buy")
     b.p(
-        f"The central works out at {money(c['usd_m_per_km'])} per route km. This includes {c['cars']} cars, {c['sites']} stations, a depot, two access tracks, the factory, solar generation, buffers and automatic charging. The viaduct itself accounts for {money(c['elevated_civil']/c['km'])} per km before completion allowances.",
-        10.7,
+        f"M09 alone costs {money(m['cost']['installed'])}. A short opening still needs a depot, workshop and control centre. Count them once if both lines open together. Public land is assumed rent-free. Add financing and opening cash separately.",
+        10.8,
     )
+    bend = first["cost_basis"]["curve_order"]
+    slow, fast = bend["proposed"], bend["at_design_speed"]
     b.call(
-        f"M09 alone ranges from {money(trial(m,'low cost')['installed'])} to {money(trial(m,'high cost')['installed'])} with {money(m['cost']['installed'])} central. Both bids assume public land at no rent. Add finance and opening liquidity separately."
+        f"On T03 a {slow['limit_kmh']:.1f} km/h bend fits one span. At {fast['limit_kmh']:.0f} km/h that curve would need two. The premium for curved beams alone doubles from ${slow['premium_usd']:,.0f} to ${fast['premium_usd']:,.0f}. Survey the adjacent spans and supports."
     )
     b.link(
-        "Every item by rate case, including the train and the depot",
-        FOLDER + "buy-list.csv",
+        "Trace the quantities, estimated unit rates and total", FOLDER + "buy-list.csv"
     )
+    b.link("Check every speed against the same two lines", COMPANY + "speed-tests.csv")
 
 
 def financing(b, first):
@@ -255,7 +265,7 @@ def financing(b, first):
 
     m = first["funding"]["Together"]
     t = m[DIRECT]
-    weak = m["five per cent at 2.00"]
+    quiet = m["five per cent at 2.00 75%"]
     q = m[FULL]
     z = case_for(first)
     b.page(CREDIT, "Can 5% of the investment be equity?")
@@ -277,7 +287,7 @@ def financing(b, first):
         10.6,
     )
     b.table(
-        ["Both lines", "10% only", "5% works equity", "$500m limit"],
+        ["Both lines", "10% only", "5% works equity", "$200m limit"],
         [
             [k, *[money(x[j]) for x in (t, q, z)]]
             for k, j in [
@@ -293,16 +303,15 @@ def financing(b, first):
         10,
     )
     b.p(
-        f"At 5% works equity the bank must also lend {money(q['bank_local'])} towards local works. Fees, interest, liquidity and development bring the total cash call to {money(q['through_opening'])}. A $200m sponsor would still be {money(q['through_opening']-200)} short.",
+        f"At 5% works equity the bank must also lend {money(q['bank_local'])} towards local works. Fees, interest, liquidity and development bring the total cash call to {money(q['through_opening'])}. This is the cash required before the first fare is collected.",
         10.7,
     )
-    cheap = m["low cost five per cent at 2.00 100%"]
     b.p(
-        f"At $2 a trip, central prices and 95% debt leave {weak['cover']:.2f} times cover and {money(weak['later_calls'])} of later cash calls. The $500m case pays the 15% in cash and borrows locally for other works.",
+        f"At $2 a trip, 95% works debt leaves {m['five per cent at 2.00']['cover']:.2f} times cover. With 25% fewer rides it falls to {quiet['cover']:.2f} times. The proposed $200m subscription would pay the full deposit and reduce reliance on the Iraqi lender.",
         10.7,
     )
     b.call(
-        f"If prices fall to {money(cheap['installed'])}, 5% works equity needs {money(cheap['through_opening'])} of cash by opening and {money(cheap['bank'])} of Iraqi bank debt. Cover rises to {cheap['cover']:.2f} times. Verify both the prices and the lending terms."
+        f"The $200m proposal would borrow {money(z['bank'])} locally. The export guarantee would apply only to the eligible loan. Both loans need written approval."
     )
     b.link(
         "UK Export Finance   /   Terms for buyer payments and lending",
@@ -319,7 +328,7 @@ def profit(b, first):
         11.2,
     )
     b.table(
-        ["At central prices", "M09", "Both lines"],
+        ["$200m subscription limit", "M09", "Both lines"],
         [
             [k, *[fmt(x[j]) for x in (a, z)]]
             for k, j, fmt in (
@@ -358,6 +367,15 @@ def profit(b, first):
     b.link("All 35 years and each source of finance", COMPANY + "loan-cash.csv")
 
 
+def capture_warning(first):
+    a, z = (first["funding"][k]["size 200 120 s 5%"] for k in ("First", "Together"))
+    return (
+        f"If rail wins 5% of journeys at $2 and a two-minute peak, M09 alone covers debt {a['cover']:.2f} times. "
+        f"Both lines cover only {z['cover']:.2f} times and need another {money(z['later_calls'])} after opening. "
+        "Count paying passengers before deciding how much to build."
+    )
+
+
 def risks(b, first):
     a, z = [first["funding"][k] for k in ("First", "Together")]
     b.page(CREDIT, "What would change the decision?")
@@ -378,7 +396,7 @@ def risks(b, first):
                 label,
                 *[
                     val
-                    for x in (a["sponsor 200 " + k], z["sponsor 500 " + k])
+                    for x in (a["sponsor 200 " + k], z["sponsor 200 " + k])
                     for val in (cover(x["cover"]), percent(x["irr"]))
                 ],
             ]
@@ -398,7 +416,7 @@ def risks(b, first):
         9.8,
     )
     b.p(
-        "Assume $200m for M09 or $500m for both lines. Request 7.5% for 15 years with equal principal on buyer credit and 9% for 20 years with level payments on the commercial loan. Rates are examples. Test shorter tenors separately.",
+        f"Cap investor cash at $200m. Test buyer credit at 7.5% over 15 years and a second bank at 9% over 20. At 11% over 10 years the second loan on both lines rises from {money(case_for(first)['bank'])} to {money(case_for(first,suffix='short bank')['bank'])} to keep that cash limit.",
         10.6,
     )
     b.h("What rising prices can and cannot do")
@@ -407,23 +425,10 @@ def risks(b, first):
         f"With 3% annual rises in fares and costs after opening, debt payments take {x['burden_3']:.1%} of two-line receipts in service year 3 and {x['burden_10']:.1%} in year 10. Principal repayments reduce interest too. Operating costs rise with fares and keep their share after demand settles.",
         10.7,
     )
-    b.call(
-        f"For a $200m sponsor and 25% fewer rides, seek a two-line offer within {money(bid_limit(first,'Together',200,0.75,2))}. If quotes exceed this, reduce the opening scope or raise more equity."
-    )
+    b.call(capture_warning(first))
     b.link(
-        "Inspect bid limits for different passenger and price tests",
-        COMPANY + "bid-limits.csv",
-    )
-
-
-def bid_limit(first, key, limit, volume, ticket):
-    return next(
-        r["maximum_tested_usd_m"]
-        for r in first["ceilings"]
-        if r["network"] == key
-        and r["load"] == volume
-        and r["limit"] == limit
-        and r["ticket"] == ticket
+        "Inspect funding and passenger thresholds",
+        COMPANY + "funding-thresholds.csv",
     )
 
 
@@ -603,7 +608,7 @@ def production(b, m, weights):
     l = m["land"]
     b.page("Industry and skills", "What would Iraq make locally?")
     b.p(
-        f"Invite a linked OpenSourceRail company in the UK to manage common designs, training and export purchasing. On the proposed {money(a['contract'])} equipment and engineering package, seek {money(a['uk_target'])} from the UK and {money(a['contract']-a['uk_target'])} from Iraq and other suppliers.",
+        f"Invite a linked OpenSourceRail company in the UK to manage common designs, training and export purchasing. On M09 alone, for the proposed {money(a['contract'])} equipment and engineering package, seek {money(a['uk_target'])} from the UK and {money(a['contract']-a['uk_target'])} from Iraq and other suppliers.",
         11,
     )
     b.table(
@@ -672,7 +677,7 @@ def scoring(b, first):
     b.h("Why the ridership survey matters")
     a, p = (case_for(first, k) for k in ("First", "Together"))
     b.p(
-        f"At $2 each, the first line needs {num(a['minimum'])} paid journeys a day with $200m of investor cash. Both lines together need {num(p['minimum'])} with $500m. Test whether enough households would pay repeatedly. Sample non-users too. Separate daily commuters, occasional trips and special events.",
+        f"At $2 each, the first line needs {num(a['minimum'])} paid journeys a day with {money(a['through_opening'])} of investor cash. Both lines together need {num(p['minimum'])} with {money(p['through_opening'])}. Test whether enough households would pay repeatedly. Sample non-users too. Separate daily commuters, occasional trips and special events.",
         10.9,
     )
     b.call(
@@ -724,13 +729,13 @@ def shops(b, first, files):
 def decision(b):
     b.page("Mandate", "What happens in the first 90 days?")
     b.p(
-        "Give a named team a written, non-binding mandate to gather evidence. Release funds in stages. A company, an investor group and a public authority should each be able to stop before construction.",
+        "Form an Iraqi consortium. Elect a board with independent directors and sign a limited mandate. Keep UK supply contracts separate from equity. Each concession company would have its own accounts and debt.",
         11.3,
     )
     steps = [
         (
             "Days 1 to 15    /    Founders",
-            "Check funds, beneficial ownership and conflicts. Name a lead and an independent reviewer. Set spending limits and specify who may speak for investors.",
+            "Check funding, owners and conflicts. Release up to $150,000 for legal and governance work within the $1.5m investigation. Require independent review and invoices for each further release.",
         ),
         (
             "Days 16 to 30    /    City and transport teams",
@@ -848,39 +853,40 @@ def worksite(b, view, files):
 
 
 def banking(b, first):
-    b.page("Finance   /   Due diligence", "How much should the factory bid?")
-    lower = first["funding"]["Together"]["low cost 200 test"]
+    b.page("Finance   /   Due diligence", "How many journeys would cover the bills?")
+    pair = case_for(first)
     b.p(
-        f"The optimistic two-line estimate is {money(lower['installed'])}. This requires {money(lower['eligible_loan'])} from an export lender, {money(lower['bank'])} from an Iraqi lender and {money(lower['through_opening'])} of total investor cash. Seek a competitive offer for this scope. Verify parts, maintenance, duty and cycle life in the same tender.",
+        f"To open both lines at {money(pair['installed'])}, seek {money(pair['eligible_loan'])} from an export lender, {money(pair['bank'])} from an Iraqi lender and {money(pair['through_opening'])} from shareholders including the cash reserves. Ask for competitive bids covering all works and replacements.",
         11,
     )
-    b.h("Highest installed amount tested that still passes")
+    b.h("Both lines with a $200m limit on investor cash")
     b.table(
         [
-            "Net fare collected",
-            "Demand",
-            "M09 with $200m",
-            "Pair with $200m",
-            "Pair with $500m",
+            "Net fare",
+            "Trips tested",
+            "Paid a day",
+            "Minimum",
+            "Loan cover",
+            "Equity IRR",
         ],
         [
             [
-                price(v),
-                f"{fraction:.0%}",
-                *[
-                    money(bid_limit(first, k, l, fraction, v))
-                    for k, l in (("First", 200), ("Together", 200), ("Together", 500))
-                ],
+                price(r["ticket"]),
+                f"{r['load']:.0%}",
+                num(r["tested_paid"]),
+                num(r["minimum_paid"]),
+                cover(r["coverage"]),
+                percent(r["irr"]),
             ]
-            for v in (1.5, 2.0)
-            for fraction in (0.9, 0.75)
+            for r in first["thresholds"]
+            if r["network"] == "Together" and r["limit"] == 200
         ],
-        [117, 70, 106, 108, 108],
+        [72, 78, 93, 91, 85, 90],
         25,
         9.7,
     )
     b.p(
-        "Move all prices between optimistic and central rates, including maintenance and renewals. Recalculate the export enquiry and bank loans each time. Stop at the central estimate even if a higher price would still pass. Demand is a share of the unverified daily passenger test.",
+        "The same installed order and replacement programme apply throughout. Passenger volumes are shares of the survey hypothesis. Test fares against actual household budgets and current road trips.",
         10.6,
     )
     b.h("Obtain answers before seeking an award")

@@ -17,29 +17,56 @@ Initiated by **Hayder Aziz**, building on research into collaborative engineerin
 
 **For prospective partners.** Bring one local service or maintenance question to a two-week operator trial. The partnership plan explains what cities, passengers, workshops and funders can contribute, what the trial costs and how to decide whether to continue. [Stakeholder partnership plan](docs/operator-review/PARTNERSHIP-PLAN.md)
 
+## How OpenSourceRail makes a railway more affordable
+
+A city in a developing country can put scarce capital into more useful routes when the **whole railway costs less to build, operate and renew**. The savings come from many connected decisions. The local workshop that builds the train can also repair it. A standard beam repeated along the line needs one set of drawings and reusable moulds.
+
+| Design decision | How it changes the bill |
+|---|---|
+| Standardise the civil works | Reuse precast beams, piers, station panels and erection equipment. Where crossings and drainage allow, build fenced track at ground level. In [Baghdad’s six-minute service study](cities/Iraq/COSTS.md#where-ground-track-can-more-than-halve-the-cost-of-structures), this cuts the cost of the affected structures by 64% and the installed cost of the whole railway by 8.1%. |
+| Choose the speed that fits the street | In a [worked bend](cities/Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits), reducing speed from 72 to 50.9 km/h adds 7.1 seconds between stops and halves the inside radius from 500 to 250 m. Replacing 20 curved girders with standard ones halves the extra fabrication cost from $200,000 to $100,000. The longer straight sections leave a $73,895 saving (1.9%) across the bend. To halve that bill, look for another $3.75m of work the tighter turn could avoid. Verify both routes and the timetable. |
+| Buy common parts and assemble locally | Use commercial off-the-shelf (COTS) drives, processors, sensors and power electronics where they pass railway duty tests. Include protection, cooling, enclosures, installation, spares and maintenance. |
+| Develop the controls in house | Reuse [open control software](crates/README.md) for train protection, interlocking, doors, dispatch and diagnostics. Standard controllers can reduce bespoke electronics and licence fees. Budget for integration, security, continuing support and independent safety assessment. |
+
+**Baghdad Stage 1** illustrates the combined result. The [optimised bill](cities/Iraq/COSTS.md) totals **$1,683.0m for 152.9 km**, or **$11.01m per route km** including 109 stations, 129 trains, depots, factories, power, controls, testing and contingency. Each bid uses one set of preliminary 2026 unit rates. The return calculation uses the cash that shareholders contribute. Supplier bids, field surveys and qualification remain open.
+
+[Download the interactive speed and cost diagram](cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html) and open it in a browser. Switch bends, try 28 speed limits and see how journey time, fleet size and electricity change.
+
+[![Plan of the same two stops linked by wider and tighter bends, with running times, girders and section costs](docs/operator-review/screens/iraq-speed.png)](cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html)
+
+On the **two shorter eastern Baghdad lines**, [matching speed to the actual bends](cities/Iraq/COSTS.md#how-the-train-takes-the-turns-in-baghdad) also saves energy. Accelerating once between stops adds eight seconds along T03. M09 trains can leave the chargers sooner. In the model the smaller power system more than pays for one extra train, reducing the installed bill by $15.8m. This saving is already included.
+
+**Legacy imported costs for comparison only.** The [Lahore Orange Line estimate](https://pma.punjab.gov.pk/system/files/pcI.pdf#page=47) was $59.96m/km in 2015. The closer Iraqi example is the separate 22.45 km elevated opening at $17.72m/km. That 70% difference compares whole works in original dollars. [Scope, capacity and years differ](cities/Iraq/COSTS.md#legacy-imported-costs-for-comparison-only). Only a matched tender can establish the saving. No imported price enters the Iraqi cash flow.
+
 ## A private railway for Iraq
 
 **[Read the 30-page investor brief](cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf)** · [See the proposed routes](cities/Iraq/First-lines/README.md) · [Fieldwork guide](cities/Iraq/First-lines/Field-book.pdf) · [Parts, prices and finance](cities/Iraq/First-lines/Procurement-and-finance.pdf) · [Full investment plan](cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf) · [Individual city bids](cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
 
 **[Raise capital for Baghdad in two stages](cities/Iraq/Baghdad-stages/README.md).** Invite a founder to subscribe $200m and a second investor to subscribe another $200m after a year. Each order has a $2bn limit in US dollars. Before starting either, secure commitments for all its remaining equity and both loans.
 
-| Order at optimistic fixed prices | Route km | Funding through opening | Lead subscription | Further equity | UK-backed loan sought | Other bank loan |
+| Order at fixed 2026 prices | Route km | Funding through opening | Lead subscription | Further equity | UK-backed loan sought | Other bank loan |
 |---|---:|---:|---:|---:|---:|---:|
-| M09, M15 and T03 | 152.9 | $1,969m | $200m | $678m | $368m | $723m |
-| Add M16, T01 and U01 | 135.0 | $1,921m | $200m | $532m | $327m | $861m |
+| M09, M15 and T03 | 152.9 | $1,977.4m | $200.0m | $685.3m | $366.6m | $725.5m |
+| Add M16, T01 and U01 | 135.0 | $1,978.5m | $200.0m | $523.6m | $334.3m | $920.7m |
 
-The first lines could open in year 7 and the extension in year 9. At the same share price for everyone, the founder’s nominal pre-tax return on $200m is 13.35% a year if both proceed and 14.75% if only Stage 1 proceeds. At central costs both orders exceed their budgets. Check the [quarterly cash](cities/Iraq/Baghdad-stages/quarterly.csv), [evidence for the second raise](cities/Iraq/Baghdad-stages/issues.csv) and [route map](cities/Iraq/Baghdad-stages/network.svg). No lending, bids or concessions are agreed.
+Use equity for the early local invoices and start bank draws in quarters 13 and 14. The additional Stage 1 equity call at month 12 would be **$143.3m**, alongside the separate $200m for Stage 2. A bank that funds every local invoice from the outset takes both orders over $2bn. [Test construction funding and delayed payments](cities/Iraq/FUNDING.md).
+
+The first lines could open in year 7 and the extension in year 9. At the same share price for everyone, the founder’s nominal pre-tax return on $200m is 13.27% a year if both proceed and 14.69% if only Stage 1 proceeds. Before committing, check the cost of delay, changes in fares and borrowing rates, and fewer passengers. Check the [quarterly cash](cities/Iraq/Baghdad-stages/quarterly.csv), [evidence for the second raise](cities/Iraq/Baghdad-stages/issues.csv) and [route map](cities/Iraq/Baghdad-stages/network.svg). No lending, bids or concessions are agreed.
 
 **Survey two crossing lines in eastern Baghdad.** Of 1,599 potential opening sections in 18 cities, M09 reaches the most residents within an 800 m walk among those serving a mix of destinations. Adding T03 near Sadr City would bring another 184,318 residents within that distance. An Iraqi lead investor could release $150,000 for legal and governance work within a $1.5m founding budget. Use the [first 90 days](cities/Iraq/First-lines/README.md#first-90-days) to count journeys, test prices and agree access.
 
 The shorter openings below follow sections of Stage 1. Choose one programme and count each section once.
 
-| Alternative at a $2 average fare | Optimistic build | Central build | Investor cash at central prices | Paid trips/day tested | Minimum/day | Equity IRR |
+| Alternative at a $2 average fare | Installed works | Investor cash to opening | Paid trips/day tested | Minimum/day | Loan cover | Equity IRR |
 |---|---:|---:|---:|---:|---:|---:|
-| M09 · 11.66 km · 10 stops | $197m | $416m | $200m | 183,943 | 148,120 | 27.2% |
-| M09 and T03 · 22.45 km · 20 sites | $385m | $814m | $500m | 286,333 | 241,960 | 19.8% |
+| M09 · 11.66 km · 10 stops | $205.5m | $167.7m | 183,943 | 48,878 | 8.85× | 35.4% |
+| M09 and T03 · 22.45 km · 20 sites | $397.8m | $200.0m | 286,333 | 139,485 | 3.19× | 37.3% |
 
-These nominal pre-tax returns use shareholder cash, including interest during construction, fees and reserves. They assume a two-minute peak, 3% annual fare and cost increases and no shop income or operating grant. Demand and supplier prices need verification. The proposed OpenSourceRail UK partner would seek 20% UK value in an eligible equipment and advice package, with 80% Iraqi or other supply. [See how much the company would need to borrow](cities/Iraq/FUNDING.md). A buyer loan of up to 85% applies only to the accepted export contract.
+[Model the phased capital calls](cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Test the two-line opening](cities/Iraq/Iraqi-Railway-Company/Baghdad-two-lines.xlsx) · [Baghdad and Hillah in English and Arabic](cities/Iraq/Iraqi-Railway-Company/Baghdad-and-Hillah-partner-review.pdf)
+
+With just 5% of journeys choosing rail, M09 alone covers debt 2.23 times. Together the lines cover only 0.73 times and would need another $8.72m from shareholders after opening. Test the [two-minute turnback and charging plan](cities/Iraq/COSTS.md#what-a-speed-change-does-on-the-proposed-routes) before ordering.
+
+Both alternatives use a $200m shareholder limit. M09 alone draws less equity. For both lines the $200m includes $31.86m by signing. The proposed loans are $110.64m in buyer credit and $154.31m from a second bank. These nominal pre-tax returns use shareholder cash, including interest during construction, fees and reserves. They assume a two-minute peak, 3% annual fare and cost increases and no shop income or operating grant. Demand and supplier prices need verification. The proposed OpenSourceRail UK partner would seek 20% UK value in an eligible equipment and advice package, with 80% Iraqi or other supply. [See how much the company would need to borrow](cities/Iraq/FUNDING.md). A buyer loan of up to 85% applies only to the accepted export contract.
 
 **Make and maintain the railway locally.** The [Iraqi design](cities/Iraq/BATTERY.md) tests locally fabricated steel cars, bus components, embedded controls and batteries charged at stops. Solar supplies an estimated 61% of electricity on the pair. Prove the braking, charging, cooling and unattended service before committing to production.
 
@@ -178,8 +205,8 @@ reserved connections carry their own access and delivery assumptions.
 
 The standard-stock comparison allocates **three paired launcher crews and
 two road teams** across **eight concurrent yards**. Deck feed reduces
-modelled loaded girder trips on public roads from **78,440 to 22,934** and
-booked erection lane-hours from **314,304 to 93,568**. Ground works,
+modelled loaded girder trips on public roads from **35,034 to 16,028** and
+booked erection lane-hours from **140,256 to 64,432**. Ground works,
 starter and closure lifts, and special structures carry separate access
 and design duties. [Civil stock and construction scope](cities/Baghdad/engineering/mechanical/civil/LIVE-STOCK.md)
 
@@ -188,11 +215,7 @@ and design duties. [Civil stock and construction scope](cities/Baghdad/engineeri
 | [![Road-fed crane operation and two terminal yards feeding inward launching gantries](cities/Baghdad/engineering/mechanical/civil/rail-fed/two-fronts.png)](cities/Baghdad/engineering/mechanical/civil/rail-fed/two-fronts.png) | [![Dimensioned end yard with sixteen mould cells, storage, batching, traffic paths and deck transfer](cities/Baghdad/engineering/mechanical/civil/rail-fed/terminal-yard.png)](cities/Baghdad/engineering/mechanical/civil/rail-fed/terminal-yard.png) |
 | [Close-up of the placement envelopes](cities/Baghdad/engineering/mechanical/civil/rail-fed/launch-section.png) · [3D concept mesh](cities/Baghdad/engineering/mechanical/civil/rail-fed/rail-fed-launch.obj) · [Gantry DXF](cities/Baghdad/engineering/mechanical/civil/rail-fed/rail-fed-launch.dxf) | [Terminal yard DXF](cities/Baghdad/engineering/mechanical/civil/rail-fed/terminal-yard.dxf) · [Geometry basis](cities/Baghdad/engineering/mechanical/civil/rail-fed/CONCEPT-GEOMETRY.md) |
 
-In the 12 km trial, three-shift deck feed takes **164 days** and **$8.98m**
-for erection, versus **220 days** and **$12.14m** for day-shift road cranes.
-Booked erection lane-hours fall from **4,800 to 352**. A second independent
-feed path per end shortens the deck-fed trial to **150 days** at higher cost.
-Two road shifts take **145 days**. The site still needs ground works, and
+In the separate 12 km study, more shifts shorten the calendar. Each fallback lift needs a real closure slot. Verify the bookings with the road authority before relying on the programme. The site still needs ground works, and
 the finished deck needs verified temporary-load and access limits.
 [Shift, transport and downtime sensitivity](cities/Baghdad/engineering/mechanical/civil/RAIL-FED-ERECTION.md)
 

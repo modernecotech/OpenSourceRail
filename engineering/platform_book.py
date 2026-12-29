@@ -85,7 +85,7 @@ PARTS = (
         ("Local manufacture and sourcing", "docs/book/11-manufacture.md"),
         ("From factory to finished corridor", "docs/book/22-delivery.md"),
         ("Cost and whole-life decisions", "docs/book/12-cost.md"),
-        ("A corridor cost comparison", "docs/book/26-benchmark.md"),
+        ("What a whole railway costs", "docs/book/26-benchmark.md"),
         ("Control and passenger protection", "docs/book/13-control.md"),
         ("Business, maintenance and renewal", "docs/book/14-lifecycle.md"),
     )),
@@ -158,6 +158,12 @@ EVIDENCE_INPUTS = (
 )
 INPUTS = tuple(dict.fromkeys((
     "engineering/platform_book.py",
+    "engineering/cost_page.py",
+    "cities/Iraq/cost-basis.toml",
+    "cities/Iraq/Iraqi-Railway-Company/cost-basis.json",
+    "cities/Iraq/Iraqi-Railway-Company/staffing.csv",
+    "cities/Iraq/Baghdad-stages/plan.json",
+    "cities/Iraq/COSTS.md",
     "tools/automation/build-doc-book.py",  # Shared Markdown/PDF renderer; historical selection is not imported.
     "tools/automation/build-book-map-excerpts.py",
     HERO,
@@ -285,22 +291,31 @@ def build(root: Path = ROOT, output: Path | None = None, *, check: bool = False,
                   "Manufacturing, physical and operating acceptance remain open.",
                   styles["body"]),
     ]
-    story.extend((PageBreak(), render._outline_heading("Contents", styles["part"],
-                                                      "contents", 0),
-                  Paragraph(f"{len(PARTS)} parts and {len(CHAPTERS)} chapters. "
-                            "Use the PDF outline for direct chapter navigation. "
-                            "The separate receipt records the exact sources and illustrations.",
-                            styles["body"])))
+    from reportlab.lib.styles import ParagraphStyle
+    from engineering.cost_page import CostPage, DATA, TITLE
+
+    story.extend((PageBreak(), render._outline_heading(TITLE, styles["part"],
+                                                      "affordability", 0),
+                  Spacer(1, 4), CostPage(json.loads((root / DATA).read_bytes()))))
+    part_style = ParagraphStyle("Index part", parent=styles["body"], keepWithNext=True,
+                                fontSize=11, leading=14, spaceBefore=8, spaceAfter=3)
+    entry = ParagraphStyle("Index item", parent=styles["body"], leftIndent=13,
+                           fontSize=9.6, leading=13, spaceBefore=0, spaceAfter=0)
     toc_index = 0
-    for part_number, (part, description, chapters) in enumerate(PARTS, 1):
+    for part_number, (part, _, chapters) in enumerate(PARTS, 1):
+        if part_number == 1:
+            story.extend((PageBreak(), render._outline_heading("Contents", styles["part"],
+                                                              "contents", 0)))
+        elif part_number == 7:
+            story.extend((PageBreak(), Paragraph("Contents", styles["part"])))
         story.append(Paragraph(
-            f'<link href="#part-{part_number}"><b>{part}</b></link> - {description}',
-            styles["body"]))
+            f'<link href="#part-{part_number}" color="#006D65"><b>{part}</b></link>',
+            part_style))
         for chapter_number, (title, _) in enumerate(chapters, 1):
             toc_index += 1
             story.append(Paragraph(
                 f'<link href="#chapter-{toc_index}">{part_number}.{chapter_number} '
-                f'{title}</link>', styles["small"]))
+                f'&#160;&#160; {title}</link>', entry))
     chapter_index = 0
     for part_number, (part, description, chapters) in enumerate(PARTS, 1):
         story.extend((PageBreak(), render._outline_heading(part, styles["part"],

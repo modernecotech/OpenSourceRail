@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>What a few seconds can buy · OpenSourceRail</title>
+<style>
+:root{--ink:#103045;--sea:#00685e;--gold:#eeb65d;--amber:#9a4616;--sage:#e0f2ec;--muted:#40596a;--rule:#c7d7d6}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f6f1;color:var(--ink);font:16px/1.52 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{max-width:1152px;margin:auto;padding:0 clamp(16px,4vw,56px)}
+header{padding-block:26px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--rule)}
+header b{font-size:18px;letter-spacing:-.03em}
+header span,.label,dt{font-size:12px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--sea)}
+h1,h2,h3,p,dl{margin:0}
+h1,h2,h3{line-height:1.15;letter-spacing:-.035em}
+h1{font-size:clamp(34px,5.4vw,66px);margin:30px 0 14px}
+h2{font-size:clamp(24px,3vw,33px);margin:6px 0 10px}
+h3{font-size:20px;margin:0 0 12px}
+p{max-width:78ch;color:var(--muted)}
+.lead{font-size:clamp(17px,2vw,20px);max-width:70ch}
+section{margin:28px 0;background:white;border:1px solid var(--rule);border-radius:14px;padding:clamp(18px,3vw,32px);break-inside:avoid}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:clamp(18px,3vw,36px);align-items:center;margin-top:24px}
+figure{margin:0;min-width:0}
+svg{width:100%;height:auto;display:block}
+.plate{background:#f5f8f5;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.legend{display:flex;gap:20px;flex-wrap:wrap;padding:12px 18px 0;font-size:13px}
+.tight{color:var(--sea)}.wide{color:var(--amber)}#site{margin-top:16px}
+.legend span::before{display:inline-block;content:'';vertical-align:.24em;width:23px;border-top:3px solid currentColor;margin-right:6px}
+.small,figcaption,footer{color:var(--muted);font-size:14px}
+figcaption{padding:11px 0}
+button,input{font:inherit;cursor:pointer;accent-color:var(--sea)}
+button{background:white;border:1px solid var(--rule);border-radius:8px;font-size:15px;color:var(--ink);padding:10px 15px;min-height:44px;font-weight:650}
+button[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:white}
+button:hover{border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #bd5b11;outline-offset:3px}
+.group{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.group button{flex:auto}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+dl div{border-top:1px solid var(--rule);padding-top:9px}
+dt{font-size:11px;line-height:1.4}
+dd{margin:3px 0 0;font-size:clamp(21px,2.2vw,27px);font-weight:650;line-height:1.22;letter-spacing:-.035em}
+.call{background:var(--sage);border-left:4px solid var(--sea);color:var(--ink);padding:16px 20px;max-width:none;margin-top:19px}
+.call b{color:var(--sea)}
+#speed{width:100%;min-height:35px;margin:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+output{font-weight:730;color:var(--sea);font-size:27px}
+#quick{margin:12px 0 20px}
+#note{min-height:4.6em;margin-top:12px}
+#bill{background:var(--ink);color:white}
+#bill p,#bill .label{color:#d2e4e1}
+#bill h2{color:var(--gold)}
+.costs{margin:22px 0}
+.item{display:grid;gap:14px;grid-template-columns:minmax(215px,1.5fr) 1.7fr 90px;align-items:center;margin:10px 0;font-size:14px}
+.item strong{text-align:right}
+.bar{height:10px;background:#28475a;border-radius:2px}
+.bar i{display:block;background:#8cdbca;height:100%;border-radius:2px}
+footer{padding-block:2px 42px}
+a{color:var(--sea);font-weight:650;text-underline-offset:4px}
+footer p{margin-top:13px}
+summary{cursor:pointer;margin-top:15px;font-weight:650}
+code{overflow-wrap:anywhere}
+@media(max-width:790px){
+ .cols{grid-template-columns:1fr}
+ #quick{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ #map text{font-size:21px}#chart text{font-size:19px}
+ .lead{font-size:17px}.item{grid-template-columns:1fr auto;gap:6px}
+ .bar{grid-row:2;grid-column:1/3}header span{font-size:10px;text-align:right}
+ .legend{font-size:11px;gap:12px}dl div{min-width:0}
+ dt{font-size:10.5px}#note{min-height:0}
+}
+@media print{
+ body{background:white;font-size:11pt}
+ section{box-shadow:none;margin:14px auto;padding:18px;break-inside:avoid}
+ #bill,#bill p,#bill h2,#bill .label{color:var(--ink);background:white}
+ .cols{grid-template-columns:1.5fr 1fr;gap:20px}
+ #quick{display:none}button[aria-pressed=false]{display:none}
+}
+</style>
+</head>
+<body>
+<header><b>OpenSourceRail</b><span>Baghdad &nbsp; / &nbsp; Design and cost</span></header>
+<main>
+<h1>What a few seconds can buy</h1>
+<p class="lead">A slower turn can fit the railway into a narrower street. Compare the girder orders between the same two stops. Then test what happens when the route stays fixed.</p>
+<noscript>Open this file in a browser with JavaScript enabled to explore the two examples.</noscript>
+<section aria-labelledby="bend">
+<div class="label">01 &nbsp; / &nbsp; Change the design</div>
+<h2 id="bend">Two ways round the same corner</h2>
+<p id="setup"></p>
+<div class="cols">
+<figure>
+<div class="plate">
+<div class="legend"><span class="tight">Tighter bend</span><span class="wide">Wider bend</span></div>
+<svg id="map" viewBox="0 0 620 247" role="img" aria-label="Plan with both inside track alignments, fixed stop positions and tangent points"></svg>
+</div>
+<figcaption>Plan of the inside track. The dots mark the start and end of the selected circular arc. The dashed lines show where the straight approaches meet.</figcaption>
+</figure>
+<div>
+<h3>Choose a design speed</h3>
+<div class="group" aria-label="Speed around the bend" role="group">
+<button type="button" id="fast"></button><button type="button" id="slow"></button>
+</div>
+<dl aria-live="polite" id="geometry"></dl>
+</div>
+</div>
+<p class="call" id="saving"></p>
+<p class="small" id="site"></p>
+</section>
+<section aria-labelledby="duty">
+<div class="label">02 &nbsp; / &nbsp; Keep the railway fixed</div>
+<h2 id="duty">How fast should the trains run?</h2>
+<p id="service"></p>
+<div class="cols">
+<figure>
+<div class="row"><label for="speed"><b>Maximum speed</b></label><output id="cap" for="speed"></output></div>
+<input type="range" id="speed" aria-describedby="service">
+<div class="group" role="group" aria-label="Jump to a tested speed" id="quick"></div>
+<svg id="chart" viewBox="0 0 550 207" role="img" aria-label="Annual grid imports in gigawatt hours for each tested speed"></svg>
+<figcaption>Each point is a complete timetable trial. The train count and charging equipment can change in steps. The turns, viaducts and stations stay in place.</figcaption>
+</figure>
+<div>
+<dl id="operation" aria-live="polite"></dl>
+<p class="small" id="note"></p>
+</div>
+</div>
+<p class="call" id="test"></p>
+</section>
+<section id="bill">
+<div class="label">03 &nbsp; / &nbsp; The separate three-line order</div>
+<h2>Baghdad Stage 1</h2>
+<p id="scope"></p>
+<div class="costs" id="works"></div>
+<h3 id="total"></h3>
+<p id="cash"></p>
+</section>
+</main>
+<footer>
+<a href="https://github.com/modernecotech/OpenSourceRail/blob/main/cities/Iraq/COSTS.md">See the calculation and its limits</a>
+<p>Illustrative geometry and preliminary engineering estimates. Confirm routes, clearances, passenger comfort, turning movements, charging and supplier prices before investing. The examples do not constitute approval to build or operate.</p>
+<details><summary>Study identifiers</summary><p id="source"></p></details>
+</footer>
+<script type="application/json" id="study">{"stage":{"km":152.89801674453793,"stations":109,"trains":129,"works_usd_m":{"Guideway, track and site works":702.608353461118,"Stations and access":115.88985469777101,"Trains and onboard batteries":228.44766142812352,"Power, charging and storage":264.4596249635028,"Depots, workshops and tooling":39.75713504558426,"Control, recovery and peak service":34.26667628440933,"Design, tests, freight, sourcing and risk":297.61559182731116},"installed_usd_m":1683.0448977078202,"usd_m_per_km":11.007630664823157,"uses_usd_m":1977.4364872965086,"concession_usd_m":{"Installed railway":1683.0448977078202,"Formation and lender charges":65.15915086727155,"Construction interest":156.45882222821234,"Operations and routine maintenance":1403.9666894782,"Renewals and handback":1297.6404247459573,"Interest after opening":1058.4175560248073}},"opening":{"km":22.44836997053575,"candidate":"iraq-route-15fc61472400ce783a","evaluation":"c2cd9f35439f65710da2bc96eecc17a5e4bd5f22055225363bf7199c93a67458"},"year":2026,"corner":{"kind":"Illustrative geometry and incremental civil cost","section_difference_usd_m":0.0738954204197233,"section_fraction":0.018975057313548427,"avoidable_work_to_halve_usd_m":3.746554203744997,"financing_input":false,"turn_degrees":45,"stop_to_intersection_m":400,"radius_ratio":0.5,"lateral_m_s2":0.8,"acceleration_m_s2":0.6,"fast":{"beam_screen":{"direct_section_usd_m":3.8943450445844436,"section_items_usd_m":{"guideway":3.114812095957581,"track":0.46360487500919817,"site":0.10992807361766437,"special":0.206},"supports":41,"bearings":320,"mould_hours":4088.0,"road_shifts":23,"erection_id":"cffef930ea92a2dc5bf76d97e9f8b6abdd4551bd94e779844cc639ec109f79a3","span_limit_m":20,"inside_radius_m":500.0,"outside_radius_m":504.5,"outside_sagitta_m":0.09724717679829908,"bays":40,"curved_girders":40,"straight_girders":36,"closure_girders":4,"curved_increment_usd":200000.0,"closure_increment_usd":6000.0},"route_radius_m":502.25,"outer_distance_m":780.1558500302386,"outer_motion_s":72.34112583484526,"radius_m":500.0,"arc_m":392.6990816987241,"straight_m_each_end":191.96123829811302,"distance_m":776.6215582949501,"corner_cut_m":41.3814825968549,"cap_kmh":72.0,"attained_kmh":72.0,"motion_s":72.16441124808084},"slow":{"beam_screen":{"direct_section_usd_m":3.8204496241647203,"section_items_usd_m":{"guideway":3.132886281624581,"track":0.47011607587485577,"site":0.11144726666528353,"special":0.106},"supports":41,"bearings":320,"mould_hours":3968.0,"road_shifts":22,"erection_id":"29ad55fb116da83998a4a1f1571f9cd3f6004f3f4e60436cd14fcd665938c7df","span_limit_m":20,"inside_radius_m":250.0,"outside_radius_m":254.5,"outside_sagitta_m":0.1962102767360217,"bays":40,"curved_girders":20,"straight_girders":56,"closure_girders":4,"curved_increment_usd":100000.0,"closure_increment_usd":6000.0},"route_radius_m":252.25,"outer_distance_m":790.9130903674242,"outer_motion_s":79.496226992353,"radius_m":250.0,"arc_m":196.34954084936206,"straight_m_each_end":295.5146288913868,"distance_m":787.3787986321356,"corner_cut_m":20.783432523756392,"cap_kmh":50.91168824543143,"attained_kmh":50.91168824543143,"motion_s":79.24631482708159},"delay_s":7.081903579000752,"outer_delay_s":7.155101157507744,"track_spacing_m":4.5,"land_difference_m":20.59805007309851,"civil_saving_usd_m":null},"trial":[{"cap_kmh":45,"m09_seconds":1400.965229,"t03_seconds":1386.119581,"fleet":63,"grid_gwh":36.00826813694722,"charging_faces":28,"pack_years":7,"needs_rotation":false,"min_peak_margin_s":78.06954200000018,"charging_screen":true},{"cap_kmh":46,"m09_seconds":1384.839172,"t03_seconds":1371.992988,"fleet":61,"grid_gwh":36.027102466885324,"charging_faces":28,"pack_years":7,"needs_rotation":false,"min_peak_margin_s":16.014024000000063,"charging_screen":true},{"cap_kmh":47,"m09_seconds":1369.5766370000001,"t03_seconds":1358.664533,"fleet":60,"grid_gwh":36.05315112540593,"charging_faces":28,"pack_years":7,"needs_rotation":false,"min_peak_margin_s":20.846725999999762,"charging_screen":true},{"cap_kmh":48,"m09_seconds":1355.123651,"t03_seconds":1346.0843300000001,"fleet":60,"grid_gwh":36.32947904453002,"charging_faces":28,"pack_years":7,"needs_rotation":false,"min_peak_margin_s":49.75269799999978,"charging_screen":true},{"cap_kmh":49,"m09_seconds":1341.430653,"t03_seconds":1334.20657,"fleet":60,"grid_gwh":36.61602270236683,"charging_faces":28,"pack_years":7,"needs_rotation":true,"min_peak_margin_s":77.13869400000021,"charging_screen":true},{"cap_kmh":50,"m09_seconds":1328.452039,"t03_seconds":1322.989103,"fleet":60,"grid_gwh":36.92923222125143,"charging_faces":28,"pack_years":6,"needs_rotation":false,"min_peak_margin_s":103.09592199999997,"charging_screen":true},{"cap_kmh":51,"m09_seconds":1316.14579,"t03_seconds":1312.393095,"fleet":58,"grid_gwh":36.708574340379954,"charging_faces":30,"pack_years":6,"needs_rotation":false,"min_peak_margin_s":7.708419999999933,"charging_screen":true},{"cap_kmh":52,"m09_seconds":1304.473114,"t03_seconds":1302.382686,"fleet":58,"grid_gwh":37.03399454857069,"charging_faces":30,"pack_years":6,"needs_rotation":false,"min_peak_margin_s":31.053772000000208,"charging_screen":true},{"cap_kmh":53,"m09_seconds":1293.3981509999999,"t03_seconds":1292.924731,"fleet":58,"grid_gwh":37.36553528243133,"charging_faces":30,"pack_years":6,"needs_rotation":false,"min_peak_margin_s":53.20369800000026,"charging_screen":true},{"cap_kmh":54,"m09_seconds":1282.88769,"t03_seconds":1283.988541,"fleet":58,"grid_gwh":37.70379820809552,"charging_faces":30,"pack_years":6,"needs_rotation":false,"min_peak_margin_s":72.02291800000012,"charging_screen":true},{"cap_kmh":55,"m09_seconds":1272.9109429999999,"t03_seconds":1275.545651,"fleet":58,"grid_gwh":38.048185523870266,"charging_faces":30,"pack_years":6,"needs_rotation":false,"min_peak_margin_s":88.90869800000019,"charging_screen":true},{"cap_kmh":56,"m09_seconds":1263.439321,"t03_seconds":1267.569637,"fleet":58,"grid_gwh":38.39869375004318,"charging_faces":30,"pack_years":6,"needs_rotation":false,"min_peak_margin_s":104.86072599999989,"charging_screen":true},{"cap_kmh":57,"m09_seconds":1254.446234,"t03_seconds":1260.035927,"fleet":57,"grid_gwh":38.02393291740535,"charging_faces":30,"pack_years":6,"needs_rotation":true,"min_peak_margin_s":11.107531999999992,"charging_screen":true},{"cap_kmh":58,"m09_seconds":1245.90693,"t03_seconds":1252.9216430000001,"fleet":56,"grid_gwh":37.65575556535398,"charging_faces":28,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":14.156713999999738,"charging_screen":true},{"cap_kmh":59,"m09_seconds":1237.798338,"t03_seconds":1246.205458,"fleet":56,"grid_gwh":38.02528793550644,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":27.589084000000184,"charging_screen":true},{"cap_kmh":60,"m09_seconds":1230.098921,"t03_seconds":1239.867465,"fleet":56,"grid_gwh":38.40128878792386,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":40.26506999999992,"charging_screen":true},{"cap_kmh":61,"m09_seconds":1222.7885569999999,"t03_seconds":1233.889066,"fleet":56,"grid_gwh":38.78375787593454,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":52.221868000000086,"charging_screen":true},{"cap_kmh":62,"m09_seconds":1215.848418,"t03_seconds":1228.2528619999998,"fleet":56,"grid_gwh":39.17259726142538,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":63.494276000000355,"charging_screen":true},{"cap_kmh":63,"m09_seconds":1209.260877,"t03_seconds":1222.942559,"fleet":56,"grid_gwh":39.56755670742105,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":74.11488199999985,"charging_screen":true},{"cap_kmh":64,"m09_seconds":1203.0094060000001,"t03_seconds":1217.9428790000002,"fleet":56,"grid_gwh":39.96898449970724,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":84.11424199999965,"charging_screen":true},{"cap_kmh":65,"m09_seconds":1201.693386,"t03_seconds":1214.979587,"fleet":56,"grid_gwh":40.14117922919413,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":90.04082599999992,"charging_screen":true},{"cap_kmh":66,"m09_seconds":1201.693386,"t03_seconds":1212.659874,"fleet":56,"grid_gwh":40.24987431284542,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":94.68025200000011,"charging_screen":true},{"cap_kmh":67,"m09_seconds":1201.693386,"t03_seconds":1210.478507,"fleet":56,"grid_gwh":40.361011494129805,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":99.04298599999993,"charging_screen":true},{"cap_kmh":68,"m09_seconds":1201.693386,"t03_seconds":1208.42938,"fleet":56,"grid_gwh":40.47304560923299,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":103.14123999999993,"charging_screen":true},{"cap_kmh":69,"m09_seconds":1201.693386,"t03_seconds":1206.506743,"fleet":56,"grid_gwh":40.586923309233484,"charging_faces":30,"pack_years":5,"needs_rotation":false,"min_peak_margin_s":106.98651400000017,"charging_screen":true},{"cap_kmh":70,"m09_seconds":1201.693386,"t03_seconds":1204.705177,"fleet":56,"grid_gwh":40.70264465769697,"charging_faces":30,"pack_years":5,"needs_rotation":true,"min_peak_margin_s":110.5896459999999,"charging_screen":true},{"cap_kmh":71,"m09_seconds":1201.693386,"t03_seconds":1203.0195640000002,"fleet":56,"grid_gwh":40.81986149896785,"charging_faces":30,"pack_years":5,"needs_rotation":true,"min_peak_margin_s":113.96087199999965,"charging_screen":true},{"cap_kmh":72,"m09_seconds":1201.693386,"t03_seconds":1201.445075,"fleet":56,"grid_gwh":40.93882415636336,"charging_faces":30,"pack_years":5,"needs_rotation":true,"min_peak_margin_s":116.61322800000016,"charging_screen":true}],"peak":120,"build":58,"life":57,"years":30,"discount":0.04,"turn":{"scope":"opening Together","candidate":"iraq-route-15fc61472400ce783a","line":"T03","alignment_id":"d69a3eefafb6b1c185c18616c87e707cf68d03fd89ae0b48459d04ef8c5eff94","vertex":158,"vertex_chainage_m":8407.752735554866,"trace_start_m":8398.673388348743,"trace_end_m":8416.83208276099,"candidate_inside_radius_m":397.75,"candidate_outside_radius_m":402.25,"signed_sweep_deg":-2.600594816960304,"status":"candidate","minimum_radius_hold":false,"uncanted_cap_kmh":64.21738082482032,"peak_kmh":64.21738082482032,"lateral_m_s2":0.8000000000000002,"physical_acceptance":false},"pieces":{"proposed":{"inside_m":397.75,"outside_arc_m":18.25770194615171,"limit_kmh":64.21738082482032,"tangent_m":9.07934720612344,"girders":2,"premium_usd":10000.0},"at_design_speed":{"inside_m":500.0,"outside_arc_m":22.898721272426442,"limit_kmh":72.0,"tangent_m":11.400255335688746,"girders":4,"premium_usd":20000.0},"financing_input":false,"whole_section_difference_usd":null},"berth":{"free":1.445075000000088,"clear":37.32738047778512},"trialStop":{"M09":{"extra_stop_s":6,"dwell_s":41,"intermediate_visits":16,"intermediate_charge_visits":10,"per_end_recovery_s":10.306614000000081,"free_berth_s":49.69338599999992,"original_margin_kwh":0.2924213795731596,"extra_live_seconds":60,"available_kwh":676.8533333333334,"required_kwh":598.1609119537602,"margin_kwh":78.69242137957315,"lost_second_per_charge_kwh":15.68,"lost_one_pulse_kwh":175.09333333333333,"physical_acceptance":false,"financing_input":false},"T03":{"extra_stop_s":6,"dwell_s":41,"intermediate_visits":18,"intermediate_charge_visits":12,"per_end_recovery_s":4.554924999999912,"free_berth_s":55.44507500000009,"original_margin_kwh":0.7080981580284895,"extra_live_seconds":72,"available_kwh":742.1866666666666,"required_kwh":647.3985685086382,"margin_kwh":94.78809815802845,"lost_second_per_charge_kwh":18.293333333333333,"lost_one_pulse_kwh":175.09333333333333,"physical_acceptance":false,"financing_input":false}}}</script>
+<script type="module">
+const el = id => document.getElementById(id);
+const data = JSON.parse(el('study').textContent);
+const {corner, trial, stage} = data;
+const {fast,slow} = corner;
+const number = (value,places=0) => value.toLocaleString('en-US',{minimumFractionDigits:places,maximumFractionDigits:places});
+const cash = (m,d=1) => '$'+number(m,d)+'m';
+const put = (id,value) => { el(id).textContent=value; };
+const node = (name,text) => {
+  const element=document.createElement(name);
+  if(text!==undefined) element.textContent=text;
+  return element;
+};
+function list(id,items){
+  el(id).replaceChildren(...items.map(([label,value])=>{
+    const box=node('div');
+    box.append(node('dt',label),node('dd',value));
+    return box;
+  }));
+}
+function shape(svg,tag,properties,label){
+  const p=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for (const [key,value] of Object.entries(properties)) p.setAttribute(key,value);
+  if(label!==undefined) p.textContent=label;
+  svg.append(p);
+}
+const ink='#103045', green='#00685e', warm='#9a4616';
+function label(svg,x,y,text,align='middle',size=17){
+  shape(svg,'text',{x,y,'font-size':size,'font-weight':600,fill:ink,'text-anchor':align},text);
+}
+function bend(which){
+  const leg=corner[which], bill=leg.beam_screen;
+  const svg=el('map'), x=310, y=45;
+  const angle=corner.turn_degrees*Math.PI/360;
+  const toCorner=corner.stop_to_intersection_m-corner.track_spacing_m*Math.tan(angle)/2;
+  const scale=268/(toCorner*Math.cos(angle));
+  const left=x-268,right=x+268,end=y+268*Math.tan(angle);
+  svg.replaceChildren();
+  shape(svg,'path',{d:'M '+left+' '+end+' L '+x+' '+y+' '+right+' '+end,
+        fill:'none',stroke:'#718886','stroke-dasharray':'6 5','stroke-width':1.5});
+  label(svg,x,30,'Street corner');
+  for (const key of [which==='fast'?'slow':'fast',which]){
+    const r=scale*corner[key].radius_m, dx=r*Math.sin(angle), ty=y+dx*Math.tan(angle);
+    const colour=key==='fast'?warm:green, selected=key===which;
+    const path=['M',left,end,'L',x-dx,ty,'A',r,r,0,0,1,x+dx,ty,'L',right,end].join(' ');
+    shape(svg,'path',{d:path,stroke:colour,'stroke-width':selected?5:2.5,
+      opacity:selected?1:.7,fill:'none','stroke-linecap':'round'});
+    if(selected){
+      for (const cx of [x-dx,x+dx]) shape(svg,'circle',{cx,cy:ty,r:6,fill:colour,stroke:'white','stroke-width':2});
+    }
+    el(key).setAttribute('aria-pressed',String(selected));
+  }
+  for(const cx of [left,right]) shape(svg,'circle',{cx,cy:end,r:8,fill:'white',stroke:ink,'stroke-width':4});
+  label(svg,left,193,'A');label(svg,right,193,'B');
+  label(svg,x,166,number(leg.radius_m)+' m radius','middle',22);
+  label(svg,x,192,number(leg.distance_m,1)+' m between stops');
+  shape(svg,'path',{d:'M 25 215 v 8 h '+100*scale+' v -8',stroke:ink,'stroke-width':2,fill:'none'});
+  label(svg,36+100*scale,228,'100 m','start',15);
+  list('geometry',[
+    ['Running time',number(leg.motion_s,2)+' s'],['Curved girders',bill.curved_girders],
+    ['All spans', bill.bays],['Curving premium','$'+number(bill.curved_increment_usd)],
+    ['Supports',bill.supports],['Section cost',cash(bill.direct_section_usd_m,3)]
+  ]);
+}
+for(const key of ['fast','slow']){
+  put(key,number(corner[key].cap_kmh,1)+' km/h');
+  el(key).onclick=()=>bend(key);
+}
+put('setup','Two stops sit '+corner.stop_to_intersection_m+' m either side of a '+corner.turn_degrees+'° turn. The train stops at both stations. With no banking, a lower speed allows a smaller radius. Both designs use the same stations and casting yard.');
+put('saving','The extra '+number(corner.delay_s,1)+' seconds bring the route '+number(corner.land_difference_m,1)+' m closer to the corner. The premium for curved girders halves. Longer straight approaches absorb part of that saving. Across the section, the bill falls by $'+number(corner.section_difference_usd_m*1e6)+' ('+number(corner.section_fraction*100,1)+'%). To halve this bill, the wider route would also have to incur at least '+cash(corner.avoidable_work_to_halve_usd_m,2)+' of work the tighter one avoids.');
+const {proposed,at_design_speed:wider}=data.pieces;
+put('site','On the proposed T03 route near km '+number(data.turn.vertex_chainage_m/1000,3)+', the outer arc at '+number(proposed.limit_kmh,1)+' km/h is '+number(proposed.outside_arc_m,2)+' m and fits a single span. To take the turn at '+number(wider.limit_kmh)+' km/h, it would have to extend to '+number(wider.outside_arc_m,2)+' m, requiring two spans. Check neighbouring turns and supports before claiming a saving.');
+bend('slow');
+
+const slider=el('speed'), last=trial.length-1, top=trial[last];
+slider.min=0;slider.max=last;slider.step=1;
+put('service','Keep the '+number(data.opening.km,2)+' km M09 and T03 opening and '+data.peak+'-second peak interval. Trains accelerate once per leg and slow for bends. Choose any of the '+trial.length+' tested ceilings. The concrete order stays the same.');
+const grid=trial.map(row=>row.grid_gwh), low=Math.floor(Math.min(...grid)), high=Math.ceil(Math.max(...grid));
+function show(index){
+  const r=trial[index], svg=el('chart');
+  slider.value=index;
+  put('cap',r.cap_kmh+' km/h');
+  slider.setAttribute('aria-valuetext',el('cap').textContent);
+  for(const b of el('quick').children) b.setAttribute('aria-pressed',String(+b.value===index));
+  list('operation',[
+    ['M09 one way',number(r.m09_seconds/60,2)+' min'],['T03 one way',number(r.t03_seconds/60,2)+' min'],
+    ['Trains with spares',r.fleet],['Charging faces',r.charging_faces],
+    ['Grid each year',number(r.grid_gwh,2)+' GWh'],['Peak recovery¹',number(r.min_peak_margin_s,1)+' s']
+  ]);
+  put('note','¹ Shortest spare time per round trip. Battery life assumes '+r.pack_years+' years'+(r.needs_rotation?' with rotation between lines.':' per pack.')+(r.charging_screen?' Verify in summer heat.':' This trial fails the reduced charging test.'));
+  const x=i=>40+i*488/last, y=value=>163-(value-low)*118/(high-low);
+  svg.replaceChildren();
+  label(svg,40,21,'Annual grid imports (GWh)','start',16);
+  for(const v of [low,(low+high)/2,high]){
+    shape(svg,'path',{d:'M40 '+y(v)+' h488',stroke:'#ccdbda'});
+    label(svg,32,y(v)+5,String(v),'end',15);
+  }
+  for(const i of [0,Math.floor(last/3),Math.floor(last*2/3),last]){
+    label(svg,x(i),189,trial[i].cap_kmh+'','middle',15);
+  }
+  label(svg,275,203,'km/h','middle',14);
+  shape(svg,'path',{d:'M '+grid.map((v,i)=>x(i)+' '+y(v)).join(' L '),fill:'none',stroke:green,'stroke-width':2.5});
+  shape(svg,'path',{d:'M'+x(index)+' 164 V'+y(grid[index]),stroke:warm,'stroke-width':2,'stroke-dasharray':'4 3'});
+  grid.forEach((v,i)=>shape(svg,'circle',{cx:x(i),cy:y(v),r:i===index?7:3.5,stroke:'white',fill:i===index?warm:green}));
+}
+for(const cap of [...new Set([trial[0].cap_kmh,data.life,data.build,top.cap_kmh])]){
+  const at=trial.findIndex(r=>r.cap_kmh===cap);
+  const btn=node('button',cap+' km/h');
+  btn.type='button';btn.value=at;btn.onclick=()=>show(at);el('quick').append(btn);
+}
+slider.oninput=()=>show(+slider.value);
+show(last);
+put('test','Among these trials, '+data.build+' km/h gives the lowest installed cost. At '+data.life+' km/h the '+data.years+'-year present cost is lowest at a '+number(100*data.discount)+'% real discount rate. At the '+top.cap_kmh+' km/h design ceiling, keeping all spare time at the terminals leaves as little as '+number(data.berth.free,1)+' seconds for moves needing at least '+number(data.berth.clear,1)+'. Test '+data.trialStop.M09.dwell_s+' seconds at intermediate stops and verify crossings, charging and braking before relying on the timetable.');
+put('scope',number(stage.km,1)+' km, '+stage.stations+' stations and '+stage.trains+' trains. A single estimate in '+data.year+' US dollars covers the whole order. The shorter opening overlaps this network. Count those sections once.');
+const works=Object.entries(stage.works_usd_m);
+for(const [name,cost] of works){
+  const row=node('div'), bar=node('div'), fill=node('i');
+  row.className='item';bar.className='bar';
+  fill.style.width=100*cost/Math.max(...works.map(v=>v[1]))+'%';
+  bar.append(fill);row.append(node('span',name),bar,node('strong',cash(cost)));
+  el('works').append(row);
+}
+put('total',cash(stage.installed_usd_m)+' installed · '+cash(stage.usd_m_per_km,2)+' per route km');
+put('cash','With formation costs, finance and opening liquidity, Stage 1 needs '+cash(stage.uses_usd_m)+' through opening. Over 35 years it would spend '+cash(Object.values(stage.concession_usd_m).reduce((a,b)=>a+b,0))+' in nominal dollars on works, fees, operations, renewals, handback and interest. Loan repayments of principal are excluded to avoid counting the same purchase twice.');
+el('source').append('M09 and T03 route ',node('code',data.opening.candidate),node('br'),'Evaluation ',node('code',data.opening.evaluation));
+</script>
+</body>
+</html>
