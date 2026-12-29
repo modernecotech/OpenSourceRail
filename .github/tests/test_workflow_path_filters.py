@@ -3,6 +3,7 @@
 from ast import literal_eval
 from fnmatch import fnmatchcase
 from pathlib import Path
+from zipfile import ZipFile
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,8 +89,7 @@ def test_storage_resource_contract_runs_only_in_bounded_fast_lane():
         assert f"/{relative}" in workflow_text, f"fast lane sparse checkout omits {relative}"
 
 
-def test_every_selected_test_is_available_in_fast_lane_sparse_checkout():
-    workflow = ROOT / ".github/workflows/v06-software-release.yml"
+def _sparse_patterns(workflow: Path) -> list[str]:
     lines = workflow.read_text().splitlines()
     start = lines.index("          sparse-checkout: |")
     patterns = []
@@ -97,18 +97,42 @@ def test_every_selected_test_is_available_in_fast_lane_sparse_checkout():
         if not line.startswith("            "):
             break
         patterns.append(line.strip().lstrip("/"))
+    return patterns
+
+
+def test_every_selected_test_is_available_in_fast_lane_sparse_checkout():
+    workflow = ROOT / ".github/workflows/v06-software-release.yml"
+    patterns = _sparse_patterns(workflow)
     selected = [line.strip() for line in
                 (ROOT / ".github/release-smoke-tests.txt").read_text().splitlines()
                 if line.strip() and not line.lstrip().startswith("#")]
     missing = [path for path in selected if not _matches(path, patterns)]
     assert not missing, f"Selected tests missing from sparse checkout: {missing}"
-    # The offline workshop packages the Iraq diagram alongside the Baghdad files.
-    diagram = "cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html"
-    assert _matches(diagram, patterns) and (ROOT / diagram).is_file()
     for event in ("push", "pull_request"):
-        for path in (diagram, "tests/test_corridor_revision.py", "tests/test_corridor_revision_api.py",
+        for path in ("tests/test_corridor_revision.py", "tests/test_corridor_revision_api.py",
                      "engineering/outline/corridor_revision.py", "engineering/outline/city_jobs.py"):
             assert _matches(path, _event_paths(workflow, event))
+
+
+def test_fast_lane_can_rebuild_the_complete_operator_workshop():
+    workflow = ROOT / ".github/workflows/v06-software-release.yml"
+    patterns = _sparse_patterns(workflow)
+    # pack.py creates START.html in memory. Every other member has a source
+    # at the same path, including files outside the Baghdad directory.
+    with ZipFile(ROOT / "docs/operator-review/OpenSourceRail-Operator-Kit.zip") as kit:
+        inputs = set(kit.namelist()) - {"START.html"}
+    missing = sorted(path for path in inputs
+                     if not _matches(path, patterns) or not (ROOT / path).is_file())
+    assert not missing, f"Operator workshop inputs missing from sparse checkout: {missing}"
+    iraq = {path for path in inputs if path.startswith("cities/Iraq/")}
+    assert {
+        "cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf",
+        "cities/Iraq/Baghdad-stages/Quote-check.html",
+        "cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html",
+    } <= iraq
+    for event in ("push", "pull_request"):
+        triggers = _event_paths(workflow, event)
+        assert all(_matches(path, triggers) for path in iraq), event
 
 
 V07_UNRELATED_RETAINED_WORKFLOWS = (
@@ -167,10 +191,7 @@ def test_presentation_policy_keeps_fast_contracts_without_retained_physics_repla
             assert _matches(producer,_event_paths(fast,event)),producer
     smoke=(ROOT/'.github/release-smoke-tests.txt').read_text().splitlines()
     assert 'tests/test_city_dossier_analysis.py' in smoke
-    lines=fast.read_text().splitlines();start=lines.index('          sparse-checkout: |');checkout=[]
-    for line in lines[start+1:]:
-        if not line.startswith('            '):break
-        checkout.append(line.strip().lstrip('/'))
+    checkout = _sparse_patterns(fast)
     for member in ('docs/design-engine/city-atlas/cities/samawah.json.gz',
                    'docs/design-engine/outline-completion/cities/samawah.json.gz',
                    'engineering/city_reports/planning-policy.json',
