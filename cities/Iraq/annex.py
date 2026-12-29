@@ -308,7 +308,7 @@ def annex(b, files, first):
         ),
         (
             "02    Departure",
-            "Observe all locks, directed starting effort, hold release, actual brake-force decay and first motion on one time base. Check rollback, wrong-sign torque, drag and lost effort.",
+            "Observe all locks, directed starting effort, hold release, actual brake-force decay and first motion on one time base. Check rollback, reversed effort and brake drag. If release is interrupted, restart timing and hold the trace for review.",
         ),
         (
             "03    Failed feedback",
@@ -325,6 +325,7 @@ def annex(b, files, first):
         "Require approved acceptance criteria, calibrated instrumentation, article serials, software hashes, fault times, measured output and reviewer disposition for every trial."
     )
     link("Bench plan and independent observations", controls + "STATION-BENCH.md")
+    link("Supplementary test for interrupted brake release", controls + "BRAKE-RELEASE.md")
     page("Service planning and maintenance")
     b.p(
         "All proposals target unattended GoA4 trains for 18 hours a day. Demonstrate safe stopping, rescue, evacuation and remote assistance under power or radio failure. Test gate release and staff response at peak load. Reprice any extra coverage before award."

@@ -102,8 +102,11 @@ def test_every_selected_test_is_available_in_fast_lane_sparse_checkout():
                 if line.strip() and not line.lstrip().startswith("#")]
     missing = [path for path in selected if not _matches(path, patterns)]
     assert not missing, f"Selected tests missing from sparse checkout: {missing}"
+    # The offline workshop packages the Iraq diagram alongside the Baghdad files.
+    diagram = "cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html"
+    assert _matches(diagram, patterns) and (ROOT / diagram).is_file()
     for event in ("push", "pull_request"):
-        for path in ("tests/test_corridor_revision.py", "tests/test_corridor_revision_api.py",
+        for path in (diagram, "tests/test_corridor_revision.py", "tests/test_corridor_revision_api.py",
                      "engineering/outline/corridor_revision.py", "engineering/outline/city_jobs.py"):
             assert _matches(path, _event_paths(workflow, event))
 

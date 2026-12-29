@@ -24,7 +24,7 @@ Baghdad powered-wheel station controls and software bench. [IEC 62425:2025](http
 
 **Control objective.** Verify the station cycle and degraded responses across train and wayside boundaries.
 
-**OSR evidence (software and test procedure).** The station bench specifies signals and fault cases. Simulated traces check directed effort and continuous brake release through first motion. An interruption before motion restarts the release timing and flags the trace for review. [STATION-BENCH.md](../../cities/Baghdad/engineering/controls/STATION-BENCH.md) · [test_bench_trace.py](../../cities/Baghdad/engineering/controls/test_bench_trace.py) · [lib.rs](../../crates/osr-safety-case/src/lib.rs)
+**OSR evidence (software and test procedure).** The station bench specifies signals and fault cases. Simulated traces check directed effort and continuous brake release through first motion. An interruption before motion restarts the release timing and flags the trace for review. [STATION-BENCH.md](../../cities/Baghdad/engineering/controls/STATION-BENCH.md) · [BRAKE-RELEASE.md](../../cities/Baghdad/engineering/controls/BRAKE-RELEASE.md) · [test_bench_trace.py](../../cities/Baghdad/engineering/controls/test_bench_trace.py) · [lib.rs](../../crates/osr-safety-case/src/lib.rs)
 
 **Open work for the train control integrator and independent safety assessor.** Measure target hardware timing, position and brake feedback. Exercise loss of authority, degraded operations, rescue and evacuation with the operator.
 
@@ -120,6 +120,6 @@ Baghdad station bench and first-article qualification preparation. [ISO/IEC 1702
 
 **Control objective.** Record the tested article, approved method and limit, instrument calibration and raw results.
 
-**OSR evidence (software and test procedure).** The bench procedure and ERPNext qualification gate specify evidence intake and reviewer responsibilities. [STATION-BENCH.md](../../cities/Baghdad/engineering/controls/STATION-BENCH.md) · [bench_trace.py](../../cities/Baghdad/engineering/controls/bench_trace.py) · [qualification.py](../../deployment/erpnext/apps/osr_erpnext/osr_erpnext/qualification.py)
+**OSR evidence (software and test procedure).** The bench procedure and ERPNext qualification gate specify evidence intake and reviewer responsibilities. [STATION-BENCH.md](../../cities/Baghdad/engineering/controls/STATION-BENCH.md) · [BRAKE-RELEASE.md](../../cities/Baghdad/engineering/controls/BRAKE-RELEASE.md) · [bench_trace.py](../../cities/Baghdad/engineering/controls/bench_trace.py) · [qualification.py](../../deployment/erpnext/apps/osr_erpnext/osr_erpnext/qualification.py)
 
 **Open work for the test lead and competent laboratory.** Agree methods, uncertainty and acceptance limits. Obtain authenticated results for the exact article from a laboratory with the required scope.

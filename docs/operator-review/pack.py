@@ -140,6 +140,7 @@ def workshop_files():
                  'cities/Baghdad/engineering/prototype/README.md', 'cities/Baghdad/engineering/prototype/mechanical.md',
                  'cities/Baghdad/engineering/prototype/PRODUCTION-READINESS.md',
                  'cities/Baghdad/engineering/commissioning/COMMISSIONING.md', 'cities/Baghdad/engineering/controls/STATION-BENCH.md',
+                 'cities/Baghdad/engineering/controls/BRAKE-RELEASE.md',
                  'cities/Baghdad/airport-dossier.zip', 'cities/Baghdad/airport-time-distance.svg',
                  'cities/Baghdad/airport-traction-single-line.svg', 'cities/Baghdad/SERVICE-DIAGRAMS.md', 'cities/Baghdad/AIRPORT-OPENING.md', 'cities/Baghdad/maps/STATION-PRICING.md',
                  'cities/Baghdad/engineering/mechanical/civil/SPAN-COMPARISON.md',

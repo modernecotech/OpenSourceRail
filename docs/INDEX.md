@@ -11,7 +11,7 @@ Regenerate from the repository root with:
 python3 tools/automation/generate-doc-index.py
 ```
 
-Indexed Markdown files: **270**.
+Indexed Markdown files: **271**.
 
 ## Sections
 
@@ -20,7 +20,7 @@ Indexed Markdown files: **270**.
 | [.github](#github) | 1 |
 | [LICENSES](#licenses) | 1 |
 | [Repository Root](#repository-root) | 6 |
-| [cities](#cities) | 96 |
+| [cities](#cities) | 97 |
 | [crates](#crates) | 2 |
 | [deployment](#deployment) | 3 |
 | [docs](#docs) | 141 |
@@ -76,6 +76,7 @@ Indexed Markdown files: **270**.
 | [`cities/Baghdad/concession/README.md`](../cities/Baghdad/concession/README.md) | Baghdad railway proposal |
 | [`cities/Baghdad/engineering/commissioning/COMMISSIONING.md`](../cities/Baghdad/engineering/commissioning/COMMISSIONING.md) | Airport traction and station commissioning |
 | [`cities/Baghdad/engineering/controls/AIRPORT-ATP.md`](../cities/Baghdad/engineering/controls/AIRPORT-ATP.md) | Authority and stopping sensitivity on the corrected Airport alignment |
+| [`cities/Baghdad/engineering/controls/BRAKE-RELEASE.md`](../cities/Baghdad/engineering/controls/BRAKE-RELEASE.md) | Interrupted brake release before departure |
 | [`cities/Baghdad/engineering/controls/README.md`](../cities/Baghdad/engineering/controls/README.md) | Baghdad train and station electrical interfaces |
 | [`cities/Baghdad/engineering/controls/STATION-BENCH.md`](../cities/Baghdad/engineering/controls/STATION-BENCH.md) | Baghdad station visit and fault trials |
 | [`cities/Baghdad/engineering/mechanical/README.md`](../cities/Baghdad/engineering/mechanical/README.md) | Baghdad mechanical first article |

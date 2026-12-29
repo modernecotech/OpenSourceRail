@@ -34,7 +34,7 @@ A larger reduction comes from protected ground track. On 128.04 km in the six-mi
 ## Checks across the platform
 
 - **Planning and finance.** Rebuild maps, line quantities, staffing, land, energy, purchases and cash together. The [independent concession check](../engineering/station_rail/concessions.py) covers 19 bids, 69 service cases, 330 line records and 458 financing cases. The [proposal folder](../cities/Iraq/Iraqi-Railway-Company/README.md) links the investment plan, investor brief, individual proposals and spreadsheets.
-- **Controls and operators.** The [departure check](../cities/Baghdad/engineering/controls/bench_trace.py) resets its timer on interrupted release. A recurring alarm now requires a fresh acknowledgement. The [station-pair viewer](design-engine/station-pair/index.html) reports signed stopping error separately from changes between trials. Recheck on independent equipment, including failed sensors and interrupted feedback.
+- **Controls and operators.** The [departure check](../cities/Baghdad/engineering/controls/bench_trace.py) resets its timer on [interrupted release](../cities/Baghdad/engineering/controls/BRAKE-RELEASE.md). The live procedure supplements the original Airport drawings and preserves the instructions in each issued pack. A recurring alarm now requires a fresh acknowledgement. The [station-pair viewer](design-engine/station-pair/index.html) reports signed stopping error separately from changes between trials. Recheck on independent equipment, including failed sensors and interrupted feedback.
 - **Historical construction hold.** The two [Airport enquiry archives](../cities/Baghdad/engineering/simulation/audit-production-guide.md) reproduce an impossible sequence. In the normal run the first girder is placed on workday 3.456 and the first pier finishes on day 3.786. Both archives retain their original records. Require inspected supports at both ends of each span and rerun all affected schedules before relying on dates or cash.
 - **Release and safety.** Use the [standards matrix](certification/compliance-matrix.md) and [roadmap](ROADMAP.md) for independent checks. The simulations leave the train, civil works, charging, passenger protection, factory and operating permissions open. A software publication provides no authority to manufacture or operate.
 
@@ -52,6 +52,7 @@ python3 -m engineering.station_rail.concessions
 python3 -m cities.Baghdad.concession_readers
 ./osr design railway airport --check
 ./osr design railway prototype --check
+python3 tools/automation/check-airport-install.py --revision HEAD
 ./osr design railway audit --check
 python3 -m engineering.assurance.standards --check
 cargo test --locked --workspace --all-targets
