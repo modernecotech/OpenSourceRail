@@ -234,7 +234,7 @@ def sources(root,record,index,delivery):
     planning_manifest=root/'docs/design-engine/current/planning/manifest.json'
     if planning_manifest.is_file():
         maps.append(json.loads(planning_manifest.read_bytes()).get('source_sha256',{}))
-    names=['engineering/station_rail/metropolitan.md.in','cities/Iraq/Iraqi-Railway-Company/manifest.json','AGENTS.md','README.md','VERSION','Cargo.toml','Cargo.lock','package.json','package-lock.json','docs/ROADMAP.md','docs/ARCHITECTURE.md',
+    names=['engineering/station_rail/metropolitan.md.in','cities/Iraq/data/manifest.json','cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx','AGENTS.md','README.md','VERSION','Cargo.toml','Cargo.lock','package.json','package-lock.json','docs/ROADMAP.md','docs/ARCHITECTURE.md',
         'docs/first-adoptable-product.md','docs/open-source-rail-overview.md','docs/open-source-rail-overview.html','CONTRIBUTING.md',
         'deployment/erpnext/README.md','deployment/supervision/README.md','tools/README.md','crates/README.md','cities/catalogue/README.md',
         'docs/workbench/planning/index.html','docs/workbench/planning/planning.js','docs/workbench/planning/planning.css',

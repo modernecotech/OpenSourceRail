@@ -1,11 +1,11 @@
 """Quarterly capital calls for two optional tranches in one Baghdad concession.
 
-All money USD millions. The lead subscribes before any spending. At a
-separate close a year later, a different subscriber funds the second order.
-The company must have commitments for the balance before issuing each order.
+All amounts in USD millions. Each order needs signed commitments for its
+full equity requirement. Each investor funds a pro rata share of net annual
+calls. Only the earlier engineering comparison has fixed subscriptions.
 """
 
-from math import isclose, fsum, ceil
+from math import isclose, fsum, ceil, floor
 from itertools import accumulate
 from .capital import SEED, REQUEST, present, irr
 from .finance import P, YEARS
@@ -15,6 +15,7 @@ from .stage_orders import M, NETWORK, RULES, works, orders
 
 Q = 4
 END = Q * YEARS
+SUBSCRIPTIONS = RULES["subscriptions"]
 TEST = RULES["test"]
 TARGET = M["stage_target"]
 STEP = M["interval_quarters"]
@@ -23,6 +24,7 @@ CPI = P["inflation"]
 DAYS = O["equivalent_days"]
 TICKET = T["test_ticket"]
 RATE = P["rates"][-1]
+BUYER_SHARE = P["loan_share"]
 MIN_COVER = P["coverage"]
 STRESS = RISKS["demand_down"]
 LEVERAGE = F["debt_share"]
@@ -61,14 +63,14 @@ def entry(order, sequence, delay, accepted, ring=False, *, advance=0):
         or delay < Q
         or max(P["term"], TERM) * Q > END - open_q
         or not 0 <= accepted <= 1
-        or not 0 < P["loan_share"] <= 0.85
+        or not 0 < BUYER_SHARE <= 0.85
     ):
         raise ValueError("Timing or loan coverage outside the concession")
     for k in (draw + "export_draw", draw + "local_draw"):
         if not M[k] or min(M[k]) < 0 or not isclose(sum(M[k]), 1):
             raise ValueError("Unfunded cash curve")
     contract = order["contract"] * accepted
-    loan = P["loan_share"] * contract
+    loan = BUYER_SHARE * contract
     return dict(
         stage=1 + sequence,
         start=start,
@@ -82,7 +84,6 @@ def entry(order, sequence, delay, accepted, ring=False, *, advance=0):
         buyer=loan,
         deposit=contract - loan,
         local=order["installed"] - contract,
-        anchor=M["second_cash"] if sequence else M["lead_cash"],
     )
 
 
@@ -184,7 +185,7 @@ def available(info, margin, rate, prior, limit):
     """Protect the first ticket-only order even if expansion never happens.
 
     Fix each loan at its close. Later debt can use headroom only once.
-    Size using annual cash at 90% patronage and the agreed lender threshold.
+    The commercial margin includes both reduced patronage and lower solar output.
     """
     standalone = service(info, 0, rate)
     unit = service(info, 1, rate)
@@ -273,7 +274,20 @@ def facility(
         * REQUEST["working_months"]
         / 12
     )
-    reserve = max(annual(pay, "service")) * REQUEST["debt_reserve_months"] / 12
+    months = REQUEST["debt_reserve_months"]
+    if m["subscriptions"] == "pro_rata":
+        # Semiannual export instalments decline as principal falls. Half of
+        # the busiest year's total would understate the first six months.
+        if not 0 < months <= 3 * len(pay) or months % 3:
+            raise ValueError("Reserve period must be a whole number of quarters")
+        periods = months // 3
+        reserve = max(
+            total(pay[i : i + periods], "service")
+            for i in range(len(pay) - periods + 1)
+        )
+    else:
+        # Retain the earlier annual convention for the reference ledger.
+        reserve = max(annual(pay, "service")) * months / 12
     start = m["start"]
     # Optional separate revolver for one quarter of eligible invoices.
     # Pay suppliers first. Both permanent lenders reimburse at quarter end.
@@ -344,6 +358,15 @@ def facility(
         or min(r["net_need"] for r in rows) < -1e-7
     ):
         raise ValueError("Debt balance or invoiced scope")
+    # On the commercial timetable size the first call AFTER debt, invoices,
+    # reserves, interest and fees are known. Development cash sits inside it.
+    # "anchor" and "partner" retain the ledger's earlier field names. They
+    # represent first-year and later calls to the SAME pool in this case.
+    first_year = total(rows[start : start + Q], "net_need")
+    if m["subscriptions"] == "pro_rata":
+        m["anchor"] = first_year
+    else:
+        m["anchor"] = RULES["historical"]["subscriptions_m"][m["stage"] - 1]
     # Subscribe at the start of the construction year. Pay the contractor
     # subsequently. Keep dedicated funds for each order, even during overlap.
     ahead = 0.0
@@ -403,6 +426,10 @@ def facility(
         incremental_cover=inc,
         local_ceiling=min(m["local"], m["contract"] * TEST["local_ceiling"]),
         cash_at_close=m["deposit"] + fees + premium + seed,
+        first_year_cash=first_year,
+        first_quarter_cash=rows[start]["net_need"],
+        fresh_at_close=first_year - seed,
+        later_calls=paid - first_year,
         first_unfunded=bound,
         bank_rate=rate,
         local_equity_first=not proportional,
@@ -464,7 +491,7 @@ BALANCES = (
 )
 
 
-def waterfall(stacks, last, label, reuse):
+def waterfall(stacks, last, label, reuse, *, pooled=False):
     protect = renewals = cash = total_cash = 0.0
     flow = []
     year_cover = [
@@ -501,6 +528,12 @@ def waterfall(stacks, last, label, reuse):
             released_to_build = max(0, min(cash, lot[1]["partner"]))
             cash -= released_to_build
             x["partner"] -= released_to_build
+        if pooled:
+            # A subscriber in each order participates in ALL its cash calls.
+            # "partner" is still the total of follow-on calls in this period.
+            x["start_investor"] += lot[0]["partner"]
+            if len(lot) > 1:
+                x["second_investor"] += lot[1]["partner"] - released_to_build
         x["retained_for_build"] = released_to_build
         protect += x["deposit_reserve"] + x["working"]
         renewals += x["provision"] - x["renewal_bill"]
@@ -591,7 +624,7 @@ def recap(flow):
         )
 
 
-def investors(flow, step_up=0.0):
+def investors(flow, step_up=0.0, *, pooled=False):
     """Equal ordinary shares or later issues priced on a negotiated annual rise.
 
     A higher issue price changes the distribution split only. No new money,
@@ -600,14 +633,14 @@ def investors(flow, step_up=0.0):
     amounts = {
         k: [0.0] * (END + 1)
         for k in ("start_investor", "second_investor", "partner", "operating_call")
+        if k != "partner" or not pooled
     }
     proceeds = {k: 0.0 for k in amounts}
-    contributed = {k: 0.0 for k in amounts}
-    shares = dict(contributed)
+    contributed = {k: total(flow, k) for k in amounts}
+    shares = {k: 0.0 for k in amounts}
     for i, x in enumerate(flow):
         for key, seq in amounts.items():
             seq[i] -= x[key]
-            contributed[key] += x[key]
             shares[key] += x[key] / (1 + step_up) ** (i / Q)
         pool = sum(shares.values())
         for k, seq in amounts.items():
@@ -719,6 +752,14 @@ def programme(
     factor = (ticket / TICKET) ** P["commercial"]["elasticity"]
     prior = [0.0] * YEARS
     margin = [0.0] * YEARS
+    pooled = calendar != "original"
+    if pooled and SUBSCRIPTIONS["include_solar_loss"] is not True:
+        raise ValueError(
+            "Commercial debt must cover simultaneous demand and solar losses"
+        )
+    if SUBSCRIPTIONS["method"] != "pro_rata" or SUBSCRIPTIONS["local_loan_step_m"] <= 0:
+        raise ValueError("Unrecognised subscription method or local loan step")
+    previous_solar = 0
     previous = 0
     tickets = []
     covers = []
@@ -735,26 +776,36 @@ def programme(
                 duration += Q
             if calendar == "former dates":
                 duration = M["ring_build_quarters"] if j and plan["ring"] else BUILD
-            if site.get("crew_factor", 1) > 1:
-                necessary = site["latest_month"]
-                if calendar == "after batch proof":
-                    necessary = max(
-                        necessary, max(z["wait_for_last"] for z in site["routes"])
-                    )
-                duration = max(duration, Q * ceil((necessary - j * STEP * 3) / 12))
+            # The funded year cannot start before handover in any configuration.
+            # Keep the original fixed comparison window when the works fit it.
+            start_month = j * STEP * 3
+            necessary = max(r["earn_month"] for r in site["routes"])
+            if necessary != site["latest_month"] or start_month != site["start"]:
+                raise ValueError("Mismatched works and finance calendar")
+            if calendar == "after batch proof":
+                necessary = max(
+                    necessary, max(z["wait_for_last"] for z in site["routes"])
+                )
+            duration = max(duration, Q * ceil((necessary - start_month) / 12))
             move = (
                 M["ring_build_quarters"] if j and plan["ring"] else BUILD
             ) - duration
         term = entry(order, j, delay, accepted, plan["ring"], advance=move)
+        term["subscriptions"] = SUBSCRIPTIONS["method"] if pooled else "historical"
         if calendar != "original":
             term["price_origin"] = duration if not j else contracts[0]["opening"]
-            if (
-                term["opening"] * 3 < site["latest_month"]
-                and plan["provision"] == "resilient"
+            if term["opening"] * 3 < necessary or (
+                j and contracts[0]["opening"] > term["opening"]
             ):
-                raise ValueError("Opening before handover")
+                raise ValueError("Opening before handover or an earlier order")
+            if calendar == "concurrent" and term["opening"] * 3 != site["completion"]:
+                raise ValueError("Construction and loan dates differ")
             if calendar == "concurrent" and site["window_clear"] and j == 0:
                 schedules = {v["line"]: v for v in site["phase"]}
+                if {r["line"]: r["earn_month"] for r in site["routes"]} != {
+                    k: 3 * v["begin"] for k, v in schedules.items()
+                }:
+                    raise ValueError("Early fares do not match route handover")
                 partial = {}
                 for quarter in range(site["fare_month"] // 3, term["opening"]):
                     live = [
@@ -787,11 +838,11 @@ def programme(
         tickets.append(daily * volume)
         covers.append(gross * volume <= plan["boarding"]["capacity"])
 
-        def operating(share):
+        def operating(share, prices=order):
             return list(
                 operations(
                     term,
-                    order,
+                    prices,
                     daily,
                     ticket=ticket,
                     volume=share,
@@ -802,13 +853,26 @@ def programme(
             )
 
         cash = operating(volume)
-        stress = annual(operating(STRESS), "cfads")
+        downside = order
+        if pooled and SUBSCRIPTIONS["include_solar_loss"]:
+            from .reserve_funding import solar_premium
+
+            cumulative = solar_premium(plan)
+            extra = cumulative - previous_solar
+            previous_solar = cumulative
+            # The actual weak-sun case has already bought this energy.
+            if not plan.get("sun_loss_priced"):
+                downside = dict(order, opex=order["opex"] + extra)
+        stress = annual(operating(STRESS, downside), "cfads")
         margin = [a + b for a, b in zip(margin, stress, strict=True)]
         bank = (
             locked[j]
             if locked is not None
             else available(term, margin, rate, prior, cap)
         )
+        if pooled and locked is None:
+            unit = SUBSCRIPTIONS["local_loan_step_m"]
+            bank = unit * floor(bank / unit)
         if bank < 0 or bank > term["local"] + 1e-7:
             raise ValueError("Bank loan outside eligible local works")
         capital, stack = facility(
@@ -874,15 +938,15 @@ def programme(
         )
         contracts.append(capital)
         stacks.append(stack)
-    flow = waterfall(stacks, contracts[-1]["opening"], label, reuse)
+    flow = waterfall(stacks, contracts[-1]["opening"], label, reuse, pooled=pooled)
     retained = total(flow, "retained_for_build")
     for x in contracts:
         x["retained"] = retained if x["stage"] == 2 else 0.0
         x["partner_drawn"] = x["partner"] - x["retained"]
         x["capital_drawn"] = x["equity"] - x["retained"]
     annual_rows = list(recap(flow))
-    owners = investors(flow)
-    reprice = investors(flow, HURDLE)
+    owners = investors(flow, pooled=pooled)
+    reprice = investors(flow, HURDLE, pooled=pooled)
     vals = owners["all"]
     checks = [row for row in annual_rows if row["cover"] is not None]
     weakest = min(checks, key=lambda x: x["cover"])
@@ -914,9 +978,10 @@ def programme(
         overrun=overrun,
         capped=cap,
     )
-    reference = investors(waterfall(stacks[:1], contracts[0]["opening"], label, False))[
-        "all"
-    ]["npv"]
+    reference = investors(
+        waterfall(stacks[:1], contracts[0]["opening"], label, False, pooled=pooled),
+        pooled=pooled,
+    )["all"]["npv"]
     gap = vals["npv"] - reference
     key = dict(
         case=label,
@@ -924,6 +989,7 @@ def programme(
         peak_bridge=max(x["bridge_draw"] for x in flow),
         temporary_shortfall=max(x["before_reimbursement"] for x in flow),
         stages=count,
+        subscriptions=contracts[0]["subscriptions"],
         **tests,
         km=network[-1]["km"],
         daily=mature,
@@ -960,7 +1026,7 @@ def programme(
         key["cash_test"]
         and key["leverage_ok"]
         and key["stress_ok"]
-        and key["within_envelopes"]
+        and (pooled or key["within_envelopes"])
         and key["shareholder_hurdle"]
         and (count == 1 or gap >= 0)
     )
@@ -1152,12 +1218,17 @@ def price_second_issue(expanded, first, proposed=None):
         raise ValueError("Subscription price must be positive")
     groups = []
     for price in (1.0, proposed):
+        first_group = len(groups)
         units = first_cash + next_cash / price
         for j, (accounts, basis) in enumerate(
             ((first_order, 1.0), (extension, price)), 1
         ):
-            for kind in ("anchor", "partner"):
-                calls = [x[kind] for x in accounts] + [0.0]
+            pooled = a["subscriptions"] == "pro_rata"
+            for kind in (("syndicate",) if pooled else ("anchor", "partner")):
+                calls = [
+                    (x["anchor"] + x["partner"]) if pooled else x[kind]
+                    for x in accounts
+                ] + [0.0]
                 paid = fsum(calls)
                 portion = paid / basis / units
                 net = [v * portion - c for v, c in zip(dist, calls, strict=True)]
@@ -1185,7 +1256,7 @@ def price_second_issue(expanded, first, proposed=None):
                     )
                 )
         if not isclose(
-            total(groups[-4:], "npv"), expanded["terms"]["npv"], abs_tol=1e-6
+            total(groups[first_group:], "npv"), expanded["terms"]["npv"], abs_tol=1e-6
         ):
             raise ValueError("Issue price must conserve project value")
     return dict(

@@ -189,6 +189,8 @@ def screen(
     annual_km,
     years,
     tables,
+    *,
+    access=None,
 ):
     if set(lines) != set(profiles) or power["name"] != (
         "Baghdad" if name in ("First", "Together", "Order1", "Order2") else name
@@ -242,6 +244,32 @@ def screen(
     fleet = series["fleet"]
     supplies = land_and_factory(series, len(lines), mode)
     future = station_and_grid(power, lines, sites, depots, mode)
+    # Retain the two interline curves when protecting a growing number of
+    # depot sites. Future land does not release construction funding.
+    extra_power = 0
+    if access is not None:
+        yard = factory.LOCAL["yard"]
+        extra_power = access["grid_gwh"]
+        supplies["access_m2"] += access["new_land_m2"]
+        if access["land_m2"] != series["depot_m2"] + supplies["access_m2"]:
+            raise ValueError("Mismatch between paid links and depot land")
+        curves = len(access["contacts"])
+        extra = supplies["reserved_depots"] + curves - supplies["reserved_approaches"]
+        strip = yard["approach_m"] * yard["approach_width_m"]
+        supplies["reserved_access_m2"] += extra * strip
+        supplies["reserved_approaches"] += extra
+        supplies["reserved_turnouts"] += supplies["reserved_depots"] + 2 * curves
+        more = extra * (
+            yard["approach_m"] * yard["approach_usd_metre"] + yard["connection_signals"]
+        )
+        more += (supplies["reserved_depots"] + 2 * curves) * yard["turnout"]
+        supplies["later_depot_build_m"] += more / M - access["extra_m"]
+        future["ultimate_land_m2"] += (
+            future["ultimate_depots"]
+            + curves
+            - max(len(lines), future["ultimate_depots"])
+        ) * strip
+    ratio = power["annual_load_gwh"] / (power["annual_load_gwh"] + extra_power)
     capacity = fsum(x["weight"] * x["supported"] for x in stress) / fsum(
         x["weight"] for x in stress
     )
@@ -302,6 +330,9 @@ def screen(
         grid_max_import_mw=power["peak_hour_grid_mw"],
         hot_peak_mw=max(hot) / 1000,
         load_gwh=power["annual_load_gwh"],
+        priced_empty_grid_gwh=extra_power,
+        budget_solar_share=power["solar_fraction"] * ratio,
+        budget_degraded_share=power["low_sun_fraction"] * ratio,
         pv_mwp=power["pv_mwp"],
         solar_area_ha=power["area_m2"] / 1e4,
         stationary_mwh=power["stationary_mwh"],

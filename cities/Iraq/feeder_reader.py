@@ -25,19 +25,19 @@ def write(folder, tables, policy, layouts):
         )
 
     detail = "\n".join(map(line, tables["concessions"]))
-    (folder / "README.md").write_text(f"""# Neighbourhood minibuses and rail journeys
+    (folder / "FEEDERS.md").write_text(f"""# Neighbourhood minibuses and rail journeys
 
-[Illustrated review](OpenSourceRail_Iraq_Feeder_Review.pdf) · [Offline maps and calculator](Iraq_Feeder_Planner.html) · [Model, GIS and annual cash](Iraq_Feeder_Model.zip) · [Stage 1 funding](../Baghdad-stages/README.md)
+[Read the Baghdad decision on page 7](../Iraqi-Railway-Company/Investor-brief.pdf#page=7) · [Explore the feeder map](Iraq_Feeder_Planner.html) · [Stage 1 funding](../Baghdad-stages/README.md)
 
 Budget **${DUTY['daily_usd']} a day per station** for a complete {DUTY['hours']}-hour duty. Buy fuel, drivers, insurance, accessible vehicles, maintenance and spare cover in one contract. Quotes and site checks are outstanding. For Stage 1 in Baghdad, {d['active_sites']} of {d['sites']} stations have a return route in this search. Keep all {money(d['bus_cost_m'])} in the yearly budget. An extra {num(d['new_paid'])} paid rail journeys per day would leave {money(d['contribution_m'])} a year at maturity before changes to train service.
 
-Download the HTML and open it locally in a modern browser with gzip decompression. It contains the city layers and every route. Choose a railway, select the return check and inspect the station before testing prices. The calculator recomputes bus duties and contributions. It shows financing only when the inputs match a published cash model. Vehicle duties cover a day of service. Contracted spare vehicles are additional.
+Download the HTML and open it locally in a modern browser with gzip decompression. It contains the city layers and every route. It opens on Baghdad Stage 1 with two-way route checks and one duty per station. The other railways and service options are separate comparisons. Inspect the station before testing prices. The calculator recomputes bus duties and contributions. It shows financing only when the inputs match a published cash model. Vehicle duties cover a day of service. Contracted spare vehicles are additional.
 
 ## What one minibus can earn
 
 A {DUTY['seats']}-seat vehicle can run {u['cycles']} circuits in {DUTY['hours']} hours. That gives {u['seat_legs']} seat legs a day. Cap expected boardings at {u['legs']} and check peak loading. Allow {f.DEMAND['legs_per_journey']:.2f} feeder legs per linked trip, {f.DEMAND['additional']:.0%} genuinely additional demand and {f.COLLECT:.0%} collection. That gives {u['paid']:.1f} incremental paid journeys a day. At {price(f.FARE)} and {f.DAYS} sales days this brings ${num(u['fares_usd'])} for ${num(u['annual_usd'])} spent, or **${num(u['mature_usd'])}** at maturity. Break-even needs {u['minimum']} paid journeys a day, or {u['minimum_opening']} on a mature basis for first-year cover after ramp-up.
 
-## First test both directions
+## Can a passenger get back home?
 
 The original study supplied on 29 December 2026 identified {num(c['Initial']['all'])} routes. This includes {num(c['Initial']['full'])} in the 19 city and regional networks. Four overlapping openings and orders account for the balance. Of {num(c['choices'])} first choices in full networks, {num(c['warnings'])} have flags. {num(c['slow'])} miss the cycle at 15 km/h and {num(c['longer_stops'])} miss it with 20-second stops. These tests overlap.
 
@@ -45,7 +45,7 @@ The original study supplied on 29 December 2026 identified {num(c['Initial']['al
 - **Return** searches afresh in both directions, including nearer turnarounds. It finds {num(c['Return']['all'])} candidate pairs, {num(c['Return']['full'])} in full networks. It uses the active station lines, revised staffing and provision for reserves. Compare allocations within one cost basis. The difference between Initial and Return also includes changes to prices, service and funding.
 - Inspect [routes and warnings](stations.csv), [vehicle assignments](duties.csv), [daily budgets](supply.csv), [rail capacity](line-checks.csv) and [transfer penalties](connections.csv). Drive the route at peak, confirm traffic restrictions, measure wheelchair boarding, kerb space, crossings and crowding. Replace straight-line pickup distances with surveyed paths. No route here is authorised.
 
-## Baghdad with suburbs
+## Separate full Baghdad network, including suburbs
 
 Set aside {f.P["mobility"]["baghdad_spares"]:.0%} of the peak working fleet as reserve trains for Baghdad. Keep these sets in the maintenance and battery rotation.
 
@@ -61,11 +61,11 @@ These are changes at {price(f.FARE)} per paid fare. The margin is incremental ra
 |---|---:|---:|---:|---:|
 {detail}
 
-[Commercial accounts](concessions.csv) · [Opening fares and headways](openings.csv) · [Slower or dearer services](stress.csv) · [One and two funding rounds](stages.csv)
+[Commercial accounts](concessions.csv) · [Survey sections only](openings.csv) · [Slower or dearer services](stress.csv) · [Feeder options on the same loans](stages.csv). Use the [commercial delivery account](../Baghdad-stages/README.md) for current costs and debt service.
 
 ## Reproduction and attribution
 
-[Input policy](../feeders.toml) records the supplied archive digest, street and behavioural assumptions. [Basis](basis.json) binds each result to its railway geometry. The ZIP includes the two GeoJSON collections, station layouts, source extracts, annual cash ledgers and calculation tables. Run against this repository for the shared railway models and pinned population and street data. Rebuild geometry after changing a source layout or street input. Verify with `python3 -m cities.Iraq.feeder_geography --check` and `python3 -m cities.Iraq.publish --check` from the root.
+[Input policy](../feeders.toml) records the supplied archive digest, street and behavioural assumptions. [Basis](basis.json) binds each result to its railway geometry. Run `python3 -m cities.Iraq.publish --feeder-kit` to create `build/iraq-extracts/Iraq_Feeder_Model.zip`. The ZIP includes the two GeoJSON collections, station layouts, source extracts, annual cash ledgers and calculation tables. Run against this repository for the shared railway models and pinned population and street data. Rebuild geometry after changing a source layout or street input. Verify with `python3 -m cities.Iraq.feeder_geography --check` and `python3 -m cities.Iraq.publish --check` from the root.
 
 {LICENCE} [Map attribution and licence](https://www.openstreetmap.org/copyright) · [WorldPop](https://www.worldpop.org/) · [Regional transport context]({POLICY['vehicles']}) · [World Bank transport report]({POLICY['market']}). These sources do not establish price, conversion, or a commitment from an operator.
 """)

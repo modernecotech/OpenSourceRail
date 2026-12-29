@@ -7,11 +7,11 @@ from .inputs import ROOT, study
 from .finance import P
 
 
-def annex(b, files, first):
-    from .handbook import charging, electricity
+def annex(b, files, review):
+    from . import reserve_pages
 
-    pair = first["candidate"]["Together"]
-    train = pair["power"]["train"]
+    order = review["pair"][0]
+    train = order["delivery"]["supply"]["train"]
     ref = "docs/design-engine/current/README.md"
     city = "cities/Baghdad/"
     controls = city + "engineering/controls/"
@@ -110,25 +110,27 @@ def annex(b, files, first):
         [162, 347],
         28,
     )
-    b.h("Delivering the Baghdad concession")
-    order = study("Baghdad")["systems"]
-    q = order["quantities"]
-    fleet = order["programme"]
+    b.h("Delivering Baghdad Stage 1")
+    q = order["delivery"]["quantities"]
+    fleet = order["programme_bid"]
+    parent = study("Baghdad")["systems"]
     check = next(
-        r["rail_feed_screen"] for r in order["elevated_orders"] if r["rail_feed_screen"]
+        r["rail_feed_screen"]
+        for r in parent["elevated_orders"]
+        if r["rail_feed_screen"]
     )
     b.p(
         f"Allow {q['budget_girders']:,} girders, {q['bearings']:,} bearings and {q['loaded_beam_trips']:,} loaded road trips. Reserve crane delivery on {q['held_bays']:,} unresolved spans. Confirm street access, crane loads and a way to resume work beyond every gap."
     )
     b.p(
-        f"Up to {fleet['concurrent_yard_sites']} yards and {fleet['haul_vehicles']} haul vehicles could work at once. Allow two drivers and two vehicles per active road front. Cover afternoon shifts on the long rings separately."
+        f"Plan {fleet['yards']} yards for {fleet['fronts']} road work fronts. Keep delivery routes clear and arrange traffic control for each lifting window."
     )
     b.call(
-        f"Hold rail delivery. The loaded flatbed averages {check['mean_axle_t']:.2f} t per axle against {check['operating_max_axle_t']:.2f} t for the heaviest operating axle. A {check['girder_width_m']:.1f} m girder needs a cradle above a {check['clear_channel_m']:.1f} m channel. Verify axle groups, clearance and deck strength."
+        f"Hold rail delivery. In the larger Baghdad study, the loaded flatbed averages {check['mean_axle_t']:.2f} t per axle against {check['operating_max_axle_t']:.2f} t for the heaviest operating axle. A {check['girder_width_m']:.1f} m girder needs a cradle above a {check['clear_channel_m']:.1f} m channel. Verify axle groups, clearance and deck strength."
     )
     b.link(
         "Check every section, road shift and delivery hold",
-        "cities/Iraq/Iraqi-Railway-Company/deck-orders.csv",
+        "cities/Iraq/data/deck-orders.csv",
     )
     page("Stations, access and commercial space")
     drawing(city + "station-interface.svg", 172)
@@ -180,7 +182,7 @@ def annex(b, files, first):
     page("Mechanical design of the Baghdad train")
     drawing(city + "vehicle-layout.svg", 162)
     b.p(
-        "The 700-place Baghdad comparison has six 17 m cars with a 2.7 m outside width. Test a layout of 20 seats, two wheelchair places and up to 95 standees per car within the train cap. Four 1.3 m openings on each side give 48 openings per train."
+        "The 700-place Baghdad comparison has six 17 m cars with a 2.7 m outside width. Allow 120 seats, 12 wheelchair places and up to 568 standing passengers across the train. Four 1.3 m openings on each side give 48 openings per train."
     )
     b.h("Battery train for the Iraqi concessions")
     b.table(
@@ -222,8 +224,10 @@ def annex(b, files, first):
         "Record clamping and distortion on a representative door sidewall. Verify the bolster load path, door clearances and platform fit under operating load. Update installed mass with hardware, wiring, joints, coatings and service access."
     )
     link("First-article quotation schedule and mechanical drawings", mech + "README.md")
-    charging(b, pair, first["cost_basis"]["recovery_trial"], "Technical annex")
-    electricity(b, pair, "Technical annex")
+    page("Backup power during a grid failure")
+    reserve_pages.continuity(b, review)
+    page("Keeping trains cool in Baghdad")
+    reserve_pages.heat(b, review)
     page("Which systems can move a train?")
     b.p(
         "Bind every command to the train identity, orientation, station visit, direction, opening and time. Carry the approved configuration from cabinet terminals through software, event logs and maintenance drawings."
@@ -397,7 +401,7 @@ def annex(b, files, first):
     )
     b.h("Financial model")
     b.p(
-        "For the full networks test 80% works debt, capitalised construction interest, a 15-year buyer annuity and a 20-year second loan with two smaller payments. The starter lines pay interest during construction and start both loans in full at opening. See the separate finance book."
+        "For the full networks test 80% works debt, capitalised construction interest, a 15-year buyer annuity and a 20-year second loan with two smaller payments. See pages 20 to 27 for the separate three-line Stage 1 funding calculation."
     )
     b.p(
         f"After opening, raise fares, trading income, costs and renewals by {P['inflation']:.0%} annually. Keep trips unchanged. Size rising deposits to cover every indexed bill. Release unused funds at expiry. Discount at 12% nominal and require 1.30 times loan cover."
@@ -410,6 +414,6 @@ def annex(b, files, first):
     )
     b.link(
         "Annual financial records and model documentation",
-        "cities/Iraq/Iraqi-Railway-Company/README.md",
+        "cities/Iraq/data/README.md",
     )
     b.link("Planning demand profile", "engineering/city_reports/planning-policy.json")

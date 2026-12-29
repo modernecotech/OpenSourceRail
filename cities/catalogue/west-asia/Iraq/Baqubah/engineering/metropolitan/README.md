@@ -1,6 +1,6 @@
 # Baqubah railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Baqubah.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 63–77](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=63) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=baqubah) for the reference city outline. The map below shows the enlarged concession.
 

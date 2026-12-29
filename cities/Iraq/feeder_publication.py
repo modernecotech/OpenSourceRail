@@ -242,25 +242,6 @@ def short_tests(tables, g, case):
                 scheme = "Walk" if label == "Walk" else "Single"
                 d, _ = result(label, scheme, OPENING_SECONDS, **args)
                 tables["stress"].append(dict(test=label, **d))
-            if roads == TRAVEL:
-                for label, terms in transfers().items():
-                    sample = f.plan(
-                        g,
-                        "Single",
-                        roads,
-                        fare=fare,
-                        rail_min=OPENING_SECONDS / 60,
-                        transfer=terms,
-                    )
-                    d, _ = finance.opening(
-                        g,
-                        case,
-                        sample,
-                        OPENING_SECONDS,
-                        revised=revised[OPENING_SECONDS],
-                    )
-                    bus = next(iter(sample[1].values()))["connection"]
-                    tables["connections"].append(dict(test=label, **d, **bus))
 
 
 def stage_tests(tables, layouts, orders):
@@ -274,6 +255,22 @@ def stage_tests(tables, layouts, orders):
         if roads == TRAVEL:
             central = [f.plan(layouts[name], "Single", roads) for name in ORDERS]
             locked = [x["bank"] for x, _ in finance.phased(priced, layouts, central)]
+            # Show the effect of a missed bus on the whole proposed service.
+            # Keep the shorter survey sections outside the investor planner.
+            for label, terms in transfers().items():
+                sample = f.plan(
+                    layouts[ORDERS[0]],
+                    "Single",
+                    roads,
+                    rail_min=priced[0]["interval"] / 60,
+                    transfer=terms,
+                )
+                bus = next(iter(sample[1].values()))["connection"]
+                if label == "Integrated" and not isclose(
+                    sample[0]["new_paid"], central[0][0]["new_paid"]
+                ):
+                    raise ValueError("Transfer and paid journey assumptions differ")
+                tables["connections"].append(dict(test=label, **sample[0], **bus))
         for scheme in f.SCHEMES:
             profiles = [f.plan(layouts[name], scheme, roads) for name in ORDERS]
             rows = list(finance.phased(priced, layouts, profiles, locked))
@@ -458,10 +455,26 @@ def csv_bytes(data):
     return stream.getvalue().encode()
 
 
-def write(folder, tables, policy, layouts):
-    """Publish the small working tables and one reproducible offline GIS kit."""
+def write(folder, tables, policy, layouts, kit=None):
+    """Publish each source table once and generate an offline kit on request."""
     folder.mkdir(exist_ok=True)
-    with zipfile.ZipFile(folder / PACKAGE, "w") as archive:
+    summary = (
+        json.dumps(
+            dict(policy, tables={k: len(v) for k, v in tables.items()}),
+            ensure_ascii=False,
+            sort_keys=True,
+            allow_nan=False,
+            indent=2,
+        )
+        + "\n"
+    )
+    (folder / "basis.json").write_text(summary)
+    for name, rows in tables.items():
+        if not name.endswith("-cash"):
+            (folder / (name + ".csv")).write_bytes(csv_bytes(rows))
+    if kit is None:
+        return
+    with zipfile.ZipFile(kit, "w") as archive:
 
         def add(name, data):
             entry = zipfile.ZipInfo(name, date_time=(2026, 12, 29, 0, 0, 0))
@@ -470,10 +483,7 @@ def write(folder, tables, policy, layouts):
             archive.writestr(entry, data)
 
         for name, rows in tables.items():
-            csv_data = csv_bytes(rows)
-            if not name.endswith("-cash"):
-                (folder / (name + ".csv")).write_bytes(csv_data)
-            add("tables/" + name + ".csv", csv_data)
+            add("tables/" + name + ".csv", csv_bytes(rows))
         for roads in f.ROADS:
             data = encode(
                 dict(
@@ -514,31 +524,20 @@ def write(folder, tables, policy, layouts):
             ROOT / "engineering/operating_reserves.py",
         ):
             add("source/" + p.relative_to(ROOT).as_posix(), p.read_bytes())
-        summary = (
-            json.dumps(
-                dict(policy, tables={k: len(v) for k, v in tables.items()}),
-                ensure_ascii=False,
-                sort_keys=True,
-                allow_nan=False,
-                indent=2,
-            )
-            + "\n"
-        )
-        (folder / "basis.json").write_text(summary)
         add("basis.json", summary)
-        add("README.md", (folder / "README.md").read_bytes())
+        add("README.md", (folder / "FEEDERS.md").read_bytes())
 
 
-def publish(root, rows, first, stages, results, sources):
-    from . import feeder_reader, feeder_pages
+def publish(root, rows, first, stages, results, sources, *, kit=None):
+    from . import feeder_reader
 
-    folder = root / "Feeders"
+    folder = root / "data"
     folder.mkdir(exist_ok=True)
     tables, policy, layouts = execute(root, rows, first, stages, results)
     feeder_reader.write(folder, tables, policy, layouts)
-    write(folder, tables, policy, layouts)
-    visual(folder, tables, policy, layouts, sources)
-    feeder_pages.render(folder, tables, policy, layouts, sources)
+    write(folder, tables, policy, layouts, kit)
+    if kit is None:
+        visual(folder, tables, policy, layouts, sources)
     sources.update((SPEC, SNAPSHOT, CODE, TEMPLATE, SCRIPT))
     return tables, policy, layouts
 
@@ -577,7 +576,8 @@ def city_layer(name, sources):
 def database(tables, policy, layouts, sources):
     from .inputs import study
 
-    other = (*OPENINGS, *ORDERS)
+    # Survey sections cannot operate on their own and have no depot.
+    other = ORDERS
     layers = {name: city_layer(name, sources) for name in FULL}
     db = {}
     for name in ("Baghdad", *other, *sorted(set(FULL) - {"Baghdad"})):
@@ -591,10 +591,7 @@ def database(tables, policy, layouts, sources):
                 priority=city == "Baghdad" and f.outer(site),
                 label=names.get(k, {}).get("name") or k,
             )
-        short = name in OPENINGS
-        entries = tables[
-            "openings" if short else "stages" if name in ORDERS else "networks"
-        ]
+        entries = tables["stages" if name in ORDERS else "networks"]
         finance = []
         for x in entries:
             if x["network"] != name:
@@ -603,8 +600,6 @@ def database(tables, policy, layouts, sources):
                 *f.schemes(name),
                 "Full operator cost",
             ):
-                continue
-            if short and x["headway"] != OPENING_SECONDS:
                 continue
             finance.append(
                 {
@@ -621,6 +616,8 @@ def database(tables, policy, layouts, sources):
                         "rail_fare",
                         "through_opening_m",
                         "addition_funding_m",
+                        "equity_m",
+                        "initial_call_m",
                         "peak_ratio",
                         "capacity",
                         "outside_m",
@@ -637,7 +634,6 @@ def database(tables, policy, layouts, sources):
             rail=g["rail"],
             schemes=f.schemes(name),
             finance=finance,
-            short=short,
             order=name in ORDERS,
             near=g["near"],
             far=g["far"],
@@ -647,7 +643,6 @@ def database(tables, policy, layouts, sources):
         layouts=db,
         unit=policy["unit"],
         terms=policy["terms"],
-        headway=OPENING_SECONDS,
         max_duties=f.DUTY["max_duties"],
         policy=dict(
             coverage=f.P["coverage"],

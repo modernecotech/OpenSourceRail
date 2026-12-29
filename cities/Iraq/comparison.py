@@ -60,5 +60,5 @@ def comparison(b, results, offers):
     )
     b.link(
         "Check staffing and coverage for each concession",
-        "cities/Iraq/Iraqi-Railway-Company/staffing.csv",
+        "cities/Iraq/data/staffing.csv",
     )

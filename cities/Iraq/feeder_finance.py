@@ -285,6 +285,7 @@ def phased(
             and all(q["outside_m"] < 1e-7 for q in rows[: i + 1]),
             bank=[q["bank"] for q in p["facilities"]],
             additional_capital_m=t["additional"],
+            initial_call_m=t["initial"],
             equity_m=t["equity"],
             irr=t["irr"],
             within_budget=t["within_envelopes"],

@@ -9,7 +9,8 @@ from collections import Counter
 from copy import deepcopy
 from bisect import bisect_left, bisect_right
 from functools import lru_cache
-from math import ceil, floor, fsum, isclose
+from itertools import pairwise
+from math import ceil, floor, fsum, hypot, isclose
 from pathlib import Path
 import tomllib
 
@@ -559,7 +560,205 @@ def acceptance(times, sites, earliest, duration):
     return events, passes, peak
 
 
-def rotation(routes, power, completion, first_order):
+def check_depot_survey(case, spec):
+    """Bind both enquiry plots to mapped points and levels on the first network."""
+    from .corridors import route_id
+
+    net, profiles = case["net"], case["profile"]
+    lines = net["lines"]
+    sx, sy = case["scale"]
+    if route_id(lines) != spec["candidate"] or min(sx, sy) <= 0:
+        raise ValueError("Recheck the map and distance units")
+    trunk = spec["trunk"]
+    for code, line in lines.items():
+        points = line["geometry"]
+        chain = [0.0]
+        vertices = {tuple(points[0]): 0.0}
+        for (a, b), (x, y) in pairwise(points):
+            chain.append(chain[-1] + hypot((x - a) * sx, (y - b) * sy))
+            vertices.setdefault((x, y), chain[-1])
+        for station in line["station_ids"]:
+            vertex = tuple(net["stations"][station]["coordinates"])
+            if vertex not in vertices or not isclose(
+                vertices[vertex],
+                1000 * line["station_chainage_km"][station],
+                abs_tol=0.001,
+            ):
+                raise ValueError("Check the mapped interchange or stop " + station)
+        if not isclose(chain[-1], line["one_way_km"] * 1000, abs_tol=0.001):
+            raise ValueError("Remeasure the corridor")
+        if code == trunk:
+            metres, track = chain, points
+        elif any(run["kind"] != "elevated" for run in profiles[code]["runs"]):
+            raise ValueError("Review the ring connection level")
+
+    def point(m):
+        if not 0 <= m < metres[-1]:
+            raise ValueError("Depot turnout outside the alignment")
+        i = bisect_right(metres, m) - 1
+        f = (m - metres[i]) / (metres[i + 1] - metres[i])
+        return [a + (b - a) * f for a, b in zip(track[i], track[i + 1], strict=True)]
+
+    survey = T["depot_survey"]
+    half = survey["tangent_half_m"]
+    for lead, lateral in zip(spec["leads"], survey["offsets_m"], strict=True):
+        toe = lead["turnout_km"] * 1000
+        along = survey["along_m"] + lead["length_m"] / 2
+        if not isclose(toe + along, lead["centre_km"] * 1000, abs_tol=0.001):
+            raise ValueError("Check the yard approach and footprint")
+        left, right = point(toe - half), point(toe + half)
+        dx, dy = (right[0] - left[0]) * sx, (right[1] - left[1]) * sy
+        length = hypot(dx, dy)
+        if length <= 0 or not 0 < lead["width_m"] < 2 * abs(lateral):
+            raise ValueError("Check yard width and offset")
+        lon, lat = point(toe)
+        lon += (along * dx - lateral * dy) / length / sx
+        lat += (along * dy + lateral * dx) / length / sy
+        if (round(lat, 3), round(lon, 3)) != (lead["latitude"], lead["longitude"]):
+            raise ValueError("Recheck the survey plot against the route")
+        end = toe + along + lead["length_m"] / 2
+        if any(
+            toe <= 1000 * v <= end for v in lines[trunk]["station_chainage_km"].values()
+        ):
+            raise ValueError("Station inside the depot approach")
+        if not any(
+            run["kind"] == "ground" and run["start_m"] < toe < end < run["end_m"]
+            for run in profiles[trunk]["runs"]
+        ):
+            raise ValueError("Depot enquiry must meet ground track")
+
+
+@lru_cache(maxsize=1)
+def access_geometry():
+    """Measure access along the retained line. A transfer is not a track junction."""
+    spec = T["depot_access"]
+    case = next(stage_access.stages())
+    net = case["net"]
+    trunk = spec["trunk"]
+    lines = net["lines"]
+    n = lines[trunk]
+    if (
+        net["candidate_id"] != spec["candidate"]
+        or n["loop"]
+        or set(lines) != {trunk, *spec["rings"]}
+    ):
+        raise ValueError("Remeasure depot access for the new routes")
+    leads = spec["leads"]
+    if (
+        len(leads) != 2
+        or not 0 < leads[0]["turnout_km"] < leads[1]["turnout_km"] < n["one_way_km"]
+    ):
+        raise ValueError("Need two ordered outer depot enquiries")
+    if spec["round_trips_daily"] <= 0:
+        raise ValueError("Price empty trains to and from stabling")
+    check_depot_survey(case, spec)
+    contacts = {}
+    for k in spec["rings"]:
+        shared = set(lines[k]["station_ids"]) & set(n["station_ids"])
+        if len(shared) != 2 or not lines[k]["loop"]:
+            raise ValueError("Check the ring and both passenger contacts")
+        ref = max(shared, key=n["station_chainage_km"].get)
+        km = n["station_chainage_km"][ref]
+        if not any(
+            run["kind"] == "elevated" and run["start_m"] < km * 1000 < run["end_m"]
+            for run in case["profile"][trunk]["runs"]
+        ):
+            raise ValueError("Review the passenger connection level")
+        if km >= leads[0]["turnout_km"]:
+            raise ValueError("Review assumed running direction")
+        contacts[k] = dict(
+            station=ref, trunk_km=km, ring_km=lines[k]["station_chainage_km"][ref]
+        )
+    return contacts
+
+
+def opening_access(order):
+    """Two suburban depots, two transfer curves and a cost for empty operation.
+
+    Permit enquiry only. Price the missing link and connection pointwork on
+    top of the three approach allowances already in the train works order.
+    The additional mileage is an operating provision outside the passenger
+    timetable. Confirm path conflicts, startup, charging and time in service
+    with a joint movement plan before lending or supply.
+    """
+    spec = T["depot_access"]
+    if order["candidate"] != spec["candidate"]:
+        raise ValueError("Wrong passenger network for depot plan")
+    contacts = access_geometry()
+    detail = order["delivery"]
+    fleet = detail["vehicle"]
+    power = detail["supply"]
+    n = spec["trunk"]
+    sites = spec["leads"]
+    yard = factory.LOCAL["yard"]
+    if fleet["depots"] != len(sites) or fleet["approaches"] != 3:
+        raise ValueError("Reprice the physical access package")
+    links = fleet["depots"] + len(contacts)
+    points = fleet["depots"] + 2 * len(contacts)
+    link_m = yard["approach_m"]
+    each = (link_m * yard["approach_usd_metre"] + yard["connection_signals"]) / M
+    extra = (links - fleet["approaches"]) * each + points * yard["turnout"] / M
+    duty = {
+        k: v["circuits"] * ceil(v["circulation_s"] / order["interval"])
+        for k, v in power["lines"].items()
+    }
+    if duty[n] % 2 or sum(duty.values()) != power["active_fleet"]:
+        raise ValueError("Reassign the two terminal departures")
+    # Send ring sets from the nearer yard. Split the trunk evenly between
+    # its two ends from the second yard. All moves return at end of duty.
+    moves = 2 * spec["round_trips_daily"]
+    km = {
+        k: moves
+        * duty[k]
+        * (sites[0]["turnout_km"] - v["trunk_km"] + 2 * link_m / 1000)
+        for k, v in contacts.items()
+    }
+    km[n] = (
+        moves
+        * duty[n]
+        * (
+            next(
+                r["route_km"]
+                for r in detail["quantities"]["route_register"]
+                if r["line"] == n
+            )
+            / 2
+            + link_m / 1000
+        )
+    )
+    annual = fsum(km.values()) * 365
+    rate = (
+        order["rates"][BASIS]["upkeep"]["vehicles_and_operations"]
+        / detail["train_km_year"]
+    )
+    energy = power["traction_kwh_per_train_km"]
+    grid = annual * energy / M
+    tariff = lc.TARIFF[factory.SHARED_RATE]["delivered_usd_per_kwh"]
+    return dict(
+        trunk=n,
+        contacts=contacts,
+        sites=sites,
+        links=links,
+        approach_m=links * link_m,
+        land_m2=fleet["depot_m2"] + links * link_m * yard["approach_width_m"],
+        new_land_m2=(links - fleet["approaches"]) * link_m * yard["approach_width_m"],
+        connection_points=points,
+        direct_m=links * each + points * yard["turnout"] / M,
+        extra_m=extra,
+        installed_addition_m=installation.project(extra)["installed_m"],
+        empty_km_day=km,
+        empty_km_year=annual,
+        grid_gwh=grid,
+        vehicle_m=annual * rate,
+        grid_m=grid * tariff,
+        maintenance_m=extra * lc.O["fixed_upkeep"],
+        land_secured=False,
+        train_path_proved=False,
+        physical_acceptance=False,
+    )
+
+
+def rotation(routes, power, completion, first_order, empty):
     """Full service until first funded renewal, before any productivity credit."""
     from . import energy
 
@@ -583,6 +782,14 @@ def rotation(routes, power, completion, first_order):
             )
             for h, f in zip(hours, power["frequencies"][k], strict=True)
         )
+        # A frequency dispatch is one trip in each direction on these lines.
+        km = (
+            2
+            * row["km"]
+            * fsum(h * f for h, f in zip(hours, power["frequencies"][k], strict=True))
+        )
+        extra = empty.get(k, 0.0)
+        daily *= 1 + extra / km
         cycles = daily * 365 * (replacement - start) / 12 / energy.PACK
         duty = row["working"]
         paid = row["new_sets"]
@@ -592,6 +799,7 @@ def rotation(routes, power, completion, first_order):
             line=k,
             first_month=start,
             first_renewal_month=replacement,
+            empty_km_day=extra,
             annual_discharged_mwh=daily * 365 / 1000,
             working=duty,
             assigned=paid,
@@ -681,6 +889,16 @@ def calendar(order, previous, prior, duration=1.0):
     supply = detail["supply"]
     reg = detail["quantities"]["route_register"]
     last = 0
+    # The elevated rings have no independent yard. Build the through track
+    # and the two links before integrated running. Open the trunk to the
+    # public no later than either ring, even if a ring is ready earlier.
+    yard = opening_access(order) if not prior else None
+    trunk = T["depot_access"]["trunk"]
+    throat = access
+    if yard:
+        (trunk_line,) = [row for row in reg if row["line"] == trunk]
+        _, _, trunk_track = tracks(trunk_line, plans)
+        throat = max(access, stretched(trunk_track))
     for k in seq:
         duty = supply["lines"][k]
         count = duty["circuits"] * ceil(duty["circulation_s"] / order["interval"])
@@ -699,7 +917,7 @@ def calendar(order, previous, prior, duration=1.0):
         checks = dict(
             rail=track,
             platforms=stretched(panels[station - 1]),
-            depot=access,
+            depot=throat,
             power=stretched(grid),
             signalling=stretched(controls),
             type_proof=pt,
@@ -745,8 +963,23 @@ def calendar(order, previous, prior, duration=1.0):
         last = required
     if active != extra_active or station != len(panels) or required != quantity:
         raise ValueError("Lost vehicles or station line platforms")
+    if yard:
+        trunk_ready = next(r["earn_month"] for r in routes if r["line"] == trunk)
+        for route, phase in zip(routes, phases, strict=True):
+            if route["earn_month"] < trunk_ready:
+                route.update(
+                    earn_month=trunk_ready,
+                    integrated_start=trunk_ready - TERMS["trial_months"],
+                    first_fare_quarter=trunk_ready // 3 + 1,
+                    controls="depot access via " + trunk,
+                )
+                phase["begin"] = trunk_ready // 3
     earliest = min(x["earn_month"] for x in routes)
     ready = max(x["earn_month"] for x in routes)
+    # Financing supplies whole construction years. Keep the target visible
+    # even when handover slips. Do not wear packs in a service we cannot run.
+    completion = max(target, start + 12 * ceil((ready - start) / 12))
+    window_clear = trial["passes_queue"] and ready <= target
     # The later close includes its own testing window. A concession,
     # completion test and lender consent are prerequisites to interim sales.
     return dict(
@@ -758,7 +991,16 @@ def calendar(order, previous, prior, duration=1.0):
         passes=accepted,
         individual_teams=T["individual_test_teams"],
         strip_bookings=checks_stock,
-        battery_rotation=list(rotation(routes, supply, max(target, ready), not prior)),
+        depot_access=yard,
+        battery_rotation=list(
+            rotation(
+                routes,
+                supply,
+                completion,
+                not prior and window_clear,
+                yard["empty_km_day"] if yard else {},
+            )
+        ),
         max_dispatch=waiting,
         stabling_ready=early_access,
         stabled_before_workshop=early_sets,
@@ -769,9 +1011,11 @@ def calendar(order, previous, prior, duration=1.0):
         series_finish=delivered[-1],
         fare_month=earliest,
         latest_month=ready,
-        completion=target,
+        target_month=target,
+        completion=completion,
+        first_service_month=earliest if not prior and window_clear else completion,
         holds_clear=site["held"] == 0,
-        window_clear=trial["passes_queue"] and ready <= target,
+        window_clear=window_clear,
         operating_permission=False,
     )
 
@@ -785,14 +1029,25 @@ def install(pair, *, duration=1.0):
         record = calendar(order, pair[0] if i else None, i, duration)
         total += record["extra_m"]
         rates = order["rates"][BASIS]
-        uplift = installation.project(total)
+        if i == 0:
+            access = record["depot_access"]
+            # Carry the Stage 1 stock and extra provision exactly once into
+            # the larger cumulative order. Its other lines need fresh surveys.
+            annual = fsum(access[k] for k in ("grid_m", "vehicle_m", "maintenance_m"))
+        rates["upkeep"]["depot_movements"] = annual
+        rates["opex"] += annual
+        if not isclose(rates["opex"], fsum(rates["upkeep"].values())):
+            raise ValueError("Unreconciled depot operation")
+        direct = total + access["extra_m"]
+        uplift = installation.project(direct)
         m = rates["build"]
         m[INCREMENT] = total
-        design = total * lc.K["design"]
-        tests = total * lc.K["test"]
+        m["depot_links"] = access["extra_m"]
+        design = direct * lc.K["design"]
+        tests = direct * lc.K["test"]
         m["design"] += design
         m["testing"] += tests
-        m["risk_and_freight"] += (total + design + tests) * lc.K["contingency"]
+        m["risk_and_freight"] += (direct + design + tests) * lc.K["contingency"]
         m["uk_premium"] += uplift["premium_m"]
         rates["installed"] += uplift["installed_m"]
         rates["components"]["design"] += uplift["contract_m"] - uplift["premium_m"]
@@ -803,6 +1058,10 @@ def install(pair, *, duration=1.0):
             "installed_m"
         ]
         order["programme_bid"] = record
+        order["reserve_id"] = identity(
+            [order["reserve_id"], T["depot_access"], access["contacts"]]
+        )
+        order["delivery"] = dict(order["delivery"], reserve_id=order["reserve_id"])
         order["reserve_evaluation"] = identity(
             [order["reserve_evaluation"], T["revision"], record, rates]
         )

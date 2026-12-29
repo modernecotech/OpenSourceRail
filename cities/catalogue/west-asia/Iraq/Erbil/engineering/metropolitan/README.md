@@ -1,6 +1,6 @@
 # Erbil railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Erbil.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 123–137](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=123) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=erbil) for the reference city outline. The map below shows the enlarged concession.
 

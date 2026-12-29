@@ -24,6 +24,8 @@ O = OPEN["service"]
 F = OPEN["finance"]
 RISKS = OPEN["trials"]
 LAND = OPEN["land"]
+SCORE = OPEN["review"]
+WORKSHOP = OPEN["workshop"]
 MAIN = ("First", "Crossing", "Together")
 
 
@@ -628,10 +630,68 @@ def sized_account(candidate, seconds):
     return matches[0]
 
 
+def typical_day(c):
+    """Independently meter grid, direct PV and buffered PV by local hour."""
+    from .energy import BAT, DAY, DRIVE, SUN, sun
+
+    p = c["power"]
+    maximum = p["stationary_mwh"] * 1000 * BAT["stationary_usable_share"]
+    eta = SUN["roundtrip"] ** 0.5
+    limit = p["storage_kw"]
+    load = (p["auxiliary_gwh"] * 1e6 / 365 - (24 - len(DAY)) * p["standby_kw"]) / len(
+        DAY
+    )
+    buffer = 0.0
+    totals = [[0.0] * 5 for _ in range(24)]
+    for i, power in enumerate(sun(p["name"]) * p["pv_mwp"] * 1000):
+        h = i % 24
+        band = 0 if h in SUN["peak_hours"] else 1 if h in SUN["shoulder_hours"] else 2
+        demand = p["standby_kw"]
+        if h in DAY:
+            demand = load
+            for k, r in p["lines"].items():
+                delay = p["idle_seconds"][k][band] * r["circuits"]
+                cool = (
+                    BAT["auxiliary_kw"]
+                    * delay
+                    / 3600
+                    / DRIVE["battery_discharge_efficiency"]
+                )
+                demand += p["frequencies"][k][band] * (
+                    r["input_kwh_pair"] + cool / BAT["charger_efficiency"]
+                )
+        direct = min(power, demand)
+        charge = min(power - direct, limit, max(0, maximum - buffer) / eta)
+        release = min(demand - direct, limit, buffer * eta)
+        buffer = max(0, buffer + charge * eta - release / eta)
+        grid = demand - direct - release
+        for col, value in enumerate(
+            (direct, release, grid, power - direct - charge, charge)
+        ):
+            totals[h][col] += value / 365 / 1000
+    for j, k in enumerate(
+        ("buffer_out_gwh", "annual_grid_gwh", "spill_gwh", "buffer_in_gwh"), 1
+    ):
+        if not isclose(sum(row[j] for row in totals) * 0.365, p[k], abs_tol=1e-6):
+            raise ValueError("Hourly energy drift " + k)
+    return [
+        dict(
+            hour=i,
+            direct_mw=x[0],
+            stored_solar_mw=x[1],
+            grid_mw=x[2],
+            unused_mw=x[3],
+            into_store_mw=x[4],
+            demand_mw=sum(x[:3]),
+        )
+        for i, x in enumerate(totals)
+    ]
+
+
 def publish(folder):
     folder.mkdir(exist_ok=True)
     survey = load_survey()
-    if sum(OPEN["review"].values()) != 100:
+    if sum(SCORE.values()) != 100:
         raise ValueError("Selection weights")
     cases = survey["cases"]
     rows = []
@@ -659,6 +719,10 @@ def publish(folder):
         next_pair=pairs[1]["combined_short"],
         survey=survey["survey_id"],
         scope=OPEN,
+        workshop_break_even_cars=ceil(
+            max(0, WORKSHOP["fixed_m_per_year"] - WORKSHOP["approved_service_margin_m"])
+            / WORKSHOP["contribution_m_per_car"]
+        ),
         walk_m=A["walk_m"],
         candidate=options,
         windows=len(survey["windows"]),
@@ -707,4 +771,5 @@ def publish(folder):
             json.dumps(data, indent=2, sort_keys=True, allow_nan=False) + "\n"
         )
     (folder / "network.svg").write_text(svg(view))
+    write_csv(folder / "hourly-power.csv", typical_day(result["candidate"]["Together"]))
     return result, view

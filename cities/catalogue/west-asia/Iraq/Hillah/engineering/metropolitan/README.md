@@ -1,6 +1,6 @@
 # Hillah railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Hillah.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 153–167](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=153) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=hillah) for the reference city outline. The map below shows the enlarged concession.
 

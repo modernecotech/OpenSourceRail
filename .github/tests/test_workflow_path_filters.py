@@ -126,11 +126,11 @@ def test_fast_lane_can_rebuild_the_complete_operator_workshop():
     assert not missing, f"Operator workshop inputs missing from sparse checkout: {missing}"
     iraq = {path for path in inputs if path.startswith("cities/Iraq/")}
     assert {
-        "cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf",
+        "cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx",
         "cities/Iraq/Baghdad-stages/Quote-check.html",
-        "cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html",
+        "cities/Iraq/data/Speed-and-cost.html",
         "cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf",
-        "cities/Iraq/Feeders/Iraq_Feeder_Planner.html",
+        "cities/Iraq/data/Iraq_Feeder_Planner.html",
     } <= iraq
     for event in ("push", "pull_request"):
         triggers = _event_paths(workflow, event)

@@ -216,43 +216,64 @@ def test_iraqi_concessions_follow_the_investor_schedules():
             "$813.5m",
         )
     )
-    assert "active eight-service Baghdad" in national
-    assert "Mid-Euphrates" in national
-    assert "Study Baghdad and the Mid-Euphrates first" in national
-    assert "M09 and T03" in national
-    assert "44,339 paid journeys per day" in national
-    assert "30-page investor brief" in national
-    for term in ("Baghdad-stages/quarterly.csv", "$2,168.0m", "$2,104.9m", "14.66%"):
-        assert term in national
-    for text in (
-        "109,787 paid trips",
-        "$361.8m",
-        "15.77%",
-        "1.12× cover",
-        "Budget $100 per station per day",
-        "Solar share",
+    first = json.loads((ROOT / iraq.STAGES).read_bytes())["first"]
+    (f,) = first["facilities"]
+    for phrase in (
+        "The founding investment in Baghdad",
+        "Iraqi Railway Company",
+        "Central Euphrates",
+        "M09",
+        "T03",
+        "M15",
+        "30-page investor brief",
+        "Investment-plan.pdf#page=31",
+        "Baghdad-capital.xlsx",
+        "625,140",
+        "109 stations",
+        "135 six-car",
+        "2,500,000",
+        "300 active trains",
+        "60 spares",
+        "villages",
+        "365 days",
+        "350 equivalent days",
         "400 kWh",
-        "Procurement-and-finance.pdf",
-        "optimised rates",
+        "80% borrowing",
+        "Debt cover",
+        "Equity IRR",
+        f"${f['total']:,.1f}m",
+        f"${f['equity']:,.1f}m",
+        f"${f['first_year_cash']:,.1f}m",
+        f"${f['fresh_at_close']:,.1f}m",
+        f"${f['later_calls']:,.1f}m",
+        f"{first['terms']['irr']:.2%}",
     ):
-        assert text in national
-    assert "2,293,469 paid trips daily against a minimum of 836,372" in national
-    assert "2,500,000 paid trips daily against a minimum of 993,294" in national
-    assert "E1, E2 and E3 continue through villages" in national
-    assert "three-million Mid-Euphrates test needs 17" in national
-    assert "three-million Baghdad test needs 17" in national
-    assert "3% annually after opening" in national
-    with (ROOT / iraq.COMPANY / "staffing.csv").open() as f:
+        assert phrase in national, phrase
+    for legacy in (
+        "$200m",
+        "Proposals/",
+        "Procurement-and-finance.pdf",
+        "Delivery-and-costs.pdf",
+        "Field-book.pdf",
+        "44,339 paid journeys",
+        "109,787 paid trips",
+    ):
+        assert legacy not in national
+    assert national.index("The founding investment in Baghdad") < national.index(
+        "Independent city and regional options"
+    )
+    with (ROOT / iraq.DATA / "staffing.csv").open() as f:
         costs = {
             (r["network"], r["scenario"]): float(r["annual_opex"])
             for r in csv.DictReader(f)
         }
-    with (ROOT / iraq.COMPANY / "independent.csv").open() as f:
+    with (ROOT / iraq.DATA / "independent.csv").open() as f:
         bids = list(csv.DictReader(f))
     assert len(bids) == 19
-    for bid in bids:
+    for i, bid in enumerate(bids):
         name = bid["network"]
-        link = f"Proposals/{name}.pdf"
+        link = f"Investment-plan.pdf#page={iraq.FIRST_CITY+i*iraq.CITY_PAGES}"
+        assert f"{float(bid['irr']):.2%}" in national
         saving = 1 - costs[name, "independent"] / costs[name, "matched more staff"]
         assert link in national and f"{saving:.1%}" in national
         if name != iraq.REGION:
@@ -285,20 +306,8 @@ def test_iraq_publication_rejects_changed_inputs(tmp_path, changed):
     country.mkdir(parents=True)
     brief = country / "NATIONAL-BRIEF.md"
     brief.write_text("test")
-    company = tmp_path / iraq.COMPANY
-    company.mkdir(parents=True)
-    for name in (
-        "independent.csv",
-        "service.csv",
-        "staffing.csv",
-        "guideway.csv",
-        "financing.csv",
-        "demand.csv",
-        "accounts.json",
-    ):
-        (company / name).write_text("test")
-    for relative in (iraq.START, iraq.STAGES, iraq.OPENINGS):
-        (tmp_path / relative).parent.mkdir(parents=True)
+    for relative in iraq.SCHEDULES:
+        (tmp_path / relative).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / relative).write_text("test")
     (tmp_path / "engineering/city_reports").mkdir(parents=True)
     manifest = dict(
@@ -314,7 +323,7 @@ def test_iraq_publication_rejects_changed_inputs(tmp_path, changed):
     path.write_bytes(encoded(manifest))
     assert reports._manifest(tmp_path) == manifest
     source = (
-        company / (changed + ".csv")
+        tmp_path / iraq.DATA / (changed + ".csv")
         if changed in {"staffing", "service"}
         else tmp_path / iraq.STAGES
     )
@@ -337,13 +346,16 @@ def test_baghdad_municipal_readers_stay_with_the_private_schedules(
         )
     for name in readers.SECTIONS:
         source = (readers.HERE / name).read_text()
-        assert "$361.8m" in source and "109,787" in source
-        assert "$118.52m" in source and "$137.89m" in source
+        first = json.loads((ROOT / readers.iraq.STAGES).read_bytes())["first"]
+        assert f"${first['terms']['equity']:,.1f}m" in source and "625,140" in source
+        assert "$200m" not in source and "Baghdad-capital.xlsx" in source
+        if name == "PROPOSAL.md":
+            assert "$118.52m" in source and "$137.89m" in source
         (tmp_path / name).write_text(source)
     monkeypatch.setattr(readers, "HERE", tmp_path)
     path = tmp_path / "PROPOSAL.md"
     saved = path.read_text()
-    path.write_text(saved.replace("$361.8m", "$385.1m"))
+    path.write_text(saved.replace("625,140", "625,141"))
     with pytest.raises(ValueError, match="Stale PROPOSAL"):
         readers.refresh()
     readers.refresh(write=True)

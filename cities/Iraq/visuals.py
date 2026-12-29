@@ -108,135 +108,6 @@ def steps(b, pairs):
     b.y += 78
 
 
-def passenger(b, files, rate):
-    b.page("A passenger’s journey", "One ticket, even when you change trains")
-    b.p(
-        "Imagine five stops of 1 km each in Baghdad, changing trains at the third stop. You pay once when you enter. Changing trains does not add another entry charge."
-    )
-    image(b, files, BASE + "cabin.webp", 245)
-    b.p(
-        "The 276-place development train illustrates level access. All Iraqi bids use the separate 700-place Baghdad capacity assumption.",
-        10,
-    )
-    y = b.y
-    for j in range(6):
-        x = 62 + j * 92
-        if j < 5:
-            b.box(x, y + 17, 92, 5, SEA if j < 3 else BLUE)
-            b.txt(x + 33, y + 9, price(P["stop"] + rate), 10, INK, True)
-        b.c.setFillColor(HexColor(INK))
-        b.c.circle(x, 842 - y - 19, 6 if j != 3 else 9, fill=1, stroke=0)
-    for x, t in [(44, "Board"), (306, "Change trains"), (493, "Arrive")]:
-        b.txt(x, y + 45, t, 10, INK, True)
-    b.y += 66
-    b.kpis(
-        (price(P["entry"]), "Entry charge"),
-        (price(5 * (P["stop"] + rate)), "Five stops and 5 km"),
-        (price(fare(5) + 5 * rate), "Total one way"),
-    )
-    b.h("How much would a regular passenger pay?")
-    b.p(
-        f"The fare adds {price(rate)} per km to $1 plus $0.20 per stop. At two trips a day for 22 workdays, this journey costs {price(44*(fare(5)+5*rate))} per month before any bus or taxi to the station. Ask local families what they pay today and how long each trip takes. Include the walk, the wait and the change of trains."
-    )
-
-
-def funding_guide(b, results, offers):
-    a = results["Baghdad", "independent"]
-
-    def get(label):
-        return offers["Baghdad", label, "buyer"]
-
-    e = get("independent")
-    b.page("Investor guide", "Which money earns the return?")
-    b.p(
-        "Suppose a railway costs $1 billion. Banks lend $800 million and shareholders put in $200 million. If $30 million remains after operating costs, renewals and both loan payments, that year’s cash yield is 15% on the $200 million invested."
-    )
-    split(b, [("Shareholders   $200m", 200), ("Banks   $800m", 800)])
-    b.p(
-        "That example assumes no extra cash calls. The Baghdad proposal below also counts every dollar investors pay for development, loan fees and reserves. Bank advances are repaid with interest. They never count as shareholder income."
-    )
-    b.h("Baghdad   /   What investors would pay")
-    b.table(
-        ["Cash contributed", "US$ millions"],
-        [
-            [k, money(e[v])]
-            for k, v in [
-                ("Construction after borrowing", "construction_cash"),
-                ("Company formation and first bid", "formation"),
-                ("Fees, premium and undrawn charges", "loan_fee"),
-                ("Operating cash", "working"),
-                ("Debt payment reserve", "debt_reserve"),
-                ("Cash needed by opening", "through_opening"),
-                ("Additional payments after opening", "later_calls"),
-                ("Total investor contributions", "total_equity_calls"),
-            ]
-        ],
-        [354, 155],
-        23,
-    )
-    b.call(
-        f"At the proposed fare, full demand at opening prices with peak debt payments leaves {money(e['annual_cash_yield']*e['total_equity_calls'])}. That is {e['annual_cash_yield']:.1%} of investor contributions. The annualised return over the full 35 years is {e['irr']:.2%}."
-    )
-    b.page("Baghdad   /   Money back", "When could investors recover their cash?")
-    b.p(
-        "The chart adds up investor payments and distributions from formation to handback. A line crosses zero when the cash returned equals the cash paid in. Negative values show what investors still have at risk."
-    )
-    b.h("Cumulative investor cash   /   US$ millions")
-    curve(
-        b,
-        [
-            (label, list(accumulate(get(k)["flows"])))
-            for label, k in [
-                ("Proposed terms", "independent"),
-                ("Lower demand", "matched lower"),
-                ("One loan", "matched buyer"),
-            ]
-        ],
-        186,
-    )
-    b.p(
-        "The horizontal axis counts years from the concession award. The final payment includes any unused reserves. No value is assigned to selling the land or railway.",
-        10,
-    )
-    b.h("What the shareholder receives")
-    b.p(
-        f"Under the proposed terms, investors recover their cash in year {e['payback_year']}. Over the full term they contribute {money(e['total_equity_calls'])} and receive {money(e['positive_cash'])} before tax. That is {e['moic']:.2f} times their contributions, including repayment of the money invested."
-    )
-    b.call(
-        "IRR is the annual rate that balances the value of all dated investor payments and receipts. NPV shows how much value remains in today’s dollars after allowing for a 12% annual return."
-    )
-    b.page("Baghdad   /   Risk", "What happens when fewer people travel?")
-    b.p(
-        "Fares change how many people choose rail. We reduce passenger numbers as the ticket price rises. We also test a lower starting level of demand and repeat the calculation with a stronger response to price."
-    )
-    b.h("Cash available for each $1 due to both banks")
-    bar_rows(
-        b,
-        [
-            (label, get(k)["min_dscr"])
-            for label, k in [
-                ("Proposed terms", "independent"),
-                ("Half of planned trips", "matched lower"),
-                ("Stronger fare response", "matched response"),
-                ("No commercial income", "matched no rent"),
-            ]
-        ],
-        price,
-        35,
-    )
-    b.p(
-        "We require at least $1.30 after operating costs and renewal deposits for every $1 due on both loans. A result below $1 means the company needs cash from another source to pay the banks."
-    )
-    low = get("matched lower")
-    b.h("The cost of a shortfall")
-    b.p(
-        f"At half the original trips, before allowing for higher fares, investors would need {money(low['later_calls'])} more after opening. The value above the 12% target changes from {money(e['npv'])} to {money(low['npv'])}. The loan payments stay fixed."
-    )
-    b.call(
-        "Test the timetable and fares with local passengers. Ask tenants for written offers and both lenders for repayment schedules before committing capital."
-    )
-
-
 def city_chart(b, n, a, cash):
     b.page(n, "Would this contract cover the bills?")
     b.p(
@@ -391,5 +262,54 @@ def street(b, n, r, a, e, station_case, half):
     )
     b.link(
         "Open the line-by-line site screening schedule",
-        "cities/Iraq/Iraqi-Railway-Company/commercial-sites.csv",
+        "cities/Iraq/data/commercial-sites.csv",
     )
+
+
+def train_diagram(b, p):
+    """A section of six-car stock over the platform contacts, schematic only."""
+    y = b.y
+    b.box(43, y, 509, 147, MIST)
+    b.txt(56, y + 19, "POWER AT THE STOP", 10, SEA, True)
+    b.txt(538, y + 19, "CONCEPT    /    NOT TO SCALE", 8, SLATE, True, True)
+    for j, (t, w) in enumerate(
+        [
+            ("Solar array", f"{p['pv_mwp']:.1f} MWp"),
+            ("Station storage", f"{p['stationary_mwh']:.1f} MWh"),
+            ("Grid backup", "Local feeder"),
+            ("Static charger", f"{p['max_face_kw']/1000:.2f} MW per face"),
+        ]
+    ):
+        x = 56 + j * 123
+        b.box(x, y + 28, 110, 31, INK if j != 3 else SEA)
+        b.txt(x + 6, y + 40, t, 9.3, WHITE, True)
+        b.txt(x + 6, y + 52, w, 8.8, GOLD)
+        if j < 3:
+            b.box(x + 110, y + 43, 13, 2, SLATE)
+    b.box(56, y + 70, 481, 2, SEA)
+    b.box(500, y + 59, 2, 11, SEA)
+    for j in range(6):
+        x = 57 + j * 80
+        b.box(x + 36, y + 70, 4, 11, SEA)
+        b.box(x + 26, y + 77, 24, 3, GOLD)
+        b.box(x, y + 81, 77, 29, INK)
+        b.box(x + 2, y + 84, 73, 21, WHITE)
+        for d in range(4):
+            dx = x + 4 + d * 18
+            b.box(dx, y + 87, 8, 14, SLATE)
+            b.box(dx + 3.6, y + 87, 0.8, 14, WHITE)
+            b.box(dx + 10, y + 87, 6, 8, SEA)
+        b.box(x + 15, y + 103, 46, 6, GOLD)
+        for w in [7, 14, 62, 69]:
+            b.c.setFillColorRGB(0.07, 0.18, 0.25)
+            b.c.circle(x + w, 842 - y - 112, 3.8, stroke=0, fill=1)
+    b.box(55, y + 116, 484, 2, SLATE)
+    b.txt(
+        56,
+        y + 136,
+        "Six isolated interfaces    /    400 kWh per car    /    2.4 MWh on board",
+        10,
+        INK,
+        True,
+    )
+    b.y += 159

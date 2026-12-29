@@ -1,12 +1,12 @@
 # Baghdad railway proposal
 
-[Investor proposal, 15 pages](../../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) · [How the estimates work](../../Iraq/METROPOLITAN.md) · [Iraq plans](../../Iraq/README.md)
+[Independent study, pages 33–47](../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=33) · [How the estimates work](../../Iraq/METROPOLITAN.md) · [Iraq plans](../../Iraq/README.md)
 
 [Planning workspace](../../../docs/workbench/planning/index.html?city=baghdad) for the reference city outline. The map below shows the enlarged concession.
 
 Study 8 services with 291 stations on 455.9 km of double track. The proposed railway uses 128.0 km of fenced ground-level track, 11.0 km of approaches and 316.9 km of viaduct. There are no tunnels or public level crossings in the proposal.
 
-[First investment study and survey map](../../Iraq/First-lines/README.md) · [M09 and T03 fieldwork guide](../../Iraq/First-lines/Field-book.pdf)
+[Stage 1 investment decision](../../Iraq/Iraqi-Railway-Company/Investor-brief.pdf) · [M09 and T03 survey sections](../../Iraq/First-lines/README.md)
 
 The three orbitals, four through routes, river crossings, airport access and urban gap service are retained. Compare the same urban core with six longer ends on three routes. Some platforms move to reach streets or clear mapped restrictions. Survey the revised airport forecourt and every shared station.
 

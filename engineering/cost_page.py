@@ -6,7 +6,7 @@ from reportlab.lib.utils import simpleSplit
 from reportlab.platypus import Flowable
 
 TITLE = "How OpenSourceRail cuts the cost of a railway"
-DATA = "cities/Iraq/Iraqi-Railway-Company/cost-basis.json"
+DATA = "cities/Iraq/data/cost-basis.json"
 LINK = "https://github.com/modernecotech/OpenSourceRail/blob/main/"
 INK, SEA, BODY = "#112E42", "#006D65", "#29495B"
 MINT, AMBER, GOLD = "#E4F2EF", "#A04921", "#F1BE65"
@@ -85,16 +85,14 @@ class CostPage(Flowable):
             11.6,
             15,
         )
-        ground = self.data["ground_works"]["Baghdad"]
         text(0, 68, "Standardise the civil works", 12.5, SEA, True)
         paragraph(
             0,
             84,
             260,
-            "Cast standard beams and platform panels in reusable moulds. In Baghdad’s six-minute service study, "
-            f"{ground['ground_km']:.0f} km of protected ground track cuts the bill for affected structures by "
-            f"{ground['structure_change_fraction']:.0%} and the full network cost by {ground['whole_network_change_fraction']:.1%}. "
-            "Check drainage, roads and rights of way.",
+            "Cast beams and platform panels in reusable moulds near the route. Reuse the same lifting gear, "
+            "crew training and inspection procedure. Where safe crossings, drainage and land allow, build at ground level "
+            "to avoid piers and decks.",
             5,
         )
         turn = self.data["corner"]
@@ -173,7 +171,6 @@ class CostPage(Flowable):
             13,
         )
         ref = self.data["legacy_imported"]
-        opening = self.data["opening"]
         box(0, 562, 500, 1, SEA)
         text(0, 581, "Legacy imported costs", 11.5, SEA, True)
         text(500, 581, "FOR COMPARISON ONLY", 8.5, BODY, True, True)
@@ -182,8 +179,8 @@ class CostPage(Flowable):
             598,
             500,
             f"Lahore’s Orange Line with imported trains was budgeted at ${ref['usd_m_per_km']:.2f}m/km in {ref['year']}. "
-            f"Baghdad’s separate {opening['km']:.2f} km elevated option is ${opening['usd_m_per_km']:.2f}m/km, {ref['gap_fraction']:.0%} lower on paper. "
-            "Dates, ground conditions, train capacity and scope differ. The gap cannot establish a saving on the same contract.",
+            f"Baghdad Stage 1 combines elevated and ground-level track at ${x['usd_m_per_km']:.2f}m/km. "
+            "The projects differ in date, capacity and scope. Only local bids for the same work can confirm the savings.",
             3,
             10,
             12.5,

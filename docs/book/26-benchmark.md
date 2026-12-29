@@ -8,15 +8,21 @@ figures. Each answers a different question.
 | Question | Stage 1 on its own |
 |---|---|
 | What does the company build? | 152.9 km, 109 stations and 135 six-car trains |
-| What does the installed railway cost? | $1,947.2m at 2026 prices, including testing and contingency |
-| How much cash must be available through opening? | $2,168.0m including formation, financing and liquidity |
-| What would the company spend over 35 years? | $6,531.4m in nominal dollars, including operating costs, renewals, handback and interest |
+| What does the installed railway cost? | $1,949.6m at 2026 prices, including testing and contingency |
+| How much cash must be available through opening? | $2,166.4m including formation, financing and liquidity |
+| What would the company spend over 35 years? | $6,621.0m in nominal dollars, including operating costs, renewals, handback and interest |
 
 The company can spend a dollar only once. A bank loan helps pay for
 a train. Counting the train purchase and the loan principal as separate
 costs would count that dollar twice. Interest is an additional cost.
 The same distinction applies to the cash put aside for new batteries
 and the bill paid on replacement day.
+
+For [Baghdad Stage 1](../../cities/Iraq/FUNDING.md), lenders would need to
+provide $1,050.0m. Deduct that from the funding through opening to find
+the $1,116.3m investors would have to commit. Each shareholder would
+contribute in proportion to their stake. In year one the group needs
+$289.9m, including formation. The largest call, $424.1m, comes a year later.
 
 ## Where the savings come from
 
@@ -37,7 +43,7 @@ programme. Repeatable work and parallel teams can bring fares forward.
 Savings depend on real working conditions and supplier terms. Compare
 the complete installed bill, including the extra people and plant.
 
-## What the bend on page two means
+## How a bend changes the bill
 
 Two stops sit 400 m either side of a street corner, measured along
 their respective straight approaches. The railway turns 45 degrees.
@@ -70,8 +76,8 @@ includes this choice. Survey each crossing before committing to it.
 
 ## Why maximum speed belongs in the investment decision
 
-On eastern Baghdad’s 22.45 km opening, consider the T03 bend at km
-8.408. The inside track radius of 397.75 m limits speed to 64.2 km/h
+In the eastern Baghdad engineering study, consider the T03 bend at km
+8.408 from the start of the survey section. The inside track radius of 397.75 m limits speed to 64.2 km/h
 without banking. Its 18.26 m outside arc fits one span. To run
 at 72 km/h the curve would need 22.90 m, taking two spans and
 doubling the curved-girder premium from $10,000 to $20,000.
@@ -86,10 +92,10 @@ M09 takes ten seconds less because trains can leave the chargers
 sooner. The railway needs one extra train. Annual traction energy
 falls from 127.1 to 99.5 GWh. Lower power and charging costs more
 than pay for the extra train, saving $15.8m on installed works.
-The four-minute opening proposal orders 29 trains and has its own bill.
-Do not subtract the comparison a second time.
+These figures describe survey sections. The Stage 1 price already includes
+the service on three full lines and their depot connections.
 
-The [speed study](../../cities/Iraq/Iraqi-Railway-Company/speed-tests.csv)
+The [speed study](../../cities/Iraq/data/speed-tests.csv)
 keeps two-minute peak departures and the same track. A 72 km/h
 ceiling calls for 56 trains. The lowest installed cost among 28
 trials comes at 58 km/h, with just 14 seconds spare per peak cycle.

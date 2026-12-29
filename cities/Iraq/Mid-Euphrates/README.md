@@ -1,6 +1,6 @@
 # Central Euphrates railway proposal
 
-[Investor proposal, 15 pages](../Iraqi-Railway-Company/Proposals/Mid-Euphrates.pdf) · [How the estimates work](../METROPOLITAN.md) · [Iraq plans](../README.md)
+[Independent study, pages 303–317](../Iraqi-Railway-Company/Investment-plan.pdf#page=303) · [How the estimates work](../METROPOLITAN.md) · [Iraq plans](../README.md)
 
 Compare the three city outlines in the planning workspace. [Karbala](../../../docs/workbench/planning/index.html?city=karbala) · [Hillah](../../../docs/workbench/planning/index.html?city=hillah) · [Najaf](../../../docs/workbench/planning/index.html?city=najaf)
 

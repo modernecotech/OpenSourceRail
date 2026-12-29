@@ -1,6 +1,6 @@
 # Karbala railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Karbala.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 168–182](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=168) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=karbala) for the reference city outline. The map below shows the enlarged concession.
 

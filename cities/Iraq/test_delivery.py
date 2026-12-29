@@ -5,14 +5,14 @@ from copy import deepcopy
 import csv
 import json
 from math import ceil, fsum
-from pathlib import Path
 import subprocess
 import unittest
 
 from engineering.station_rail.common import identity
 from . import delivery as d, raises, quote_check, stage_resources as sr
+from .inputs import HERE
 
-ROOT = Path(__file__).parent / "Baghdad-stages"
+ROOT = HERE / "Baghdad-stages"
 
 
 def read(name):
@@ -355,23 +355,55 @@ class Delivery(unittest.TestCase):
         )
         self.assertIn(self.bundle["review_id"], (ROOT / "Quote-check.html").read_text())
 
-        def pages(path, first):
-            data = subprocess.check_output(
-                ["pdftotext", "-layout", "-f", str(first), str(path), "-"]
-            ).decode()
-            return [
-                " ".join(" ".join(x.strip().splitlines()[1:-1]).split())
-                for x in data.split("\f")
-                if x.strip()
-            ]
+        # The original component comparison is retained in the engineering note.
+        note = (ROOT / "DELIVERY.md").read_text()
+        for key in (
+            "SWOT",
+            "$22.56m",
+            "$206.67m",
+            "1,023",
+            "(PRODUCTION.md)",
+            "(Quote-check.html)",
+        ):
+            self.assertIn(key, note)
+        guide = (ROOT / "README.md").read_text()
+        for item in ("DELIVERY.md", "PRODUCTION.md", "reference/README.md"):
+            self.assertTrue((ROOT / item).is_file())
+            self.assertIn(f"({item})", guide)
 
-        own = pages(ROOT / "Delivery-and-costs.pdf", 1)
-        self.assertEqual(len(own), 28)
-        self.assertEqual(
-            own,
-            pages(ROOT.parent / "Iraqi-Railway-Company" / "Investment-plan.pdf", 348)[
-                : len(own)
-            ],
+    def test_delivery_evidence(self):
+        from .report import directory
+        from .survey import NAMES
+
+        _, _, start, end = next(
+            r for r in directory(NAMES) if r[0] == "Delivery evidence"
         )
-        for key in ("SWOT", "$22.56m", "$206.67m", "1,023"):
-            self.assertIn(key, " ".join(own))
+        book = HERE / "Iraqi-Railway-Company" / "Investment-plan.pdf"
+        text = subprocess.check_output(
+            ["pdftotext", "-layout", "-f", str(start), "-l", str(end), str(book), "-"]
+        ).decode()
+        pages = [" ".join(p.split()) for p in text.removesuffix("\f").split("\f")]
+        self.assertEqual(len(pages), end - start + 1)
+        for n, page in enumerate(pages, start):
+            self.assertTrue(page.endswith(f" {n:03}"), n)
+        self.assertIn("What goes into a prestressed girder?", pages[0])
+        self.assertIn("Heavier batteries and longer stops", pages[-1])
+        body = " ".join(pages)
+        order = json.loads((ROOT / "plan.json").read_text())["orders"]["300"][0]
+        for phrase in (
+            "Take boreholes",
+            f"{order['sites']} station sites",
+            f"{order['fleet']} trains",
+            f"{order['depots']} depots",
+            "How trains would reach the depots",
+            "Release neither ring without T03",
+            "Releasing the civil works",
+            "Can the factory deliver on time?",
+            "Who delivers and installs each item?",
+            "Solar generation and the grid",
+        ):
+            self.assertIn(phrase, body)
+        access = order["programme_bid"]["depot_access"]
+        for site in access["sites"]:
+            self.assertIn(f"km {site['turnout_km']:.2f}", body)
+        self.assertIn(f"{access['empty_km_year']:,.0f} train-km a year", body)

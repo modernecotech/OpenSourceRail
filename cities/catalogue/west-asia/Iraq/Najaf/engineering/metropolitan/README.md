@@ -1,6 +1,6 @@
 # Najaf railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Najaf.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 228–242](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=228) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=najaf) for the reference city outline. The map below shows the enlarged concession.
 

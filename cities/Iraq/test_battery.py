@@ -16,7 +16,7 @@ from .evaluation import folder
 from .first_routes import PILOT
 from .first_cash import opening_renewals
 
-COMPANY = HERE / "Iraqi-Railway-Company"
+DATA = HERE / "data"
 
 
 def read(path):
@@ -218,9 +218,9 @@ class BatteryEquipment(unittest.TestCase):
         self.assertLess(f["frame_hours"], f["direct_hours"])
 
     def test_network_price_conditions_apply_to_every_order(self):
-        bids = json.loads((COMPANY / "accounts.json").read_bytes())["independent"]
+        bids = json.loads((DATA / "accounts.json").read_bytes())["independent"]
         groups = defaultdict(dict)
-        for row in read(COMPANY / "equipment.csv"):
+        for row in read(DATA / "equipment.csv"):
             name = row["network"]
             a = bids[name]
             self.assertEqual(a["cost_basis"], "optimised")
@@ -243,15 +243,15 @@ class BatteryEquipment(unittest.TestCase):
             self.assertEqual(quantities["vehicles", "traction_pack"], fleet * 2400)
             self.assertEqual(quantities["vehicles", "motor_gear"], fleet * 24)
 
-    def test_funding_note_uses_the_matched_sales_cases_and_binding_loan_limit(self):
-        cases = {(r["network"], r["case"]): r for r in read(COMPANY / "financing.csv")}
+    def test_earlier_sales_cases_are_separate_from_the_shareholder_call(self):
+        cases = {(r["network"], r["case"]): r for r in read(DATA / "financing.csv")}
         note = (HERE / "FUNDING.md").read_text()
-        weak = cases["Together", "sponsor 200 three quarters"]
-        self.assertIn(
-            f"cover drops to {float(weak['cover']):.2f}× and its nominal pre-tax equity IRR "
-            f"falls to {float(weak['irr']):.1%}.",
-            note,
-        )
+        case = json.loads((HERE / "Baghdad-stages/plan.json").read_bytes())["first"]
+        (f,) = case["facilities"]
+        self.assertIn(f"${f['equity']:,.1f}m", note)
+        self.assertIn(f"${f['contract']:,.1f}m", note)
+        self.assertIn(f"${f['deposit']:,.1f}m", note)
+        self.assertNotIn("sponsor 200", note)
         for name in ("First", "Together"):
             for load in (100, 90, 75):
                 trial = cases[name, f"minimum cash {load}%"]
@@ -259,11 +259,9 @@ class BatteryEquipment(unittest.TestCase):
                 self.assertLess(extra, float(trial["outside"]))
                 self.assertAlmostEqual(float(trial["bank"]), extra, delta=0.002)
                 self.assertGreater(float(trial["cover"]), 1.30)
-        self.assertIn("95% ceiling on total works debt", note)
-        self.assertIn(f"${float(trial['through_opening']):.3f}m through opening", note)
 
     def test_funding_does_not_extend_the_export_contract_to_all_works(self):
-        cases = {(r["network"], r["case"]): r for r in read(COMPANY / "financing.csv")}
+        cases = {(r["network"], r["case"]): r for r in read(DATA / "financing.csv")}
         for n, cash, threshold in (
             ("First", 167.6999, 48878),
             ("Together", 200, 139485),

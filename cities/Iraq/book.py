@@ -14,6 +14,9 @@ MIST = "#e2efec"
 WHITE = "#ffffff"
 SLATE = "#466075"
 PALETTE = charts.COLOURS
+BRIEF_PAGES = 30
+FIRST_CITY_PAGE = BRIEF_PAGES + 3
+CITY_PAGES = 15
 REPO = "https://github.com/modernecotech/OpenSourceRail/blob/main/"
 
 
@@ -35,7 +38,9 @@ def num(v):
 class Book:
     def __init__(self, path, city=None):
         self.city = city
-        self.control = False
+        self.navigation = None
+        self.outline = []
+        self.next_group = None
         self.c = Canvas(str(path), pagesize=(595, 842), invariant=1, pageCompression=1)
         self.c.setTitle(
             "Iraqi Railway Company | " + (city or "Urban railway concessions")
@@ -61,59 +66,52 @@ class Book:
         self.c.setFont(font, size)
         (self.c.drawRightString if right else self.c.drawString)(x, 842 - y, t)
 
+    def group(self, name, key):
+        """Give the following pages one named expandable bookmark."""
+        self.next_group = (name, key)
+
     def page(self, section, title, key=None, chapter=False):
         if self.n:
             if self.y > 784:
                 raise ValueError(("overflow", self.n, self.y))
             self.c.showPage()
         self.n += 1
-        key = key or "page" + str(self.n)
-        self.c.bookmarkPage(key)
-        self.c.addOutlineEntry(
-            section if chapter else title, key, 0 if chapter else 1, closed=chapter
-        )
+        page_key = f"page{self.n}"
+        self.c.bookmarkPage(page_key)
+        if self.next_group is not None:
+            name, key = self.next_group
+            self.next_group = None
+            chapter = True
+        else:
+            name = section
+        if chapter:
+            key = key or page_key
+            self.c.bookmarkPage(key)
+            self.c.addOutlineEntry(name, key, 0, closed=True)
+            self.outline.append((self.n, key, name))
+        elif key and key != page_key:
+            self.c.bookmarkPage(key)
+        if not chapter or title != name:
+            self.c.addOutlineEntry(title, page_key, 1)
         self.box(0, 0, 595, 842, PAPER)
         self.box(0, 0, 595, 7, SEA)
-        self.txt(43, 40, section.upper(), 10, SEA, True, width=380)
-        self.txt(
-            552,
-            40,
-            "INVESTMENT   /   01" if self.city else "CONTENTS    /    28",
-            9,
-            SLATE,
-            True,
-            True,
+        label = self.navigation or section
+        self.txt(43, 40, label.upper(), 10, SEA, True, width=376)
+        first = self.n <= BRIEF_PAGES
+        home, target = (
+            ("GUIDE    /    03", "page3") if first else ("INDEX    /    31", "contents")
         )
+        self.txt(552, 40, home, 9.5, SLATE, True, True)
         self.c.linkRect(
-            "Contents",
-            "chapter0" if self.city else "contents",
-            (448, 790, 554, 819),
-            relative=0,
-            thickness=0,
+            "Reading guide", target, (448, 790, 554, 819), relative=0, thickness=0
         )
         self.box(43, 55, 509, 1, SEA)
-        if self.control:
-            self.txt(
-                43,
-                70,
-                "ENGINEERING COMPARISON ONLY    /    CURRENT BUDGET AND DATES IN THE COMMERCIAL REVIEW",
-                8.5,
-                "#a14625",
-                True,
-                width=509,
-            )
-            self.c.linkURL(
-                REPO + "cities/Iraq/Reserves/Reserve-review.pdf",
-                (43, 769, 550, 784),
-                relative=0,
-                thickness=0,
-            )
         self.txt(43, 98, title, 25, INK, True, width=509)
         self.box(43, 791, 509, 1, SLATE)
         self.txt(
             43,
             810,
-            "IRAQI RAILWAY COMPANY     /     CONCESSION STUDY                                    29 DEC 2026",
+            "IRAQI RAILWAY COMPANY     /     FEASIBILITY PROPOSAL                                29 DEC 2026",
             9,
             SLATE,
             True,
@@ -146,6 +144,17 @@ class Book:
         for j, line in enumerate(lines):
             self.txt(58, self.y + 21 + 16 * j, line, 11, INK, True)
         self.y += 38 + 16 * len(lines)
+
+    def jump(self, title, target, *, size=10.5):
+        self.txt(43, self.y + 11, title, size, SEA, True, width=505)
+        self.c.linkRect(
+            title,
+            target,
+            (43, 825 - self.y, 552, 845 - self.y),
+            relative=0,
+            thickness=0,
+        )
+        self.y += 22
 
     def kpis(self, *pairs):
         step = 509 / len(pairs)

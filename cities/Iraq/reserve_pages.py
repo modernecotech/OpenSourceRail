@@ -14,8 +14,8 @@ from .stage_chapter import (
     wages_page,
 )
 
-URL = "cities/Iraq/Reserves/"
-COUNT = 13
+URL = "cities/Iraq/Baghdad-stages/"
+COUNT = 8
 
 
 def load(review):
@@ -28,84 +28,161 @@ def load(review):
     )
 
 
-def option(b, review):
-    a, works, data, r = load(review)
-    group = list(review["cases"]["Order1"].values())
+def lifetime(b, review):
+    plan = review["alone"]
+    cash = plan["annual"]
     b.p(
-        "Standardise the interfaces. Size the foundations and platforms for the long term. Buy the reserve equipment that protects the first service. Keep land and connections for later additions.",
-        12,
+        "The concession runs from financial close. Use these milestones to check what remains for shareholders after train operations, equipment replacement and loans.",
+        11.6,
     )
-
-    def row(label, key, fmt=num):
-        return [label, *[fmt(x[key]) for x in group]]
-
+    keys = ("receipts", "operating", "provision", "service", "paid_out")
     b.table(
-        ["Same 152.9 km", "Minimum", "Preferred", "Expansion"],
+        ["Year", "Fares", "Running", "Renewal¹", "Debt due", "Dividends"],
         [
-            row("Sets bought", "fleet"),
-            row("Critical spares", "critical_fraction", pct),
-            row("Factory capacity, sets", "series_capacity"),
-            row("Charging spares", "spare_modules"),
-            row("Depot land, sets", "land_sets"),
-            row("PV, MWp", "pv_mwp", lambda x: f"{x:.1f}"),
-            row("Stationary MWh", "stationary_mwh", lambda x: f"{x:.1f}"),
-            row("Installed works", "installed_m", money),
-            row("To completion", "funding_m", money),
-            row("Life cost, present value", "discounted_cost_m", money),
-            row("Passenger-km / dollar¹", "passenger_km_per_usd", lambda z: f"{z:.2f}"),
+            [str(q["year"]), *[money(q[k]) for k in keys]]
+            for q in cash
+            if q["year"] in (4, 5, 6, 7, 8, 9, 10, 15, 19, 20, 24, 25, 30, 35)
         ],
-        [191, 101, 111, 106],
-        23,
-        10,
+        [48, 95, 92, 89, 86, 99],
+        19,
+        9.8,
     )
     b.p(
-        "¹ Conditional passenger distance and whole-life cost on a common discounted basis. This score screens the same timetable under the supply and demand stress. It is sensitive to the assumptions. No system has qualified for service.",
-        10.2,
+        "¹ Nominal US dollars in millions. The renewal column shows deposits set aside each year. Withdrawals pay for actual replacements, so the same bill is never deducted twice. Dividends cover all shareholders.",
+        10.7,
+    )
+    initial = next(q for q in cash if q["renewal_bill"] > 0)
+    b.h("Renewal and handback")
+    b.p(
+        f"The first replacement bill is {money(initial['renewal_bill'])} in year {initial['year']}. Keep reserves available even when loans fall away. Agree the asset condition at handback and who pays if equipment wears out sooner.",
+        10.9,
+    )
+    b.p(
+        f"The export loan is scheduled to finish in year {max(q['year'] for q in cash if q['buyer_principal']>0)}. The local loan ends in year {max(q['year'] for q in cash if q['bank_principal']>0)}. The final dividend includes released reserves. There is no assumed sale of the railway.",
+        10.9,
+    )
+    b.link("All receipts and payments by year", URL + "annual.csv")
+    b.link("Founder’s quarterly cash flow", URL + "quarterly.csv")
+
+
+def access_page(b, review):
+    a = review["pair"][0]
+    p = a["programme_bid"]
+    access = p["depot_access"]
+    leads = access["sites"]
+    b.p(
+        "The passenger interchanges are useful places to start a survey. Each ring needs a connecting curve with protected points, signalling and space clear of the platforms. The two proposed yards connect to ground-level T03.",
+        11.4,
+    )
+    top = b.y
+    b.box(43, top, 509, 128, MIST)
+    b.txt(
+        54,
+        top + 17,
+        "LOOKING TOWARDS KHAN BANI SAAD     /     DISTANCES FROM AL NASR WAL SALAM",
+        8.8,
+        INK,
+        True,
+    )
+    b.box(55, top + 73, 481, 4, RUST)
+    b.txt(56, top + 66, "T03", 10, RUST, True)
+    for j, (name, km, desc) in enumerate(
+        [
+            ("M15", access["contacts"]["M15"]["trunk_km"], "Elevated ring"),
+            ("M09", access["contacts"]["M09"]["trunk_km"], "Elevated ring"),
+            ("Yard A", leads[0]["turnout_km"], "Ring trains"),
+            ("Yard B", leads[1]["turnout_km"], "Through trains"),
+        ]
+    ):
+        x = 104 + 110 * j
+        c = BLUE if j < 2 else SEA
+        b.box(x, top + 32, 91, 26, c)
+        b.txt(x + 9, top + 49, name, 10.7, WHITE, True)
+        b.box(x + 41, top + 58, 4, 16, c)
+        b.txt(x + 3, top + 94, f"km {km:.2f}", 10, INK, True)
+        b.txt(x + 3, top + 111, desc, 9.6, SLATE)
+    b.y += 140
+    b.p(
+        "Schematic only. The diagram marks junction enquiries along T03. The chosen branch lengths and the ability of trains to use them remain open.",
+        10.5,
+    )
+    b.table(
+        ["Outer yard enquiry", "Approximate centre", "Area to inspect"],
+        [
+            [
+                name,
+                f"{x['latitude']:.3f}° N, {x['longitude']:.3f}° E",
+                f"{x['length_m']} × {x['width_m']} m",
+            ]
+            for name, x in zip(["A", "B"], leads, strict=True)
+        ],
+        [155, 203, 151],
+        21.6,
+        10.5,
+    )
+    b.p(
+        f"Budget {money(access['direct_m'])} for {access['approach_m']/1000:.1f} km of connections, six main-line turnouts and signalling. Obtain protected routes through the throat of each depot. Check the road approach, ownership, existing homes, water, drainage and soil.",
+        11,
+    )
+    b.h("Getting trains into position each morning")
+    b.p(
+        f"One daily return movement per working train adds {num(access['empty_km_year'])} train-km a year. Allow half the T03 trains to start from each end. For the rings, include the run along T03, the yard lead and the transfer curve. Price {money(a['rates']['optimised']['upkeep']['depot_movements'])} a year in running costs, electricity and upkeep.",
+        10.8,
     )
     b.call(
-        f"The preferred order costs {money(r['increment_m'])} more to install than the minimum. It provides extra equipment and storage. The smaller order still leads on modelled distance per dollar. Compare the value of disruption avoided before buying."
+        "Reserve and time every movement, including charging and rescue. Confirm capacity before the first departure and after the last return. Release neither ring without T03 and a working depot path."
     )
-    b.p(
-        "The three columns change the equipment bought. All use one local price schedule. Ongoing work on the passive-wheel reference vehicle has a separate engineering and price basis.",
-        10.3,
-    )
-    b.link(
-        "Compare all 23 layouts and their three configurations",
-        URL + "configurations.csv",
-    )
+    b.link("Access assumptions and route dates", URL + "README.md")
 
 
 def site_page(b, review):
     a, works, data, r = load(review)
-    p, q = [v["programme_bid"] for v in review["pair"]]
+    p = a["programme_bid"]
     b.p(
         "Prove the production route in the pilot works. Open the construction fronts together. Track, electrical and signalling teams enter each protected section as soon as its foundations, supports and deck are released.",
         11.1,
     )
-    timeline(b, review["pair"])
+    b.h("From the factory to a clear street")
     b.table(
-        ["Crew and yard reservation", "Stage 1", "Added in Stage 2"],
+        ["Identify the handover", "Who is responsible"],
         [
-            [name, *[fmt(x[k]) for x in (p, q)]]
-            for name, k, fmt in (
-                ("Independent road fronts", "fronts", num),
+            ["Survey foundations, utilities and traffic", "City and civil contractor"],
+            ["Cast beams, cure and inspect each batch", "Precast yard"],
+            ["Move the load and close the lifting area", "Transport and lifting team"],
+            ["Release the finished deck for track", "Independent site inspector"],
+        ],
+        [302, 207],
+        24,
+        10.5,
+    )
+    b.h("Construction resources included")
+    b.table(
+        ["Equipment or space", "Stage 1"],
+        [
+            [name, fmt(p[key])]
+            for name, key, fmt in (
+                ("Independent road work fronts", "fronts", num),
                 ("Casting yards", "yards", num),
-                ("Moulds / beds", "forms", num),
-                ("Released stock slots", "slots", num),
-                ("Yard land, hectares", "land_m2", lambda v: f"{v/1e4:.2f}"),
-                ("Site and acceleration addition", "installed_addition_m", money),
+                ("Casting moulds and beds", "forms", num),
+                ("Released storage slots", "slots", num),
+                ("Yard land in hectares", "land_m2", lambda v: f"{v/1e4:.2f}"),
+                (
+                    "Cost of parallel construction after allowances",
+                    "installed_addition_m",
+                    money,
+                ),
             )
         ],
-        [223, 135, 151],
-        20.3,
-        9.7,
+        [359, 150],
+        22.8,
+        10.5,
     )
     b.p(
         f"Each yard needs up to {p['peak_m3_h']:.1f} m³/h on the long-girder test. Ask for 60 m³/h nameplate and verify {p['available_m3_h']:.0f} m³/h sustained. Confirm steel cages, curing, dispatch, protected slots and late shifts before committing.",
         10.7,
     )
     b.p(
-        f"Secure {p['plant_kw']/1000:.1f} MW for the first yards independently of the train works. Recheck the entire programme if a terminal yard or supply route is unavailable. Stage 2 sites are additional.",
+        f"Secure {p['plant_kw']/1000:.1f} MW for the first yards independently of the train works. Recheck the entire programme if a terminal yard or supply route is unavailable.",
         10.4,
     )
     b.link("Every work front and unresolved bay count", URL + "crews.csv")
@@ -117,7 +194,7 @@ def plant_page(b, review):
     p = works["plan"]
     v = works["bill"]
     b.p(
-        f"The old factory calculation ended on day {p['original_day']:.1f} of {p['days']} at the capacity target. It allowed very little time to recover from an interruption. The revised order separates installation, frame handover, assembly, car inspection and full-train checks.",
+        f"Check whether the factory can deliver on time with equipment unavailable. The order separates installation, frame handover, assembly, car inspection and full-train checks.",
         11.5,
     )
     b.table(
@@ -287,42 +364,12 @@ def invoice_page(b, review):
 
 def sunshine(b, review):
     a, works, data, r = load(review)
-    options = data["solar"]
-    q = options[-2]
+    p = a["programme_bid"]
+    extra = p["depot_access"]["grid_gwh"]
+    ratio = r["load_gwh"] / (r["load_gwh"] + extra)
     b.p(
-        "The five tests below change only the solar array and stationary battery in the original load study. They show what extra generation buys. The full investment also pays for workforce, trains, construction and charging reserves.",
-        11.4,
-    )
-    b.table(
-        ["Plant", "MWp", "MWh", "Normal", "Dust¹", "Extra²"],
-        [
-            [
-                label,
-                tag(x["pv_mwp"]),
-                tag(x["stationary_mwh"]),
-                pct(x["solar_fraction"]),
-                pct(x["low_sun_fraction"]),
-                money(x["installed_increment_m"]),
-            ]
-            for label, x in zip(
-                (
-                    "Starting point",
-                    "Double storage",
-                    "10% more PV",
-                    "Preferred",
-                    "Expansion",
-                ),
-                options,
-                strict=True,
-            )
-        ],
-        [126, 63, 70, 78, 79, 93],
-        25,
-        9.8,
-    )
-    b.p(
-        "¹ Annual solar yield reduced by 25%. ² Extra installed generation and storage before the sourcing premium. The full order below uses the preferred plant once.",
-        10.5,
+        f"Allow {r['load_gwh']:.1f} GWh a year for passenger trains and fixed sites, plus {extra:.1f} GWh for empty movements. Buying all additional electricity from the grid gives a solar share of {r['normal_share']*ratio:.1%}, falling to {r['degraded_share']*ratio:.1%} with 25% lower yield.",
+        11.6,
     )
     b.h("How an average day uses the panels")
     z = data["hourly"]
@@ -348,14 +395,36 @@ def sunshine(b, review):
     b.txt(540, b.y + 16, f"Maximum {peak:.0f} MW", 9, SLATE, True, True)
     b.y += 147
     b.p(
-        f"Stage 1 uses {r['load_gwh']:.1f} GWh annually. Secure {r['solar_area_ha']:.1f} ha of panels and spacing, subject to roof strength and shading. Retain grid access for nights, failed modules and dusty periods.",
-        10.6,
+        "The chart shows the passenger timetable and fixed sites. Empty trains still need an hourly path, a charger assignment and agreement with the grid operator on peak power.",
+        10.65,
     )
+    b.h("Rotate batteries across the fleet")
+    b.table(
+        ["Line", "In service", "Rotate at least", "Available", "Cycles¹"],
+        [
+            [
+                x["line"],
+                num(x["working"]),
+                num(x["required_in_rotation"]),
+                num(x["assigned"]),
+                num(x["rotated_cycles"]),
+            ]
+            for x in p["battery_rotation"]
+        ],
+        [78, 98, 136, 95, 102],
+        22.5,
+        10.4,
+    )
+    rot = p["battery_rotation"][0]
     b.p(
-        f"The extra plant saves {money(q['saving_after_upkeep_m'])} per year after upkeep. On the isolated calculation it adds {money(q['whole_life_increment_m'])} in present cost after energy savings. Require a value for reliability or contracted surplus demand to justify the premium.",
-        10.5,
+        f"¹ Equivalent cycles per train if duty is shared by all assigned trains up to month {rot['first_renewal_month']}. This estimate uses loaded consumption for empty travel. Confirm a life of {num(rot['cycle_limit'])} cycles in local heat and dust.",
+        10.8,
     )
-    b.link("Inspect all 8,760 hourly balances", URL + "hourly.csv")
+    b.call(
+        "A spare train needs to enter regular use to share wear. Prove that the rotation leaves enough working sets during faults and scheduled maintenance."
+    )
+    b.link("Battery rotations", URL + "rotation.csv")
+    b.link("Hourly power balance", URL + "hourly.csv")
 
 
 def tag(x):
@@ -364,7 +433,6 @@ def tag(x):
 
 def continuity(b, review):
     a, works, data, r = load(review)
-    options = review["cases"]["Order1"]
     standby = {
         x["configuration"]: x for x in data["standby"] if x["network"] == "Order1"
     }
@@ -373,29 +441,29 @@ def continuity(b, review):
         "Keep power for train movements, protection and safe evacuation first. An annual solar percentage says little about the electricity available at the start of an unplanned outage.",
         12,
     )
+    b.kpis(
+        (f"{num(r['covered'])}", "Outages covered"),
+        (num(r["trials"]), "Two-hour windows"),
+        (f"{r['covered']/r['trials']:.1%}", "Share covered"),
+    )
     b.table(
-        ["Two hours without grid", "Minimum", "Preferred", "Expansion"],
+        ["At the start of a two-hour outage", "Stage 1"],
         [
-            [label, *[fmt(v[key]) for v in options.values()]]
-            for label, key, fmt in (
-                ("Storage, MWh", "stationary_mwh", tag),
-                ("Converter, MW", "converter_mw", tag),
-                ("Outage starts covered", "covered", num),
-                ("Worst energy gap, MWh", "worst_shortfall_mwh", tag),
-                ("Solar share in dust", "degraded_share", pct),
-                ("Spare charge modules", "spare_modules", num),
-            )
+            ["Stationary batteries", f"{r['stationary_mwh']:.1f} MWh"],
+            ["Converter capacity", f"{r['converter_mw']:.1f} MW"],
+            ["Worst energy shortfall", f"{r['worst_shortfall_mwh']:.1f} MWh"],
+            ["Spare charging modules", num(r["spare_modules"])],
         ],
-        [199, 101, 105, 104],
-        23,
-        10,
+        [371, 138],
+        22.5,
+        10.5,
     )
     b.p(
-        f"Test every one of {num(r['trials'])} adjacent hour pairs. Combine 48°C, heavy trains, 25% lower solar yield, 10% unavailable storage, a lost charging module and {r['delayed_sets']} unavailable sets. Route loading also rises 20%. This stress is a test case, with no probability assigned.",
+        f"Each of the {num(r['trials'])} two-hour windows combines 48°C, heavy trains, 25% lower solar yield, 10% unavailable storage, a lost charging module and {r['delayed_sets']} unavailable sets. Passenger loads rise 20%. The frequency of these conditions is unknown.",
         10.7,
     )
     b.call(
-        f"A pre-charged reserve for the toughest two hours requires about {trial['required_nameplate_mwh']:.1f} MWh and {trial['required_converter_mw']:.1f} MW. Four hours at the annual average load falls short. Six hours clears this limited test only if the energy is kept available."
+        f"A pre-charged reserve for the toughest two hours requires about {trial['required_nameplate_mwh']:.1f} MWh and {trial['required_converter_mw']:.1f} MW. The budget falls short. A routine reserve cuts solar coverage for the passenger timetable and sites from {r['normal_share']:.1%} to {trial['routine_reserve_share']:.1%}. Agree a safe reduced service."
     )
     b.h("Use surplus only after the railway")
     items = data["secondary"]
@@ -422,7 +490,7 @@ def vehicles(b, review):
         11.6,
     )
     b.table(
-        ["Stage 1 stop pattern", "Pack¹", "Extra kg²", "Margin³", "Sets", "Add⁴"],
+        ["Stage 1 stop pattern", "Pack¹", "Extra kg²", "Margin³", "Sets", "Add (4)"],
         [
             [
                 x["timetable"].title(),
@@ -439,7 +507,7 @@ def vehicles(b, review):
         9.7,
     )
     b.p(
-        "¹ Traction kWh per car. Use 96 kWh emergency supply per train in the first two rows and 150 kWh thereafter. ² Cooling mass per car tested above the current allowance. ³ Lowest charging margin in kWh. ⁴ Priced battery, fleet and service increments only.",
+        "¹ Traction kWh per car. Use 96 kWh emergency supply per train in the first two rows and 150 kWh thereafter. ² Cooling mass per car tested above the current allowance. ³ Lowest charging margin in kWh.  (4) Priced battery, fleet and service increments only.",
         10.2,
     )
     b.h("Where the train needs more time")
@@ -501,7 +569,7 @@ def heat(b, review):
         10.7,
     )
     b.call(
-        "The priced two 24 kW modules per car fail the hot-stop test. Obtain installed offers for the 45 and 50 kW alternatives. Verify mass, roof reactions, condensate, battery draw and evacuation. Release no fleet order on the present evidence."
+        "Two 24 kW modules per car cannot cool the occupied train at the hottest stop. Obtain installed offers for the 45 and 50 kW alternatives. Verify mass, roof reactions, condensate, battery draw and evacuation. Release no fleet order on the present evidence."
     )
     b.p(
         "The cost account includes air conditioning. It does not establish the final equipment choice or cover every possible redesign. Require a witnessed full train test with solar load, passenger heat, door cycles and dusty filters.",
@@ -510,140 +578,20 @@ def heat(b, review):
     b.link("Review all 276 heat cases, including longer stops", URL + "cooling.csv")
 
 
-def short_options(b, review):
-    a, works, data, r = load(review)
-    by_key = {
-        (x["network"], x["rail_fare"]): x
-        for x in data["opening-fares"]
-        if x["configuration"] == rs.PREFERRED
-    }
-    x, y = [by_key[k, 2.0] for k in ("First", "Together")]
-    b.p(
-        "If a full Stage 1 cannot be financed, survey a section of M09 and an adjoining section of T03. Each alternative has its own depot, production allowance and funding account. These services overlap the longer routes.",
-        11.6,
-    )
-    b.table(
-        ["Four-minute service", "M09 only", "M09 and T03"],
-        [
-            [label, fmt(x[k]), fmt(y[k])]
-            for label, k, fmt in (
-                ("Stations", "sites", num),
-                ("Station minibus duties", "duties", num),
-                ("Paid journeys a day", "paid_total", num),
-                ("Minimum demand test", "minimum", num),
-                ("Installed works", "installed_m", money),
-                ("Buyer credit requested", "buyer_m", money),
-                ("Commercial debt", "bank_m", money),
-                ("Investor cash through opening", "through_opening_m", money),
-                ("Total through opening", "all_in_m", money),
-                ("Conditional equity IRR", "irr", pct),
-            )
-        ],
-        [241, 125, 143],
-        22,
-        10,
-    )
-    b.h("What if households need a lower fare?")
-    b.table(
-        ["Average receipt", "M09 cover", "Pair cover"],
-        [
-            [price(f), *[f"{by_key[k,f]['cover']:.3f}x" for k in ("First", "Together")]]
-            for f in (2.0, 1.75, 1.5)
-        ],
-        [241, 125, 143],
-        22,
-        10,
-    )
-    b.call(
-        "The short pair misses 1.30x debt cover at $2 with the revised works order. Do not rely on $1.75 for underwriting. Seek more equity, verified demand or a smaller first opening."
-    )
-    b.p(
-        "Each fare holds paid demand constant to isolate the receipt. Survey discounts, school trips, transfers and household travel budgets. The same wage policy and train allowances apply.",
-        10.4,
-    )
-    b.link(
-        "Inspect the current loan tests and overlap limits", URL + "opening-fares.csv"
-    )
-
-
-def programme(b, review):
-    a, _, data, r = load(review)
-    s, t = review["pair"]
-    b.kpis(
-        (money(r["installed_m"]), "Stage 1 installed"),
-        (money(r["funding_m"]), "Cash to completion"),
-        (pct(r["irr"]), "Equity return trial"),
-    )
-    b.p(
-        "Build the first three Baghdad lines as one order. Open approved routes in sequence. Keep a separate investment decision for the next three lines. Earlier completion brings fares forward but requires earlier equity and more sites.",
-        11.6,
-    )
-    b.table(
-        ["Conditional release", "Start¹", "Track", "Trains²", "Month³", "Held bays"],
-        [
-            [
-                x["line"],
-                x["site"],
-                tag(x["rail"]),
-                x["sets_required"],
-                x["earn_month"],
-                x["held_bays"],
-            ]
-            for v in (s, t)
-            for x in v["programme_bid"]["routes"]
-        ],
-        [142, 64, 71, 78, 72, 82],
-        23.5,
-        10,
-    )
-    b.p(
-        "¹ Site work after access release. ² Cumulative requirement within each order, with shared reserve. ³ Earliest route target after proving and six months of trials. Stage 2 revenue waits for all three additions. All dates run from the first close.",
-        10.2,
-    )
-    early = contrast(review)
-    risk = contrast(review, trial="joint cost delay")
-    b.call(
-        f"The $200m founding subscription needs another {money(early['partner_m'])} of equity commitments for Stage 1. With construction inflation, longer crew time and sequential proving, allow a funding test of {money(risk['funding_m'])}."
-    )
-    added = contrast(review, "Order2")
-    b.p(
-        f"The extension covers {added['incremental_cover']:.2f}x its own payments and relies on Stage 1. No loan, site, rate, demand or approval is secured. Resolve soil, traction, cooling and emergency operation before committing.",
-        10.4,
-    )
-    b.link("Current costs, drawings and releases for the two orders", URL + "README.md")
-
-
-def pages(b, review, key=None):
+def pages(b, review):
+    """Only the supporting comparisons. The operating decision is in the brief."""
     start = b.n
-    for i, (heading, fn) in enumerate(
-        (
-            ("Build in parallel. Open in stages.", programme),
-            ("Where to provide spare capacity", option),
-            ("Construction fronts and precast supply", site_page),
-            ("The vehicle works and its power supply", factory_page),
-            ("Will cars leave the works on time?", plant_page),
-            ("How the train factory is priced", plant_costs),
-            ("The pay and retention offer", wages_page),
-            ("Who delivers and installs each item?", invoice_page),
-            ("Solar generation and the grid", sunshine),
-            ("Power when the grid goes down", continuity),
-            ("Heavier batteries and longer stops", vehicles),
-            ("The air conditioning needs a new test", heat),
-            ("Two smaller openings to investigate", short_options),
-        )
+    for heading, fn in (
+        ("Cash over the concession", lifetime),
+        ("How trains would reach the depots", access_page),
+        ("Releasing the civil works", site_page),
+        ("Can the factory deliver on time?", plant_page),
+        ("How the train factory is priced", plant_costs),
+        ("Who delivers and installs each item?", invoice_page),
+        ("Solar generation and the grid", sunshine),
+        ("Heavier batteries and longer stops", vehicles),
     ):
-        b.page(
-            "Iraq   /   Delivery and engineering reserves",
-            heading,
-            key=key if not i else None,
-            chapter=i == 0,
-        )
+        b.page("Baghdad Stage 1   /   Delivery and operations", heading)
         fn(b, review)
     if b.n != start + COUNT or b.y > 784:
         raise ValueError(("Reserve pages", b.n, b.y))
-
-
-def standalone(folder, review, sources):
-    b = Book(folder / "Reserve-review.pdf", "Factory, labour and service reserves")
-    pages(b, review, "chapter0")
-    b.c.save()

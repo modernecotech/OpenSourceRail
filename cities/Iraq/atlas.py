@@ -199,6 +199,9 @@ def note(d):
     def rel(p):
         return Path(os.path.relpath(p, folder(n))).as_posix()
 
+    from .book import FIRST_CITY_PAGE, CITY_PAGES
+
+    start = FIRST_CITY_PAGE + CITY_PAGES * NAMES.index(n)
     ref = rel(HERE / "METROPOLITAN.md")
     planning = rel(ROOT / "docs/workbench/planning/index.html")
     compare = (
@@ -210,7 +213,7 @@ def note(d):
     out = [
         f"# {title} railway proposal",
         "",
-        f"[Investor proposal, 15 pages]({rel(COMPANY/'Proposals'/(n+'.pdf'))}) · [How the estimates work]({ref}) · [Iraq plans]({rel(HERE/'README.md')})",
+        f"[Independent study, pages {start}–{start+CITY_PAGES-1}]({rel(COMPANY/'Investment-plan.pdf')}#page={start}) · [How the estimates work]({ref}) · [Iraq plans]({rel(HERE/'README.md')})",
         "",
         compare,
         "",
@@ -251,7 +254,7 @@ def note(d):
         ]
     if n == "Baghdad":
         out += [
-            "[First investment study and survey map](../../Iraq/First-lines/README.md) · [M09 and T03 fieldwork guide](../../Iraq/First-lines/Field-book.pdf)",
+            "[Stage 1 investment decision](../../Iraq/Iraqi-Railway-Company/Investor-brief.pdf) · [M09 and T03 survey sections](../../Iraq/First-lines/README.md)",
             "",
             "The three orbitals, four through routes, river crossings, airport access and urban gap service are retained. Compare the same urban core with six longer ends on three routes. Some platforms move to reach streets or clear mapped restrictions. Survey the revised airport forecourt and every shared station.",
             "",
@@ -386,7 +389,9 @@ def note(d):
     return "\n".join(out)
 
 
-def publish(load, *, check):
+def publish(load, *, check, reuse_studies=False):
+    """Rebuild readers from retained inputs when alignments and quantities match."""
+
     def emit(path, data):
         if isinstance(data, str):
             data = data.encode()
@@ -404,7 +409,7 @@ def publish(load, *, check):
         d = load(n)
         if d["name"] != n:
             raise ValueError("City identity changed")
-        if not check:
+        if not check and not reuse_studies:
             emit(source(n), (WORK / "priced" / (n + ".gz")).read_bytes())
         for name, content in register(d).items():
             emit(folder(n) / name, content)
@@ -414,4 +419,4 @@ def publish(load, *, check):
         emit(folder(n) / "README.md", note(d))
         table.append(summary(d))
         print(n, d["study_id"][:12], flush=True)
-    emit(COMPANY / "guideway.csv", csv_data(table))
+    emit(HERE / "data" / "guideway.csv", csv_data(table))

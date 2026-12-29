@@ -1,8 +1,12 @@
-# Baghdad sponsor exercise, 28 December 2026. USD millions in the contribution
+# Baghdad funding calculation, 29 December 2026. USD millions in the contribution
 # quarter. Optional future closings, no assets in other cities pledged.
+# Preserve the earlier timetable and subscription exercise for reproduction
+# only in Baghdad-stages/reference. Neither amount sizes the live capital call.
+[historical]
+subscriptions_m = [200, 200]
+
 [mandate]
-lead_cash = 200
-second_cash = 200
+# Sponsor's early budget for comparison. No ceiling on the calculated need.
 stage_target = 2000
 interval_quarters = 4
 # 29 December 2026. Finance allowances after closing, not measured durations.
@@ -30,6 +34,17 @@ premium_share = 0.05
 standby_rate = 0.005
 # Hypothesis for a signed fixed-price supply and works contract in USD.
 build_index = 0
+# 29 Dec 2026. Financing enquiry for both commercial orders. Every subscriber
+# commits the same percentage of every call for their order before works.
+# Round local lending down to whole USD millions. Size debt under both 10%
+# lower demand (opening.toml) and lower PV yield (energy.toml) simultaneously.
+# The first draw covers a year of net invoices, fees and reserves. Supplier
+# settlement ahead of bank reimbursement requires separate liquidity.
+[subscriptions]
+method = "pro_rata"
+local_loan_step_m = 1.0
+include_solar_loss = true
+
 [network]
 first = ["M09", "M15", "T03"]
 next = ["M16", "T01", "U01"]

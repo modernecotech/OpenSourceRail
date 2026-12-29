@@ -10,11 +10,10 @@
     Partner: "Operator partnerships",
   };
   const names = {
-    First: "Baghdad · M09 only",
-    Together: "Baghdad · M09 + T03",
     Order1: "Baghdad · Stage 1",
-    Order2: "Baghdad · Both stages",
-    Baghdad: "Baghdad · Full network",
+    "Mid-Euphrates": "Central Euphrates",
+    Order2: "Comparison · Baghdad with extension",
+    Baghdad: "Comparison · full Baghdad",
   };
   const number = (x, d = 0) =>
     x.toLocaleString("en-US", {
@@ -73,7 +72,7 @@
     const paidRate = (params.new * 0.01 * market.collected) / params.ends;
     const price = params.price * duty.days,
       revenue = paidRate * params.fare * market.sales_days;
-    const priority = (s) => s.priority && !layout.short;
+    const priority = (s) => s.priority;
     const offers = [],
       used = new Map(),
       hired = new Map();
@@ -171,10 +170,10 @@
     );
     let note =
       field("roads") === "Initial"
-        ? "Original search and original equipment. "
+        ? "Historical comparison with the original equipment. "
         : "Return paths and the reserve package. ";
     if (layout.order) note += "Same bank loans across feeder options. ";
-    else if (!layout.short)
+    else
       note +=
         "Walking uptake at " + number(100 * data.policy.walk_share) + "%. ";
     const valid = term && isBaseline("fare");
@@ -187,12 +186,18 @@
           "Equity IRR",
           term.irr == null ? "Unavailable" : number(term.irr * 100, 2) + "%",
         ],
-        ["Funding screen", term.funded_screen ? "Clears" : "Review"],
+        ["Financial indicators", term.funded_screen ? "Within limits" : "Review"],
       ]);
       note +=
         "The minimum debt cover is " +
         number(data.policy.coverage, 2) +
         "×. Other conditions apply.";
+      if (key() === "Order1" && field("roads") === "Return") {
+        note +=
+          " Stage 1 would need $" + number(term.equity_m, 1) +
+          "m in shareholder commitments including $" + number(term.initial_call_m, 1) +
+          "m for year one. The loans are proposals.";
+      }
     } else {
       list("finance", []);
       note =
@@ -232,7 +237,7 @@
     show("served", number(c.served) + " / " + number(n));
     show(
       "priority",
-      layout.city === "Baghdad" && !layout.short
+      layout.city === "Baghdad"
         ? number(c.outer) + " outer stations served"
         : number(n - c.served) + " without a duty",
     );
@@ -841,7 +846,9 @@
       ends: market.legs_per_journey,
     };
     el("network").replaceChildren(
-      ...Object.keys(data.layouts).map((k) => new Option(names[k] || k, k)),
+      ...["Order1", ...Object.keys(data.layouts).filter((k) => k !== "Order1")].map(
+        (k) => new Option(names[k] || k, k),
+      ),
     );
     el("network").onchange = setNetwork;
     el("scheme").onchange = update;

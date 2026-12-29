@@ -246,54 +246,48 @@ class FirstServices(unittest.TestCase):
         )
 
     def test_books(self):
-        for path in (
-            PILOT / "Field-book.pdf",
-            PILOT.parent / "Iraqi-Railway-Company/Investor-brief.pdf",
-        ):
-            body = subprocess.check_output(
-                ["pdftotext", "-layout", str(path), "-"]
-            ).decode()
-            self.assertEqual(
-                len(body.split("\f")) - 1,
-                30 if path.name == "Investor-brief.pdf" else 21,
-            )
-            if path.name == "Investor-brief.pdf":
-                for phrase in (
-                    "98,803",
-                    "62,966",
-                    "1.124x",
-                    "3.612x",
-                    "Four-minute service",
-                    "90 days",
-                    "M09",
-                    "T03",
-                ):
-                    self.assertIn(phrase, body)
-                for phrase in (
-                    "6,136",
-                    "810 first-order cars",
-                    "278.1 MWp",
-                    "22.8 ha",
-                    "one shop worker",
-                ):
-                    self.assertIn(phrase, " ".join(body.split()))
-                for superseded in ("35.4%", "$397.8m"):
-                    self.assertNotIn(superseded, body)
-                continue
-            for phrase in (
-                "M09",
-                "T03",
-                "Max paid trips/day at 8% peak",
-                "48,878",
-                "139,485",
-                "35.4%",
-                "37.3%",
-                "$397.8m",
-                "$205.5m",
-                "Hillah",
-                "8.85x",
-                "3.19x",
-                "504,334",
-                "90 days",
-            ):
-                self.assertIn(phrase, body)
+        """The short samples belong to the field survey of the three full lines."""
+
+        from .report import directory
+        from .survey import NAMES
+
+        _, _, start, end = next(
+            r for r in directory(NAMES) if r[0] == "Baghdad fieldwork"
+        )
+        book = PILOT.parent / "Iraqi-Railway-Company" / "Investment-plan.pdf"
+        text = subprocess.check_output(
+            ["pdftotext", "-layout", "-f", str(start), "-l", str(end), str(book), "-"]
+        ).decode()
+        pages = [" ".join(p.split()) for p in text.removesuffix("\f").split("\f")]
+        self.assertEqual(len(pages), end - start + 1)
+        self.assertEqual(len(pages), 6)
+        guide = (PILOT / "README.md").read_text()
+        self.assertIn("cannot open as independent railways", guide)
+        self.assertNotIn("Field-book.pdf", guide)
+        for n in (start, start + 1):
+            self.assertIn(f"(../Iraqi-Railway-Company/{book.name}#page={n})", guide)
+        self.assertIn("Where should the survey begin?", pages[0])
+        self.assertIn(f"{self.summary['windows']:,} sections", pages[0])
+        self.assertIn(f"{self.summary['eligible']:,} reach", pages[0])
+        self.assertIn("Survey sections only", pages[1])
+        self.assertIn("Neither end of the sample provides a depot site", pages[1])
+        people = self.cases["Together"]["access"]["short_walk"]
+        self.assertIn(f"{people:,.0f} residents", pages[1])
+        self.assertIn("They cannot operate independently", pages[4])
+        self.assertIn("Repeat the count on M15", pages[5])
+
+        # Survey stop numbers restart at one. Check them against the complete
+        # passenger lines so the two sample ends cannot become new terminals.
+        survey = self.cases["Together"]["net"]
+        full = study("Baghdad")["geography"]["cases"]["extended"]["net"]
+        transfer = survey["transfers"][0]["id"]
+        for code, page in zip(("M09", "T03"), pages[2:4], strict=True):
+            short = survey["lines"][code]["station_ids"]
+            calls = full["lines"][code]["station_ids"]
+            local = short.index(transfer) + 1
+            stop = calls.index(transfer) + 1
+            first, last = calls.index(short[0]) + 1, calls.index(short[-1]) + 1
+            self.assertEqual(short, calls[first - 1 : last])
+            self.assertIn(f"{code} {local} {stop} {first} to {last}", pages[1])
+            self.assertIn(f"{code} Where to walk and count", page)
+            self.assertIn(f"{local}* ", page)

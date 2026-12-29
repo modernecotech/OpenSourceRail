@@ -1,115 +1,125 @@
-# How far could $200m to $500m of investor cash go?
+# How would Baghdad Stage 1 be financed?
 
-**29 December 2026** · [Opening proposal](First-lines/README.md) · [Illustrated procurement and finance note](First-lines/Procurement-and-finance.pdf) · [Detailed financing cases](Iraqi-Railway-Company/financing.csv) · [Annual schedules](Iraqi-Railway-Company/loan-cash.csv)
+**The three routes require $2,166.4m through opening.** That is $1,949.6m to install the railway and $216.8m for financing, reserves, working capital and formation. Deduct the proposed $1,050.0m of borrowing. The remaining **$1,116.3m** is the equity to raise from investors. Require signed funding commitments before construction.
 
-An Iraqi lead investor could first seek a mandate to study the two crossing lines in eastern Baghdad. Release up to $150,000 for governance and legal work within a **$1.5m development cap**. Require evidence before each subsequent release. All formation money is at risk. Keep the decision to form a consortium separate from the decision to bid, borrow or build.
+[Funding diagram, page 21](Iraqi-Railway-Company/Investor-brief.pdf#page=21) · [Check the workbook](Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Cost and delivery plan](Baghdad-stages/README.md)
 
-## How much railway could the company start?
+## Who supplies the money?
 
-On the [three Baghdad routes](Baghdad-stages/README.md), subscribe **$200.0m** initially. The founding cash needs $90.2m more in year one alone. Arrange **$290.2m** that year and secure the remaining commitments before contracting. The 152.9 km first order requires **$2,168.0m**, including a proposed $414.0m buyer loan, $657.5m of Iraqi debt and $1,096.5m equity. With $500m subscribed instead of $200m, other investors would still have to commit $596.5m at these same borrowing limits.
-
-### Can an earlier opening pay for the extra crews?
-
-Start site access, civil works, equipment ordering, people, factory mobilisation, depot connections, training and verification together. Aim to release M09, T03 and M15 in months 39, 42 and 48. Keep each release conditional on access, safe operation and independent acceptance. [Price the parallel programme and the shift allowance](Reserves/README.md).
-
-The [cash schedule](Baghdad-stages/quarterly.csv) retains about $48.8m after operating outgoings and renewal deposits from $87.8m of initial sales before all three services open. Do not spend these receipts in advance. Obtain consent to the debt repayment start date. Losing the early income, slower production, construction inflation and weak demand all need testing. [Check the separate sensitivities](Reserves/finance-tests.csv). If jobs take 25% longer, Stage 1 needs $2,240.6m and receipts start in quarter 21. Combined with inflation in construction, sequential tests, weaker sunlight and fewer paid trips, allow $2,485.4m and 1.300× cover. The later opening changes the service and repayment periods. At the original dates, the demand and sunlight shock alone gives 1.295×. For that shock, reducing the Iraqi loan to $624m and raising equity to $1,122.7m brings coverage to 1.333×.
-
-### Pricing the second investment
-
-At month 12, the next year of Stage 1 calls for $423.5m. If the company also funds the extension that year's total call rises to $713.3m, including the second $200m. Over its construction term the second order needs $2,104.9m with $521.6m from other shareholders on top of the new anchor. It depends on the same operator sharing operating cash. Its own incremental cover reaches only 0.878×. If each order has to pay its own debts in the combined demand and solar test, seek $371m of local debt for the second order and commit $1,206.3m equity for it. Reassess the scope if those commitments are unavailable.
-
-At a common share price, the founder's estimated annual return on $200m is **15.63%** in Stage 1 alone and **14.66%** with the extension. Returns are nominal and pre-tax. Deduct idle cash and financing costs. [Test the issue price](Baghdad-stages/issues.csv) and [compare distributions](Baghdad-stages/subscriptions.csv). Neither order fits the $2bn limit today.
-
-### What could UK credit pay for in Stage 1?
-
-The [buyer facility](https://www.gov.uk/guidance/buyer-credit-facility) and [credit terms](https://www.gov.uk/government/publications/guide-to-credit-terms/uk-export-finance-guide-to-credit-terms) limit a standard buyer loan to 85% of the accepted export contract. The buyer must meet at least 15% from its own resources. The $487.0m proposed package includes a $97.4m target for qualifying UK value. Document the other 80% and get the [content basis](https://www.gov.uk/government/publications/ukefs-approach-to-foreign-content/ukefs-approach-to-foreign-content) accepted. A UK company invoice alone does not establish eligibility.
-
-Reserve the full $73.1m buyer contribution in cash. Ask for a written ruling before relying on a 10% Iraqi bank contribution of $48.7m plus $24.4m from investors. The model assumes no approval for that split. Even the complete export package would leave $1,460.2m of installed work outside it. Repay the loans even if their lenders receive guarantee cover. Country availability, route, security, currency, cost, origin and environmental review remain open.
-
-## Current smaller openings
-
-The [four-minute alternatives](First-lines/README.md) use a $2 net fare, reserve equipment, paid field installation, premium labour and feeder contracts. At 62,966 paid trips per day the single line tests 3.612× cover on $169.4m in shareholder funds. The pair tests 1.124× at 98,803 journeys on $200m. **Hold the pair for redesign or recapitalisation.** Use [the fare tests](Reserves/opening-fares.csv) to challenge uptake, capacity, price and credit. These openings overlap the longer railway.
-
-## Reproduction of the earlier two-minute enquiry
-
-The following comparison uses the original equipment, two-minute traffic and earlier contract values. Keep it for testing the effect of borrowing policy. Current investors should use the [commercial cash accounts](Baghdad-stages/README.md) or the four-minute openings above.
-
-### Compare the same opening service
-
-Test a $2 average paid fare after discounts, no property revenue, two-minute peak departures and no public operating payment. Use 183,943 mature paid journeys per day for M09 and 286,333 for both lines. Demand remains unmeasured. All figures are nominal, pre-tax, in millions of US dollars except journeys, percentages and coverage.
-
-| Decision | Installed works | Buyer loan | Commercial loan | Investor cash through opening | Minimum paid/day | Lowest cover | Equity IRR |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| M09, up to $200m invested | 205.5 | 55.0 | 0.0 | 167.7 | 48,878 | 8.85× | 35.4% |
-| M09 and T03, up to $200m | 397.8 | 110.6 | 154.3 | 200.0 | 139,485 | 3.19× | 37.3% |
-| M09 and T03, up to $500m | 397.8 | 110.6 | 0.0 | 320.0 | 94,274 | 6.64× | 30.9% |
-
-The dollar limits are ceilings. Stop calling equity when the financing is complete. The last two rows buy exactly the same 22.45 km and 56 trains. The $200m option borrows from a second lender. When traffic falls 25%, its cover drops to 2.27× and its nominal pre-tax equity IRR falls to 30.0%. [Test the fare and volume thresholds](Iraqi-Railway-Company/funding-thresholds.csv). Check how much of the proposed 286,333 daily trips can be sold and how many trains will fit the busiest hour. The calculation assumes a working railway at the estimated cost.
-
-**Test 5% capture at the same $2 fare and two-minute peak.** With just 5% of journeys choosing rail, M09 alone covers debt 2.23 times. Together the lines cover only 0.73 times and would need another $8.72m from shareholders after opening. See [the cash tests](Iraqi-Railway-Company/financing.csv) under `size 200 120 s 5%`. Resolve the [terminal clearance check](COSTS.md#what-a-speed-change-does-on-the-proposed-routes) before relying on this service.
-
-### Where would the $200m go?
-
-For M09 and T03, arrange **$31.86m by signing**. This pays $1.50m of formation costs, the $19.52m export deposit, $5.30m in lender fees and $5.53m as a provisional buyer-credit premium. By the end of year one, calls reach $61.52m including that first payment.
-
-Across the four construction years and signing, shareholders put $132.89m into works, $33.28m into interest, $14.14m into all lender charges, $1.50m into formation, $1.90m into working cash and $16.29m into debt reserves. The total includes the deposit once. The two banks advance $264.95m, bringing the cash available through opening to **$464.95m**. [Inspect the $397.84m installed bill](First-lines/buy-list.csv). The rest covers financing and liquidity.
-
-The [earlier quarterly staged account](Baghdad-stages/reference/quarterly.csv) has different dates and debt terms. At 90% traffic, annual coverage of 1.30× still requires cash retained from an earlier quarter. Quarter 26 generates $42.26m against $45.61m due. A lender testing quarterly coverage would need to agree payment timing or additional liquidity. With both orders and no price indexation, the model gives the founder 10.76%. The second order would reduce present value by $100.7m at a 12% discount rate.
-
-### What could UK Export Finance cover?
-
-Seek a lender guarantee for up to 100% of the **eligible loan exposure**, subject to confirmation. The borrower would still repay its debt. The [Buyer Credit Facility](https://www.gov.uk/guidance/buyer-credit-facility) permits a loan of up to 85% of an eligible contract. The [guide to credit terms](https://www.gov.uk/government/publications/guide-to-credit-terms/uk-export-finance-guide-to-credit-terms) calls for at least 15% from the buyer's own financial resources. Get written agreement on sources, timing and security before treating borrowed money as part of that payment.
-
-| Two-line export enquiry | USD m | What must be agreed |
+| Proposed source | US$ millions | Proposed terms |
 |---|---:|---|
-| Proposed export contract | 130.16 | [Itemised enquiry](First-lines/export-scope.csv) and eligible values |
-| Within it, UK target | 26.03 | Protection, converters, controls, test equipment, engineering and training |
-| Within it, Iraqi and other suppliers | 104.13 | Origin, eligible content and invoicing route |
-| Potential buyer loan | 110.64 | Up to 85% of accepted export value |
-| Buyer contribution | 19.52 | Confirm source and deposit schedule |
-| Other works outside the contract | 267.68 | Local funding, private loans and equity |
+| Shareholders together | 1,116.3 | Four annual calls, in proportion to ownership |
+| Bank lending with UK export cover | 414.0 | 7.5% for 15 years |
+| Iraqi bank group | 636.0 | 9.0% for 20 years |
+| **Total** | **2,166.4** | Indicative terms only |
 
-The [proposed UK allocation](origin.toml) targets 20% of contract value. The [foreign content policy](https://www.gov.uk/government/publications/ukefs-approach-to-foreign-content/ukefs-approach-to-foreign-content) also addresses the basis of support requested. Obtain declarations of UK value added, third-country content and separately sourced Iraqi costs. A UK invoice alone cannot establish origin. [Country policy for Iraq](https://www.gov.uk/guidance/country-cover-policy-and-indicators#iraq) is subject to location and credit review. No country limit or programme ceiling is a commitment to this project.
+Start with a $2.00 average fare and 625,140 paid journeys at maturity. Allow for the years as ridership builds up. Deduct staff, power, minibuses, routine maintenance and money set aside for replacement equipment. Size the Iraqi loan so that, even with **10% fewer passengers and 25% lower solar yield**, each year’s remaining cash is at least 1.30 times the scheduled debt payment. Round the maximum loan down in steps of $1m. At 1.3001 times, the downside has almost no room for further loss.
 
-Ask about eligible local costs and any applicable longer tenor under [the OECD Arrangement](https://one.oecd.org/document/TAD/PG%282026%291/en/pdf), articles 11–13 and Annex I. The 22-year case is an enquiry for qualifying zero-direct-emission rail and associated essential assets. Do not assume this treatment extends to retail or to every civil contract. The lead cases assume no separate support for local works. Ask Iraqi, UK and other lenders for competing offers against the same quantities, currency, draw profile, security, insurance, fees and handback obligations.
+The calculation includes a 5% allowance on buyer principal for the guarantee premium. It charges 0.5% a year on undrawn loans. Obtain quotes for both.
 
-### Why 85 / 10 / 5 is only part of the answer
+Full repayments are modelled from the opening of all three lines. Confirm each contract’s start of credit and repayment dates with lenders. Rates, guarantees, eligibility and disbursement dates are assumptions. Any shortfall requires a new cash calculation.
 
-On the $130.16m export package, ask whether a bank can fund $13.02m of the down payment and shareholders can provide the other $6.51m. Seek the remaining $110.64m as buyer credit. Another **$267.68m of works** lies outside that package. Below, all three tests use that same export split and the same $2 ticket.
+### When is repayment tightest?
 
-| What the Iraqi bank would cover | Total bank loan | Works equity | Cash to opening | Minimum paid/day | Cover | Cover with 25% fewer trips |
-|---|---:|---:|---:|---:|---:|---:|
-| Only 10% of the export contract | 13.0 | 274.2 | 312.7 | 93,816 | 6.08× | — |
-| Also local works, leaving 15% works equity | 227.5 | 59.7 | 145.8 | 164,311 | 2.56× | 1.82× |
-| Also local works, leaving 5% works equity | 267.3 | 19.9 | 114.9 | 177,800 | 2.31× | 1.65× |
+The model sets aside **$63.75m** to cover the largest 6 consecutive months of scheduled loan payments. It also reserves $9.20m for operations. This cash is included in the funding total.
 
-The last row needs **$254.29m more from the Iraqi bank** beyond the down-payment loan. The equity for the works is 5% but total cash to opening is over five times that amount. The dash marks a test without a separate lower-volume run. Ask about acceptable deposits, collateral, tenor and currency risk before relying on the loans. The $200m opening above pays the full $19.52m deposit from shareholder funds and takes less commercial debt.
+With both shocks, the weakest year clears the modelled minimum by only **$11,696**. In quarter 17 the railway has $24.1m left after paying lenders. Retain that cash. The following quarter includes a UK loan instalment and runs $5.3m short on its own. The first six months together cover payments 1.295 times. If lenders require 1.30 every six months, reduce the loan and recalculate equity. A cash reserve can pay a bill but cannot change this ratio. Lower solar yield would also add $151,846 to the working cash requirement.
 
-## What the debt and return tests mean
+## What must be paid before opening?
 
-The term is 35 years including construction. Issue a separate concession, borrower and account for each proposal. For the short openings and prompt repayment tests, pay the deposit, 2% lender fees and a 5% premium on the buyer loan at signing. If borrowing part of the deposit, draw it then and charge interest from that date. Pay for the remaining work in equal instalments at each year-end. Allow 0.5% a year on undrawn commitments, interest on drawn balances, six months of maximum debt service in reserve, three months of operating cash and opening shop inventory where relevant. The short openings take four construction years. The first buyer repayment includes 1/15 of principal plus 7.5% on outstanding debt. The commercial loan carries 9% over 20 years with constant annual payments. Repayment begins in the first operating year. Lenders may require earlier deposits, more equity, different repayment profiles and additional reserves.
+Approve up to **$150,000** for formation and legal work first. The board can release the rest of the initial 90-day budget against evidence and invoices.
 
-Use 60%, 80% and then 100% of estimated mature trips, 350 revenue-equivalent days for the two opening sections and 365 days of operating costs. Charge indexed replacements to a separate fund and increase its deposits with prices. Size the opening deposit so the fund covers every bill when due. A 31-year operating period includes equipment renewals in year 30. Release only residual balances and funded liquidity at expiry. Value returned land and the railway at zero to shareholders.
+| Development allowance | US dollars |
+|---|---:|
+| Formation, legal advice and governance | $150,000 |
+| Local project team and office | $250,000 |
+| Demand, fares and accessibility fieldwork | $300,000 |
+| Land applications and site due diligence | $250,000 |
+| Independent bid and supplier review | $250,000 |
+| Lender, insurance and currency diligence | $150,000 |
+| Contingency under board control | $150,000 |
+| **Total** | **$1,500,000** |
 
-- **Annual cover** equals net operating cash after replacement deposits divided by both loan payments. Require at least 1.30 every repayment year, no later calls, no capacity breach and positive shareholder value at a 12% discount rate. These are screening conditions for this study. A high long-term return can coexist with an early cash shortfall.
-- **Investor return** uses the actual dates and amounts of all shareholder payments and distributions from formation. IRR is the annual discount rate that sets their combined present value to zero. Cumulative return takes total distributions less contributions divided by all contributions. A $30m distribution on $200m invested is a 15% cash yield, even where debt financed the balance of $1bn of works.
-- **Inflation** raises fares, operating costs and renewals 3% each year after opening. With constant volume, equal indexation leaves operating costs roughly unchanged as a share of ticket revenue. Nominal debt payments fall relative to sales. Equal principal also reduces buyer interest. In the $200m two-line case debt service absorbs 14.8% of receipts in operating year three and 10.6% in year ten. Equity IRR is 37.3%, compared with 35.0% at flat prices and 34.6% when fares freeze and costs rise. Verify fare authority, real household budgets and conversion of Iraqi dinar collections into debt currency.
-- **Borrowing limits** in the minimum-cash tests keep the 15% buyer contribution in cash. Apply commercial debt to other works up to the lowest annual repayment headroom, local scope and leverage ceiling. Round required investor capital up to the next $1,000. At the $2 fare, the two lines need $112.117m through opening for each tested volume down to 75%. In these tests the **95% ceiling on total works debt** limits the bank loan to $267.31m, slightly below the $267.68m of work outside the export contract. This test keeps the entire buyer contribution in equity. It therefore differs slightly from borrowing part of that deposit in the 5% exercise.
+Further feasibility, permitting and financing work needs a separate budget when defined. If the project stops, early spending could be lost. At financial close credit agreed development spending towards subscriptions. The full $1.5m is already counted in the first year.
 
-## How to read the accounts
+| Year from close | Uses | Loans drawn | Equity at start of year | Per 1% stake |
+|---:|---:|---:|---:|---:|
+| 1 | $302.3m | $12.4m | **$289.9m** | $2.90m |
+| 2 | $482.0m | $58.0m | **$424.1m** | $4.24m |
+| 3 | $771.2m | $509.8m | **$261.4m** | $2.61m |
+| 4 | $610.8m | $469.8m | **$141.0m** | $1.41m |
 
-| Record | Question answered |
-|---|---|
-| [Commercial routes](Baghdad-stages/routes.csv) and [funding](Baghdad-stages/facilities.csv) | What is included at each closing? |
-| [Four-minute fares](Reserves/opening-fares.csv) and [bus routes](Feeders/README.md) | Which smaller openings could work? |
-| [Enquiry limits](funding.toml) and [source allocation](origin.toml) | Which assets might qualify, and what would the UK firm supply? |
-| [Earlier first-line alternatives](First-lines/scenarios.csv) and [annual cash](First-lines/annual.csv) | How do interval, distance fare, cost, commercial use and deferred loan terms affect the same sections? The `field test` uses the distance fare and 60% works borrowing. |
-| [Repayment tests](Iraqi-Railway-Company/financing.csv) and [cash by year](Iraqi-Railway-Company/loan-cash.csv) | Join by `network` and `case`. Use `First / sponsor 200 average ticket` and `Together / sponsor 200 average ticket` for the earlier $2 opening cases. Compare `Together / five per cent at 2.00` with its `75%` test for the more heavily borrowed structure. |
-| [Proposal terms](Iraqi-Railway-Company/independent.csv) and [shareholder flows](Iraqi-Railway-Company/investor-cash.csv) | What does each full network earn at its own demand, price, rent, shop margin, staffing and loan assumptions? |
-| [Reconciliation](../../engineering/station_rail/concessions.py) | Can the balances, cash calls, IRRs and debt cover be reproduced from the schedules? |
+The first year requires **$289.9m**. With $1.5m credited, the **new deposit into the company at close is $288.4m**. Signing costs including the export deposit and development allowance account for $116.3m. Net needs reach $145.0m through the first quarter. Each amount is included in the annual call.
 
-For complete networks, the [shareholder ledger](Iraqi-Railway-Company/investor-cash.csv) includes the deposit and up-front fees at signing. The [annual project ledger](Iraqi-Railway-Company/annual.csv) shows gross works invoices and records signing charges within year one. Credit the deposit against each build year and the charges against year one when moving from invoices to investor calls. Use the same premium, arrangement and commitment allowances. Confirm them with lenders.
+The largest call is $424.1m at month 12. Keep binding commitments for all $826.4m due after the first year. No early fares are used to pay construction invoices.
 
-The complete network proposals use 365 demand days and a separate financing exercise. They test 80% works borrowing, construction interest added to debt, an equal-instalment buyer loan and commercial payments at 20% and 60% of the regular amount for the first two operating years. Unpaid commercial interest increases the outstanding balance. The `prompt repayment` row in the repayment tests instead pays interest as it falls due, tests 10% fewer trips, removes any public operating payment and recalculates the shareholder amount. Check cash coverage in the first two years before relying on the later returns.
+The [quarterly plan](Baghdad-stages/quarterly.csv) assumes the banks can reimburse eligible invoices on time. Paying suppliers before the banks release cash can require as much as **$185.1m temporarily**. Agree payment on the same day or secure a separate revolving line and reprice its interest and fees.
 
-The full plans include company-run outlets, advertising and some lettings under eligible elevated sections. Pilot sales, obtain commercial rights and protect access first. Request title, temporary working space, sites for stores, factories, rail access, depots and solar equipment for the concession term. Agree relocation, utility and civil work responsibilities in writing. Value public commitments and social benefits separately. No tax, construction inflation, exchange hedge, sovereign guarantee, project award or binding financing offer is embedded in the returns.
+## How to place the shares
+
+Use the [shareholder workbook](Iraqi-Railway-Company/Baghdad-capital.xlsx) to record the proposed stake in `Summary!C17` and the amounts offered in `Funding!D27:D29`. An expression of interest earns no credit towards a binding commitment. Keep conditional and signed amounts separate. Confirm disbursement dates and the conditions for each lender before treating a gap as covered.
+
+1. Obtain written lending proposals and updated contractor prices. Appoint the Iraqi company’s investment adviser and issue one information pack and timetable.
+2. Invite non-binding interest from local business groups, infrastructure funds and operating partners. Ask for their share of the total and ability to meet each call. Each 1% represents **$11.16m** over the four calls. There is no prescribed minimum stake.
+3. Confirm the final amount and obtain signed subscriptions, proof of funds and a remedy for missed calls. Agree governance, share rights, reporting, dilution and protection for additional costs.
+4. Release construction funds only when the round is fully covered, depot and route rights are secured and the concession and financing conditions are met. A funding shortfall requires a fresh decision.
+
+## What does the 85% cover?
+
+**85% of $487.1m gives $414.0m of buyer credit.** The [standard credit terms](https://www.gov.uk/government/publications/guide-to-credit-terms/uk-export-finance-guide-to-credit-terms) apply to the export contract. The loan would fund 21.2% of Baghdad’s installed railway. The Iraqi company would pay $73.1m directly from equity. That payment is already in the budget.
+
+UK Export Finance (UKEF) could [guarantee the bank](https://www.gov.uk/guidance/buyer-credit-facility). Even a guarantee of the entire loan would leave the borrower responsible for every payment. With the Iraqi loan, borrowing would cover **53.9% of installed cost** or 48.5% of all cash needed through opening.
+
+### Which purchases count?
+
+We estimated the exported parts of seven budgets. The [fractions](funding.toml) are provisional. The remaining $1,462.5m includes the viaducts, earthworks, stations, site labour, local assembly and other costs outside this request. UKEF has yet to assess the package.
+
+| Stage 1 budget | Whole item ($m) | Share proposed for export | Included ($m) |
+|---|---:|---:|---:|
+| Trains | 245.90 | 75% | 184.42 |
+| Traction power supply | 171.60 | 65% | 111.54 |
+| Grid connections, charging and storage | 135.93 | 80% | 108.74 |
+| Braking, protection and recovery | 8.72 | 50% | 4.36 |
+| Signalling and communications | 14.62 | 70% | 10.23 |
+| Production tooling | 12.77 | 10% | 1.28 |
+| Design | 87.68 | 65% | 56.99 |
+| Additional cost of UK sourcing | | | 9.55 |
+| **Export contract** | | | **487.12** |
+
+Figures are rounded after adding 10% to the UK share of the selected purchases. This is separate from the lender’s guarantee premium. Under the [usual content policy](https://www.gov.uk/government/publications/ukefs-approach-to-foreign-content/ukefs-approach-to-foreign-content), target **20% UK value** in the resulting contract, or $97.4m. The rest, $389.7m, assumes eligible supply from other countries. Verify each [purchasing lot](origin.toml). Separate direct Iraqi purchases before applying the export percentage.
+
+### Could the UK support more?
+
+Ask UKEF to review related contracts for machinery, systems integration and training. Seek a separate ruling on Iraqi goods and services needed to deliver the contract. The [Category II ceiling](https://www.gov.uk/government/news/new-oecd-rules-on-support-for-local-costs) for local costs is 50% of export value, up to **$243.6m** here. The calculation assumes no such support. Confirm scope, [Iraq cover](https://www.gov.uk/guidance/country-cover-policy-and-indicators#iraq), security, exchange risk, environmental review and terms in writing. Recalculate both loans together so no purchase is financed twice.
+
+### Could fares repay a loan for 85% of the entire railway?
+
+Suppose one loan replaced both lenders, holding construction prices and the timetable fixed. Borrowing 85% of $1,949.6m would mean **$1,657.1m** of debt. At 7.5% for 15 years with equal principal every six months, the first repayment year would cost **$232.7m**. To meet the 1.30 times coverage requirement, the railway would need $302.5m after running costs and renewal savings.
+
+| First repayment year | Cash available | Shortfall before any safety margin | Cash per $1 due |
+|---|---:|---:|---:|
+| Expected fares | $192.0m | $40.7m | $0.82 |
+| Fewer passengers and less sun | $165.1m | $67.6m | $0.71 |
+
+Ask lenders about longer terms and repayments that start lower as patronage grows. The [OECD rules, Annex I](https://one.oecd.org/document/TAD/PG%282026%291/en/pdf) allow consideration of up to 22 years for qualifying zero-emission vehicles and essential infrastructure. The proposal keeps 15 years until lenders confirm eligibility, rates and payment dates.
+
+## Could the EBRD participate?
+
+The European Bank for Reconstruction and Development [operates in Iraq](https://www.ebrd.com/home/what-we-do/where-we-invest/iraq.html). Ask whether it would [lend alongside the Iraqi banks](https://www.ebrd.com/home/what-we-do/products-and-services/ebrd-project-financing/loans.html). A commitment could replace part of the proposed loan. Recalculate the debt payments on written terms. There is no EBRD commitment, subsidy or rate reduction in the figures.
+
+## What if the timetable slips?
+
+Slower installation could push the funding need to **$2,238.4m** and lower annual cover in the joint downside to 1.284 times. That misses the lending condition. Obtain revised offers and check the equity gap before proceeding.
+
+If installation and approval both take longer, costs escalate and demand and solar output fall together, the [cash calculation](Baghdad-stages/finance-tests.csv) needs $2,482.4m. It assumes lenders agree to $415.2m of export credit, including the extra design allowance, and $636.0m of local lending. Neither increase nor rescheduling is automatic. Confirm the cost of handback as fewer operating years can push a planned renewal beyond expiry.
+
+- **Before signing**, rephasing all subscriptions could yield 12.15% on $1,431.2m of equity.
+- **After the first two payments**, investors have already contributed $714.0m. Apply unspent cash to later bills without earning interest. With the same eventual equity and dividends, the return falls to 11.91%. At a 12% target, the investment has a net present value of -$15.2m.
+
+Require new shareholder approval for cost increases and changes to the payment schedule. Agree limits on further calls, a contingency facility and the right to pause before awarding each major contract.
+
+## What could investors earn?
+
+All shareholders would fund the calls pro rata. The projected annual internal rate of return is **16.96%** on equity paid at the start of each construction year, before tax and in nominal US dollars. The first dividend could be $101.0m across all investors in year five. Cumulative dividends could recover the investment in year 10. The model begins at financial close. Money advanced earlier is at risk for longer.
+
+The business plan assumes 625,140 paid trips per day at maturity and $2.00 collected per trip. Fares and operating costs both rise 3% a year after opening. This can make fixed debt payments easier to cover. It does not automatically reduce the share of receipts spent on operations. Verify demand, fare increases, construction prices, currency and taxes. [See what happens if fewer people travel](Iraqi-Railway-Company/Investor-brief.pdf#page=27) before relying on any return.

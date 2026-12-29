@@ -171,12 +171,12 @@ def gallery(b, files):
                 (
                     "Walk the route with residents",
                     "Mark footpaths, crossings, station entrances, depot gates and plots where construction would disturb a business.",
-                    "cities/Iraq/Iraqi-Railway-Company/land-concession.csv",
+                    "cities/Iraq/data/land-concession.csv",
                 ),
                 (
                     "Compare the price with the service",
                     "Match each quote to the trains, stations, spares, factory equipment and support it covers. Identify which items qualify as UK supply.",
-                    "cities/Iraq/Iraqi-Railway-Company/origin-budget.csv",
+                    "cities/Iraq/data/origin-budget.csv",
                 ),
                 (
                     "Watch the assembly sequence",
@@ -186,7 +186,7 @@ def gallery(b, files):
                 (
                     "Test the first loan payment",
                     "Replace assumed passenger numbers with survey results and repeat the calculation with slower growth.",
-                    "cities/Iraq/Iraqi-Railway-Company/investor-cash.csv",
+                    "cities/Iraq/data/investor-cash.csv",
                 ),
             ]:
                 b.h(heading)

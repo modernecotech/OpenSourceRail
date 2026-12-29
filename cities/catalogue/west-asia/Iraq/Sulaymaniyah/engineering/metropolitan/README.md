@@ -1,6 +1,6 @@
 # Sulaymaniyah railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Sulaymaniyah.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 288–302](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=288) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=sulaymaniyah) for the reference city outline. The map below shows the enlarged concession.
 

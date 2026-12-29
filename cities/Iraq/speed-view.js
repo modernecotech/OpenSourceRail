@@ -73,7 +73,7 @@ bend('slow');
 
 const slider=el('speed'), last=trial.length-1, top=trial[last];
 slider.min=0;slider.max=last;slider.step=1;
-put('service','Keep the '+number(data.opening.km,2)+' km M09 and T03 opening and '+data.peak+'-second peak interval. Trains accelerate once per leg and slow for bends. Choose any of the '+trial.length+' tested ceilings. The concrete order stays the same.');
+put('service','This engineering example uses '+number(data.opening.km,2)+' km of survey sections on M09 and T03 at '+data.peak+'-second intervals. The investment covers all three complete routes. Trains accelerate once per leg and slow for bends. Choose any of the '+trial.length+' tested ceilings. The concrete order stays the same.');
 const grid=trial.map(row=>row.grid_gwh), low=Math.floor(Math.min(...grid)), high=Math.ceil(Math.max(...grid));
 function show(index){
   const r=trial[index], svg=el('chart');

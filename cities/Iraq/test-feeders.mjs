@@ -6,8 +6,8 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 const folder =
-  process.argv[2] || fileURLToPath(new URL("Feeders/", import.meta.url));
-const [trial, reducedCover] = JSON.parse(
+  process.argv[2] || fileURLToPath(new URL("data/", import.meta.url));
+const trial = JSON.parse(
   execFileSync(
     "python3",
     [
@@ -25,8 +25,9 @@ for name in ("networks","openings","stages"):
         assert key(x) not in terms
         terms[key(x)]=[x[k] for k in ("paid_total","cover","irr","funded_screen")]
 assert len(supply)==len(terms)==186
-(reduced,)=[float(x["cover"]) for x in data("openings") if key(x)==("Together","Return","Single") and int(x["headway"])==240 and float(x["rail_fare"])==1.75]
-print(json.dumps([[dict(x,finance=terms[key(x)]) for x in supply],reduced]))
+live=[dict(x,finance=terms[key(x)]) for x in supply if x["network"] not in ("First","Together")]
+assert len(live)==170
+print(json.dumps(live))
 `,
     ],
     { cwd: folder, encoding: "utf8" },
@@ -82,6 +83,10 @@ try {
     });
     assert.ok(colours > 12, "Empty map " + name);
   };
+  assert.equal(await field("network").inputValue(), "Order1");
+  assert.equal(await field("roads").inputValue(), "Return");
+  assert.equal(await field("scheme").inputValue(), "Single");
+  assert.match(await field("financeNote").innerText(), /\$1,116\.3m in shareholder commitments including \$289\.9m for year one/);
   await screenshot("feeders-wide");
   const seen = await page.evaluate((rows) => {
     const el = (id) => document.getElementById(id);
@@ -125,7 +130,7 @@ try {
       int(paid),
       Number(cover).toFixed(3) + "×",
       irr === "" ? "Unavailable" : (100 * Number(irr)).toFixed(2) + "%",
-      screen === "True" ? "Clears" : "Review",
+      screen === "True" ? "Within limits" : "Review",
     ];
     if (
       seen[i].some((v, j) => v !== expected[j]) ||
@@ -140,11 +145,14 @@ try {
     seen.length,
     "operating plans and published financing results",
   );
-  await field("network").selectOption("Together");
+  for (const survey of ["First", "Together"]) {
+    assert.equal(await field("network").locator('option[value="' + survey + '"]').count(), 0);
+  }
+  await field("network").selectOption("Baghdad");
   await field("roads").selectOption("Return");
   await field("scheme").selectOption("Single");
   await field("fare").fill("1.75");
-  assert.ok((await field("finance").innerText()).includes(reducedCover.toFixed(3) + "×"));
+  assert.equal(await field("account").innerText(), "Custom calculation");
   await field("price").fill("150");
   assert.equal(await field("account").innerText(), "Custom calculation");
   assert.equal(await field("finance").innerText(), "");

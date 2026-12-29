@@ -1,6 +1,6 @@
 # Diwaniyah railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Diwaniyah.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 93–107](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=93) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=diwaniyah) for the reference city outline. The map below shows the enlarged concession.
 

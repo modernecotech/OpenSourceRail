@@ -1,6 +1,6 @@
 # Nasiriyah railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Nasiriyah.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 243–257](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=243) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=nasiriyah) for the reference city outline. The map below shows the enlarged concession.
 

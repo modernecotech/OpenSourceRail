@@ -12,7 +12,7 @@ The repository also retains a native FUXA screen from the earlier business pilot
 
 ![Baghdad Airport train stops and return times, with peak separation screen](baghdad-service.png)
 
-**How speed changes the bill.** In the [offline diagram](../../../cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html) choose one of two curves, then test 28 speed limits on the proposed eastern Baghdad lines. Check the fleet and the time needed to turn trains at the ends.
+**How speed changes the bill.** In the [offline diagram](../../../cities/Iraq/data/Speed-and-cost.html) choose one of two curves, then test 28 speed limits on the eastern Baghdad survey sections. Check the fleet and the time needed to turn trains at the ends.
 
 ![Two possible bend radii between the same stops with curved girder counts](iraq-speed.png)
 

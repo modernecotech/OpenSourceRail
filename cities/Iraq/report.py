@@ -4,18 +4,27 @@ import tomllib, csv
 from math import ceil
 from collections import defaultdict
 from .inputs import HERE, ROOT
-from .book import Book, SEA, SLATE, INK, WHITE, MIST, money, price, num
+from .book import (
+    CITY_PAGES,
+    FIRST_CITY_PAGE,
+    Book,
+    SEA,
+    SLATE,
+    INK,
+    WHITE,
+    MIST,
+    money,
+    price,
+    num,
+)
 from .dossiers import network
 from .finance import P, fare, PROFILE
 from .mobility import plan as service_plan, D, REGION
 from .independent import PRIMARY, PRIORITIES, summary
 from .capital import write_csv
-from .pitch import pitch
 from .comparison import comparison
 from .visuals import (
     street,
-    passenger,
-    funding_guide,
     city_chart,
     split,
     station,
@@ -76,343 +85,172 @@ def funding(b, a):
     )
 
 
-def opening(b, base, results, weights, files, offers, rows, first, stages):
-    names = [a["name"] for a in base] + ["Mid-Euphrates"]
+def directory(names):
+    """Ordered route and evidence sections for page links and individual extracts."""
+    from . import reserve_pages, feeder_pages, cost_pages
 
-    full_network = results["Baghdad", PRIMARY]
-    regional = results[REGION, PRIMARY]
-
-    def page(title):
-        b.page("Company and mandate", title)
-
-    b.page(COMPANY, COMPANY, "company", True)
-    b.p(
-        "A private urban railway company for Iraq. This reference covers independent concessions, delivery costs and the proposed technology.",
-        14,
-    )
-    image = ROOT / "docs/images/v06/v06-hero-elevated-station.webp"
-    files.add(image)
-    b.image(image, 255)
-    b.p(
-        "OpenSourceRail v0.6 station concept    /    Illustrative architecture",
-        9.5,
-    )
-    from .stage_chapter import chapter
-
-    review = stages["review"]
-    lead = review["alone"]["terms"]
-    one, two = review["both"]["facilities"]
-    year1 = review["alone"]["annual"][0]
-    b.kpis(
-        (money(one["anchor"]), "Opening subscription"),
-        (f"{one['km']:.1f} km", "First order"),
-        (f"{lead['lead_irr']:.2%}", "Lead investor IRR"),
-    )
-    b.h("How to fund a railway in Baghdad")
-    b.p(
-        f"Start with {money(year1['equity'])} of equity in year one. The $200m lead investment needs other investors from the first year. Secure {money(one['total'])} in total funding. Aim for M09 fares after month 39, subject to approval. The nominal pre-tax lead return assumes Stage 1 alone. See pages 4–13 for the optional extension, premium pay and parallel works. City bids start on page 30.",
-        11,
-    )
-    b.link(
-        "Read the 30-page founding brief",
-        "cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf",
-    )
-    b.link(
-        "Review the two routes, field checks and financial thresholds",
-        "cities/Iraq/First-lines/Field-book.pdf",
-    )
-    b.link(
-        "Check labour, the production campus and engineering reserves",
-        "cities/Iraq/Reserves/Reserve-review.pdf",
-    )
-    b.cost_page(first)
-    comparison(b, results, offers)
-    chapter(b, stages, files, first)
-    passenger(b, files, full_network["km_rate"])
-    funding_guide(b, results, offers)
-    pitch(b, results, offers)
-    page("An Iraqi operator for the full concession")
-    b.p(
-        f"Each bid has its own company, assets and debt. From a 2027 start, test opening M09 in 2031, Central Euphrates in {regional['first_service_year']} or full Baghdad in {full_network['first_service_year']}. All require independent approval for unattended service."
-    )
-    b.h("Who carries each obligation")
-    b.table(
-        ["Party", "Proposed responsibility"],
+    entries = [(n, "chapter" + str(i), CITY_PAGES) for i, n in enumerate(names)]
+    entries.extend(
         [
-            ["Iraqi sponsor board", "Capital limits, conflicts and investment votes"],
-            [
-                "City project company",
-                "Build, insure, collect fares and maintain assets",
-            ],
-            ["Public grantor", "Land access, fare rules, oversight and handback"],
-            ["OpenSourceRail UK", "Platform stewardship and export coordination"],
-            ["Iraqi delivery partners", "Civil works, local assembly and field repair"],
-            ["Independent reviewers", "Check design, test evidence and readiness"],
-            ["Banks and investors", "Review security, cash controls and loan coverage"],
-        ],
-        [180, 329],
-        28,
-    )
-    b.h("A small office for a driverless railway")
-    b.p(
-        f"In Baghdad, {full_network['admin_fte']} people would handle finance, procurement, staffing and reporting. AI would process routine records and flag exceptions. Two people must approve payments. Keep manual procedures for outages and audit errors before reducing staffing.",
-        10.5,
-    )
-    b.h("Terms to negotiate with each authority")
-    b.p(
-        "Seek 35 years of rent-free rights for routes, stations, depots, workshops, factories and yards including construction. Attach a parcel register, rights to commercial use, diversion costs, station access and a dispute process. Agree public-service obligations, tariff reviews and the remedy for delayed land delivery."
-    )
-    b.p(
-        "Specify who owns improvements at expiry. Agree asset condition surveys, renewal reserves, step-in rights, early termination compensation and transfer of the maintenance records. No land sale or residual property proceeds enter the study."
-    )
-    b.call(
-        "Ring-fence city risks. Any cross-guarantee or public contribution requires a separate investment vote and disclosure in the city accounts."
-    )
-    page("The UK partner and Iraqi industry")
-    b.p(
-        "A proposed UK OpenSourceRail company would manage the shared engineering platform, coordinate suppliers and contract for technical services. The Iraqi company would remain responsible to passengers and the grantor."
-    )
-    b.h("Three connected products")
-    for i, (label, body) in enumerate(
-        [
-            (
-                "Engineering and planning",
-                "Maintain mapped routes, service calculations, drawings, cost ledgers and controlled configurations. Give Iraqi engineers editable files and the means to reproduce each result.",
-            ),
-            (
-                "Railway equipment",
-                "Package trains, track, civil components, workshop tooling and interfaces for competitive procurement. Train local teams to inspect incoming stock, assemble, test and repair each family.",
-            ),
-            (
-                "Operating and maintenance software",
-                "AI would match invoices, propose staff rotas, forecast stock and draft reports. People approve spending and handle exceptions. Keep AI separate from train protection, movement authority and emergency decisions.",
-            ),
+            ("Technical annex", "chapter19", 15),
+            ("Illustrated guide", "chapter20", len(PLATES)),
+            ("Delivery evidence", "chapter21", cost_pages.COUNT + reserve_pages.COUNT),
+            ("Feeder transport", "chapter22", feeder_pages.COUNT),
+            ("Baghdad fieldwork", "chapter23", 6),
+            ("Operating comparisons", "chapter24", 1),
         ]
-    ):
-        b.call(f"0{i+1}     {label}")
-        b.p(body)
-    b.h("Contract safeguards")
-    b.p(
-        "Price UK management and engineering within defined work packages. Disclose related-party fees, obtain competing quotations and maintain independent acceptance. Secure drawings, source access, licences, diagnostics, training and rights to change suppliers before award."
     )
-    b.link("OpenSourceRail platform, contributors and licensing", "README.md")
-    page("An origin budget for procurement")
-    b.p(
-        "Allocate each $100 of equipment, machinery and advice across two sourcing pools. The table shows proposed enquiry limits for the proposed Baghdad contract. Iraqi and other suppliers would compete for the remaining 80%. The exercise excludes works outside the export package."
-    )
-    b.kpis(
-        (money(full_network["contract"]), "Baghdad package"),
-        (money(full_network["uk_target"]), "UK target"),
-        (money(full_network["contract"] - full_network["uk_target"]), "Iraq or other"),
-    )
-    for group, items in weights.items():
-        b.table(
-            [group + " origin target", "Share", "Budget"],
-            [
-                [t, f"{pct}%", money(full_network["contract"] * pct / 100)]
-                for t, pct in items.items()
-            ],
-            [309, 70, 130],
-            24,
-        )
-    b.p(
-        "For workshop machinery seek priced calibration benches, brake and door test rigs, gauges and training. Reconcile every item to its existing equipment or tooling account before accepting a bid. Exclude any duplicate civil or factory allowance."
-    )
-    b.link(
-        "Download all city and regional origin budgets",
-        "cities/Iraq/Iraqi-Railway-Company/origin-budget.csv",
-    )
-    b.call(
-        "No supplier origin has been verified. Require material origin, transformation, UK work hours, imported inputs, serial numbers and delivered cost for every lot."
-    )
-    page("How a project would be funded")
-    a = results["Baghdad", PRIMARY]
-    b.p(
-        "Baghdad funding example before formation and liquidity reserves. A buyer-credit lender would finance up to 85% of an eligible export contract. A second bank would bring borrowing to 80% of the build. Investors pay the balance, 2% fees, a 5% buyer loan premium and 0.5% a year on undrawn commitments."
-    )
-    funding(b, a)
-    b.h("Two different percentages")
-    b.p(
-        f"At the trial price, UK supply would be {money(a['uk_target'])} and Iraqi or other supply {money(a['contract']-a['uk_target'])}. The 15% buyer payment sits within the same package. It does not change the country of origin of any component."
-    )
-    b.p(
-        f"UKEF applies its usual 80:20 test to support requested. A simple 20% comparison on loan draws gives {money(a['indicative_uk_on_support'])}. Confirm the actual support basis, permitted local costs, private borrower security, construction interest and content declarations before relying on cover."
-    )
-    b.call(
-        "The Iraqi project company would owe the loan. No UKEF allocation, interest rate, sovereign guarantee or credit commitment has been obtained."
-    )
-    b.link("UKEF  /  Foreign content policy", UKEF)
-    b.link("UKEF  /  Buyer Credit Facility", BUYER)
-    page("Passenger revenue and the station estate")
-    b.p(
-        f"Charge $1 once, $0.20 per stop and {price(a['km_rate'])} per kilometre in Baghdad. A change of train does not trigger a second entry charge. Use published route distances and show the complete price before travel."
-    )
-    b.table(
-        ["Example trip", "Stops", "One way", "22 return days"],
-        [
-            [
-                f"{km} km",
-                stops,
-                price(fare(stops) + km * a["km_rate"]),
-                price(44 * (fare(stops) + km * a["km_rate"])),
-            ]
-            for stops, km in [(1, 2), (2, 5), (5, 8), (8, 15)]
-        ],
-        [170, 100, 100, 139],
-        24,
-    )
-    b.h("Commercial rights to request")
-    b.p(
-        "Iraqi Railway Company would sell groceries, coffee and hot sandwiches at every station. Below the tracks it would run neighbourhood shops and lease remaining space to local traders. Seek separate rights for signs and night trading."
-    )
-    b.table(
-        ["Baghdad after opening", "Business model", "Annual net"],
-        [
-            ["Station complexes", "Railway sales", money(a["station_net"])],
-            ["Neighbourhood shops", "Railway sales", money(a["street_net"])],
-            [
-                "Remaining space and signs",
-                "Rent and licences",
-                money(a["ads"] + a["retail"] + a["services"]),
-            ],
-            [
-                "After common upkeep",
-                "All activities",
-                money(a["commercial"] - a["shop_fixed"] - a["upkeep"]),
-            ],
-        ],
-        [210, 170, 129],
-        27,
-    )
-    b.p(
-        "These are estimates for a settled year before financing and tax. Test automated checkout and food service at a busy station and a quiet one. Measure orders, waste, labour and downtime before buying equipment."
-    )
-    b.call(
-        "Benchmark the complete household journey against car and taxi costs. Test discounts and any public reimbursement before committing to fare levels."
-    )
-    b.page("Investment book", "City proposals and technical annex", "contents", True)
-    b.p(
-        "Select a network below. Each chapter includes its route plan, operating assumptions, origin budgets, financing, cash flows and conditions for proceeding.",
-        10.5,
-    )
-    for i, n in enumerate(
-        names
-        + [
-            "Technical annex",
-            "Illustrated guide",
-            "Commercial delivery review",
-            "Engineering comparison",
-            "Feeder transport",
-        ]
-    ):
-        y = b.y
-        from . import delivery_pages, reserve_pages
+    page = FIRST_CITY_PAGE
+    for name, key, length in entries:
+        yield name, key, page, page + length - 1
+        page += length
 
-        j = 30 + 15 * i if i < 20 else 330 if i == 20 else 330 + len(PLATES)
-        if i >= 22:
-            j += reserve_pages.COUNT
-        if i >= 23:
-            j += delivery_pages.COUNT
-        b.box(43, y, 509, 21, MIST if i % 2 else WHITE)
-        b.txt(54, y + 16, f"{i+1:02}    {n}", 11, INK, True)
-        label = (
-            "City proposal"
-            if i < 18
-            else (
-                "Regional alternative"
-                if i == 18
+
+def index(b, entries, results, stage):
+    b.page("Study directory", "Find a city or an engineering drawing", "contents", True)
+    b.p(
+        "Pages 1 to 30 are the Baghdad Stage 1 proposal. The following studies have separate land, fare and funding assumptions. Select a row or print the indicated pages to share one chapter.",
+        11.2,
+    )
+    b.jump("Return to the Baghdad investment decision on page 1", "page1")
+    for i, (n, key, start, end) in enumerate(entries):
+        if i in (0, 19):
+            b.box(43, b.y, 509, 20, INK)
+            b.txt(
+                54,
+                b.y + 14,
+                "FULL NETWORK STUDIES" if i == 0 else "SUPPORTING EVIDENCE",
+                9,
+                WHITE,
+                True,
+            )
+            b.txt(540, b.y + 14, "PAGES", 9, WHITE, True, True)
+            b.y += 20
+        label = "Central Euphrates" if n == REGION else n
+        if i < 19:
+            kind = (
+                "Larger city network"
+                if n == "Baghdad"
                 else (
-                    "System and evidence"
-                    if i == 19
-                    else "Engineering drawings" if i == 20 else "Dates and quantities"
+                    "Joint regional alternative"
+                    if n == REGION
+                    else (
+                        "Overlaps regional study"
+                        if n in ("Najaf", "Karbala", "Hillah")
+                        else (
+                            "Needs public payment"
+                            if results[n, PRIMARY]["availability"]
+                            else "Independent city study"
+                        )
+                    )
                 )
             )
+        else:
+            kind = (
+                "Systems and safety",
+                "Construction and vehicles",
+                "Factory and works",
+                "Access and connections",
+                "Survey locations",
+                "Metro operators",
+            )[i - 19]
+        y = b.y
+        b.box(43, y, 509, 19.7, MIST if i % 2 == 0 else WHITE)
+        b.txt(54, y + 13.6, label, 10.2, INK, True, width=197)
+        b.txt(252, y + 13.5, kind, 9.7, SLATE, width=182)
+        b.txt(
+            540,
+            y + 13.5,
+            (f"{start} to {end}" if start != end else str(start)),
+            10.2,
+            SEA,
+            True,
+            True,
         )
-        b.txt(410, y + 16, label, 10, SLATE, False, True)
-        b.txt(540, y + 16, str(j), 11, SEA, True, True)
         b.c.linkRect(
-            n,
-            "chapter" + str(i),
-            (43, 842 - y - 21, 552, 842 - y),
-            relative=0,
-            thickness=0,
+            label, key, (43, 842 - y - 19.7, 552, 842 - y), relative=0, thickness=0
         )
-        b.y += 21.5
+        b.y += 19.7
     b.y += 4
+    b.jump("How the full networks differ from Stage 1 on page 32", "page32")
+
+    b.page("Independent networks", "How to read a city proposal")
     b.p(
-        "Pages 4-13 cover both rounds of capital in Baghdad. Pages 14-27 explain full-network investment and contracts. Page 29 compares bids. Use the regional offer or its three city alternatives. Returns use nominal dollars.",
-        10,
+        "Each chapter describes one complete network. It has its own borrower, opening date, fleet and accounts. The figures describe what would happen if that whole network were built.",
+        12.1,
     )
-    b.link(
-        "Supporting schedules, assumptions and model files",
-        "https://github.com/modernecotech/OpenSourceRail/tree/main/cities/Iraq",
-    )
-    b.page("Iraq   /   National planning brief", "How should Iraq compare the bids?")
-    b.p(
-        "Assess each city on its own. Each borrower pays its own start-up costs and services its own loans. Choose the regional network or its three constituent city bids. Grant land for depots, factories, stations and commercial use for the same 35 years."
-    )
-    b.h("Annual operating cost for the same service")
+    b.h("Check the scope before comparing figures")
+    full = results["Baghdad", PRIMARY]
     b.table(
-        ["Independent bid", "Proposed staff", "More staff", "Difference", "Equity IRR"],
+        ["Baghdad only", "Stage 1", "Full network study"],
         [
-            [
-                name,
-                money(a["opex"]),
-                money(alt["opex"]),
-                f"{1-a['opex']/alt['opex']:.1%}",
-                f"{offers[name,PRIMARY,'buyer']['irr']:.2%}",
-            ]
-            for name in ("Baghdad", "Mid-Euphrates", "Basra", "Karbala", "Mosul")
-            for a, alt in [
-                (results[name, PRIMARY], results[name, "matched more staff"])
-            ]
+            ["Route length", f"{stage['km']:.1f} km", f"{full['km']:.1f} km"],
+            ["Where to find the account", "Pages 1 to 30", "Pages 33 to 47"],
+            ["Passenger price", "Average collected fare", "Base, stops and distance"],
+            ["Revenue days a year", "350", "365"],
+            ["Income for loan payments", "Fares", "Fares and commercial use"],
+            ["Loan calculation", "Sized on cash available", "Target share of works"],
         ],
-        [124, 105, 92, 93, 95],
-        20,
+        [166, 148, 195],
+        24.0,
+        10.1,
     )
     b.p(
-        "Both cases use driverless trains. The higher staffing case doubles station security and office roles and extends shop staffing from eight to 18 hours. Returns use proposed staffing and include any required public payments.",
-        10,
+        "The larger Baghdad study already includes the three Stage 1 routes. Its demand and return cannot be applied to the smaller order. The same exclusion applies to the combined Central Euphrates railway and the separate Karbala, Najaf and Hillah networks.",
+        11,
     )
-    b.h("Compare ticket prices on the same railway")
+    b.h("Fares and funding in the city chapters")
     b.p(
-        "Test $1 plus $0.20 per stop and 5, 10, 15 or 20 cents per km. Use population, destinations and daily travel. Allow 95% collection and 4% fewer trips per 10% fare rise. Check actual journeys and taxi prices."
+        "The city studies assume $1 to board, $0.20 per stop and a distance charge. They estimate a response to higher prices, with 95% collection. Check every assumption against local incomes, actual journeys and alternatives. Ask passengers what they would pay.",
+        11,
     )
     b.p(
-        "Prefer the lowest charge that earns 18% on investor cash and leaves $1.30 for each dollar due to lenders. Below 18%, prefer a fare that also clears 12% and the loan test at flat prices."
-    )
-    b.h("What needs to be proven?")
-    b.p(
-        f"At the proposed fares, Baghdad needs {num(results['Baghdad', PRIMARY]['investor_minimum_daily'])} paid journeys daily and Mid-Euphrates needs {num(results['Mid-Euphrates', PRIMARY]['investor_minimum_daily'])}. Test each with independent counts and supplier bids. Neither relies on a public operating payment."
+        "Each study assumes debt for 80% of installed works with reduced initial payments on one loan. Read the last page of the chapter for the effect of full repayments from opening. A required annual service payment is a separate request to the authority.",
+        11,
     )
     b.call(
-        "Do not award a concession until independent reviewers confirm the price, passenger counts, safety case, land rights and funding. A positive calculation alone cannot establish a viable business."
+        "Keep a proposal on hold if it needs an unapproved payment, cannot cover its debts or lacks a safe route. Do not add the city accounts into a national return."
     )
     b.link(
-        "Open the demand ranges and service costs",
-        "cities/Iraq/Iraqi-Railway-Company/demand.csv",
+        "Independent demand, costs and loan checks", "cities/Iraq/data/independent.csv"
     )
     b.link(
-        "Open the national brief and the separate city investment plans",
+        "National planning comparison",
         "cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md",
     )
 
 
 def investment(b, i, n, a, e, without, higher):
+    name = "Central Euphrates" if n == REGION else n
+    b.navigation = "Full network study   /   " + name
+    b.group(name + "   /   Full network", "chapter" + str(i))
     b.page(
-        "Iraqi Railway Company",
-        n + "  /  Investment proposal",
+        name,
+        name + "  /  Full network",
         "chapter" + str(i),
         True,
     )
     fee = a["availability"]
     years = P["years"] - a["build"]
     b.p(
-        f"A private Iraqi operator proposes {a['km']:,.1f} km of driverless rail under a 35-year concession. Allow {a['build']} years to build and {years} years to carry passengers. No other city guarantees the debt."
+        f"Allow {a['build']} years to build {a['km']:,.1f} km and {years} years of service under a 35-year concession. "
+        + (
+            "This larger Baghdad study includes the Stage 1 routes. Its finances and fares belong only to the full network."
+            if n == "Baghdad"
+            else (
+                "This unified network replaces the separate Karbala, Hillah and Najaf proposals."
+                if n == REGION
+                else (
+                    "Consider this city on its own or as part of Central Euphrates. The two plans overlap."
+                    if n in ("Karbala", "Hillah", "Najaf")
+                    else "The local company would run driverless trains and carry its own debt."
+                )
+            )
+        )
     )
     if n in PRIORITIES and not fee:
         b.call(
-            f"High demand trial. No public operating payment. Test {num(a['annual_paid_m']*1e6/365)} paid trips daily at {price(a['ticket'])} on average. The returns assume full build-out. Verify first-phase access and funding before award."
+            f"The full railway assumes {num(a['annual_paid_m']*1e6/365)} daily paid trips averaging {price(a['ticket'])}. No public operating payment is included. Confirm demand, depot access and funding for the complete network."
         )
     elif fee:
         b.call(
@@ -428,7 +266,7 @@ def investment(b, i, n, a, e, without, higher):
         (f"Year {e['payback_year']}", "Cash recovered"),
     )
     b.p(
-        f"Shareholders pay {money(e['construction_cash'])} and the banks lend {money(a['loan'])}. With fees, development and reserves, investors contribute {money(e['total_equity_calls'])}. Cash below yields {e['annual_cash_yield']:.1%} on those contributions. IRR includes construction.",
+        f"Shareholders pay {money(e['construction_cash'])} and the banks lend {money(a['loan'])}. With fees, development and reserves, investors contribute {money(e['total_equity_calls'])}. The annualised return includes construction time and all equity calls.",
         10.5,
     )
     b.h("What automation changes")
@@ -468,16 +306,7 @@ def investment(b, i, n, a, e, without, higher):
         f"Seek land for track, depots, factories and solar panels. Assume 80% debt on works, accrued construction interest and two reduced payments to the second bank. See page {b.n + 14} for repayment from opening. No land or finance is secured.",
         10.5,
     )
-    if n == "Baghdad":
-        b.link(
-            "Review the phased opening of M09 and T03",
-            "cities/Iraq/First-lines/Field-book.pdf",
-        )
-    else:
-        b.link(
-            "Compare London, Sydney, Dubai and Tokyo on page 3 of the investment book",
-            "cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf",
-        )
+    b.jump("Compare the scope of the city studies on page 32", "page32")
 
 
 def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
@@ -516,7 +345,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         (num(a["annual_paid_m"] * 1e6 / 365), "Paid trips / day"),
     )
     b.p(
-        f"Project {num(a['opening_population'])} residents by opening. Test {D['journeys']} journeys per person daily and {a['rail_share']:.0%} rail use among trips within reach. At $1 plus $0.20 per stop and {price(a['km_rate'])}/km, retain {a['retention']:.1%} of demand and collect 95% of fares.",
+        f"For {num(a['opening_population'])} residents at opening, allow {D['journeys']} journeys per person daily and {a['rail_share']:.0%} rail use among trips within reach. At $1 plus $0.20 per stop and {price(a['km_rate'])}/km, retain {a['retention']:.1%} of demand and collect 95% of fares.",
         11,
     )
     b.h("How would passengers respond to a higher fare?")
@@ -528,7 +357,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
                 price(x["ticket"]),
                 f"{x['annual_paid_m']:.1f}m",
                 money(x["fares"]),
-                f"{irr:.2%}" if irr is not None else "None",
+                f"{irr:.2%}" if irr is not None else "No return",
             ]
             for key in ["matched base"]
             + ["matched km " + str(k) for k in P["commercial"]["km_prices"]]
@@ -559,9 +388,9 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     if n in D["targets"]:
         lo, hi = [case("matched range " + k) for k in ("low", "high")]
         b.p(
-            f"At {num(lo['annual_paid_m']*1e6/365)} and {num(hi['annual_paid_m']*1e6/365)} paid trips daily, test {lo['rail_share']:.1%} and {hi['rail_share']:.1%} rail use. Allow {lo['fleet']} and {hi['fleet']} trains respectively. Peak service reaches {hi['max_tph']:.0f} trains per hour. "
+            f"At {num(lo['annual_paid_m']*1e6/365)} and {num(hi['annual_paid_m']*1e6/365)} paid trips daily, the service would need {lo['rail_share']:.1%} and {hi['rail_share']:.1%} rail use. Allow {lo['fleet']} and {hi['fleet']} trains respectively. Peak service reaches {hi['max_tph']:.0f} trains per hour. "
             + (
-                "Upper trial on hold above 30 per hour."
+                "The higher figure requires more than 30 trains per hour."
                 if hi["frequency_hold"]
                 else "Verify power and turnbacks."
             ),
@@ -569,7 +398,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         )
     else:
         b.p(
-            f"Test {a['annual_paid_m']*1e6/a['opening_population']:.0f} paid trips per resident each year including visitors. Validate ordinary weekday, weekend and seasonal travel separately.",
+            f"Allow {a['annual_paid_m']*1e6/a['opening_population']:.0f} paid trips per resident each year including visitors. Validate ordinary weekday, weekend and seasonal travel separately.",
             10,
         )
     b.call(
@@ -624,11 +453,11 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         10,
     )
     b.call(
-        "Test five purchases per 100 paid journeys at $3.25 each, with no repeat count at transfers. "
+        "Assume five purchases per 100 paid journeys at $3.25 each, with no repeat count at transfers. "
         + (
-            "Station shops lose money here. Trial smaller units."
+            "These shops lose money. Consider smaller units."
             if a["station_net"] < 0
-            else "Test peak queues, accessible payment and safe night access."
+            else "Check queue lengths, accessible payment and safe night access."
         )
     )
     street(
@@ -642,7 +471,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     )
     page("What would the shops earn?")
     b.p(
-        f"Allow one attendant per outlet for eight hours a day. The {r['sites']} station shops average {num(a['station_orders_m']*1e6/365/r['sites'])} orders a day at {price(a['station_sales']/a['station_orders_m'])}. Test 180 separate orders at $3.50 per neighbourhood shop at {a['blocks']} sites between stations. Exclude parcel fees."
+        f"Allow one attendant per outlet for eight hours a day. The {r['sites']} station shops average {num(a['station_orders_m']*1e6/365/r['sites'])} orders a day at {price(a['station_sales']/a['station_orders_m'])}. Assume 180 separate orders at $3.50 per neighbourhood shop at {a['blocks']} sites between stations. Exclude parcel fees."
     )
     b.table(
         ["One settled year", "Stations", "Under viaducts"],
@@ -703,7 +532,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         22,
     )
     b.call(
-        "The lease option removes shop costs and collects station and street rents. The half-sales test keeps staff and equipment. Pilot both formats and compare cash after costs with signed rental offers before rolling out."
+        "The lease option removes shop costs and collects station and street rents. If sales halve, staff and equipment still cost money. Compare net cash with signed rental offers before rolling out."
     )
     page("Equipment, machinery and UK content")
     b.p(
@@ -815,7 +644,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     )
     b.link(
         "Annual ledger including interest, reserve balances and renewal payments",
-        "cities/Iraq/Iraqi-Railway-Company/annual.csv",
+        "cities/Iraq/data/annual.csv",
     )
     page("Investment decision and risks")
     b.kpis(
@@ -832,7 +661,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
             [
                 label,
                 money(e["through_opening"]),
-                f"{e['irr']:.2%}" if e["irr"] is not None else "None",
+                f"{e['irr']:.2%}" if e["irr"] is not None else "No return",
                 f"{e['min_dscr']:.2f}x",
                 money(e["npv"]),
             ]
@@ -862,7 +691,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         9.7,
     )
     b.p(
-        f"With {P['inflation']:.0%} inflation, the real return is {(1+launch['irr'])/(1+P['inflation'])-1:.2%}. Test $1.30 per $1 due. Both lower debt cases lose 10% of trips. Walk reach excludes public fees. Returns exclude tax.",
+        f"With {P['inflation']:.0%} inflation, the real return is {(1+launch['irr'])/(1+P['inflation'])-1:.2%}. Require $1.30 per $1 due. Both lower debt cases lose 10% of trips. Walk reach excludes public fees. Returns exclude tax.",
         10.0,
     )
     b.h("SWOT for this concession")
@@ -871,7 +700,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         b,
         f"One team maintains {a['fleet']} standard trains and serves {r['sites']} stations.",
         f"Commit {money(launch['through_opening'])} before service. Building takes {a['build']} of the 35 concession years.",
-        f"Test shops at {r['sites']} stations and {a['blocks']} street units. Pilot sales first.",
+        f"Check sales before fitting out {r['sites']} stations and {a['blocks']} street units.",
         f"A 10% overrun takes cash to {money(risk['through_opening'])}. Check soil, utilities and currency.",
         size=9.2,
     )
@@ -879,7 +708,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
     stress = offers[n, "matched lower", "buyer"]
     rate = f"{prompt['irr']:.1%}" if prompt["irr"] is not None else "unresolved"
     b.p(
-        f"Pay interest during construction and full instalments from opening, with 10% fewer trips and no public fee. Test {money(prompt['through_opening'])} cash and {money(prompt['bank'])} bank debt. Cover is {prompt['cover']:.2f}x. Equity IRR is {rate}.",
+        f"Pay interest during construction and full instalments from opening, with 10% fewer trips and no public fee. This needs {money(prompt['through_opening'])} cash and {money(prompt['bank'])} bank debt. Cover is {prompt['cover']:.2f}x. Equity IRR is {rate}.",
         10.1,
     )
     if a["availability"] or not prompt["screen"]:
@@ -889,12 +718,12 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         )
     else:
         b.p(
-            f"Survey first. Test land and prices. Half demand could require {money(stress['later_calls'])} in later calls.",
+            f"Verify land rights and prices. Half demand could require {money(stress['later_calls'])} in later calls.",
             10.6,
         )
     b.link(
         "Compare borrowing structures and actual investor cash",
-        "cities/Iraq/Iraqi-Railway-Company/financing.csv",
+        "cities/Iraq/data/financing.csv",
     )
 
 
@@ -906,28 +735,15 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
     ]:
         raise ValueError("Origin budget drift")
     files = {ORIGIN, SOURCE}
-    offers = investor_cases(path.parent, results, annual, rows)
-    parallel(path.parent, results, annual)
-    from .brief import brief
+    from . import brief
 
-    from .starter import book as field_book
-
+    data = path.parent.parent / "data"
+    offers = investor_cases(data, results, annual, rows)
+    parallel(data, results, annual)
     first_folder = path.parent.parent / "First-lines"
-    brief(
-        path.with_name("Investor-brief.pdf"),
-        rows,
-        results,
-        offers,
-        files,
-        weights,
-        first,
-        view,
-        stages,
+    brief.brief(
+        path.with_name("Investor-brief.pdf"), files, weights, first, view, stages
     )
-    field_book(first_folder / "Field-book.pdf", first, view, files, weights)
-    from . import handbook
-
-    handbook.pages(first_folder / "Procurement-and-finance.pdf", first)
     write_csv(
         first_folder / "origin-budget.csv",
         [
@@ -937,7 +753,7 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
         ],
     )
     write_csv(
-        path.parent / "independent.csv",
+        data / "independent.csv",
         [
             summary(
                 results[n, PRIMARY],
@@ -1038,9 +854,9 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
                         paid_daily=paid,
                     )
                 )
-    write_csv(path.parent / "demand.csv", checks)
-    write_csv(path.parent / "service.csv", service_rows)
-    write_csv(path.parent / "equipment.csv", equipment)
+    write_csv(data / "demand.csv", checks)
+    write_csv(data / "service.csv", service_rows)
+    write_csv(data / "equipment.csv", equipment)
     staffing = []
     for r in rows:
         n = r["name"]
@@ -1083,19 +899,19 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
                     min_dscr=e["min_dscr"],
                 )
             )
-    write_csv(path.parent / "staffing.csv", staffing)
-    separate = path.parent / "Proposals"
-    separate.mkdir(exist_ok=True)
+    write_csv(data / "staffing.csv", staffing)
     b = Book(path)
-    opening(b, base, results, weights, files, offers, rows, first, stages)
+    brief.pages(b, files, weights, first, view, stages)
+    entries = list(directory([r["name"] for r in rows]))
+    index(b, entries, results, stages["review"]["pair"][0])
     cash = defaultdict(list)
     for x in annual:
         if x["scenario"] == PRIMARY:
             cash[x["name"]].append(x)
-    with path.with_name("origin-budget.csv").open("w") as f:
+    with (data / "origin-budget.csv").open("w") as f:
         writer = None
         for i, r in enumerate(rows):
-            if b.n != 29 + 15 * i:
+            if b.n + 1 != entries[i][2]:
                 raise ValueError("Chapter pagination")
             for line in allocation(results[r["name"], PRIMARY], weights):
                 if writer is None:
@@ -1116,42 +932,39 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
                 offers,
                 first["funding"][r["name"]],
             )
-            single = Book(separate / (r["name"] + ".pdf"), r["name"])
-            proposal(
-                single,
-                0,
-                r,
-                results,
-                detail,
-                cash,
-                weights,
-                files,
-                offers,
-                first["funding"][r["name"]],
-            )
-            if single.n != 15 or single.y > 784:
-                raise ValueError(r["name"])
-            single.c.save()
-    annex(b, files, first)
+    b.navigation = None
+    annex(b, files, stages["review"])
     gallery(b, files)
-    from . import delivery_pages, reserve_pages, feeder_pages
+    from . import reserve_pages, feeder_pages, starter
+    from . import cost_pages
 
-    reserve_pages.pages(b, stages["review"], "chapter21")
-    delivery_pages.pages(b, stages, files)
-    feeder_pages.pages(b, *stages["feeders"], files, key="chapter23")
-    delivery_pages.standalone(
-        path.parent.parent / "Baghdad-stages" / "Delivery-and-costs.pdf", stages, files
+    cost_pages.pages(b, stages, files, "chapter21")
+    reserve_pages.pages(b, stages["review"])
+    feeder_pages.pages(b, *stages["feeders"], files, key="chapter22")
+    b.group("Baghdad fieldwork", "chapter23")
+    b.navigation = "Baghdad   /   Field survey sections"
+    from . import stage_publication
+
+    starter.shortlist(b, first)
+    starter.route(
+        b,
+        first,
+        view,
+        files,
+        stage_publication.view()["geography"]["cases"]["extended"]["net"],
     )
-    if b.y > 784:
-        raise ValueError(("Final page overflow", b.y))
+    starter.stations(b, view, "M09")
+    starter.stations(b, view, "T03")
+    starter.worksite(b, view, files)
+    starter.research(b)
+    b.group("Operating comparisons", "chapter24")
+    b.navigation = "Operator comparisons   /   Full Baghdad"
+    comparison(b, results, offers)
+    observed = [
+        (key, start) for start, key, _ in b.outline if key.startswith("chapter")
+    ]
+    expected = [(key, start) for _, key, start, _ in entries]
+    if observed != expected or b.n != entries[-1][-1] or b.y > 784:
+        raise ValueError(("Check book directory", observed, expected, b.n, b.y))
     b.c.save()
-    if (
-        b.n
-        != 329
-        + len(PLATES)
-        + delivery_pages.COUNT
-        + reserve_pages.COUNT
-        + feeder_pages.COUNT
-    ):
-        raise ValueError("Check book pagination")
     return sorted(files)

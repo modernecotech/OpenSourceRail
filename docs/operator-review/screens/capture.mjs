@@ -70,7 +70,7 @@ try {
   await page.goto(new URL('/docs/design-engine/station-pair/index.html',origin).href);
   await page.locator('#trace-chart svg').waitFor();
   await capture('train-movement','#traces',['docs/design-engine/station-pair/summary.json','docs/design-engine/station-pair/app.js']);
-  const sheet = 'cities/Iraq/Iraqi-Railway-Company/speed.html';
+  const sheet = 'cities/Iraq/data/speed.html';
   await page.goto(new URL('/'+sheet,origin).href);
   const data=JSON.parse(await page.locator('#study').textContent());
   await page.locator('#fast').click();
@@ -85,7 +85,11 @@ try {
     assert.equal(await page.locator('#operation dd').nth(2).innerText(),String(trial.fleet));
   }
   assert.equal(await page.locator('#chart circle').count(),28);
-  assert.equal(await page.locator('#works .item').count(),7);
+  const works = data.stage.works_usd_m;
+  assert(works['Installation, payroll and parallel sites'] > 0);
+  assert(Math.abs(Object.values(works).reduce((total, cost) => total + cost, 0) -
+    data.stage.installed_usd_m) < 1e-6);
+  assert.deepEqual(await page.locator('#works .item > span').allTextContents(), Object.keys(works));
   await page.goto(new URL('/docs/workbench/current/?outlineCity=samawah',origin).href);
   await page.locator('.atlas-service-table tbody tr').first().waitFor({timeout:60000});
   await capture('route-inspector','.atlas-layout',[cityAtlas,workbench+'city-atlas.js'],820);

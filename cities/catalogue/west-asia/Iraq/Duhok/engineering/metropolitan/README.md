@@ -1,6 +1,6 @@
 # Duhok railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Duhok.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 108–122](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=108) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=duhok) for the reference city outline. The map below shows the enlarged concession.
 

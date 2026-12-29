@@ -89,23 +89,25 @@ costs that the network total spreads across many lines.
 
 ## Who would operate the railway?
 
-The [Iraqi Railway Company proposal](../../cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf) tests separate 35-year concessions. A depot, a factory and trained staff are needed even when the first line is short. The [first two routes in eastern Baghdad](../../cities/Iraq/First-lines/README.md) illustrate this. One could open first. The second would provide a transfer and reach another 184,318 people within an 800 m walk. Count actual trips before ordering the trains.
+Investors would create a private [Iraqi Railway Company](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf) to seek a 35-year concession in Baghdad. The first investment covers three connected lines, 152.9 km and 109 stations. T03 gives trains on the M09 and M15 rings a route to two proposed outer depots. The [shorter survey sections](../../cities/Iraq/First-lines/README.md) help locate passenger counts. Neither section provides a depot.
 
-How far would a first $200m go? In the [Baghdad capital plan](../../cities/Iraq/Baghdad-stages/README.md) it pays for studies, loan fees, the deposit and early bills. It runs out in quarter three. Secure $290.2m of equity for the first year. At fixed 2026 prices the 152.9 km order needs $896.5m of equity beyond the founder’s stake and $1,071.5m of loans through opening. Check the [quarterly calls](../../cities/Iraq/Baghdad-stages/quarterly.csv).
+## How much must shareholders commit?
 
-A second $200m subscription a year later could help start a further 135.0 km. The extension covers only 0.88 times its own debt payments at the weakest point. Test a smaller loan and additional equity, or defer the order. Neither closing fits the proposed $2bn limit.
+Start from the [cash needed through opening](../../cities/Iraq/FUNDING.md). The estimate is $2,166.4m, including financing costs, formation and reserves. A bank could lend $414.0m with a UK Export Finance guarantee. That is [85% of the proposed $487.1m export contract](../../cities/Iraq/FUNDING.md#what-does-the-85-cover). With $636.0m from Iraqi banks, the two loans total $1,050.0m and cover 53.9% of installed cost. That leaves **$1,116.3m** for shareholders, with the full amount committed before construction. Year one needs $289.9m. If the entire $1.5m development allowance has already been paid and credited, the new cash due at close is $288.4m. The next three calls total $826.4m.
+
+Each 1% stake would require $11.16m over four payments. Under the [projected cash flow](../../cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx), a shareholder could start receiving dividends in year five. The projected nominal return on paid equity is 16.96% a year before tax. Revenue depends on 625,140 paid journeys per day at maturity, averaging $2.00 over 350 equivalent days. A delay after investors have paid can reduce that return sharply. Neither the concession nor the loans are secured.
 
 ## How soon could passengers board?
 
 Run the work on several sites together. Use seven casting yards, 112 moulds, five road fronts and 57 station teams for the first order. Prepare utilities and depots while the factory proves the trains and assembles the first batch. The company takes the risk of rework if it starts series production before the design passes its trials.
 
-The [delivery drawings](../../cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf) show what each line needs before it can open. Allow two months of margin and six months of integrated tests. Subject to independent approval, target M09 at month 39, T03 at 42 and M15 at 48. The early fare model retains $48.8m after operating costs and renewal provision. Withhold service if any route, train, rescue or safety check remains open.
+The [delivery drawings](../../cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=351) show the equipment needed to open. Run a six-month commissioning programme on each line. Subject to approval, open T03 and M09 together after month 42, then M15 after month 48. Demonstrate that trains can reach both depots via the new track connections. The model retains $36.0m of early fares after operations and the provision for renewals. It uses none of this money to pay for construction.
 
 ## What does a price per kilometre include?
 
-The $12.74m per route kilometre covers stations, depots, train assembly, rolling stock, power, control and installation. Financing, reserves and formation bring this to $14.18m through opening. Ask which costs a contractor already covers. A driver may come with a truck. A launcher needs its own crew.
+The $12.75m per route kilometre covers stations, depots, train assembly, rolling stock, power, control and installation. Financing, reserves and formation bring this to $14.17m through opening. Ask which costs a contractor already covers. A driver may come with a truck. A launcher needs its own crew.
 
-The [workforce and factory plan](../../cities/Iraq/Reserves/README.md) identifies 11.44 million person-hours. Guarantee twice the local trade wage. Add 10% for retention through inspected handovers and 25% on unsocial shifts. Provide training, relief, safe hours and cooling. Counting previous allowances once leaves $91.0m in additional labour and $5.5m for moving assembled cars before associated costs.
+The [workforce and factory plan](../../cities/Iraq/Baghdad-stages/PRODUCTION.md) identifies 11.44 million person-hours. Guarantee twice the local trade wage. Add 10% for retention through inspected handovers and 25% on unsocial shifts. Provide training, relief, safe hours and cooling. Counting previous allowances once leaves $91.0m in additional labour and $5.5m for moving assembled cars before associated costs.
 
 Allow 75,600 m² indoors on 22.8 hectares with 10 MVA of supply. The works would test production of 169 trains against an order for 135. Confirm storage, handling, inspection, access and power availability with suppliers. Keep land for a larger fleet in the concession.
 
@@ -115,7 +117,7 @@ A driverless train still needs people to help passengers and recover a failed se
 
 The larger private Baghdad network includes suburban extensions on fenced track. The [factory and power study](../../cities/Iraq/BATTERY.md) tests steel cars assembled in Iraq, batteries charged at stops and solar electricity. Longer station stops can mean extra trains to keep the same interval. Include the additional cars, depot space, battery replacements and reserve staff when comparing offers.
 
-For the full Baghdad bid, count [both directions](../../cities/Iraq/Feeders/baghdad-runs.csv). The 300 trains in service make 3,240 daily runs. The remaining 60 trains protect service during inspections and repairs. A target of 2.5 million daily paid journeys includes suburban passengers and people using [feeder minibuses](../../cities/Iraq/Feeders/README.md). A 15% walking catchment take-up and priority for outer stations support only 1.32 million. Survey the difference before relying on the investment return.
+For the full Baghdad bid, count [both directions](../../cities/Iraq/data/baghdad-runs.csv). The 300 trains in service make 3,240 daily runs. The remaining 60 trains protect service during inspections and repairs. A target of 2.5 million daily paid journeys includes suburban passengers and people using [feeder minibuses](../../cities/Iraq/data/FEEDERS.md). A 15% walking catchment take-up and priority for outer stations support only 1.32 million. Survey the difference before relying on the investment return.
 
 The [national brief](../../cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) gives each operator its own financing test. The Central Euphrates plan connects Karbala, Hillah and Najaf through the villages between them. It would replace the three separate city concessions.
 

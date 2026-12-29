@@ -1,6 +1,6 @@
 # Basra railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Basra.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 78–92](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=78) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=basra) for the reference city outline. The map below shows the enlarged concession.
 

@@ -6,10 +6,9 @@ from .book import Book, INK, GOLD, SEA, WHITE, MIST, money, num, price
 from .feeder_publication import find, TRAVEL, OPENING_SECONDS
 from .feeder_inputs import OPENINGS, DUTY, POLICY, TRIALS
 
-COUNT = 8
+COUNT = 6
 TITLE = "Neighbourhood connections"
-FILE = "OpenSourceRail_Iraq_Feeder_Review.pdf"
-LINK = "cities/Iraq/Feeders/"
+LINK = "cities/Iraq/data/"
 LABELS = {
     "Walk": "Walk only",
     "Single": "One per site",
@@ -36,7 +35,7 @@ def overview(b, tables, policy, layouts, sources, key=None):
         (money(lead["contribution_m"]), "Mature gain / year"),
     )
     b.p(
-        f"Contract a {DUTY['seats']}-seat minibus for ${DUTY['daily_usd']} per station per day. In the first Baghdad order, keep {money(lead['bus_cost_m'])} a year for the full network of stations, including those awaiting a safe route. Offer a single ticket, a sheltered transfer and a published connection time."
+        f"Contract a {DUTY['seats']}-seat minibus for ${DUTY['daily_usd']} per station per day. In Baghdad, set aside {money(lead['bus_cost_m'])} a year for all three lines, including those awaiting a safe route. Offer a single ticket, a sheltered transfer and a published connection time."
     )
     b.h("What one vehicle could earn")
     b.p(
@@ -46,30 +45,17 @@ def overview(b, tables, policy, layouts, sources, key=None):
     b.call(
         f"Cover the ${num(u['annual_usd'])} annual contract with {u['minimum']} new paid trips per day at maturity. Allow {u['minimum_opening']} on the same mature basis to cover the first year at reduced patronage. Check vehicle, fuel, relief staff and insurance in every quote."
     )
-    b.h("Where should the buses go in full Baghdad?")
-    b.table(
-        ["Allocation", "Sites", "Duties", "Extra trips / day", "Net / year"],
-        [
-            [
-                LABELS[s],
-                x["active_sites"],
-                x["duties"],
-                num(x["new_paid"]),
-                money(x["contribution_m"]),
-            ]
-            for s in ("Single", "Outer", "Pool", "Partner")
-            for x in [strategy(tables, s)]
-        ],
-        [128, 69, 72, 135, 105],
-        22,
-    )
-    outer = strategy(tables, "Outer")
+    b.h("How to organise the service")
     b.p(
-        f"Give the {outer['priority_active']} viable stations at least {DUTY['priority_radius_km']} km from the centre first call on the fleet. All options use {money(outer['bus_cost_m'])} a year from the railway. Operators would need another {money(strategy(tables,'Partner')['outside_m'])} from other sources. Gains exclude changes to train service.",
-        10.3,
+        f"Street mapping found possible routes at {lead['active_sites']} of {lead['sites']} stations. Check the outward and return paths in a real minibus. Mark safe turning space, accessible boarding points and places where floodwater or queues could block the route.",
+        11.2,
+    )
+    b.p(
+        "Invite existing drivers to quote for a timed service. Count missed connections, riders who already use rail and passengers who need feeders at both ends. Do not count a transfer as a second paid rail journey.",
+        10.8,
     )
     b.link(
-        "Open the offline route planner and inspect each allocation",
+        "Download the offline route planner to inspect street connections",
         LINK + "Iraq_Feeder_Planner.html",
     )
 
@@ -271,84 +257,6 @@ def loads(b, tables, policy):
     )
 
 
-def openings(b, tables):
-    b.page(TITLE + "   /   First routes", "Can feeders support a cheaper fare?")
-
-    def case(name, fare, plan):
-        return find(
-            tables["openings"],
-            network=name,
-            roads=TRAVEL,
-            rail_fare=fare,
-            headway=OPENING_SECONDS,
-            plan=plan,
-        )
-
-    b.p(
-        f"Compare two smaller starts with trains every {OPENING_SECONDS/60:g} minutes. Each carries one third of the original planning demand at this timetable before feeders. Cover measures annual cash available for debt service divided by payments due."
-    )
-    b.table(
-        ["Railway", "Fare", "Paid / day", "Walk cover", "With buses", "Equity IRR"],
-        [
-            [
-                label,
-                price(fare),
-                num(x["paid_total"]),
-                f"{case(name,fare,'Walk')['cover']:.3f}x",
-                f"{x['cover']:.3f}x",
-                f"{x['irr']:.2%}",
-            ]
-            for name, label in zip(OPENINGS, ("M09", "M09 + T03"), strict=True)
-            for fare in TRIALS["opening_fares"]
-            for x in [case(name, fare, "Single")]
-        ],
-        [103, 60, 85, 91, 90, 80],
-        24,
-        10,
-    )
-    x = case("Together", f.FARE, "Single")
-    b.call(
-        f"With both lines, {x['active_sites']} routes add {num(x['new_paid'])} paid trips a day. At {price(f.FARE)}, the railway still needs {num(x['minimum']-x['paid_total'])} more to reach {f.P['coverage']:.2f}x cover at this service and borrowing. Keep the cheaper fare conditional."
-    )
-    b.h("Why the earlier result changed")
-    b.p(
-        "The original road search measured potential in one direction. The current cost includes higher wages, extra factory capacity and reserve equipment. Each return route must fit the cycle. Loan cover is lower even when the service brings in new passengers.",
-        11,
-    )
-    b.table(
-        ["Risk at the two-line opening", "New trips", "Annual margin", "Cover"],
-        [
-            [
-                label,
-                num(r["new_paid"]),
-                money(r["contribution_m"]),
-                f"{r['cover']:.3f}x",
-            ]
-            for key, label in [
-                ("Slow", "One hour per circuit"),
-                ("Expensive", "$150 per vehicle day"),
-                ("Combined", "Both together"),
-                ("Diversion", "Only 60% additional"),
-            ]
-            for r in [
-                find(
-                    tables["stress"],
-                    network="Together",
-                    roads=TRAVEL,
-                    rail_fare=f.FARE,
-                    test=key,
-                )
-            ]
-        ],
-        [201, 87, 123, 98],
-        20,
-        10.2,
-    )
-    b.link(
-        "Check the fare, frequency and borrowing sensitivities", LINK + "openings.csv"
-    )
-
-
 def independent(b, tables):
     b.page(TITLE + "   /   Separate concessions", "What changes for each railway?")
     b.p(
@@ -426,8 +334,8 @@ def evidence(b, tables, policy):
         11,
     )
     b.link(
-        "Download both sets of GIS routes, annual ledgers and model sources",
-        LINK + "Iraq_Feeder_Model.zip",
+        "Build the complete GIS and accounts package for offline analysis",
+        LINK + "FEEDERS.md",
     )
     b.link(
         "Open the field checks and crossing issues for each route",
@@ -436,14 +344,14 @@ def evidence(b, tables, policy):
 
 
 def transfer(b, tables):
-    b.page(TITLE + "   /   Operator pilot", "A trial the company can measure")
+    b.page(TITLE + "   /   Baghdad Stage 1", "Why the bus connection matters")
     b.h("Recruit local operators before buying vehicles")
     b.p(
         "Offer existing operators a daily rate for a guaranteed station service. Invite schools, employers and hospitals to offer contracted peaks. Test demand-responsive trips in quieter suburbs. An operating partner must identify who pays any remaining cost."
     )
     b.h("What if a passenger misses the bus?")
     b.p(
-        "At the two-line opening, a single ticket and reliable service provide the comparison. Test a missed connection on 15% of transfers, then a separate ticket and a five-minute transfer penalty. Finally, test a timed connection.",
+        "A single ticket and reliable service are the basis of the three-line proposal. The table shows how missed connections, separate fares or a timed bus could affect daily paid journeys.",
         11,
     )
     b.table(
@@ -459,7 +367,7 @@ def transfer(b, tables):
             for x in [
                 find(
                     tables["connections"],
-                    network="Together",
+                    network="Order1",
                     roads=TRAVEL,
                     rail_fare=f.FARE,
                     test=label,
@@ -471,35 +379,28 @@ def transfer(b, tables):
         10.5,
     )
     b.p(
-        "These are behaviour tests. The model credits no extra demand above the reliable service. Measure actual responses using voluntary passenger interviews and anonymous transfer counts.",
+        "These figures are estimates. The model caps demand at the reliable service level. Measure actual responses using voluntary passenger interviews and anonymous transfer counts.",
         10.6,
     )
     b.call(
-        "Start with a small group of paid trials. Compare matched days and stations. Expand where additional receipts cover bus costs and the busiest train can still accept the extra passengers."
+        "Begin at a few stations. Compare matched days and stations. Expand where additional receipts cover bus costs and the busiest train can still accept the extra passengers."
     )
     b.h("What the railway must provide")
     b.p(
         "Give dispatchers a common timetable, an accessible stop list, live connection status and a fallback for cash users. Audit trips, missed stops, maintenance, complaints and safety incidents before renewal.",
         10.7,
     )
-    b.link("Review the source, limits and open surveys", LINK + "README.md")
+    b.link("Review the source, limits and open surveys", LINK + "FEEDERS.md")
 
 
 def pages(b, tables, policy, layouts, sources, key="chapter0"):
     start = b.n
-    overview(b, tables, policy, layouts, sources, key)
+    b.group("Feeder transport", key)
     street_example(b, tables, layouts, sources)
     fleet(b, tables, policy, layouts, sources)
     loads(b, tables, policy)
-    openings(b, tables)
     independent(b, tables)
     evidence(b, tables, policy)
     transfer(b, tables)
     if b.n - start != COUNT or b.y > 784:
         raise ValueError(("Feeder pages", b.n - start, b.y))
-
-
-def render(folder, tables, policy, layouts, sources):
-    b = Book(folder / FILE, TITLE)
-    pages(b, tables, policy, layouts, sources)
-    b.c.save()

@@ -55,7 +55,7 @@ def write(folder, book):
 
     text = f"""# Baghdad | Component checks and earlier engineering comparison
 
-**For investment use the [current programme and accounts](README.md).** The new [delivery review](../Reserves/README.md) prices concurrent sites, premium labour, field installation, reserves, factory capacity and early fares. See the [illustrated programme and engineering comparisons](Delivery-and-costs.pdf).
+**For investment use the [current programme and accounts](README.md).** The new [delivery review](PRODUCTION.md) prices concurrent sites, premium labour, field installation, reserves, factory capacity and early fares. Read [how the current budget works](../Iraqi-Railway-Company/Investor-brief.pdf#page=20).
 
 ## Earlier matched programme
 
@@ -65,7 +65,7 @@ The following text and bills keep the original construction sequence and measure
 
 **The first price is a design target.** It allows {money(a['installed_per_km'])}/route-km for installed works and {money(a['funded_per_km'])}/route-km through opening. Only {money(a['price_room_m'])} separates the funding need from the {money(MANDATE['stage_target'])} limit. A single extra quarter at full borrowing costs about {money(a['full_draw_quarter_m'])} in interest alone. Obtain fixed terms or agree who funds overruns before signing.
 
-[Illustrated guide](Delivery-and-costs.pdf) · [Try a quote](Quote-check.html) · [Financing and routes](README.md) · [Unit rates](unit-rates.csv) · [Full costs](package-costs.csv) · [Work hours](labour.csv) · [Calendar](milestones.csv) · [Calculations](delivery.json)
+[Try a quote](Quote-check.html) · [Financing and routes](README.md) · [Unit rates](unit-rates.csv) · [Full costs](package-costs.csv) · [Work hours](labour.csv) · [Calendar](milestones.csv) · [Calculations](delivery.json)
 
 **[Read the cost checks](#what-the-cost-checks-found).** The train factory needs a site quotation. An extra {money(a['verification']['sensitivity']['weaker_ground']['installed_change_m'])} in materials and project allowances appears in the {a['verification']['pier']['route_trials'][1]['kpa']} kPa footing test across all route supports. The platform foundations need redesign. The component schedule covers lifts and stairs, excludes escalators and leaves hot-weather cooling unresolved.
 

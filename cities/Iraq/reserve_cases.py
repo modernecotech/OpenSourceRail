@@ -269,6 +269,7 @@ def staged(name, i, available, profiles, additions, tables):
             fsum(x["weight"] for x in lines.values()) * raises.DAYS,
             years,
             tables,
+            access=order["programme_bid"]["depot_access"],
         )
 
     return reserve.evaluate(parent, compare)
@@ -313,7 +314,10 @@ def stage_money(pair, layouts, tables, mode):
                 cash_at_close_m=f["cash_at_close"],
                 annual_minibus_increment_m=d["annual_bus_increment_m"],
                 cumulative_passengers=t["daily"],
-                conditional_first_month=plan["fare_month"],
+                first_physical_month=plan["fare_month"],
+                final_physical_month=plan["latest_month"],
+                original_target_month=plan["target_month"],
+                conditional_first_month=plan["first_service_month"],
                 construction_months=plan["completion"] - plan["start"],
                 dispatch_peak=plan["max_dispatch"],
                 early_stabling=plan["stabled_before_workshop"],

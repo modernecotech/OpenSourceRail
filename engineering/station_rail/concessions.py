@@ -12,6 +12,9 @@ from . import ROOT
 from .publication import _ordinary_file, digest
 
 IRAQ = Path("cities/Iraq")
+DATA = IRAQ / "data"
+FIRST_LINES = IRAQ / "First-lines"
+STAGES = IRAQ / "Baghdad-stages"
 COMPANY = IRAQ / "Iraqi-Railway-Company"
 
 
@@ -505,6 +508,59 @@ def funding_checks(folder, policy, opening, mandate, finance):
     return len(proposals)
 
 
+def _check_investment_case(folder, terms, tranches):
+    """Keep the priced first order distinct from the optional extension."""
+    plan = json.loads((folder / "plan.json").read_bytes())
+    if (
+        plan.get("investment_case") != "first"
+        or plan.get("control") != "reference/plan.json"
+        or plan.get("scenarios") != "finance-tests.csv"
+        or set(terms) != {("first only",), ("two closes",)}
+    ):
+        raise ValueError("Wrong Baghdad investment case or account links")
+    for key, case, count in (
+        ("first", "first only", 1),
+        ("with_extension", "two closes", 2),
+    ):
+        if key not in plan:
+            raise ValueError("Missing Baghdad financing scope " + key)
+        model = plan[key]
+        summary = model["terms"]
+        if (
+            summary["case"] != case
+            or summary["stages"] != count
+            or summary["subscriptions"] != "pro_rata"
+            or terms[case,]["subscriptions"] != "pro_rata"
+            or len(model["facilities"]) != count
+        ):
+            raise ValueError("Wrong Baghdad financing scope " + key)
+        for field in (
+            "stages",
+            "installed",
+            "all_in",
+            "equity",
+            "daily",
+            "coverage",
+            "lead_irr",
+        ):
+            equal(terms[case,][field], summary[field], (case, field))
+        for stage, facility in enumerate(model["facilities"], 1):
+            cash = tranches[case, str(stage)]
+            for field in ("order", "reserve_evaluation", "finance_evaluation"):
+                if facility[field] != cash[field]:
+                    raise ValueError(f"Mismatched Baghdad {case} stage {stage} {field}")
+            for field in (
+                "total",
+                "equity",
+                "first_year_cash",
+                "fresh_at_close",
+                "later_calls",
+                "first_quarter_cash",
+                "cash_at_close",
+            ):
+                equal(cash[field], facility[field], (case, stage, field))
+
+
 def stage_checks(folder, policy, mandate):
     """Reconcile successive closes, loan balances and dated investor cash.
 
@@ -522,6 +578,7 @@ def stage_checks(folder, policy, mandate):
     tranches = table("facilities", "case", "stage")
     subscriptions = table("subscriptions", "case", "pricing", "investor")
     if (folder / "revisions.csv").is_file():
+        _check_investment_case(folder, terms, tranches)
         revisions = table("revisions", "stage")
         if set(revisions) != {(stage,) for _, stage in tranches}:
             raise ValueError("Unmatched commercial orders")
@@ -545,6 +602,11 @@ def stage_checks(folder, policy, mandate):
 
     for (case,), test in terms.items():
         capital = [tranches[case, str(j + 1)] for j in range(int(test["stages"]))]
+        pooled = test["subscriptions"] == "pro_rata"
+        if pooled != (folder / "revisions.csv").is_file() or any(
+            f["subscriptions"] != test["subscriptions"] for f in capital
+        ):
+            raise ValueError((case, "wrong shareholder policy"))
         for f in capital:
             equal(
                 f["buyer"], float(f["contract"]) * policy["loan_share"], (case, "buyer")
@@ -612,7 +674,12 @@ def stage_checks(folder, policy, mandate):
                 "buyer_principal",
             ):
                 check(field, due[field])
-            check("anchor", add("start_investor", "second_investor"))
+            if pooled:
+                check(
+                    "equity", add("start_investor", "second_investor", "operating_call")
+                )
+            else:
+                check("anchor", add("start_investor", "second_investor"))
             check("equity", add("anchor", "partner", "operating_call"))
             check("works", add("deposit", "work_after_deposit", "overrun"))
             check(
@@ -702,15 +769,87 @@ def stage_checks(folder, policy, mandate):
         for key in ("buyer_out", "bank_out", "cash"):
             equal(previous[key], 0, (case, "expiry", key))
         equal(test["all_in"], sum(x["uses"] for x in ledger), (case, "uses"))
+        if pooled:
+            # Rebuild cash calls from actual quarterly invoices and loan draws.
+            # The sponsor subscribes before each construction year, not per invoice.
+            def need(rows):
+                return sum(v["uses"] - v["buyer_draw"] - v["bank_draw"] for v in rows)
+
+            for i, row in enumerate(ledger):
+                amount = need(ledger[i : i + 4]) if i % 4 == 0 else 0
+                equal(
+                    row["anchor"] + row["partner"] + row["retained_for_build"],
+                    amount,
+                    (case, i + 1, "cash call"),
+                )
+            months = mandate["debt_reserve_months"]
+            if months <= 0 or months % 3:
+                raise ValueError("Check quarterly reserve requirement")
+            if len(capital) == 1:
+                due = max(
+                    sum(x["service"] for x in ledger[i : i + months // 3])
+                    for i in range(n)
+                )
+                equal(
+                    capital[0]["debt_reserve"],
+                    due,
+                    (case, "actual consecutive debt payments"),
+                )
+            f = capital[0]
+            equal(f["first_quarter_cash"], need(ledger[:1]), (case, "first quarter"))
+            equal(f["first_year_cash"], need(ledger[:4]), (case, "first year"))
+            equal(
+                test["equity"],
+                sum(r["equity"] for r in ledger),
+                (case, "paid-in capital"),
+            )
+            equal(
+                test["equity"],
+                float(test["all_in"])
+                - float(test["buyer"])
+                - float(test["bank"])
+                - float(test["retained"])
+                + float(test["rescue"]),
+                (case, "funding gap"),
+            )
         for f in capital:
             k = "start_investor" if f["stage"] == "1" else "second_investor"
             equal(ledger[int(f["start"])][k], float(f["anchor"]), (case, k))
+            if pooled:
+                equal(f["first_year_cash"], float(f["anchor"]), (case, k, "first call"))
+                equal(
+                    f["fresh_at_close"],
+                    float(f["first_year_cash"]) - float(f["seed"]),
+                    (case, k, "development credit"),
+                )
+                equal(
+                    f["cash_at_close"],
+                    sum(
+                        float(f[part]) for part in ("deposit", "fee", "premium", "seed")
+                    ),
+                    (case, k, "signing"),
+                )
+                equal(
+                    f["later_calls"],
+                    float(f["equity"]) - float(f["first_year_cash"]),
+                    (case, k, "later calls"),
+                )
+                equal(
+                    f["equity"],
+                    sum(r[k] for r in ledger) + float(f["retained"]),
+                    (case, k, "subscribed"),
+                )
         for who, col in (
             ("all", "equity"),
             ("start_investor", "start_investor"),
             ("second_investor", "second_investor"),
             ("partner", "partner"),
         ):
+            if pooled and who == "partner":
+                # In this ledger "partner" records later calls to the same people.
+                if (case, "investors", who) in subscriptions:
+                    raise ValueError((case, "duplicate investor"))
+                continue
             paid = sum(r[col] for r in ledger)
             if paid < 1e-7:
                 continue
@@ -738,16 +877,143 @@ def stage_checks(folder, policy, mandate):
     return len(quarters)
 
 
+def _check_outputs(root, outputs):
+    """Check the published layout independently of the hashes in the receipt."""
+    books = ("Investment-plan.pdf", "Investor-brief.pdf", "README.md")
+    accounts = (
+        "quarterly.csv",
+        "annual.csv",
+        "subscriptions.csv",
+        "facilities.csv",
+        "tests.csv",
+        "issues.csv",
+        "lenders.csv",
+        "tranches.csv",
+        "plan.json",
+        "routes.csv",
+        "construction.csv",
+        "bills.csv",
+        "renewals.csv",
+        "README.md",
+    )
+    required = {
+        IRAQ: ("README.md", "FUNDING.md", "COSTS.md"),
+        COMPANY: books,
+        DATA: (
+            "README.md",
+            "accounts.json",
+            "commercial-sites.csv",
+            "scenarios.csv",
+            "pilot-financing.json",
+            "independent.csv",
+            "staffing.csv",
+            "service.csv",
+            "demand.csv",
+            "annual.csv",
+            "investor-cash.csv",
+            "investor-capital.csv",
+            "financing.csv",
+            "loan-cash.csv",
+            "funding-thresholds.csv",
+            "cost-basis.json",
+            "speed-tests.csv",
+            "deck-orders.csv",
+            "turn-limits.csv",
+            "Speed-and-cost.html",
+            "speed.html",
+            "equipment.csv",
+            "FEEDERS.md",
+            "basis.json",
+            "Iraq_Feeder_Planner.html",
+            "baghdad-runs.csv",
+            "baghdad-loads.csv",
+            "stations.csv",
+            "stages.csv",
+            "networks.csv",
+            "supply.csv",
+            "duties.csv",
+        ),
+        FIRST_LINES: (
+            "README.md",
+            "shortlist.csv",
+            "windows.csv",
+            "site-checks.csv",
+            "scenarios.csv",
+            "charging.csv",
+            "buy-list.csv",
+            "export-scope.csv",
+            "hourly-power.csv",
+            "stations.csv",
+            "network.svg",
+            "network.geojson",
+            "summary.json",
+        ),
+        STAGES / "reference": accounts,
+        STAGES: (
+            *accounts,
+            "network.geojson",
+            "network.svg",
+            "delivery.json",
+            "package-costs.csv",
+            "labour.csv",
+            "milestones.csv",
+            "labour-order.csv",
+            "revisions.csv",
+            "DELIVERY.md",
+            "Quote-check.html",
+            "PRODUCTION.md",
+            "basis.json",
+            "concurrent.csv",
+            "installation.csv",
+            "daily-pay.csv",
+            "production.csv",
+            "finance-tests.csv",
+            "opening-fares.csv",
+            "hourly.csv",
+            "configurations.csv",
+            "rotation.csv",
+            "plant-order.csv",
+            "reserve-quarterly.csv",
+            "reserve-renewals.csv",
+        ),
+    }
+    for folder, names in required.items():
+        for name in names:
+            path = (folder / name).relative_to(IRAQ).as_posix()
+            if path not in outputs:
+                raise ValueError("Missing concession evidence " + path)
+
+    # The workbook is published separately and bound by publication.sources.
+    _ordinary_file(root, COMPANY / "Baghdad-capital.xlsx")
+    # The generator compares files it produces. Also catch superseded files
+    # left in the checkout even if a new manifest no longer lists them.
+    allowed = {root / COMPANY / name for name in (*books, "Baghdad-capital.xlsx")}
+    for folder in (COMPANY, IRAQ / "Feeders", IRAQ / "Reserves"):
+        for path in (root / folder).rglob("*"):
+            if path not in allowed and (path.is_file() or path.is_symlink()):
+                raise ValueError(f"Retired Iraq publication {path.relative_to(root)}")
+    for path in (
+        "First-lines/Field-book.pdf",
+        "First-lines/Procurement-and-finance.pdf",
+        "Baghdad-stages/Reference.md",
+        "Baghdad-stages/Delivery-and-costs.pdf",
+    ):
+        if (root / IRAQ / path).exists() or (root / IRAQ / path).is_symlink():
+            raise ValueError("Retired Iraq publication " + path)
+
+
 def verify(root=ROOT):
     root = Path(root)
-    folder = root / COMPANY
-    manifest = json.loads((folder / "manifest.json").read_bytes())
+    folder = root / DATA
+    manifest = json.loads(_ordinary_file(root, DATA / "manifest.json").read_bytes())
     for section, base in (("inputs", root), ("outputs", root / IRAQ)):
         if not manifest[section]:
             raise ValueError("Empty concession receipt")
         for path, expected in manifest[section].items():
             if digest(_ordinary_file(base, path)) != expected:
                 raise ValueError(f"Stale Iraq concession {path}")
+
+    _check_outputs(root, manifest["outputs"])
 
     def rows(file):
         with (folder / file).open(newline="") as stream:
@@ -765,7 +1031,7 @@ def verify(root=ROOT):
     plans = indexed(rows("guideway.csv"), "network")
     if (
         plans.keys() != bids.keys()
-        or (COMPANY / "guideway.csv").as_posix() not in manifest["inputs"]
+        or (DATA / "guideway.csv").as_posix() not in manifest["inputs"]
     ):
         raise ValueError("Guideway register differs")
     expected = {
@@ -780,40 +1046,14 @@ def verify(root=ROOT):
     )
     if set(cases) != expected:
         raise ValueError("Concession scenario inventory differs")
-    required = {f"Proposals/{n}.pdf" for n, in bids} | {
-        "Investment-plan.pdf",
-        "Investor-brief.pdf",
-        "independent.csv",
-        "staffing.csv",
-        "service.csv",
-        "demand.csv",
-        "annual.csv",
-        "investor-cash.csv",
-        "financing.csv",
-        "loan-cash.csv",
-        "funding-thresholds.csv",
-        "cost-basis.json",
-        "speed-tests.csv",
-        "deck-orders.csv",
-        "turn-limits.csv",
-        "Speed-and-cost.html",
-        "speed.html",
-        "equipment.csv",
-    }
-    extra = {
-        "charging.csv",
-        "buy-list.csv",
-        "export-scope.csv",
-        "hourly-power.csv",
-        "Procurement-and-finance.pdf",
-        "Field-book.pdf",
-        "stations.csv",
-        "network.svg",
-        "summary.json",
-    }
-    if not all("First-lines/" + item in manifest["outputs"] for item in extra):
-        raise ValueError("Missing opening evidence")
     for name in (
+        "publish.py",
+        "report.py",
+        "fronts.py",
+        "reserve_publication.py",
+        "stage_publication.py",
+        "plan.toml",
+        "mandate.toml",
         "cost-basis.toml",
         "energy.toml",
         "local-production.toml",
@@ -825,7 +1065,8 @@ def verify(root=ROOT):
         "industrial.toml",
         "installation.toml",
         "feeders.toml",
-        "Feeders/catchments.json.gz",
+        "data/catchments.json.gz",
+        "First-lines/survey.json.gz",
         "feeder-planner.js",
         "quote-check.html",
         "Baghdad-stages/walks.json",
@@ -834,6 +1075,7 @@ def verify(root=ROOT):
         if (IRAQ / name).as_posix() not in manifest["inputs"]:
             raise ValueError("Unbound concession input " + name)
     for filename in (
+        "engineering/city_reports/planning-policy.json",
         "engineering/operating-reserves.toml",
         "engineering/operating_reserves.py",
         "engineering/feeder_service.py",
@@ -842,79 +1084,9 @@ def verify(root=ROOT):
     ):
         if filename not in manifest["inputs"]:
             raise ValueError("Unbound engineering input " + filename)
-    for packet, files in (
-        (
-            "Feeders",
-            [
-                "OpenSourceRail_Iraq_Feeder_Review.pdf",
-                "Iraq_Feeder_Model.zip",
-                "Iraq_Feeder_Planner.html",
-                "baghdad-runs.csv",
-                "networks.csv",
-                "supply.csv",
-                "duties.csv",
-            ],
-        ),
-        (
-            "Reserves",
-            [
-                "Reserve-review.pdf",
-                "concurrent.csv",
-                "installation.csv",
-                "daily-pay.csv",
-                "production.csv",
-                "finance-tests.csv",
-                "hourly.csv",
-                "configurations.csv",
-                "rotation.csv",
-                "plant-order.csv",
-            ],
-        ),
-    ):
-        for asset in [*files, "basis.json", "README.md"]:
-            if packet + "/" + asset not in manifest["outputs"]:
-                raise ValueError("Missing concession evidence " + packet + "/" + asset)
-    if not all("Iraqi-Railway-Company/" + f in manifest["outputs"] for f in required):
-        raise ValueError("Incomplete concession receipt")
-    for name in (
-        "quarterly.csv",
-        "annual.csv",
-        "subscriptions.csv",
-        "facilities.csv",
-        "tests.csv",
-        "issues.csv",
-        "lenders.csv",
-        "tranches.csv",
-        "plan.json",
-        "network.geojson",
-        "network.svg",
-        "routes.csv",
-        "construction.csv",
-        "delivery.json",
-        "package-costs.csv",
-        "labour.csv",
-        "milestones.csv",
-        "labour-order.csv",
-        "revisions.csv",
-        "DELIVERY.md",
-        "Delivery-and-costs.pdf",
-        "Quote-check.html",
-        "bills.csv",
-        "renewals.csv",
-        "README.md",
-    ):
-        if "Baghdad-stages/" + name not in manifest["outputs"]:
-            raise ValueError("Missing staged account " + name)
-    stage_checks(
-        root / IRAQ / "Baghdad-stages" / "reference",
-        policy,
-        tomllib.loads((root / IRAQ / "mandate.toml").read_text()),
-    )
-    stage_checks(
-        root / IRAQ / "Baghdad-stages",
-        policy,
-        tomllib.loads((root / IRAQ / "mandate.toml").read_text()),
-    )
+    mandate = tomllib.loads((root / IRAQ / "mandate.toml").read_text())
+    stage_checks(root / STAGES / "reference", policy, mandate)
+    stage_checks(root / STAGES, policy, mandate)
     lines = defaultdict(list)
     for (n, k, _, _), row in indexed(
         rows("service.csv"), "network", "scenario", "group", "line"
@@ -962,7 +1134,7 @@ def verify(root=ROOT):
         folder,
         policy,
         tomllib.loads((root / IRAQ / "opening.toml").read_text()),
-        tomllib.loads((root / IRAQ / "mandate.toml").read_text()),
+        mandate,
         finance,
     )
     return dict(

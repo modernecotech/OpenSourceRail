@@ -26,8 +26,10 @@ def test_digest_streams_multiple_chunks_with_identical_sha(tmp_path, monkeypatch
 
 
 def test_reader_chapters_exclude_audit_identifiers():
-    assert all(name == platform_book.SOURCE or name.startswith("docs/book/")
-               for _, name in platform_book.CHAPTERS)
+    assert all(
+        name == platform_book.SOURCE or name.startswith("docs/book/")
+        for _, name in platform_book.CHAPTERS
+    )
     for _, name in platform_book.CHAPTERS:
         chapter = (platform_book.ROOT / name).read_text()
         assert "Audit anchors:" not in chapter
@@ -42,11 +44,11 @@ def test_book_and_front_page_reconcile_to_iraq_orders():
 
     root = platform_book.ROOT
     city = root / "cities/Iraq"
-    company = city / "Iraqi-Railway-Company"
-    cost = json.loads((company / "cost-basis.json").read_text())
+    data = city / "data"
+    cost = json.loads((data / "cost-basis.json").read_text())
     plan = json.loads((city / "Baghdad-stages/plan.json").read_text())
     stage = cost["stage"]
-    first, second = plan["primary"]["facilities"]
+    (first,) = plan["first"]["facilities"]
     front = (root / "README.md").read_text()
     account = (root / "docs/book/26-benchmark.md").read_text()
     iraq = (root / "docs/book/51-iraq-samawah-baghdad.md").read_text()
@@ -60,14 +62,27 @@ def test_book_and_front_page_reconcile_to_iraq_orders():
         )
     assert f"${fsum(stage['concession_usd_m'].values()):,.1f}m" in account
     assert f"${stage['usd_m_per_km']:.2f}m per route km" in front
-    assert f"${cost['opening']['usd_m_per_km']:.2f}m/km" in front
     assert f"${cost['corner']['section_difference_usd_m']*1e6:,.0f}" in front
-    assert f"${second['total']:,.1f}m" in front
-    for case in ("first", "primary"):
-        assert f"{plan[case]['terms']['lead_irr']:.2%}" in front
-    assert f"${first['partner']:,.1f}m" in iraq
+    for text in (front, iraq):
+        for name in ("contract", "buyer", "bank"):
+            assert f"${first[name]:,.1f}m" in text
+        assert f"{first['buyer']/first['contract']:.0%} of " in text
+        assert (
+            f"{(first['buyer']+first['bank'])/first['installed']:.1%} of installed cost"
+            in text
+        )
+        assert f"${first['equity']:,.1f}m" in text
+        assert f"${first['first_year_cash']:,.1f}m" in text
+        assert f"${first['fresh_at_close']:,.1f}m" in text
+        assert f"${first['equity']/100:.2f}m" in text
+        assert f"{plan['first']['terms']['irr']:.2%}" in text
+        assert "$200m" not in text and "Delivery-and-costs.pdf" not in text
+        assert "Baghdad-capital.xlsx" in text
+    for row in plan["first"]["annual"][:4]:
+        assert f"${row['equity']:.1f}m" in front
+    assert f"${first['later_calls']:,.1f}m" in iraq
     assert f"${first['buyer']+first['bank']:,.1f}m" in iraq
-    with (company / "staffing.csv").open() as rows:
+    with (data / "staffing.csv").open() as rows:
         city_bids = {
             r["network"]: r
             for r in csv.DictReader(rows)
@@ -82,7 +97,7 @@ def test_book_and_front_page_reconcile_to_iraq_orders():
     delta = (
         speed["reacceleration"]["installed_usd_m"] - speed["control"]["installed_usd_m"]
     )
-    assert all(f"${delta:.1f}m" in text for text in (account, front))
+    assert f"${delta:.1f}m" in account
 
 
 def test_historical_renderer_has_separate_default_output():
@@ -94,7 +109,11 @@ def test_platform_book_receipt_binds_sources_and_pdf(tmp_path):
     source_root = platform_book.ROOT
     assert len(platform_book.CHAPTERS) == 69
     assert len(platform_book.PARTS) == 12
-    for name in (*platform_book._inputs(source_root), platform_book.BOOK, platform_book.RECEIPT):
+    for name in (
+        *platform_book._inputs(source_root),
+        platform_book.BOOK,
+        platform_book.RECEIPT,
+    ):
         target = tmp_path / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source_root / name, target)

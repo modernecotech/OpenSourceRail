@@ -12,12 +12,180 @@ from . import factory, industrial, installation, parallel, reserve_system
 
 ROOT = Path(__file__).resolve().parent
 STAGE = ROOT / "Baghdad-stages"
-RESERVE = ROOT / "Reserves"
+RESERVE = STAGE
 
 
 def read_csv(name, folder=RESERVE):
     with (folder / (name + ".csv")).open() as stream:
         return list(csv.DictReader(stream))
+
+
+def check_capital_workbook(test, path, model, order):
+    """Compare saved XLSX formulas and results with the Stage 1 ledger."""
+    import tomllib
+    from xml.etree import ElementTree as ET
+    from zipfile import ZipFile
+
+    tabs = {}
+    with ZipFile(path) as book:
+        rels = ET.fromstring(book.read("xl/_rels/workbook.xml.rels"))
+        parts = {r.get("Id"): r.get("Target") for r in rels}
+        rid = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
+        for tab in ET.fromstring(book.read("xl/workbook.xml")).find("{*}sheets"):
+            part = (Path("xl") / parts[tab.get(rid)]).as_posix().lstrip("/")
+            sheet = ET.fromstring(book.read(part))
+            tabs[tab.get("name")] = {c.get("r"): c for c in sheet.iterfind(".//{*}c")}
+    test.assertEqual(list(tabs), "Summary Funding Returns Forecast Basis".split())
+
+    def check(sheet, refs, *values):
+        for ref, value in zip(refs.split(), values, strict=True):
+            label = f"{sheet}!{ref}"
+            cell = tabs[sheet][ref]
+            test.assertEqual(cell.get("t", "n"), "n", label)
+            if sheet != "Basis" and label != "Summary!C17":
+                test.assertTrue(cell.findtext("{*}f"), label)
+            got = float(cell.findtext("{*}v") or "nan")
+            # Amounts use $m and the selected stake uses dollars.
+            tol = max(1e-8, abs(value) * 5e-13)
+            test.assertAlmostEqual(got, value, delta=tol, msg=label)
+
+    case = model["first"]
+    (f,) = case["facilities"]
+    years, t, pool = case["annual"], case["terms"], case["investors"]["all"]
+    test.assertEqual(f["subscriptions"], "pro_rata")
+    stake = 0.01  # The editable example in Summary.
+    dollars = stake * 1e6
+    q = [r for r in read_csv("quarterly") if r["case"] == "first only"]
+    service = [float(r["service"]) for r in q]
+    peak = max(map(fsum, zip(service, service[1:])))
+    check("Funding", "C17 J74", peak, f["debt_reserve"])
+    check("Forecast", "C106 D106 D107 G107", *service[16:18], peak, peak)
+    check(
+        "Summary",
+        "C10 C11 C14 F14",
+        f["installed"],
+        f["interest"],
+        f["total"],
+        f["total"],
+    )
+    check("Summary", "F10 F11 F13", f["buyer"], f["bank"], f["equity"])
+    interim = max(q, key=lambda r: float(r["before_reimbursement"]))
+    check("Summary", "C15 F15", t["temporary_shortfall"], int(interim["q"]))
+    check(
+        "Funding",
+        "C16 C18 C19 C20",
+        f["working"],
+        f["fee"],
+        f["undrawn_fee"],
+        f["premium"],
+    )
+    check("Funding", "G20 K16 K21", f["seed"], f["cash_at_close"], f["later_calls"])
+    check(
+        "Funding",
+        "E27 E28 E29 D31 E31",
+        f["equity"],
+        f["buyer"],
+        f["bank"],
+        0,
+        f["total"],
+    )
+    check("Summary", "C17 C23 C24", stake, pool["paid"], f["fresh_at_close"])
+    check("Summary", "F23 F24", pool["paid"] * dollars, f["fresh_at_close"] * dollars)
+    check(
+        "Summary",
+        "F28 F31 F32",
+        pool["irr"],
+        pool["payback_year"],
+        pool["npv"] * dollars,
+    )
+    check("Summary", "F29 F30", years[4]["paid_out"], years[4]["paid_out"] * dollars)
+    check(
+        "Returns", "D50 G50 E49 I49", stake, pool["irr"], pool["received"], pool["npv"]
+    )
+    test.assertIn("Summary!C17", tabs["Returns"]["C53"].findtext("{*}f"))
+    low = years[t["low_year"] - 1]
+    step = model["guidance"]["subscriptions"]["local_loan_step_m"]
+    extra = (low["bank_interest"] + low["bank_principal"]) * step / f["bank"]
+    cash = f["stress_cover"] * low["service"]
+    floor = tomllib.loads((ROOT / "plan.toml").read_text())["coverage"]
+    shocks = {
+        r["test"]: r
+        for r in read_csv("finance-tests")
+        if (r["network"], r["structure"]) == ("Order1", "proposed")
+    }
+    both = shocks["both"]
+    check("Summary", "C28 C29", t["coverage"], float(shocks["lower demand"]["cover"]))
+    check(
+        "Summary",
+        "C30 C31 C32",
+        f["stress_cover"],
+        floor,
+        cash / (low["service"] + extra),
+    )
+    check(
+        "Forecast",
+        "K112 K113 K77",
+        float(both["first_six_months_cover"]),
+        float(both["cover"]),
+        -float(both["second_payment_gap_m"]),
+    )
+
+    for i, y in enumerate(years[:4]):
+        r, call = i + 8, y["equity"]
+        check("Summary", f"C{i+19} F{i+19}", call, call * dollars)
+        check(
+            "Funding",
+            f"B{r} E{r} F{r} G{r} I{r} J{r}",
+            12 * i,
+            call,
+            y["buyer_draw"],
+            y["bank_draw"],
+            y["uses"],
+            0,
+        )
+    for i in range(len(years) + 1):
+        r = 8 + i
+        paid = years[i]["equity"] if i < len(years) else 0
+        dividend = years[i - 1]["paid_out"] if i else 0
+        check("Returns", f"B{r} C{r} F{r} G{r}", i, paid, dividend, dividend - paid)
+        check("Returns", f"I{r} J{r}", paid * dollars, dividend * dollars)
+    cols = list("DEFGHIJKLMNOPQRSTUVWXYZ") + ["A" + c for c in "ABCDEFGHIJKL"]
+    rows = {
+        10: "receipts",
+        13: "cfads",
+        14: "service",
+        23: "buyer_principal",
+        30: "bank_principal",
+        53: "paid_out",
+        55: "cash",
+        59: "equity",
+        68: "residual",
+    }
+    for col, y in zip(cols, years, strict=True):
+        for row, key in rows.items():
+            check("Forecast", f"{col}{row}", y[key])
+    bid = order["programme_bid"]
+    access = bid["depot_access"]
+    dates = {r["line"]: r["earn_month"] for r in bid["routes"]}
+    check("Summary", "C35 C36 C37", dates["T03"], dates["M09"], dates["M15"])
+    check("Basis", "C97 C98", access["links"], access["connection_points"])
+    for i, route in enumerate(bid["routes"]):
+        line = route["line"]
+        test.assertEqual(tabs["Basis"][f"B{8+i}"].findtext("{*}v"), line)
+        check(
+            "Basis", f"H{8+i} I{8+i}", route["earn_month"], route["first_fare_quarter"]
+        )
+        site = access["sites"][1 if line == access["trunk"] else 0]
+        check(
+            "Basis",
+            f"D{109+i} G{109+i}",
+            site["turnout_km"],
+            access["empty_km_day"][line],
+        )
+        if line in access["contacts"]:
+            check("Basis", f"E{109+i}", access["contacts"][line]["trunk_km"])
+    for row in range(82, 90):
+        check("Basis", f"E{row}", 0)
 
 
 class CommercialProgramme(unittest.TestCase):
@@ -26,6 +194,10 @@ class CommercialProgramme(unittest.TestCase):
         cls.model = json.loads((STAGE / "plan.json").read_bytes())
         cls.first, cls.both = cls.model["orders"]["300"]
         cls.records = json.loads((RESERVE / "basis.json").read_bytes())
+
+    def test_stage_one_capital_workbook(self):
+        path = ROOT / "Iraqi-Railway-Company" / "Baghdad-capital.xlsx"
+        check_capital_workbook(self, path, self.model, self.first)
 
     def test_worker_receipts_and_net_new_cash(self):
         wages = {x["trade"]: x for x in installation.wage_terms()}
@@ -199,14 +371,14 @@ class CommercialProgramme(unittest.TestCase):
         case = self.first["programme_bid"]["battery_rotation"][0]
         self.assertEqual(
             (case["line"], case["first_month"], case["first_renewal_month"]),
-            ("M09", 39, 84),
+            ("M09", 42, 84),
         )
         self.assertGreater(case["fixed_cycles"], case["cycle_limit"])
         self.assertEqual(case["required_in_rotation"], 44)
         self.assertLess(case["rotated_cycles"], case["cycle_limit"])
 
     def test_sources_repayment_and_actual_first_sale(self):
-        for label in ("first", "primary"):
+        for label in ("first", "with_extension"):
             for cap, o in zip(self.model[label]["facilities"], (self.first, self.both)):
                 self.assertEqual(cap["order"], o["reserve_id"])
                 self.assertEqual(cap["parent_assembly"], o["assembly"])
@@ -220,9 +392,9 @@ class CommercialProgramme(unittest.TestCase):
                 self.assertGreater(cap["total"], 2000)
         q = [x for x in read_csv("quarterly", STAGE) if x["case"] == "first only"]
         self.assertEqual(len(q), 35 * 4)
-        self.assertEqual(next(int(x["q"]) for x in q if float(x["receipts"]) > 0), 14)
+        self.assertEqual(next(int(x["q"]) for x in q if float(x["receipts"]) > 0), 15)
         self.assertLess(max(abs(float(x["residual"])) for x in q), 0.000001)
-        self.assertAlmostEqual(sum(float(x["equity"]) for x in q[:4]), 290.2, places=1)
+        self.assertAlmostEqual(sum(float(x["equity"]) for x in q[:4]), 289.9, places=1)
         tests = {
             (x["structure"], x["test"], x["network"]): x
             for x in read_csv("finance-tests")
@@ -238,6 +410,177 @@ class CommercialProgramme(unittest.TestCase):
         self.assertGreater(float(safe["equity_m"]), 1200)
         self.assertFalse(
             self.model["financial_close"] or self.model["construction_release"]
+        )
+
+    def test_depot_access_needs_connected_ground_sites_and_empty_running(self):
+        site = self.first["programme_bid"]
+        access = site["depot_access"]
+        self.assertFalse(access["land_secured"] or access["train_path_proved"])
+        dates = {r["line"]: r["earn_month"] for r in site["routes"]}
+        self.assertEqual(min(dates.values()), dates[access["trunk"]])
+        self.assertEqual(set(access["contacts"]), {"M09", "M15"})
+        self.assertEqual(access["links"], 4)
+        self.assertEqual(access["connection_points"], 6)
+        self.assertEqual(access["approach_m"], 2400)
+        self.assertAlmostEqual(access["land_m2"], 118692, places=1)
+        self.assertAlmostEqual(
+            access["empty_km_year"], 365 * fsum(access["empty_km_day"].values())
+        )
+        self.assertGreater(access["grid_gwh"], 32)
+        duty = {"M09": 42, "M15": 22}
+        for k, v in access["contacts"].items():
+            rail = access["sites"][0]["turnout_km"] - v["trunk_km"]
+            self.assertAlmostEqual(
+                access["empty_km_day"][k], 2 * duty[k] * (rail + 1.2)
+            )
+        base = parallel.T["depot_access"]
+        case = next(parallel.stage_access.stages())
+        parallel.check_depot_survey(case, base)
+        bad = deepcopy(base)
+        bad["leads"][0]["longitude"] += 0.01
+        with self.assertRaisesRegex(ValueError, "survey plot"):
+            parallel.check_depot_survey(case, bad)
+        badcase = deepcopy(case)
+        ref = access["contacts"]["M09"]["station"]
+        badcase["net"]["stations"][ref]["coordinates"] = [0, 0]
+        with self.assertRaisesRegex(ValueError, "mapped interchange"):
+            parallel.check_depot_survey(badcase, base)
+
+    def test_subscription_follows_invoices_after_loans(self):
+        case = self.model["first"]
+        (f,) = case["facilities"]
+        self.assertEqual(f, self.model["with_extension"]["facilities"][0])
+        self.assertNotIn("historical", self.model["guidance"])
+        self.assertEqual(f["subscriptions"], "pro_rata")
+        self.assertEqual(set(case["investors"]), {"all", "start_investor"})
+        self.assertAlmostEqual(case["investors"]["all"]["paid"], f["equity"])
+        self.assertAlmostEqual(f["equity"], f["total"] - f["buyer"] - f["bank"])
+        self.assertAlmostEqual(f["fresh_at_close"], f["first_year_cash"] - f["seed"])
+        payins = case["annual"]
+        self.assertAlmostEqual(f["first_year_cash"], payins[0]["equity"])
+        self.assertAlmostEqual(f["later_calls"], fsum(r["equity"] for r in payins[1:]))
+        # A different percentage changes dollars, never yield or schedule.
+        for fraction in (0.01, 0.245, 1.0):
+            balance = 0
+            for x in payins:
+                need = x["uses"] - x["buyer_draw"] - x["bank_draw"]
+                self.assertAlmostEqual(x["equity"], need)
+                balance = (balance + fraction * need) * (
+                    1 + case["terms"]["irr"]
+                ) - fraction * x["paid_out"]
+            self.assertAlmostEqual(balance, 0, delta=0.00001)
+        self.assertEqual(next(x["year"] for x in payins if x["paid_out"] > 0), 5)
+        self.assertTrue(all(x["receipts"] == 0 for x in payins[:3]))
+
+    def test_buyer_credit_is_on_exports_and_a_whole_railway_loan_fails(self):
+        from . import reserve_funding, raises
+
+        case = self.model["first"]
+        (f,) = case["facilities"]
+        stress = next(
+            r
+            for r in read_csv("finance-tests")
+            if (r["network"], r["structure"], r["test"])
+            == ("Order1", "proposed", "both")
+        )
+        enquiry = reserve_funding.export_request(self.first, case, stress)
+        self.assertEqual(len(enquiry["items"]), 7)
+        self.assertAlmostEqual(
+            f["contract"], fsum(v["included"] for v in enquiry["items"]) * 1.02
+        )
+        self.assertAlmostEqual(f["buyer"], 0.85 * f["contract"])
+        self.assertAlmostEqual(f["deposit"], 0.15 * f["contract"])
+        self.assertAlmostEqual(enquiry["local_limit"], 0.5 * f["contract"])
+        self.assertAlmostEqual(f["equity"] + f["buyer"] + f["bank"], f["total"])
+        # Independently price two equal-principal instalments with reducing interest.
+        amount = 0.85 * f["installed"]
+        instalment = amount / (2 * f["export_term"])
+        payment = 2 * instalment + (2 * amount - instalment) * raises.RATE / 2
+        self.assertAlmostEqual(enquiry["principal"], amount)
+        self.assertAlmostEqual(enquiry["service"], payment)
+        self.assertLess(enquiry["downside"], enquiry["available"])
+        self.assertLess(enquiry["available"], payment)
+        self.assertAlmostEqual(
+            enquiry["downside"] / float(stress["first_year_service_m"]),
+            float(stress["cover"]),
+            places=7,
+        )
+        with self.assertRaisesRegex(ValueError, "purchase schedule"):
+            reserve_funding.export_request(
+                self.first, dict(case, facilities=[dict(f, buyer=amount)]), stress
+            )
+        with self.assertRaisesRegex(ValueError, "same first year"):
+            reserve_funding.export_request(
+                self.first, case, dict(stress, opening_quarter=12)
+            )
+
+    def test_combined_downside_binds_loan_before_any_equity_is_assumed(self):
+        from . import raises, reserve_funding
+
+        case = self.model["first"]
+        (f,) = case["facilities"]
+        stress = next(
+            x
+            for x in read_csv("finance-tests")
+            if (x["network"], x["structure"], x["test"])
+            == ("Order1", "proposed", "both")
+        )
+        self.assertAlmostEqual(f["stress_cover"], float(stress["cover"]))
+        self.assertGreaterEqual(f["stress_cover"], raises.MIN_COVER)
+        # The local loan has a level quarterly payment. Calculate its limit
+        # independently from the binding year's joint downside.
+        x = case["annual"][case["terms"]["low_year"] - 1]
+        unit = (x["bank_interest"] + x["bank_principal"]) / f["bank"]
+        cfads = x["service"] * float(stress["cover"])
+        step = self.model["guidance"]["subscriptions"]["local_loan_step_m"]
+        self.assertLess(cfads / (x["service"] + unit * step), raises.MIN_COVER)
+        self.assertEqual(f["bank"] % step, 0)
+        orders = [self.first, self.both]
+        weak = reserve_funding.weak_sun(orders)
+        with self.assertRaisesRegex(ValueError, "already charged"):
+            reserve_funding.weak_sun(weak)
+        self.assertFalse(any(x.get("sun_loss_priced") for x in orders))
+
+    def test_reserve_and_delayed_investor_timing(self):
+        from . import raises, reserve_funding
+
+        q = [r for r in read_csv("quarterly") if r["case"] == "first only"]
+        (f,) = self.model["first"]["facilities"]
+        counts = raises.REQUEST["debt_reserve_months"] // 3
+        need = max(
+            fsum(float(row["service"]) for row in q[i : i + counts])
+            for i in range(len(q))
+        )
+        self.assertAlmostEqual(need, f["debt_reserve"])
+        self.assertGreater(need, self.model["first"]["annual"][4]["service"] / 2)
+        rows = {
+            r["test"]: r
+            for r in read_csv("finance-tests")
+            if (r["network"], r["structure"]) == ("Order1", "proposed")
+        }
+        joint = rows["both"]
+        self.assertGreaterEqual(float(joint["cover"]), raises.MIN_COVER)
+        self.assertLess(float(joint["first_six_months_cover"]), raises.MIN_COVER)
+        self.assertGreater(float(joint["second_payment_gap_m"]), 0)
+        self.assertGreater(
+            float(joint["first_payment_surplus_m"]),
+            float(joint["second_payment_gap_m"]),
+        )
+        delayed = rows["joint cost delay"]
+        calls = [float(x) for x in delayed["after_two_calls_m"].split("|")]
+        self.assertEqual(len(calls), 6)
+        self.assertAlmostEqual(fsum(calls), float(delayed["equity_m"]))
+        for year, amount in zip(
+            self.model["first"]["annual"][:2], calls[:2], strict=True
+        ):
+            self.assertAlmostEqual(amount, year["equity"])
+        self.assertLess(float(delayed["after_two_calls_irr"]), raises.HURDLE)
+        self.assertLess(float(delayed["after_two_calls_npv_m"]), 0)
+        self.assertGreater(float(delayed["irr"]), raises.HURDLE)
+        # No delay means no change to the dated investor cash.
+        case = self.model["first"]
+        self.assertAlmostEqual(
+            reserve_funding.paid_before_delay(case, case)["irr"], case["terms"]["irr"]
         )
 
     def test_hourly_balance_and_same_candidate(self):

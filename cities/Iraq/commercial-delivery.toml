@@ -1,6 +1,6 @@
 # 29 Dec 2026. Sponsor target for the Baghdad M09, M15 and T03 commercial order.
 # For pricing and contractor challenge, no right to start or run.
-revision = "baghdad-concurrent-2"
+revision = "baghdad-depot-access-3"
 # One paid surface front per mapped reach. Provisional double-track metres
 # of route completed per working day including drainage and access works.
 surface_setup_months = 2
@@ -46,6 +46,35 @@ ground_equipment_usd = 230000 # compaction, grading, pumps per surface front
 trial_team_usd = 260000 # proof and running equipment per individual test cell
 switch_over_usd = 900000 # temporary route isolation and revenue interfaces per opening
 # Yard equipment checked inside post-tensioned girder fabrication.
+# 29 Dec 2026, Baghdad Stage 1. Desktop enquiry on the retained street,
+# terrain, water and population layers. Two possible railway turnouts in
+# kilometres along T03 from Al Nasr Wal Salam, with approximate yard centres
+# in WGS84 degrees. Survey both sites before fixing a curve, price or date.
+# The geometry key prevents reusing these measurements on a different route.
+# Assume one daily out-and-back positioning move per working train. Use the
+# loaded service energy per km at the delivered grid price, without solar credit.
+# Two links from yards to T03 and two from T03 to elevated rings. Allow one
+# extra main-line turnout per yard and two per ring connection. Apply the
+# yard approach length, signalling and installed price in local-production.
+[depot_access]
+candidate = "iraq-route-ad5aa4a5a3c9d52906"
+trunk = "T03"
+rings = ["M09", "M15"]
+leads = [
+    { turnout_km=58.960, centre_km=59.695, latitude=33.457, longitude=44.556, length_m=450, width_m=154 },
+    { turnout_km=70.800, centre_km=71.485, latitude=33.562, longitude=44.556, length_m=350, width_m=150 },
+]
+round_trips_daily = 1
+
+# 29 December 2026. Desktop map projection only. The enquiry rectangles
+# follow the local track tangent. Shift across 475 m and provide 35 m
+# straight before the near edge. Offset to the left as chainage increases,
+# negative for the second site on the right. Re-survey before fixing access.
+[depot_survey]
+along_m = 510
+offsets_m = [175, -175]
+tangent_half_m = 25
+
 [yard]
 batch_m3_h = 60
 fraction = 0.70

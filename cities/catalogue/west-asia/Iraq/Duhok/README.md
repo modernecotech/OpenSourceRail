@@ -2,21 +2,27 @@
 
 ## Private railway concession
 
-[Duhok investment proposal (PDF)](../../../../Iraq/Iraqi-Railway-Company/Proposals/Duhok.pdf) · [National comparison](../NATIONAL-BRIEF.md) · [Operating assumptions](../../../../Iraq/Iraqi-Railway-Company/README.md#driverless-service-after-2030)
+**The full Duhok network** is an independent option with its own land agreement and funding. Ask the city for permission to survey the routes and count journeys. The [Baghdad Stage 1 investigation](../../../../Iraq/Baghdad-stages/README.md) is separate. There are no supplier or lender offers.
 
 ## City and network
 
-**Full Duhok proposal** · 50.0 route km · 25 stations · 33 trains
+**3 services · 50.0 route km · 25 stations · 33 trains**
 
-The [optimised estimate](../../../../Iraq/COSTS.md) for this network is **$596.1m before finance**, or **$11.93m per route km** at 2026 prices. The cost includes both tracks. Confirm land, traffic and supplier prices before committing funds.
+The [installed estimate](../../../../Iraq/COSTS.md) is **$596.1m before finance**, or **$11.93m per route km** at 2026 prices. It covers both tracks. The model allows 5 years for construction within a 35-year concession.
+
+[Full Duhok network, pages 108–122](../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=108) · [National comparison](../NATIONAL-BRIEF.md) · [Network and stations](engineering/metropolitan/README.md)
 
 ![Duhok concession map](engineering/metropolitan/network.svg)
 
-The [current proposal](engineering/metropolitan/README.md) has 3 services on 50.0 km. Of 22.4 suburban km, 7.5 km could run on fenced ground. The full line includes 0.5 km of ramps and 42.0 km of viaduct. Survey 32 crossing groups and confirm access for the 277,636 residents within a 1,300 m street walk.
+Of the 22.4 km in the suburbs, 7.5 km could run on fenced ground. The whole network includes 0.5 km of ramps and 42.0 km of viaduct. Survey 32 crossing groups and check access for the 277,636 residents within a 1,300 m walk along mapped streets.
 
-At six-minute intervals, this layout saves an estimated $22.3m against the same service fully elevated. Both use the same [optimised rates](../../../../Iraq/COSTS.md). [Stops](engineering/metropolitan/stations.csv) · [Towns and changes](engineering/metropolitan/settlements.csv) · [Civil works](engineering/metropolitan/guideway.csv) · [GIS](engineering/metropolitan/network.geojson)
+[Stops](engineering/metropolitan/stations.csv) · [Towns and changes](engineering/metropolitan/settlements.csv) · [Civil works](engineering/metropolitan/guideway.csv) · [GIS](engineering/metropolitan/network.geojson)
 
 ### Lines, service and fleet
+
+A $1 entry charge, $0.20 per stop and $0.10 per km give an average fare of $2.55. Compare the cost of a return trip with household budgets and existing bus and taxi fares.
+
+Survey passengers to test the estimate of 129,749 paid journeys per day over 365 days.
 
 | Line | Route km | Calls | Peak trains per hour per direction | Trains in use | Paid trips per day |
 |---|---|---|---|---|---|
@@ -24,37 +30,47 @@ At six-minute intervals, this layout saves an estimated $22.3m against the same 
 | T2 | 15.36 | 10 | 10 | 9 | 36,798 |
 | O | 16.71 | 11 | 10 | 10 | 43,931 |
 
-Test 405,418 residents by opening and 21% rail use for accessible journeys before distance pricing. The [service study](../../../../Iraq/Iraqi-Railway-Company/service.csv) sizes 33 trains including spares against 33 at six-minute intervals. The busiest line needs 10 departures an hour in each direction. Validate loads, junctions, power and depot capacity.
+The [service study](../../../../Iraq/data/service.csv) assumes 405,418 residents by opening. Before allowing for distance charges, it assigns 21.0% of journeys within reach of stations to rail. The busiest line needs 10 departures an hour in each direction. Check loads, junctions, power and depot capacity.
 
-Schedule 28 active trains in both directions and hold 5 more in reserve. Allow $0.91m a year for [station minibuses](../../../../Iraq/Feeders/README.md). Count feeder users once in the full-network demand.
+Schedule 28 trains across both directions and hold 5 in reserve. Allow $0.91m a year for [station minibuses](../../../../Iraq/data/FEEDERS.md). Count each linked journey once.
 
 ## Energy and propulsion
 
-Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. Charge through isolated contacts at stations. At the proposed frequency, 76.6 MWp of solar and 45.0 MWh of stationary storage provide 66.3% of 98.6 GWh a year. Buy 33.2 GWh from the grid. Seek 61.3 ha of equivalent solar sites. Allow for pack replacement every 3 years. [Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order](../../../../Iraq/Iraqi-Railway-Company/equipment.csv).
+Assemble the trains in Iraq with one 400 kWh traction battery in each of six cars. Test the proposed bus components and embedded controls for railway use. Use protected charging contacts at stations. Prove cooling, braking, backup power and safe evacuation. At the proposed frequency, 76.6 MWp of solar and 45.0 MWh of stationary storage would supply 66.3% of 98.6 GWh a year. Buy 33.2 GWh from the grid and find 61.3 ha of equivalent solar sites. Allow for pack replacement every 3 years.
+
+[Parts and charging limits](../../../../Iraq/BATTERY.md) · [Equipment schedule](../../../../Iraq/data/equipment.csv)
 
 ## Civil works, depot and manufacture
 
-Survey [each crossing](engineering/metropolitan/crossings.csv) before specifying fenced ground track. Where elevation is necessary, reuse standard precast spans and check [how a lower speed changes the curve](../../../../Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits). Price exceptional supports and erection access separately. Seek [land for depots and fabrication](../../../../Iraq/Iraqi-Railway-Company/land-concession.csv) for the concession term. Confirm lifting routes, tooling, inspection and spare parts with local workshops.
+Survey [each crossing](engineering/metropolitan/crossings.csv) before specifying ground track. Where elevation is necessary, reuse standard precast spans. Check [curve speeds](../../../../Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits), exceptional supports and erection access.
 
-**[Delivery and installation](../../../../Iraq/Reserves/README.md).** Budget 3,538,619 person-hours in the identified work. Include $27.28m of additional pay and employer costs after existing allowances, plus $1.36m for train deliveries. Check the 8.1 ha vehicle works site, reserve power and equipment access. Offer twice the Baghdad wage proxy, 10% retention and shift premiums. Verify local terms.
+**Six-minute comparison.** At six-minute intervals the estimate uses 33 trains. Ground sections save $22.3m against the same service on an all-elevated railway. The 33-train proposal already includes the selected mix of structures.
+
+Seek [land for depots and fabrication](../../../../Iraq/data/land-concession.csv) including a 8.1 ha vehicle works site. Confirm lifting routes, tooling, inspection and spare parts with local workshops.
 
 ## Workforce and construction programme
 
-The proposed Iraqi Railway Company would open driverless service in 2032 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 25 stations during 18 hours of service. The roster allows 92 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 5 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
+Budget 3,538,619 person-hours for the identified work. Include $27.28m of additional pay and employer costs after existing allowances, plus $1.36m for train deliveries. The [labour estimates](../../../../Iraq/Baghdad-stages/PRODUCTION.md) use twice the Baghdad trade rate, 10% retention and shift premiums. Verify local terms.
+
+The model tests driverless service from 2032. One security officer per station for 18 hours a day requires 92 full-time roles including relief. Each station shop has an attendant for eight hours and monitored vending afterwards. The office has 5 staff. People approve payments and supervise operations.
 
 ## Capital, operating costs and whole-life economics
 
-The estimate includes railway-operated shops and food outlets, advertising and selected lettings. Test 15,840 m² of space between stations and a combined annual contribution of $4.8m against [mapped sites](../../../../Iraq/Iraqi-Railway-Company/commercial-sites.csv), permitted uses and observed footfall.
+Annual operating costs at opening are $12.26m. More staff on the same timetable would cost $14.36m a year. The proposed roster costs 14.6% less. Check [staffing](../../../../Iraq/data/staffing.csv), accessible assistance and rescue cover.
 
-Opening annual operating cost is estimated at **$12.26m**, compared with $14.36m for more staff on the same timetable, a **14.6%** reduction. Both cases include automation. The private bid requires $180.8m of shareholder cash and models a nominal pre-tax equity IRR of 19.77% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 129,749 paid trips daily against a minimum of 106,000.
+The model includes shops, advertising and selected lettings. Match the 15,840 m² between stations to [mapped sites](../../../../Iraq/data/commercial-sites.csv). Check the assumed $4.8m in annual income after costs against actual footfall and rents.
 
-Test 129,749 paid journeys per day. A $1 entry fee plus $0.20 per stop and $0.10 per km gives a modelled average of $2.55. Minimum debt cover without public service payments is 1.65×. Confirm passenger and shop demand, supplier prices, land rights and approvals.
+The full network needs **$180.8m in shareholder contributions**. The projected nominal annual return on equity is **19.77% before tax**. Investors can lose capital. The estimate assumes fares and operating prices rise 3% annually after opening. This case assumes no public operating payment. At the proposed fare the model needs 106,000 paid journeys a day to meet its financing requirements. Without a public operating payment, cash in the weakest year covers 1.65× the debt payments due.
 
-The full bid assumes construction interest is added to debt and lower payments to the second bank for two years. With 10% fewer journeys, interest paid during construction and full repayment starting at opening, test $379.7m in shareholder funds through opening. This gives 1.30× cover and 14.5% equity IRR. [Review the borrowing conditions](../../../../Iraq/FUNDING.md) and [alternative loans](../../../../Iraq/Iraqi-Railway-Company/financing.csv).
+This estimate assumes 80% borrowing against works, adds construction interest to debt and reduces repayments to the second bank for two years.
+
+A stricter borrowing case assumes 10% fewer journeys. Interest falls due during construction and full repayments start at opening. In that case shareholders would need $379.7m by opening. Minimum debt cover would be 1.30×. Compare the [account assumptions](../../../../Iraq/data/README.md#complete-networks) and [loan schedules](../../../../Iraq/data/financing.csv).
 
 ## Site, engineering and delivery evidence
 
-Inspect the [route and station plan](engineering/metropolitan/network.svg) with the [intersections between lines](engineering/metropolitan/interline.csv) and [survey priorities](engineering/metropolitan/README.md#checks-before-commitment). Review [operating cash and renewals](../../../../Iraq/Iraqi-Railway-Company/annual.csv) and [investor payments](../../../../Iraq/Iraqi-Railway-Company/investor-cash.csv) against each financing offer.
+Check [intersections between lines](engineering/metropolitan/interline.csv) and [survey priorities](engineering/metropolitan/README.md#checks-before-commitment). Review [operating cash and renewals](../../../../Iraq/data/annual.csv) and [investor payments](../../../../Iraq/data/investor-cash.csv) for the same service and loan terms.
+
+[Find another city in the investment plan, page 31](../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=31)
 
 ## Earlier research outline
 

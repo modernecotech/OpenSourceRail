@@ -266,7 +266,11 @@ def stage_bill(order):
             "line_traction_supply", "grid_charging_buffers"
         ),
         "Depots, workshops and factory": take(
-            "depots_control", "tooling_recovery", "extra_yard", "factory_completion"
+            "depots_control",
+            "tooling_recovery",
+            "extra_yard",
+            "factory_completion",
+            "depot_links",
         ),
         "Installation, payroll and parallel sites": take(
             "parallel_delivery", "field_installation"
@@ -873,6 +877,21 @@ def ledger(first, stages, parameters):
             stations=order["sites"],
             trains=order["fleet"],
             works_usd_m=stage_bill(order),
+            foundations=foundation_schedule(order["delivery"]["quantities"]),
+            deck={
+                k: order["delivery"]["quantities"][k]
+                for k in (
+                    "straight_bays",
+                    "special_bays",
+                    "reserved_bays",
+                    "budget_girders",
+                    "held_bays",
+                    "bearings",
+                )
+            },
+            cars=order["cars"],
+            final_test_hours=LOCAL["vehicle"]["final_test_hours"] * order["cars"],
+            depot_access=order["programme_bid"]["depot_access"],
             concession_usd_m=life_cost(stages),
             installed_usd_m=f["installed"],
             annual_usd_m=item["opex"] + station_budget(order["sites"]),
@@ -919,7 +938,10 @@ def ledger(first, stages, parameters):
             usd_m_per_km=opening["usd_m_per_km"],
         ),
         corner=corner(parameters["corner"], pair["service"]["speed_cap_kmh"]),
-        legacy_imported=imported(parameters["legacy_imported"], opening),
+        legacy_imported=imported(
+            parameters["legacy_imported"],
+            dict(usd_m_per_km=f["installed"] / order["km"]),
+        ),
         physical_acceptance=False,
         supplier_prices_confirmed=False,
     )
@@ -1016,8 +1038,9 @@ def note(data):
     """Readable audit trail for both books and the front README."""
     stage, pair = data["stage"], data["opening"]
     legacy = data["legacy_imported"]
-    foundation = pair["foundations"]
-    girders = pair["deck"]
+    foundation = stage["foundations"]
+    girders = stage["deck"]
+    access = stage["depot_access"]
     c = data["corner"]
     fast, slow = c["fast"], c["slow"]
     a, b = fast["beam_screen"], slow["beam_screen"]
@@ -1055,11 +1078,11 @@ def note(data):
     )
     return f"""# How OpenSourceRail can lower the cost of an urban railway
 
-[Investor brief](Iraqi-Railway-Company/Investor-brief.pdf) · [Investment plan](Iraqi-Railway-Company/Investment-plan.pdf) · [Calculation record](Iraqi-Railway-Company/cost-basis.json) · [Published inputs](cost-basis.toml)
+[Investor brief](Iraqi-Railway-Company/Investor-brief.pdf) · [Investment plan](Iraqi-Railway-Company/Investment-plan.pdf) · [Calculation record](data/cost-basis.json) · [Published inputs](cost-basis.toml)
 
 In Baghdad the company could use the same moulds for thousands of concrete beams, assemble trains in Iraqi workshops and support common equipment across the routes. That changes the cost of the **whole railway**. It also gives the operator a local source for repairs. Passengers, local authorities and maintenance teams can help decide where standard designs fit and where special work is worth the cost.
 
-[Explore the bend and operating speeds offline](Iraqi-Railway-Company/Speed-and-cost.html). Download the file and open it in a browser. Switch between the two alignments, then change only the timetable on the eastern Baghdad lines.
+[Explore the bend and operating speeds offline](data/Speed-and-cost.html). Download the file and open it in a browser. Switch between the two alignments, then change only the timetable on the eastern Baghdad lines.
 
 Each proposal uses one **{data['price_basis']} estimate** in **{data['price_year']} US dollars**. Optimisation here means reusing standard work, choosing ground or elevated construction by site, screening charging layouts and sizing service and workshops for the route. It does not establish the lowest achievable price. The published unit allowances assume repeat production, productive workshops, favourable foundations and volume purchases. Supplier offers, site investigations and independent review are still needed.
 
@@ -1074,7 +1097,9 @@ M09, M15 and T03 would cover **{stage['km']:.1f} km** with {stage['stations']} s
 
 That is **${stage['usd_m_per_km']:.2f}m per route km**. The [funding plan](Baghdad-stages/README.md) needs **{money(stage['uses_usd_m'])}** through opening, including formation, interest, fees, working cash and debt reserves. The second order has its own closing. A separate 22 km start or a full city concession would replace these overlapping works.
 
-[Review the priced labour, machinery and vehicles](Reserves/README.md) and [earlier package checks](Baghdad-stages/DELIVERY.md). Guarantee double the Baghdad trade rate, with retention and shift premiums. Allow for installation, transport and simultaneous sites. Deduct the work already inside unit prices. The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
+[Review the priced labour, machinery and vehicles](Baghdad-stages/PRODUCTION.md) and [earlier package checks](Baghdad-stages/DELIVERY.md). Guarantee double the Baghdad trade rate, with retention and shift premiums. Allow for installation, transport and simultaneous sites. Deduct the work already inside unit prices. The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
+
+Two depots outside the centre would reach M09 and M15 via T03. The depot budget includes {money(access['direct_m'])} for track access and switches. The yearly estimate includes {access['empty_km_year']:,.0f} empty train-km between the depots and service lines. Obtain a timed movement plan and surveyed connection prices before accepting the budget.
 
 ### What the company would spend over 35 years
 
@@ -1132,25 +1157,25 @@ To halve that direct bill, the faster layout would also need to incur at least *
 
 For a site decision, survey the alternative paths. Include transitions, easements, clearances, grades, foundations, utilities, buildings, construction access, bearing angles, special beams and the full crossing. Compare the two bills at the same capacity, accessibility and safety requirements. A bridge can remain necessary at either speed. Verify the tighter inside track, transition lengths, comfort, platform interfaces and train clearance before accepting any bend.
 
-**A real site to survey.** On the proposed {crossing['line']} opening, the protected crossing from km {crossing['start_m']/1000:.3f} to {crossing['end_m']/1000:.3f} is {crossing['protected_m']:.2f} m long. Its ${crossing['allowance_usd']:,.0f} bridge allowance includes {crossing['supports']} supports. If surveyors can shorten the protected length by {crossing['shorter_by_m']:.2f} m to {crossing['threshold_m']} m without losing clearances, one support allowance and the extra deck length would fall away. That is ${crossing['conditional_reduction_usd']:,.0f} before realignment costs. See the [crossing register](First-lines/site-checks.csv). The budget retains the full crossing. Neither example reduces an investor’s cash requirement.
+**A real site to survey.** On the {crossing['line']} survey section, the protected crossing from km {crossing['start_m']/1000:.3f} to {crossing['end_m']/1000:.3f} is {crossing['protected_m']:.2f} m long. Its ${crossing['allowance_usd']:,.0f} bridge allowance includes {crossing['supports']} supports. If surveyors can shorten the protected length by {crossing['shorter_by_m']:.2f} m to {crossing['threshold_m']} m without losing clearances, one support allowance and the extra deck length would fall away. That is ${crossing['conditional_reduction_usd']:,.0f} before realignment costs. See the [crossing register](First-lines/site-checks.csv). The budget retains the full crossing. Neither example reduces an investor’s cash requirement.
 
 ### How the train takes the turns in Baghdad
 
-Apply the speed limit to the track with the smaller radius. On {arc['line']} near km {arc['vertex_chainage_m']/1000:.3f}, the inside track has a radius of {arc['candidate_inside_radius_m']:.2f} m. With no banking, the limit of {turns['lateral_m_s2']} m/s² brings the train down to {arc['peak_kmh']:.1f} km/h. Use the same alignment for the beam order and timetable. Allow for the longer outer arc. The [turn register](Iraqi-Railway-Company/turn-limits.csv) lists all {turns['turns']} proposed bends on the opening, including {turns['held_turns']} with unresolved civil details. Across the {len(turns['metro'])} independent proposals, {turns['unfit']} of {turns['metro_turns']:,} bends fall below the {turns['minimum_inside_m']:g} m minimum inside radius. The register identifies each of these for redesign. Provisional running times carry those holds.
+Apply the speed limit to the track with the smaller radius. On {arc['line']} near km {arc['vertex_chainage_m']/1000:.3f}, the inside track has a radius of {arc['candidate_inside_radius_m']:.2f} m. With no banking, the limit of {turns['lateral_m_s2']} m/s² brings the train down to {arc['peak_kmh']:.1f} km/h. Use the same alignment for the beam order and timetable. Allow for the longer outer arc. The [turn register](data/turn-limits.csv) lists all {turns['turns']} proposed bends on the opening, including {turns['held_turns']} with unresolved civil details. Across the {len(turns['metro'])} independent proposals, {turns['unfit']} of {turns['metro_turns']:,} bends fall below the {turns['minimum_inside_m']:g} m minimum inside radius. The register identifies each of these for redesign. Provisional running times carry those holds.
 
 **What one turn costs.** The proposed {arc['line']} bend needs {outside['girders']} curved girders. Its outside arc measures {outside['outside_arc_m']:.2f} m, within one span. To carry {control['cap_kmh']} km/h through that turn the inside radius would have to reach {wider['inside_m']:.0f} m. The outside arc would then measure {wider['outside_arc_m']:.2f} m, requiring {wider['girders']} girders in all. This doubles the fabrication premium from ${outside['premium_usd']:,.0f} to ${wider['premium_usd']:,.0f}. Other nearby bends limit speed too. Check the tangents, piers, adjacent spans and stations together before deciding if a wider curve even fits.
 
 **Accelerate once between stops.** Where a bend limits speed, hold the highest steady speed that fits the leg, then brake for the platform. Compare this with accelerating again after each restriction. With the same track and {control['peak_s']}-second departures, annual traction energy falls from {other['train_gwh']:.1f} to {control['train_gwh']:.1f} GWh. The M09 charging dwell falls from {other['m09_dwell_s']:g} to {control['m09_dwell_s']:g} seconds. T03 takes {control['t03_seconds']-other['t03_seconds']:.1f} seconds longer end to end. The opening needs {control['fleet']} trains instead of {other['fleet']}. After paying for the extra train, the reduced need for charging and power equipment cuts the installed bill by {money(other['installed_usd_m']-control['installed_usd_m'])}. This change is already in the estimate.
 
-### What a speed change does on the proposed routes
+### How speed affects an engineering example
 
-In a separate test, hold the eastern Baghdad M09 and T03 alignments, station sites, vehicle design and {control['peak_s']}-second peak fixed. Recalculate dwell, charging faces, heat and reduced charging power, fleet including spares, solar, imports and pack replacements. The margin is the shortest spare time for a round trip on either line across peak, shoulder and quiet hours. There is no civil saving on the unchanged track.
+For the two eastern Baghdad survey sections only, hold the M09 and T03 alignments, station sites, vehicle design and {control['peak_s']}-second peak fixed. Recalculate dwell, charging faces, heat and reduced charging power, fleet including spares, solar, imports and pack replacements. The margin is the shortest spare time for a round trip on either line across peak, shoulder and quiet hours. There is no civil saving on the unchanged track.
 
 | Operating cap (km/h) | M09 minutes | T03 minutes | Margin (s) | Trains | Grid GWh/year | Pack years |
 |---|---:|---:|---:|---:|---:|---:|
 {chr(10).join(speed(r) for r in [control,*s['comparisons'],build,life])}
 
-The [speed tests](Iraqi-Railway-Company/speed-tests.csv) cover {s['trials']} caps from {s['minimum_kmh']} to {control['cap_kmh']} km/h. The lowest installed cost occurs at {build['cap_kmh']} km/h with only {build['min_peak_margin_s']:.1f} seconds spare at peak. The lowest {s['years']}-year present cost at {s['real_discount']:.0%} real occurs at {life['cap_kmh']} km/h. Its advantage depends heavily on assumed battery life. The fleet grows from {control['fleet']} to {life['fleet']} trains and the journey takes about {(life['m09_seconds']-control['m09_seconds'])/60:.1f} minutes longer on M09. Test reliability, battery ageing, real journeys and lost demand before changing the {control['cap_kmh']} km/h design cap. This comparison counts installed works, {s['years']} years of operations and the renewals needed to serve those years. Replacements at the end of year {s['years']} still enter concession cash for the following year.
+The [speed tests](data/speed-tests.csv) cover {s['trials']} caps from {s['minimum_kmh']} to {control['cap_kmh']} km/h. The lowest installed cost occurs at {build['cap_kmh']} km/h with only {build['min_peak_margin_s']:.1f} seconds spare at peak. The lowest {s['years']}-year present cost at {s['real_discount']:.0%} real occurs at {life['cap_kmh']} km/h. Its advantage depends heavily on assumed battery life. The fleet grows from {control['fleet']} to {life['fleet']} trains and the journey takes about {(life['m09_seconds']-control['m09_seconds'])/60:.1f} minutes longer on M09. Test reliability, battery ageing, real journeys and lost demand before changing the {control['cap_kmh']} km/h design cap. This comparison counts installed works, {s['years']} years of operations and the renewals needed to serve those years. Replacements at the end of year {s['years']} still enter concession cash for the following year.
 
 **Prove the train diagrams before ordering.** At {control['cap_kmh']} km/h the least recovery is {control['min_peak_margin_s']:.1f} seconds at peak and {control['min_shoulder_margin_s']:.1f} on the shoulder. If trains alternate between two reversing berths and absorb all spare time at the ends, even a balanced split leaves only {control['two_berth_free_s']:.1f} seconds free in one berth. For a stub where a departing and arriving train each clear a full train length from or to rest, they need at least {control['stub_clear_lower_bound_s']:.1f} seconds together, before route release. That arrangement fails the time check. Check crossovers and separate arrival and departure paths.
 
@@ -1163,17 +1188,17 @@ The [speed tests](Iraqi-Railway-Company/speed-tests.csv) cover {s['trials']} cap
 
 Those {m09['extra_stop_s']:g} seconds add {m09['extra_stop_s']*m09['intermediate_visits']/2/60:.1f} minutes to an M09 passenger’s end-to-end trip and {t03['extra_stop_s']*t03['intermediate_visits']/2/60:.1f} to T03. The extra opportunity to charge cannot cover a repeated loss of the longest connection. Trial the switches, route release, braking, charging in heat, failure recovery and actual passenger loads. The model takes no financial credit for this experiment.
 
-Battery life assumes that trains rotate between lines to spread wear across the active fleet, with no credit for spares. Compare the separate cycle counts in the speed tests against {BAT['cycles']:,} cycles or {BAT['calendar_years']} years, whichever comes first. Where the table flags a need for rotation, prove depot access and the exchange plan or budget earlier replacements.
+This engineering example assumes that trains rotate between lines to spread wear across the active fleet, with no credit for spares. Compare the separate cycle counts in the speed tests against {BAT['cycles']:,} cycles or {BAT['calendar_years']} years, whichever comes first. Where the table flags a need for rotation, prove depot access and the exchange plan or budget earlier replacements.
 
 ## Legacy imported costs for comparison only
 
-Use the separate **{pair['km']:.2f} km M09 and T03 opening** here because its elevated urban layout is closer to the reference than the mixed suburban first order. It has {pair['stations']} stations and {pair['trains']} six-car trains. See [the four-minute service and reserve order](Reserves/opening-fares.csv). The speed trials above keep the former two-minute engineering comparison unchanged. It assumes concession land without rent, local manufacturing and no tunnel.
+Use the complete Stage 1 railway here, including two elevated rings and an outer line with ground sections. The two sections above have no stand-alone depot arrangement and are excluded as investment options.
 
 Lahore’s Orange Line is a historical example with [imported trains]({legacy['train_source']}) and local civil works. The [project description]({legacy['scope_source']}) lists {legacy['length_km']:.2f} km, including {legacy['cut_cover_km']:.2f} km of cut-and-cover construction, {legacy['stations']} stations and {legacy['sets']} five-car sets. The [April {legacy['year']} works estimate]({legacy['cost_source']}) combines {money(legacy['civil_usd']/1e6)} of civil work, {money(legacy['equipment_usd']/1e6)} of electrical and mechanical work, {money(legacy['premium_usd']/1e6)} of project premium and {money(legacy['contingency_usd']/1e6)} of contingency. Use the published total, which differs from its rounded rows by one dollar.
 
 | Works before financing | Year of estimate | Route km | All works | Per route km |
 |---|---:|---:|---:|---:|
-| OpenSourceRail, eastern Baghdad | {data['price_year']} | {pair['km']:.2f} | {money(pair['installed_usd_m'])} | ${pair['usd_m_per_km']:.2f}m |
+| OpenSourceRail, Baghdad Stage 1 | {data['price_year']} | {stage['km']:.2f} | {money(stage['installed_usd_m'])} | ${stage['usd_m_per_km']:.2f}m |
 | Legacy imported example, Lahore | {legacy['year']} | {legacy['length_km']:.2f} | {money(legacy['total_usd']/1e6)} | ${legacy['usd_m_per_km']:.2f}m |
 
 Baghdad’s estimated installed cost per kilometre is **{legacy['gap_fraction']:.1%} below** that historical figure in original dollars. The gap describes scale. The routes, civil conditions, capacity, procurement, years and cost boundaries differ. The comparison supplies no price to the Iraqi estimates or financing. There is no matched imported operating or renewal offer.
@@ -1182,11 +1207,11 @@ A buyer can verify a saving by obtaining a delivered import offer against the sa
 
 ## What the estimate depends on
 
-For the two-line opening, count {girders['straight_bays']:,} standard straight spans, {girders['special_bays']:,} short or curved spans and {girders['reserved_bays']:,} provisional pairs. The [section orders](Iraqi-Railway-Company/deck-orders.csv) allow **{girders['budget_girders']:,} girders, {girders['bearings']:,} bearings and {girders['support_positions']:,} support positions**. Price two girders and eight bearings per span, plus one end support on each open run. Closed loops share the first and last support and need four rail welds at the seam. That uses {girders['mould_hours']:,.0f} mould-hours including changeovers. Apply the short and curved premiums once. Each network and each short opening is a separate decision.
+For Stage 1, allow {girders['straight_bays']:,} straight spans, {girders['special_bays']:,} special spans and {girders['reserved_bays']:,} reserved spans. This includes {girders['budget_girders']:,} girders and {girders['bearings']:,} bearing positions. Confirm construction methods for {girders['held_bays']:,} spans on hold.
 
-On the two short sections, the [foundation calculation](local_cost.py) allows for additional shafts at {foundation['affected_support_share']:.0%} of {foundation['route_supports']:,} route supports and rounds the same fraction separately on each of {foundation['elevated_platforms']} island platforms. That gives {foundation['extra_guideway_shafts']} route shafts and {foundation['extra_station_shafts']} platform shafts, each {foundation['bored_length_m']} m deep. Investigate soil, hydraulics and working space before relying on {foundation['bored_m']:,} m of drilling. These quantities assume favourable ground.
+Across Stage 1, the [foundation calculation](local_cost.py) allows for additional shafts at {foundation['affected_support_share']:.0%} of {foundation['route_supports']:,} route supports and rounds the same fraction separately on each of {foundation['elevated_platforms']} island platforms. That gives {foundation['extra_guideway_shafts']} route shafts and {foundation['extra_station_shafts']} platform shafts, each {foundation['bored_length_m']} m deep. Investigate soil, hydraulics and working space before relying on {foundation['bored_m']:,} m of drilling. These quantities assume favourable ground.
 
-The factory allows {pair['hours_per_car']:g} hours per car for final inspection. That adds {pair['final_test_hours']:,} hours across {pair['cars']} cars beyond assembly checks. Operations allow {pair['station_support_hours_day']:g} hours of daily station support per site in addition to security and shop staff. Verify the inspection plan, actual tasks, accessible assistance and emergency response. The estimate depends on efficient work as well as favourable unit prices. Reprice any missing people, equipment or time before ordering.
+The factory allows {pair['hours_per_car']:g} hours per car for final inspection. That adds {stage['final_test_hours']:,} hours across {stage['cars']} cars beyond assembly checks. Operations allow {pair['station_support_hours_day']:g} hours of daily station support per site in addition to security and shop staff. Verify the inspection plan, actual tasks, accessible assistance and emergency response. The estimate depends on efficient work as well as favourable unit prices. Reprice any missing people, equipment or time before ordering.
 
 ## Evidence and limits
 

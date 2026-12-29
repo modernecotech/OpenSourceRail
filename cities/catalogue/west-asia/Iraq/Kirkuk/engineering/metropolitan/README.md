@@ -1,6 +1,6 @@
 # Kirkuk railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Kirkuk.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 183–197](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=183) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=kirkuk) for the reference city outline. The map below shows the enlarged concession.
 

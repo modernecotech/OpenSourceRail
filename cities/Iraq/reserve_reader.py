@@ -6,128 +6,8 @@ from .delivery import SOURCES as E
 from .stage_chapter import contrast
 
 
-def stage_reader(folder, review):
-    alone = review["alone"]
-    first, two = review["both"]["facilities"]
-    stand = alone["terms"]
-    all_stages = review["both"]["terms"]
-    c = review["cases"]["Order1"][rs.PREFERRED]
-    d = review["cases"]["Order2"][rs.PREFERRED]
-    p = review["pair"][0]["programme_bid"]
-    routes = "\n".join(
-        f"| {i} | {x['line']} | {x['km']:.2f} | {x['calls']} | {x['working']} | "
-        f"{x['held_bays']} | {x['controls']} | {x['earn_month']} |"
-        for i, o in enumerate(review["pair"], 1)
-        for x in o["programme_bid"]["routes"]
-    )
-    cash = "\n".join(
-        f"| {x['year']} | {money(x['works'])} | {money(x['buyer_draw'])} | {money(x['bank_draw'])} | "
-        f"{money(x['equity'])} | {money(y['equity'])} | {money(x['receipts'])} |"
-        for x, y in zip(review["both"]["annual"][:5], alone["annual"][:5], strict=True)
-    )
-    pay = "\n".join(
-        f"| {title} | {money(first[k])} | {money(two[k])} |"
-        for title, k in (
-            ("Installed railway", "installed"),
-            ("Interest during construction", "interest"),
-            ("Premium allowance", "premium"),
-            ("Arrangement fees", "fee"),
-            ("Commitment fees", "undrawn_fee"),
-            ("Formation", "seed"),
-            ("Operating cash", "working"),
-            ("Debt reserve", "debt_reserve"),
-            ("Funding to completion", "total"),
-            ("Above $2bn", "gap"),
-            ("Buyer loan requested", "buyer"),
-            ("Iraqi loan requested", "bank"),
-            ("Founding subscription", "anchor"),
-            ("Other equity needed", "partner"),
-        )
-    )
-    central = contrast(review)
-    joint = contrast(review, trial="both")
-    delay = contrast(review, trial="joint cost delay")
-    slow = contrast(review, trial="crew delay")
-    safe = contrast(review, trial="both", funding="bank buffer")
-    split = contrast(review, "Order2", "both", "incremental cover")
-    (folder / "README.md").write_text(
-        f"""# Baghdad | Open the first three lines in sequence
-
-[Investor brief](../Iraqi-Railway-Company/Investor-brief.pdf) · [Delivery and costs](Delivery-and-costs.pdf) · [Workers, factories and reserves](../Reserves/README.md) · [Feeder routes](../Feeders/README.md) · [Machine-readable plan](plan.json)
-
-Start with the {first['km']:.1f} km order for M09, T03 and M15. At the first close fund the sites, independent crews, utilities, proving line, factory and rolling stock together. Open M09 after month {p['routes'][0]['earn_month']} if the route, trains and emergency procedures receive approval. Start the next order only on a separate investment decision at month 12.
-
-**Stage 1 needs {money(first['total'])}.** This includes {money(first['installed'])} installed, or ${first['installed']/first['km']:.2f}m per route kilometre. A $200m founder needs commitments for {money(first['partner'])} more equity in addition to both proposed loans. The quarter {first['first_unfunded']} cash shortfall rules out starting the whole order on the founding subscription alone.
-
-Invite the lead investor to subscribe ${raises.M["lead_cash"]:.1f}m and seek a second ${raises.M["second_cash"]:.1f}m a year later. Set a separate ${raises.TARGET/1000:g}bn funding limit for each order until investors agree any increase. Model the next close {raises.STEP} quarters after the first. Use a {raises.M["premium_share"]:.0%} allowance on buyer principal for the premium and {raises.M["standby_rate"]:.1%} a year on undrawn loans.
-
-## The route decisions
-
-Run trains every {raises.PEAK} seconds at peak. Reserve at least {raises.M["trial_months"]} months to test each order. Allow each line to open earlier only after its full trial and approval.
-
-| Order | Route | km | Calls | Active sets | Bays held | Last dependency | Earliest release month |
-|---|---|---:|---:|---:|---:|---|---:|
-{routes}
-
-Count {c['sites']} unique stations in Stage 1. A shared station can have more than one platform call. Order {c['fleet']} six-car trains with {c['spare']} spare. Both orders together reach {all_stages['km']:.1f} km, {d['sites']} stations and {d['fleet']} trains. The route dates run from first close. The second order models no new fares until its three routes are ready. No route is released.
-
-Give each site protected work fronts and staged handovers. Use {p['yards']} casting yards and {p['forms']} moulds for the first order. Keep separate track, power and signalling teams. Begin series production at risk while proving the type. Allow two months of margin, then six months of integrated testing after all prerequisites. Resolve the held spans, load paths, access rights, power supply and depot connections before promising dates. Hand over complete road groups. Keep track crews off launcher feed decks until the meeting bay releases. Count existing stabling, early fencing and the separate test road. Reserve workspaces for both orders. See [crew and casting schedules](construction.csv), [track handover](../Reserves/handover.csv), [route dependencies](routes.csv) and [production](../Reserves/production.csv).
-
-## What investors would have to subscribe
-
-Both contracts exceed the proposed $2bn limit. These dollar amounts are **incremental**. The second column of orders buys the additional works only. [Installed items](bills.csv) give each scope in millions of 2026 US dollars. Base construction escalation is zero. The financial tests also price rising construction costs.
-
-| Use or source | Stage 1 | Stage 2 addition |
-|---|---:|---:|
-{pay}
-
-During the 35-year concession, seek [UK buyer credit](https://www.gov.uk/guidance/buyer-credit-facility) on a proposed {money(first['contract'])} eligible export contract. Identify {money(first['uk'])} UK content within it. The other 80% needs documented origins. Confirm admissibility, the borrower, security, local costs, environmental and social review, country cover and final terms. A guarantee to a bank leaves the borrower responsible for repayment.
-
-The first buyer loan is {first['buyer']/first['installed']:.1%} of installed works. Reserve the full {money(first['deposit'])} deposit in equity. The proposed 10% bank and 5% cash split would put {money(first['ten_percent'])} and {money(first['five_percent'])} into the contract deposit and leave {money(first['works_gap_after_split'])} of works beyond that contract and the founding subscription balance. Obtain lender consent and re-run repayments before changing the equity contribution. [Facilities and timing](facilities.csv) · [Quarterly drawdowns by order](tranches.csv) · [Lender balances](lenders.csv)
-
-## Cash calls and early fares
-
-| Year | Works | Buyer draws | Iraqi draws | Both orders equity | Stage 1 only equity | Both orders fares |
-|---|---:|---:|---:|---:|---:|---:|
-{cash}
-
-The first order uses {money(first['cash_at_close'])} at close and needs the balance of the first year's equity committed. If a bank reimburses invoices after payment, the temporary liquidity test reaches {money(stand['temporary_shortfall'])} on the first order and {money(all_stages['temporary_shortfall'])} with both. Source that facility before starting. Its cost requires separate terms.
-
-Allow {review["assumptions"]["calendar"]["interim_demand"]:.0%} of ramped fares on each released section. Retain {money(central['early_net_m'])} from {money(central['early_gross_m'])} before the three-line opening, after operating costs and renewal provision. Keep these funds out of construction sources. Confirm that lenders allow principal to start after full completion even if some lines open earlier. [Quarterly accounts](quarterly.csv) · [Annual accounts](annual.csv) · [Lifecycle items](renewals.csv)
-
-
-## Return on actual capital
-
-Stage 1 tests {num(c['paid'])} paid journeys per day at {price(c['price'])}, including minibuses and excluding commercial receipts. Fare and operating costs each rise {raises.CPI:.0%} annually from full opening. Fixed debt can take a smaller share of rising nominal revenue. Faster cost growth, currency movements or a fare freeze could reverse that benefit.
-
-| 35-year result | First only | With second order |
-|---|---:|---:|
-| Minimum annual debt service cover | {stand['coverage']:.3f}× | {all_stages['coverage']:.3f}× |
-| All equity IRR | {stand['irr']:.2%} | {all_stages['irr']:.2%} |
-| Founder IRR on $200m | {stand['lead_irr']:.2%} | {all_stages['lead_irr']:.2%} |
-| Founder share at equal subscription prices | {stand['lead_fraction']:.2%} | {all_stages['lead_fraction']:.2%} |
-| Equity NPV at {raises.HURDLE:.0%} | {money(stand['npv'])} | {money(all_stages['npv'])} |
-
-These are nominal pre-tax tests on dated shareholder contributions and distributions. [Investor cash flows](subscriptions.csv) · [Alternative issue prices](issues.csv)
-
-- **Shared repayment risk.** Stage 2 covers only {two['incremental_cover']:.3f}× of its own incremental debt service at the weakest year. The combined result relies on the same company applying Stage 1 cash to both orders.
-- **Separate lending test.** Limit the extension's local loan to {money(split['local_m'])} and fund {money(split['equity_m'])} in equity to reach {split['incremental_cover']:.3f}× on its own added cash in the demand and solar stress. This is a test of how lenders allocate payments. The railway still shares the factory, network and concession.
-- **Pressure on the first order.** With 10% fewer journeys and 25% less sun the first order reaches {joint['cover']:.3f}×. Reducing local borrowing to {money(safe['local_m'])} and committing {money(safe['equity_m'])} of equity lifts that to {safe['cover']:.3f}×.
-- **Delayed production.** If jobs take {installation.TERMS["duration_stress"]-1:.0%} longer, allow {money(slow["funding_m"])} and defer receipts to quarter {slow["first_cash_quarter"]} in the full-year funding model. With the original local loan, cost inflation, lower demand, weak sunlight and proof after production, allow {money(delay['funding_m'])}. [All sensitivities](../Reserves/finance-tests.csv) · [Selected order tests](tests.csv)
-
-## Before release
-
-Obtain rent-free rights for the complete term, including depots, proving strips, expansion sites, distribution stations, construction yards and factory land. Survey ground, structures, utilities and station access. Resolve the thermal and emergency tests. Validate paid travel, accessibility, service recovery, crew hiring, supplier capacity and price. Both the funding ceilings and physical release remain open.
-
-[Alignment map](network.svg) · [GIS](network.geojson) · [Order identities](revisions.csv) · [Labour in each order](labour-order.csv) · [Current equipment and wages](../Reserves/README.md)
-
-[Engineering comparison](Reference.md) · [Earlier package estimates and measurement checks](DELIVERY.md) · [Quote comparison](Quote-check.html). These retain the earlier scope to identify missing work and compare offers. Use the current annual and quarterly accounts above to assess investment.
-"""
-    )
-
-
 def write(folder, review):
-    stage_reader(folder.parent / "Baghdad-stages", review)
+    stage_reader(folder, review)
     a, b = review["pair"]
     r = review["cases"]["Order1"][rs.PREFERRED]
     d = review["cases"]["Order2"][rs.PREFERRED]
@@ -149,16 +29,13 @@ def write(folder, review):
     q = installation.TERMS
     tables = review["tables"]
     solar = next(x for x in tables["solar"] if x["configuration"] == rs.PREFERRED)
-    choice = "\n".join(
-        f"| {x['configuration'].title()} | {x['fleet']} | {x['series_capacity']} | "
-        f"{x['pv_mwp']:.1f} | {x['stationary_mwh']:.1f} | {money(x['installed_m'])} | "
-        f"{money(x['funding_m'])} | {x['passenger_km_per_usd']:.2f} |"
-        for x in review["cases"]["Order1"].values()
-    )
-    (folder / "README.md").write_text(
+    access = first["depot_access"]
+    ratio = r["load_gwh"] / (r["load_gwh"] + access["grid_gwh"])
+    t03 = next(row for row in first["battery_rotation"] if row["line"] == "T03")
+    (folder / "PRODUCTION.md").write_text(
         f"""# Iraq | Build for reliability and future growth
 
-[Illustrated review](Reserve-review.pdf) · [Investment plan](../Iraqi-Railway-Company/Investment-plan.pdf) · [Current funding and route dates](../Baghdad-stages/README.md) · [Feeder contracts](../Feeders/README.md)
+[Illustrated delivery plan](../Iraqi-Railway-Company/Investor-brief.pdf#page=12) · [Stage 1 budget and route dates](README.md) · [Feeder contracts](../data/FEEDERS.md)
 
 The proposed Iraqi company would build a battery railway with six-car unattended trains and station charging. The figures here apply to the Iraqi concession study. The passive-wheel development reference remains a separate engineering study. Every estimate requires bids, trials and independent acceptance.
 
@@ -176,7 +53,7 @@ The first order identifies {num(f['active_hours'])} person-hours. Guaranteed pay
 
 [October 2026 Baghdad wages]({E['market']}) · [Pay by trade](daily-pay.csv) · [Crew allowances](../installation.toml) · [Support and installation basis](installation-basis.csv) · [Work by task](installation.csv) · [IRENA solar labour comparison, table 5]({q['solar_source']})
 
-Match quotations to receiving, lifting, rigging, temporary protection, assembly, electrical work and signed tests. Price excluded items once. Get local returns for every governorate. A reported wage is a proxy for a paid shift. Productivity and retention terms need agreement. Compare the earlier [component and civil checks](../Baghdad-stages/DELIVERY.md) before replacing unit rates.
+Match quotations to receiving, lifting, rigging, temporary protection, assembly, electrical work and signed tests. Price excluded items once. Get local returns for every governorate. A reported wage is a proxy for a paid shift. Productivity and retention terms need agreement. Compare the earlier [component and civil checks](DELIVERY.md) before replacing unit rates.
 
 
 ## The factory must keep feeding the railway
@@ -194,21 +71,19 @@ For {r['fleet']} trains, assemble {r['factory_cars']} cars in {w['days']} workin
 
 [Train-by-train release dates](production.csv) · [Train works](train-works.csv) · [Workstation loading](factory-lanes.csv) · [Area allocation](plant-area.csv) · [Itemised equipment](plant-order.csv) · [Basis](../industrial.toml)
 
-## One set of rates, different equipment quantities
+For T03, the longer empty trips mean rotating at least **{t03["required_in_rotation"]} of {t03["assigned"]}** sets as well. The daily pattern needs paths, chargers and maintenance time. Annual energy and wear estimates provide no authority to dispatch a train.
 
-| Stage 1 | Sets | Factory test | MWp | Stationary MWh | Installed | All funding | Passenger-km per dollar |
-|---|---:|---:|---:|---:|---:|---:|---:|
-{choice}
+## Equipment in the proposal
 
-Use the {rs.PREFERRED} order for the investment proposal. Target {chosen["storage_hours"]} hours of storage at average load, {chosen["factory_margin"]:.0%} extra train production capacity and {chosen["critical_spares"]:.0%} critical equipment spares. Keep a {industrial.T["firm_margin"]:.0%} factory power margin after losing one feed. Starting series work in month {timing["first_proven_month"]} before type approval exposes the company to rework. The minimum still has the highest conditional passenger distance per discounted dollar. Value the avoided interruptions before authorising extra equipment. The expansion study tests more capacity. It is not an order. Price permanent structure, platform dimensions and clearances against verified future loads. Reserve space for expansion and specify replaceable equipment with standard connections.
+Target {chosen["storage_hours"]} hours of storage at average load, {chosen["factory_margin"]:.0%} extra train production capacity and {chosen["critical_spares"]:.0%} critical equipment spares. Keep a {industrial.T["firm_margin"]:.0%} factory power margin after losing one feed. Starting series work in month {timing["first_proven_month"]} before type approval exposes the company to rework. The minimum still has the highest conditional passenger distance per discounted dollar. Value the avoided interruptions before authorising extra equipment. The expansion study tests more capacity. It is not an order. Price permanent structure, platform dimensions and clearances against verified future loads. Reserve space for expansion and specify replaceable equipment with standard connections.
 
-The two opening depots need {r['workshops']} maintenance bays, {(r['depot_m2']+r['access_m2'])/10000:.2f} ha with access and paid workshop equipment. Protect {(r['reserved_depot_m2']+r['reserved_access_m2'])/10000:.2f} ha for {r['land_sets']} trains. Doubling land capacity still leaves a gap to the ultimate {r['ultimate_sets']}-set service, which needs {r['ultimate_land_m2']/10000:.2f} ha. The 20% demand test needs {r['growth_sets']} trains. Reserve space and connections, then verify the depot throat, rescue paths, stabling and platform throughput.
+The two opening depots need {r['workshops']} maintenance bays, {access['land_m2']/10000:.2f} ha with access and paid workshop equipment. Protect {(r['reserved_depot_m2']+r['reserved_access_m2'])/10000:.2f} ha for {r['land_sets']} trains. Doubling land capacity still leaves a gap to the ultimate {r['ultimate_sets']}-set service, which needs {r['ultimate_land_m2']/10000:.2f} ha. An increase of 20% in demand would need {r['growth_sets']} trains. Reserve space and connections, then verify the depot throat, rescue paths, stabling and platform throughput.
 
 [All 69 comparisons](configurations.csv) · [Line checks](lines.csv) · [Standby provision](standby.csv) · [Shared engineering rules](../../../engineering/operating-reserves.toml) · [Inputs and identities](basis.json)
 
 ## A normal day and a difficult one
 
-At {r['pv_mwp']:.1f} MWp and {r['stationary_mwh']:.1f} MWh, the array and battery meet {r['normal_share']:.1%} of modelled electricity demand, or {r['degraded_share']:.1%} with 25% less generation. Changing only those two items adds {money(solar['installed_increment_m'])} before sourcing to the earlier configuration. The full order also buys chargers, spares and production and delivery capacity.
+The passenger timetable and fixed sites require {r['load_gwh']:.1f} GWh a year. Adding {access['grid_gwh']:.1f} GWh from the grid for empty trains, the {r['pv_mwp']:.1f} MWp array and {r['stationary_mwh']:.1f} MWh battery supply **{r['normal_share']*ratio:.1%}** of the combined load, or {r['degraded_share']*ratio:.1%} with 25% less generation. The hourly dispatch covers the passenger timetable and sites only. Check the timing, peak demand and contingency supply for empty trains when depot paths are fixed. Changing only those two items adds {money(solar['installed_increment_m'])} before sourcing to the earlier configuration. The full order also buys chargers, spares and production and delivery capacity.
 
 The stress combines heat, dust, unavailable equipment, delayed trains and passenger growth. Storage starts from the simulated state of charge. Only {num(r['covered'])} of {num(r['trials'])} two-hour starts are covered. Provide alternative supplies and a tested emergency response. Keep railway protection and evacuation first. Consider electric feeders, cooling shops, workshops, public charging, water services, computing or export only after operational reserves. No electricity sales are counted.
 
@@ -220,8 +95,88 @@ The priced 400 kWh per car and 96 kWh emergency provision remain provisional. Ch
 
 ## How to audit the investment
 
-Read [route milestones](concurrent.csv), [crew assignments](crews.csv), [handover lots](handover.csv), [extra site equipment](acceleration.csv), [capital](funding.csv), [cash calls](order-calls.csv), [stage cash](stage-cash.csv), [bills](stage-bill.csv), [renewals](renewals.csv), [quarterly funding](quarterly.csv) and [financing stresses](finance-tests.csv) with the [published plan](../Baghdad-stages/plan.json). The costs of a particular order are incremental. The physical systems at the end of the second order are cumulative. Run `python3 -m cities.Iraq.publish --check` from the root.
+Read [route milestones](concurrent.csv), [crew assignments](crews.csv), [handover lots](handover.csv), [extra site equipment](acceleration.csv), [capital](funding.csv), [cash calls](order-calls.csv), [stage cash](stage-cash.csv), [bills](stage-bill.csv), [renewals](reserve-renewals.csv), [quarterly funding](reserve-quarterly.csv) and [financing stresses](finance-tests.csv) with the [published plan](plan.json). The costs of a particular order are incremental. The physical systems at the end of the second order are cumulative. Run `python3 -m cities.Iraq.publish --check` from the root.
 
 Estimates as of 29 December 2026. No wage package, industrial quotation, land grant, engineering release, borrowing or authority to operate is established by this analysis.
 """
     )
+
+
+def stage_reader(folder, review):
+    """Explain the first order using only the standalone commercial cash ledger."""
+    case = review["alone"]
+    (f,) = case["facilities"]
+    t = case["terms"]
+    a = review["pair"][0]
+    p = a["programme_bid"]
+    calendar = review["assumptions"]["calendar"]
+    survey = calendar["depot_survey"]
+    access = p["depot_access"]
+    lead, other = access["sites"]
+    fleet = review["cases"]["Order1"][rs.PREFERRED]
+    dates = "\n".join(
+        f"| {x['line']} | {x['km']:.2f} | {x['calls']} | {x['working']} | "
+        f"{x['new_sets']} | {x['held_bays']} | {x['earn_month']} |"
+        for x in p["routes"]
+    )
+    calls = "\n".join(
+        f"| {x['year']} | {money(x['equity'])} | ${x['equity']/100:.2f}m | "
+        f"{money(x['bank_draw']+x['buyer_draw'])} | {money(x['works'])} | {money(x['receipts'])} |"
+        for x in case["annual"][: f["opening"] // 4]
+    )
+    joint = contrast(review, trial="both")
+    (folder / "README.md").write_text(f"""# Baghdad Stage 1 delivery and cash flow
+
+[Investor brief](../Iraqi-Railway-Company/Investor-brief.pdf) · [Cash workbook](../Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Funding terms](../FUNDING.md) · [Production and pay](PRODUCTION.md)
+
+The proposed 35-year concession starts at financial close. Fund the three lines together. Build the depots, factory, guideway, stations and power system in parallel. Open T03 and M09 together, then M15. Each line requires independent approval.
+
+## When could passengers travel?
+
+![Stage 1 with streets, the Tigris and stations](network.svg)
+
+| Line | km | Stops | Trains in use | With spares | Bays to check | Earliest month |
+|---|---:|---:|---:|---:|---:|---:|
+{dates}
+
+The {a['sites']} stations include interchanges. At peak, trains run every {t['interval']} seconds. Across the three lines, {fleet['active']} trains cover both directions and {fleet['spare']} provide reserve. {a['ground']:.1f} km can follow protected ground-level routes subject to crossing and drainage checks. Baghdad has no tunnels in this plan.
+
+## How will trains reach a depot?
+
+Seek two sites beside ground-level T03 towards Khan Bani Saad. The proposed yards, workshops and access require **{access['land_m2']/10000:.2f} ha** in total. The route study identifies places to inspect. Ownership, occupation, road access, ground conditions and the final track layout remain unverified.
+
+| Location to survey | Distance along T03 from Al Nasr Wal Salam | Possible function |
+|---|---:|---|
+| {lead['latitude']:.3f}° N, {lead['longitude']:.3f}° E | {lead['centre_km']:.1f} km | Dispatch trains for the two rings |
+| {other['latitude']:.3f}° N, {other['longitude']:.3f}° E | {other['centre_km']:.1f} km | Dispatch trains for T03 |
+
+The budget allows for **two depot tracks and two curves between lines**. The eastern passenger interchanges near km {access['contacts']['M09']['trunk_km']:.2f} and {access['contacts']['M15']['trunk_km']:.2f} locate the enquiry. A crossing on the map does not let a train change lines. Require protected turnouts, suitable gradients, clearances, rescue paths and a timed plan to move the trains before releasing construction funds.
+
+The estimate includes {money(access['direct_m'])} directly for four connections, signals and six main-line switches. The depot equipment allowance already covers three connections. The additional cost after project allowances is {money(access['installed_addition_m'])}. Confirm actual lengths against the provisional 600 m per connection. The extra links do not add passenger route kilometres.
+
+The desktop check along {access["trunk"]} projects each yard {survey["along_m"]} m along the track to its near edge. It uses the tangent over {survey["tangent_half_m"]} m each side of the turnout and offsets of {survey["offsets_m"][0]} m left and {-survey["offsets_m"][1]} m right, respectively. The coordinates are rounded survey leads. The plots may be occupied. Check road access, land rights and relocation impacts.
+
+Allow {calendar["depot_access"]["round_trips_daily"]} return trip per working train each day. This amounts to {num(access['empty_km_year'])} empty train-km a year. For T03, allow half the trains to start at each end. Charge these kilometres at the service average for power and maintenance, with grid purchases for all additional electricity. With upkeep on the extra equipment this adds {money(a['rates']['optimised']['upkeep']['depot_movements'])} a year. Check the starting positions, energy, battery rotation and replacement costs against an actual operating schedule.
+
+Confirm underground services, survey the soil and resolve {p['held']} structural bays. Allow six months to commission each line. Demonstrate braking, evacuation, power during outages, cooling and accessible transfers before service.
+
+[Route dependencies](routes.csv) · [Construction teams](construction.csv) · [Track handovers](handover.csv) · [Train deliveries](production.csv) · [Minibus connections](../data/FEEDERS.md)
+
+## How is the work paid for?
+
+The installed estimate is **{money(f['installed'])}** in 2026 US dollars. Allow another {money(f['total']-f['installed'])} for formation, financing and reserves. The requirement through opening is **{money(f['total'])}**. Shareholders would commit {money(f['equity'])} together, paying {money(f['first_year_cash'])} for year one. Banks would have to lend {money(f['buyer']+f['bank'])}. Secure all commitments before placing orders.
+
+| Year from close | Equity call | Per 1% stake | Loans drawn | Works | Fares |
+|---|---:|---:|---:|---:|---:|
+{calls}
+
+These are selected cash movements in millions. Shareholders subscribe at the beginning of each year. Year two continues paying for the same three routes. Before M15 opens, allow {calendar["interim_demand"]:.0%} of ramped fares on released lines. Early fares depend on the safety approvals. Follow the [quarterly movements](quarterly.csv) for timing, fees, reserves and cash carried forward.
+
+The revenue projection assumes {num(t['daily'])} paid journeys per day, with feeders, at an average {price(t['ticket'])}. Shops, advertising and other commercial income are excluded from the cash available to repay loans. At minimum, cash available for debt payments is {t['coverage']:.3f} times the amount due. With 10% fewer trips and 25% less solar yield coverage is {joint['cover']:.4f}, just above the {raises.MIN_COVER:.2f} minimum. The loan is sized to this constraint.
+
+## Which records belong to this proposal?
+
+Read `first` in [plan.json](plan.json) and `first only` in [annual cash](annual.csv), [loans](facilities.csv), [investor returns](subscriptions.csv) [quarterly lender exposure](lenders.csv) and [funding ratios](tests.csv). [Cost changes](revisions.csv), [installed items](bills.csv), [renewals](renewals.csv) and [labour](labour-order.csv) separate the orders. For [equipment details](configurations.csv) use `Order1` and `{rs.PREFERRED}`.
+
+In these files, `anchor` means the first annual call for each order and `partner` the subsequent calls. Both come from the same shareholder group. `start_investor` covers the entire Stage 1 group. Use `all` for the consolidated equity account. The earlier budget is a comparison only. In [the risk calculations](finance-tests.csv), filter for `Order1` and `proposed`. Under `joint cost delay`, `irr` assumes all calls are rescheduled before signing. The `after_two_calls` columns preserve the first two payments. Read the annual calls from left to right in millions. These views assume identical revised credit and total equity.\n\nA possible extension is recorded separately under `with_extension` or `two closes`. It needs its own decision. The [GIS file](network.geojson) marks those routes with stage 2. The [component checks](DELIVERY.md), [quote tool](Quote-check.html) and [earlier engineering account](reference/README.md) retain the original scope for comparison and supplier enquiries.
+""")

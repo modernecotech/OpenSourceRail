@@ -63,7 +63,7 @@ def organise(tables, cases, available):
     tables["installation-basis"] = [
         dict(
             **installation.supports(),
-            **{k: v for k, v in installation.TERMS.items() if type(v) in (int, float)}
+            **{k: v for k, v in installation.TERMS.items() if type(v) in (int, float)},
         )
     ]
     for i, label in enumerate(ORDERS):
@@ -108,7 +108,12 @@ def record(folder, review):
     tall = {}
     for name, rows in review["tables"].items():
         raw = feeder.csv_bytes(plain(rows))
-        (folder / (name + ".csv")).write_bytes(raw)
+        # The primary ledger uses the unqualified names. Keep research rows distinct.
+        path = "reserve-" + name if name in ("quarterly", "renewals") else name
+        target = folder / (path + ".csv")
+        if target.exists():
+            raise ValueError(f"Duplicate delivery table {path}")
+        target.write_bytes(raw)
         tall[name] = len(rows)
     core = {
         k: v for k, v in review.items() if k not in ("pair", "alone", "both", "tables")
@@ -168,29 +173,25 @@ def replace_primary(root, review):
         "routes.csv",
     ):
         (name / item).replace(old / item)
-    guide = name / "README.md"
-    import re
-
-    prior = guide.read_text()
-    prior = re.sub(
-        r"\]\((?!https?://|\.\.|#)([-.\w]+\.(?:json|csv))\)",
-        lambda m: "](reference/" + m[1] + ")" if (old / m[1]).is_file() else m[0],
-        prior,
-    )
-    (name / "Reference.md").write_text(
-        "# Construction comparison only\n\n[Use the current commercial programme and costs](README.md) for decisions. "
-        "The following controls retain the former engineering account for reproduction.\n\n"
-        + prior
-    )
     (old / "README.md").write_text(
-        "# Reproduction inputs\n\n"
-        "The earlier cash and construction controls keep their matched rates and programmes. "
-        "See the [current investment plan](../README.md) and [engineering scope](../Reference.md).\n"
+        "# Earlier engineering account\n\n"
+        "Use the [Stage 1 account](../README.md) for the current budget. "
+        "The files here reproduce the earlier sequence and supplier allowances used for "
+        "[component comparisons](../DELIVERY.md). They exclude the later changes to labour, "
+        "plant, reserves and working in parallel. Keep this [plan](plan.json), its [tests](tests.csv) "
+        "and [cash flows](quarterly.csv) together.\n\n"
+        f"The earlier study compared each order to a ${raises.TARGET/1000:g}bn reference. "
+        f"It placed the next close {raises.M['interval_quarters']} quarters after the first. "
+        f"Allow {raises.M['build_quarters']} quarters to build the first order on that calendar, including "
+        f"at least {raises.M['trial_months']} months to test each order. "
+        f"The ring allowance is {raises.M['ring_build_quarters']} quarters. "
+        f"Bring both openings forward {raises.TEST['earlier_quarters']} quarters in the earlier delivery comparison. "
+        "The current raise follows actual modelled cash requirements.\n"
     )
     pair = review["pair"]
     full = relabel(review["both"], "two closes")
     first = relabel(review["alone"], "first only")
-    stages = [full, first]
+    stages = [first, full]
     for key, path in (("quarterly", "quarterly"), ("annual", "annual")):
         write_csv(name / (path + ".csv"), [r for p in stages for r in p[key]])
     write_csv(name / "tests.csv", [p["terms"] for p in stages])
@@ -199,7 +200,7 @@ def replace_primary(root, review):
         [
             dict(
                 case=p["terms"]["case"],
-                **{k: v for k, v in row.items() if k != "partial"}
+                **{k: v for k, v in row.items() if k != "partial"},
             )
             for p in stages
             for row in p["facilities"]
@@ -215,7 +216,14 @@ def replace_primary(root, review):
         ],
     )
     write_csv(name / "tranches.csv", [r for group in full["accounts"] for r in group])
-    write_csv(name / "lenders.csv", list(raises.credit_exposure(full)))
+    write_csv(
+        name / "lenders.csv",
+        [
+            dict(case=p["terms"]["case"], **r)
+            for p in stages
+            for r in raises.credit_exposure(p)
+        ],
+    )
     pricing = raises.price_second_issue(full, first)
     write_csv(name / "issues.csv", pricing["groups"])
     tables = review["tables"]
@@ -238,12 +246,20 @@ def replace_primary(root, review):
     save_json(
         name / "plan.json",
         dict(
-            guidance=dict(raises.RULES, **review["assumptions"]),
+            guidance=dict(
+                {
+                    key: value
+                    for key, value in raises.RULES.items()
+                    if key != "historical"
+                },
+                **review["assumptions"],
+            ),
             orders={raises.PEAK: pair},
-            primary=compact(full),
+            investment_case="first",
             first=compact(first),
+            with_extension=compact(full),
             issue=pricing,
-            scenarios="../Reserves/finance-tests.csv",
+            scenarios="finance-tests.csv",
             normal_fare=raises.TICKET,
             price_level="2026 USD million",
             basis="Commercial delivery. Cumulative physical orders and incremental financial closes.",
@@ -258,14 +274,16 @@ def replace_primary(root, review):
     original = json.loads(brief.read_text())
     original.update(
         investment={k: review["cases"][k][rs.PREFERRED] for k in OPENINGS},
-        investment_basis="Four-minute operation with return feeders. Earlier geometry and financial controls are under candidate.",
-        price_sensitivity="../Reserves/opening-fares.csv",
+        survey_use="Survey sections only. No independent depot route or standalone passenger service.",
+        investment_eligible=False,
+        investment_basis="Historical engineering comparison at four minutes with return feeders. The complete commercial offer is in ../Baghdad-stages/plan.json under first.",
+        price_sensitivity="../Baghdad-stages/opening-fares.csv",
     )
     save_json(brief, original)
 
 
 def publish(root, rows, first, stages, results, sources):
-    from . import reserve_reader, reserve_pages
+    from . import reserve_reader
 
     layouts = {g["name"]: g for g in load(root)}
     tables, cases, available = reserve_cases.calculate(
@@ -277,9 +295,8 @@ def publish(root, rows, first, stages, results, sources):
     reserve_experiments.enquiries(tables, first, cases, available)
     review = organise(tables, cases, available)
     sources.update(SOURCES)
-    path = root / "Reserves"
-    record(path, review)
+    path = root / "Baghdad-stages"
     replace_primary(root, review)
+    record(path, review)
     reserve_reader.write(path, review)
-    reserve_pages.standalone(path, review, sources)
     return review

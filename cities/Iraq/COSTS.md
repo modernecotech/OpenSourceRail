@@ -1,10 +1,10 @@
 # How OpenSourceRail can lower the cost of an urban railway
 
-[Investor brief](Iraqi-Railway-Company/Investor-brief.pdf) · [Investment plan](Iraqi-Railway-Company/Investment-plan.pdf) · [Calculation record](Iraqi-Railway-Company/cost-basis.json) · [Published inputs](cost-basis.toml)
+[Investor brief](Iraqi-Railway-Company/Investor-brief.pdf) · [Investment plan](Iraqi-Railway-Company/Investment-plan.pdf) · [Calculation record](data/cost-basis.json) · [Published inputs](cost-basis.toml)
 
 In Baghdad the company could use the same moulds for thousands of concrete beams, assemble trains in Iraqi workshops and support common equipment across the routes. That changes the cost of the **whole railway**. It also gives the operator a local source for repairs. Passengers, local authorities and maintenance teams can help decide where standard designs fit and where special work is worth the cost.
 
-[Explore the bend and operating speeds offline](Iraqi-Railway-Company/Speed-and-cost.html). Download the file and open it in a browser. Switch between the two alignments, then change only the timetable on the eastern Baghdad lines.
+[Explore the bend and operating speeds offline](data/Speed-and-cost.html). Download the file and open it in a browser. Switch between the two alignments, then change only the timetable on the eastern Baghdad lines.
 
 Each proposal uses one **optimised estimate** in **2026 US dollars**. Optimisation here means reusing standard work, choosing ground or elevated construction by site, screening charging layouts and sizing service and workshops for the route. It does not establish the lowest achievable price. The published unit allowances assume repeat production, productive workshops, favourable foundations and volume purchases. Supplier offers, site investigations and independent review are still needed.
 
@@ -14,33 +14,35 @@ M09, M15 and T03 would cover **152.9 km** with 109 stations and 135 six-car trai
 
 | Included in the first order | Installed | Share |
 |---|---:|---:|
-| Guideway, track and site works | $702.6m | 36.1% |
-| Stations and access | $115.9m | 6.0% |
+| Guideway, track and site works | $702.6m | 36.0% |
+| Stations and access | $115.9m | 5.9% |
 | Trains and onboard batteries | $245.9m | 12.6% |
 | Power, charging and storage | $307.5m | 15.8% |
-| Depots, workshops and factory | $75.1m | 3.9% |
+| Depots, workshops and factory | $77.0m | 4.0% |
 | Installation, payroll and parallel sites | $121.9m | 6.3% |
 | Control, recovery and peak service | $34.3m | 1.8% |
-| Design, tests, freight, sourcing and risk | $344.0m | 17.7% |
-| **Works before financing** | **$1,947.2m** | **100%** |
+| Design, tests, freight, sourcing and risk | $344.4m | 17.7% |
+| **Works before financing** | **$1,949.6m** | **100%** |
 
-That is **$12.74m per route km**. The [funding plan](Baghdad-stages/README.md) needs **$2,168.0m** through opening, including formation, interest, fees, working cash and debt reserves. The second order has its own closing. A separate 22 km start or a full city concession would replace these overlapping works.
+That is **$12.75m per route km**. The [funding plan](Baghdad-stages/README.md) needs **$2,166.4m** through opening, including formation, interest, fees, working cash and debt reserves. The second order has its own closing. A separate 22 km start or a full city concession would replace these overlapping works.
 
-[Review the priced labour, machinery and vehicles](Reserves/README.md) and [earlier package checks](Baghdad-stages/DELIVERY.md). Guarantee double the Baghdad trade rate, with retention and shift premiums. Allow for installation, transport and simultaneous sites. Deduct the work already inside unit prices. The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
+[Review the priced labour, machinery and vehicles](Baghdad-stages/PRODUCTION.md) and [earlier package checks](Baghdad-stages/DELIVERY.md). Guarantee double the Baghdad trade rate, with retention and shift premiums. Allow for installation, transport and simultaneous sites. Deduct the work already inside unit prices. The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
+
+Two depots outside the centre would reach M09 and M15 via T03. The depot budget includes $7.1m for track access and switches. The yearly estimate includes 2,064,613 empty train-km between the depots and service lines. Obtain a timed movement plan and surveyed connection prices before accepting the budget.
 
 ### What the company would spend over 35 years
 
 | Stage 1 alone | Nominal cash cost | Share |
 |---|---:|---:|
-| Installed railway | $1,947.2m | 29.8% |
-| Formation and lender charges | $59.8m | 0.9% |
-| Construction interest | $87.8m | 1.3% |
-| Operations and routine maintenance | $1,739.9m | 26.6% |
-| Renewals and handback | $1,690.0m | 25.9% |
-| Interest after opening | $1,006.7m | 15.4% |
-| **Total across 35 years** | **$6,531.4m** | **100%** |
+| Installed railway | $1,949.6m | 29.4% |
+| Formation and lender charges | $59.1m | 0.9% |
+| Construction interest | $84.8m | 1.3% |
+| Operations and routine maintenance | $1,855.7m | 28.0% |
+| Renewals and handback | $1,690.2m | 25.5% |
+| Interest after opening | $981.7m | 14.8% |
+| **Total across 35 years** | **$6,621.0m** | **100%** |
 
-This is the sum paid over time, before tax. Routine operations and maintenance including feeders in the first complete service year cost $34.4m. Operating prices and fares then increase by 3% a year in dollars. The company pays for replacements when due. It also allows 3% of installed value, indexed to year 35, to return the railway in serviceable condition. The total excludes loan principal, equity distributions and transfers into reserves. Counting those alongside the assets or bills they pay for would duplicate cost. Opening liquidity stays in the funding requirement. The return calculation uses the actual dates of investor payments and dividends. See [the first order and the later subscription](Baghdad-stages/plan.json).
+This is the sum paid over time, before tax. Routine operations and maintenance including feeders in the first complete service year cost $36.8m. Operating prices and fares then increase by 3% a year in dollars. The company pays for replacements when due. It also allows 3% of installed value, indexed to year 35, to return the railway in serviceable condition. The total excludes loan principal, equity distributions and transfers into reserves. Counting those alongside the assets or bills they pay for would duplicate cost. Opening liquidity stays in the funding requirement. The return calculation uses the actual dates of investor payments and dividends. See [the first order and the later subscription](Baghdad-stages/plan.json).
 
 ## Where the design can save money
 
@@ -90,19 +92,19 @@ To halve that direct bill, the faster layout would also need to incur at least *
 
 For a site decision, survey the alternative paths. Include transitions, easements, clearances, grades, foundations, utilities, buildings, construction access, bearing angles, special beams and the full crossing. Compare the two bills at the same capacity, accessibility and safety requirements. A bridge can remain necessary at either speed. Verify the tighter inside track, transition lengths, comfort, platform interfaces and train clearance before accepting any bend.
 
-**A real site to survey.** On the proposed T03 opening, the protected crossing from km 7.543 to 7.730 is 186.54 m long. Its $893,270 bridge allowance includes 11 supports. If surveyors can shorten the protected length by 6.54 m to 180 m without losing clearances, one support allowance and the extra deck length would fall away. That is $53,270 before realignment costs. See the [crossing register](First-lines/site-checks.csv). The budget retains the full crossing. Neither example reduces an investor’s cash requirement.
+**A real site to survey.** On the T03 survey section, the protected crossing from km 7.543 to 7.730 is 186.54 m long. Its $893,270 bridge allowance includes 11 supports. If surveyors can shorten the protected length by 6.54 m to 180 m without losing clearances, one support allowance and the extra deck length would fall away. That is $53,270 before realignment costs. See the [crossing register](First-lines/site-checks.csv). The budget retains the full crossing. Neither example reduces an investor’s cash requirement.
 
 ### How the train takes the turns in Baghdad
 
-Apply the speed limit to the track with the smaller radius. On T03 near km 8.408, the inside track has a radius of 397.75 m. With no banking, the limit of 0.8 m/s² brings the train down to 64.2 km/h. Use the same alignment for the beam order and timetable. Allow for the longer outer arc. The [turn register](Iraqi-Railway-Company/turn-limits.csv) lists all 166 proposed bends on the opening, including 5 with unresolved civil details. Across the 19 independent proposals, 9 of 14,822 bends fall below the 120 m minimum inside radius. The register identifies each of these for redesign. Provisional running times carry those holds.
+Apply the speed limit to the track with the smaller radius. On T03 near km 8.408, the inside track has a radius of 397.75 m. With no banking, the limit of 0.8 m/s² brings the train down to 64.2 km/h. Use the same alignment for the beam order and timetable. Allow for the longer outer arc. The [turn register](data/turn-limits.csv) lists all 166 proposed bends on the opening, including 5 with unresolved civil details. Across the 19 independent proposals, 9 of 14,822 bends fall below the 120 m minimum inside radius. The register identifies each of these for redesign. Provisional running times carry those holds.
 
 **What one turn costs.** The proposed T03 bend needs 2 curved girders. Its outside arc measures 18.26 m, within one span. To carry 72 km/h through that turn the inside radius would have to reach 500 m. The outside arc would then measure 22.90 m, requiring 4 girders in all. This doubles the fabrication premium from $10,000 to $20,000. Other nearby bends limit speed too. Check the tangents, piers, adjacent spans and stations together before deciding if a wider curve even fits.
 
 **Accelerate once between stops.** Where a bend limits speed, hold the highest steady speed that fits the leg, then brake for the platform. Compare this with accelerating again after each restriction. With the same track and 120-second departures, annual traction energy falls from 127.1 to 99.5 GWh. The M09 charging dwell falls from 38 to 35 seconds. T03 takes 7.8 seconds longer end to end. The opening needs 56 trains instead of 55. After paying for the extra train, the reduced need for charging and power equipment cuts the installed bill by $15.8m. This change is already in the estimate.
 
-### What a speed change does on the proposed routes
+### How speed affects an engineering example
 
-In a separate test, hold the eastern Baghdad M09 and T03 alignments, station sites, vehicle design and 120-second peak fixed. Recalculate dwell, charging faces, heat and reduced charging power, fleet including spares, solar, imports and pack replacements. The margin is the shortest spare time for a round trip on either line across peak, shoulder and quiet hours. There is no civil saving on the unchanged track.
+For the two eastern Baghdad survey sections only, hold the M09 and T03 alignments, station sites, vehicle design and 120-second peak fixed. Recalculate dwell, charging faces, heat and reduced charging power, fleet including spares, solar, imports and pack replacements. The margin is the shortest spare time for a round trip on either line across peak, shoulder and quiet hours. There is no civil saving on the unchanged track.
 
 | Operating cap (km/h) | M09 minutes | T03 minutes | Margin (s) | Trains | Grid GWh/year | Pack years |
 |---|---:|---:|---:|---:|---:|---:|
@@ -112,7 +114,7 @@ In a separate test, hold the eastern Baghdad M09 and T03 alignments, station sit
 | 58 | 20.77 | 20.88 | 14.2 | 56 | 37.66 | 5 |
 | 57 | 20.91 | 21.00 | 11.1 | 57 | 38.02 | 6 |
 
-The [speed tests](Iraqi-Railway-Company/speed-tests.csv) cover 28 caps from 45 to 72 km/h. The lowest installed cost occurs at 58 km/h with only 14.2 seconds spare at peak. The lowest 30-year present cost at 4% real occurs at 57 km/h. Its advantage depends heavily on assumed battery life. The fleet grows from 56 to 57 trains and the journey takes about 0.9 minutes longer on M09. Test reliability, battery ageing, real journeys and lost demand before changing the 72 km/h design cap. This comparison counts installed works, 30 years of operations and the renewals needed to serve those years. Replacements at the end of year 30 still enter concession cash for the following year.
+The [speed tests](data/speed-tests.csv) cover 28 caps from 45 to 72 km/h. The lowest installed cost occurs at 58 km/h with only 14.2 seconds spare at peak. The lowest 30-year present cost at 4% real occurs at 57 km/h. Its advantage depends heavily on assumed battery life. The fleet grows from 56 to 57 trains and the journey takes about 0.9 minutes longer on M09. Test reliability, battery ageing, real journeys and lost demand before changing the 72 km/h design cap. This comparison counts installed works, 30 years of operations and the renewals needed to serve those years. Replacements at the end of year 30 still enter concession cash for the following year.
 
 **Prove the train diagrams before ordering.** At 72 km/h the least recovery is 116.6 seconds at peak and 116.6 on the shoulder. If trains alternate between two reversing berths and absorb all spare time at the ends, even a balanced split leaves only 1.4 seconds free in one berth. For a stub where a departing and arriving train each clear a full train length from or to rest, they need at least 37.3 seconds together, before route release. That arrangement fails the time check. Check crossovers and separate arrival and departure paths.
 
@@ -125,30 +127,30 @@ The [speed tests](Iraqi-Railway-Company/speed-tests.csv) cover 28 caps from 45 t
 
 Those 6 seconds add 0.8 minutes to an M09 passenger’s end-to-end trip and 0.9 to T03. The extra opportunity to charge cannot cover a repeated loss of the longest connection. Trial the switches, route release, braking, charging in heat, failure recovery and actual passenger loads. The model takes no financial credit for this experiment.
 
-Battery life assumes that trains rotate between lines to spread wear across the active fleet, with no credit for spares. Compare the separate cycle counts in the speed tests against 5,500 cycles or 8 years, whichever comes first. Where the table flags a need for rotation, prove depot access and the exchange plan or budget earlier replacements.
+This engineering example assumes that trains rotate between lines to spread wear across the active fleet, with no credit for spares. Compare the separate cycle counts in the speed tests against 5,500 cycles or 8 years, whichever comes first. Where the table flags a need for rotation, prove depot access and the exchange plan or budget earlier replacements.
 
 ## Legacy imported costs for comparison only
 
-Use the separate **22.45 km M09 and T03 opening** here because its elevated urban layout is closer to the reference than the mixed suburban first order. It has 20 stations and 29 six-car trains. See [the four-minute service and reserve order](Reserves/opening-fares.csv). The speed trials above keep the former two-minute engineering comparison unchanged. It assumes concession land without rent, local manufacturing and no tunnel.
+Use the complete Stage 1 railway here, including two elevated rings and an outer line with ground sections. The two sections above have no stand-alone depot arrangement and are excluded as investment options.
 
 Lahore’s Orange Line is a historical example with [imported trains](https://www.crrcgc.cc/en/2017-05/23/article_14DDF7DB0DD748B9AD4940F24808A36F.html) and local civil works. The [project description](https://www.cpec.gov.pk/project-details/46) lists 27.12 km, including 1.72 km of cut-and-cover construction, 26 stations and 27 five-car sets. The [April 2015 works estimate](https://pma.punjab.gov.pk/system/files/pcI.pdf#page=47) combines $535.6m of civil work, $922.5m of electrical and mechanical work, $22.3m of project premium and $145.8m of contingency. Use the published total, which differs from its rounded rows by one dollar.
 
 | Works before financing | Year of estimate | Route km | All works | Per route km |
 |---|---:|---:|---:|---:|
-| OpenSourceRail, eastern Baghdad | 2026 | 22.45 | $361.8m | $16.11m |
+| OpenSourceRail, Baghdad Stage 1 | 2026 | 152.90 | $1,949.6m | $12.75m |
 | Legacy imported example, Lahore | 2015 | 27.12 | $1,626.2m | $59.96m |
 
-Baghdad’s estimated installed cost per kilometre is **73.1% below** that historical figure in original dollars. The gap describes scale. The routes, civil conditions, capacity, procurement, years and cost boundaries differ. The comparison supplies no price to the Iraqi estimates or financing. There is no matched imported operating or renewal offer.
+Baghdad’s estimated installed cost per kilometre is **78.7% below** that historical figure in original dollars. The gap describes scale. The routes, civil conditions, capacity, procurement, years and cost boundaries differ. The comparison supplies no price to the Iraqi estimates or financing. There is no matched imported operating or renewal offer.
 
 A buyer can verify a saving by obtaining a delivered import offer against the same train capacity, timetable, civil designs, sites, installation, acceptance and support period. Sum each complete bill first, including parts, delivery, training, maintenance and renewals at the same price date. Compare the two totals, with financing shown separately. Do not sum percentage savings or apply a single discount to each item.
 
 ## What the estimate depends on
 
-For the two-line opening, count 782 standard straight spans, 414 short or curved spans and 132 provisional pairs. The [section orders](Iraqi-Railway-Company/deck-orders.csv) allow **2,656 girders, 10,624 bearings and 1,330 support positions**. Price two girders and eight bearings per span, plus one end support on each open run. Closed loops share the first and last support and need four rail welds at the seam. That uses 130,440 mould-hours including changeovers. Apply the short and curved premiums once. Each network and each short opening is a separate decision.
+For Stage 1, allow 3,523 straight spans, 2,732 special spans and 672 reserved spans. This includes 13,854 girders and 55,416 bearing positions. Confirm construction methods for 676 spans on hold.
 
-On the two short sections, the [foundation calculation](local_cost.py) allows for additional shafts at 1% of 1,330 route supports and rounds the same fraction separately on each of 21 island platforms. That gives 28 route shafts and 42 platform shafts, each 18 m deep. Investigate soil, hydraulics and working space before relying on 1,260 m of drilling. These quantities assume favourable ground.
+Across Stage 1, the [foundation calculation](local_cost.py) allows for additional shafts at 1% of 6,930 route supports and rounds the same fraction separately on each of 98 island platforms. That gives 140 route shafts and 196 platform shafts, each 18 m deep. Investigate soil, hydraulics and working space before relying on 6,048 m of drilling. These quantities assume favourable ground.
 
-The factory allows 40 hours per car for final inspection. That adds 6,960 hours across 174 cars beyond assembly checks. Operations allow 6 hours of daily station support per site in addition to security and shop staff. Verify the inspection plan, actual tasks, accessible assistance and emergency response. The estimate depends on efficient work as well as favourable unit prices. Reprice any missing people, equipment or time before ordering.
+The factory allows 40 hours per car for final inspection. That adds 32,400 hours across 810 cars beyond assembly checks. Operations allow 6 hours of daily station support per site in addition to security and shop staff. Verify the inspection plan, actual tasks, accessible assistance and emergency response. The estimate depends on efficient work as well as favourable unit prices. Reprice any missing people, equipment or time before ordering.
 
 ## Evidence and limits
 

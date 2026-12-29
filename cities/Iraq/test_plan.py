@@ -1,9 +1,37 @@
-import unittest, json, csv, hashlib
+import csv
+from functools import cache
+import hashlib
+from importlib.util import find_spec
+import json
+import os
+import subprocess
+import unittest
+
 from .finance import evaluate, fare, priced, P
 from .inputs import HERE
 from .regional import region, CITIES
+from .report import directory
+from .survey import NAMES, REGION
 
-OUT = HERE / "Iraqi-Railway-Company"
+OUT = HERE / "data"
+COMPANY = HERE / "Iraqi-Railway-Company"
+BOOK = COMPANY / "Investment-plan.pdf"
+BRIEF = COMPANY / "Investor-brief.pdf"
+
+
+def _pages(path):
+    # Keep blank pages, since dropping one would hide a broken printed range.
+    text = subprocess.check_output(["pdftotext", "-layout", str(path), "-"]).decode()
+    return text.removesuffix("\f").split("\f")
+
+
+@cache
+def _book():
+    return _pages(BOOK)
+
+
+def _label(name):
+    return "Central Euphrates" if name == REGION else name
 
 
 class Concessions(unittest.TestCase):
@@ -458,125 +486,311 @@ class Concessions(unittest.TestCase):
             )
 
     def test_overview_layers(self):
-        """The first proposal map used to have routes on a uniform background."""
+        """Check the actual map area on the second page of every city chapter."""
         from io import BytesIO
-        import subprocess
         from PIL import Image
 
-        for r in self.data["inputs"]:
-            with self.subTest(city=r["name"]):
-                pdf = OUT / "Proposals" / (r["name"] + ".pdf")
+        for name, _, start, _ in list(directory(NAMES))[:19]:
+            page = str(start + 1)
+            with self.subTest(city=name, page=page):
                 raster = subprocess.check_output(
                     [
                         "pdftoppm",
                         "-f",
-                        "2",
+                        page,
                         "-l",
-                        "2",
+                        page,
                         "-singlefile",
                         "-r",
                         "144",
-                        "-png",
-                        str(pdf),
+                        "-x",
+                        "86",
+                        "-y",
+                        "424",
+                        "-W",
+                        "1018",
+                        "-H",
+                        "604",
+                        str(BOOK),
                     ]
                 )
-                with Image.open(BytesIO(raster)) as page:
-                    pixels = page.convert("RGB").crop((86, 424, 1104, 1028))
+                with Image.open(BytesIO(raster)) as pixels:
+                    self.assertEqual(pixels.size, (1018, 604))
                     colours = {
                         rgb: count
                         for count, rgb in pixels.getcolors(pixels.width * pixels.height)
                     }
-                    # Development polygons and roads must be visible beneath the railway.
+                    # Development, water and streets must be visible beneath rail.
                     self.assertGreater(colours.get((215, 213, 206), 0), 100)
                     self.assertGreater(colours.get((131, 194, 220), 0), 100)
                     self.assertGreater(colours.get((168, 153, 130), 0), 0)
                     self.assertGreater(colours.get((0, 111, 105), 0), 5)
 
     def test_book(self):
-        import subprocess
+        from .evaluation import folder
 
-        pages = (
-            subprocess.check_output(
-                ["pdftotext", "-layout", str(OUT / "Investment-plan.pdf"), "-"]
-            )
-            .decode()
-            .split("\f")
-        )
-        pages = [p for p in pages if p.strip()]
-        self.assertEqual(len(pages), 383)
+        self.assertEqual(set(HERE.rglob("*.pdf")), {BRIEF, BOOK})
+        raw = _book()
+        brief = _pages(BRIEF)
+        self.assertEqual(len(brief), 30)
+        for n, (short, long) in enumerate(zip(brief, raw[:30], strict=True), 1):
+            self.assertEqual(short, long, f"Different text on brief page {n}")
+        pages = [" ".join(p.split()) for p in raw]
+        for n, page in enumerate(pages, 1):
+            self.assertTrue(page.endswith(f" {n:03}"), f"Printed page {n}")
         self.assertIn("Iraqi Railway Company", pages[0])
-        self.assertIn("$2,168.0m", pages[0])
+        self.assertIn("BAGHDAD / STAGE 1", pages[0])
+        opening = " ".join(pages[:30])
         for phrase in (
+            "M09 52.0 km",
+            "T03 73.2 km",
+            "M15 27.7 km",
+            "152.9 km 112 135",
+            "no tunnels",
+            "depot access",
+            "90 days",
             "How OpenSourceRail cuts the cost of a railway",
-            "7.1 seconds",
-            "from 40 to 20",
-            "$200,000",
-            "$100,000",
-            "$1,947.2m",
-            "$12.74m",
-            "$3.75m",
-            "1.9%",
             "Legacy imported costs",
         ):
-            self.assertIn(phrase, " ".join(pages[1].split()))
-        for operator in (
-            "London",
-            "Sydney",
-            "Dubai",
-            "Tokyo",
+            self.assertIn(phrase, opening)
+
+        with (OUT / "independent.csv").open() as f:
+            names = [r["network"] for r in csv.DictReader(f)]
+        self.assertEqual(len(names), 19)
+        self.assertEqual(names, list(NAMES))
+        self.assertEqual(names, [r["name"] for r in self.data["inputs"]])
+        entries = list(directory(names))
+        self.assertEqual(len(pages), entries[-1][3])
+        self.assertEqual(entries[19][2], 318)
+        self.assertIn("Find a city or an engineering drawing", pages[30])
+        self.assertIn("How to read a city proposal", pages[31])
+        self.assertIn("Route length 152.9 km 455.9 km", pages[31])
+        self.assertIn("Revenue days a year 350 365", pages[31])
+        self.assertIn("Do not add the city accounts", pages[31])
+        guide = (COMPANY / "README.md").read_text()
+        for path in (
+            "Investor-brief.pdf",
+            "Investment-plan.pdf",
+            "Investment-plan.pdf#page=31",
         ):
-            self.assertIn(operator, pages[2])
-        self.assertIn("An origin budget", pages[24])
-        self.assertIn("How should Iraq compare the bids?", pages[28])
-        self.assertIn("28.03%", pages[28])
-        for i, r in enumerate(self.data["inputs"]):
-            first = 29 + 15 * i
-            self.assertIn(r["name"], pages[first])
-            single = (
-                subprocess.check_output(
-                    [
-                        "pdftotext",
-                        "-layout",
-                        str(OUT / "Proposals" / (r["name"] + ".pdf")),
-                        "-",
-                    ]
+            self.assertIn(f"({path})", guide)
+        self.assertNotIn("Proposals/", guide)
+        rows = [s for s in guide.splitlines() if s.startswith("|") and "#page=" in s]
+        index = [" ".join(s.split()) for s in raw[30].splitlines()]
+        sections = {}
+        previous = 32
+        for (name, _, start, end), row in zip(entries, rows, strict=True):
+            with self.subTest(section=name):
+                self.assertEqual(start, previous + 1)
+                self.assertGreaterEqual(end, start)
+                label = _label(name)
+                span = str(start) if start == end else f"{start}–{end}"
+                self.assertIn(label, row)
+                if name in names:
+                    plan = folder(name) / "README.md"
+                    self.assertTrue(plan.is_file(), plan)
+                    self.assertIn(f"]({os.path.relpath(plan, COMPANY)})", row)
+                self.assertIn(f"[{span}](Investment-plan.pdf#page={start})", row)
+                printed = span.replace("–", " to ")
+                self.assertTrue(
+                    any(
+                        s.startswith(label + " ") and s.endswith(" " + printed)
+                        for s in index
+                    ),
+                    (label, printed),
                 )
-                .decode()
-                .split("\f")
-            )
-            self.assertEqual(len([p for p in single if p.strip()]), 15)
-            for j in range(15):
-                chapter_text = " ".join(" ".join(single[j].splitlines()[2:-4]).split())
-                book_text = " ".join(
-                    " ".join(pages[first + j].splitlines()[2:-4]).split()
-                )
-                if j == 0:
-                    self.assertIn("See page 15 for repayment", chapter_text)
-                    chapter_text = chapter_text.replace(
-                        "See page 15 for repayment",
-                        f"See page {first+15} for repayment",
+            sections[name] = pages[start - 1 : end]
+            previous = end
+
+        self.assertIn("System boundaries", sections["Technical annex"][0])
+        plates = sections["Illustrated guide"]
+        self.assertIn("Where would the work start?", plates[0])
+        self.assertIn("How do you read a railway timetable?", " ".join(plates))
+        feeders = sections["Feeder transport"]
+        self.assertIn("A return trip on local streets", feeders[0])
+        self.assertIn("How many routes survive the return trip?", " ".join(feeders))
+        self.assertIn("Why the bus connection matters", feeders[-1])
+        for operator in ("London", "Sydney", "Dubai", "Tokyo"):
+            self.assertIn(operator, sections["Operating comparisons"][0])
+
+    def test_city_chapters(self):
+        with (OUT / "independent.csv").open() as f:
+            accounts = list(csv.DictReader(f))
+        entries = list(directory(NAMES))
+        pages = [" ".join(p.split()) for p in _book()]
+        for i, (r, bid) in enumerate(zip(self.data["inputs"], accounts, strict=True)):
+            name = r["name"]
+            label = _label(name)
+            first = 33 + 15 * i
+            with self.subTest(city=name):
+                self.assertEqual(entries[i][0], name)
+                self.assertEqual(bid["network"], name)
+                self.assertEqual(entries[i][2:], (first, first + 14))
+                chapter = pages[first - 1 : first + 14]
+                for n, page in enumerate(chapter, first):
+                    self.assertTrue(
+                        page.startswith(
+                            f"FULL NETWORK STUDY / {label.upper()} INDEX / 31 "
+                        ),
+                        n,
                     )
-                self.assertEqual(chapter_text, book_text)
-            self.assertIn(r["name"], pages[27])
-            self.assertIn("What automation changes", pages[first])
-            self.assertIn("Protomaps", pages[first + 1])
-            self.assertIn("bills?", pages[first + 12])
-            self.assertIn("Where the tracks can come down to ground", pages[first + 2])
-            self.assertIn("driverless trains", pages[first + 7])
-            self.assertIn("More staff", pages[first + 14])
-            self.assertIn("SWOT for this concession", pages[first + 14])
-            self.assertIn("Direct orders at the proposed timetable", pages[first + 4])
-            self.assertIn("haul vehicles", pages[first + 5])
-            self.assertIn("shopping centre", pages[first + 7])
-            self.assertIn("What would the shops earn?", pages[first + 9])
-            self.assertIn("Lease all units", pages[first + 9])
-            self.assertIn("commercial street", pages[first + 8])
-            self.assertIn("UK content", pages[first + 10])
-            self.assertIn("35-year cash", pages[first + 13])
-            self.assertIn("Investment decision", pages[first + 14])
-        self.assertIn("Where would the work start?", pages[329])
-        self.assertIn("How do you read a railway timetable?", pages[345])
-        self.assertIn("System boundaries", pages[314])
+                self.assertIn(f"{label} / Full network", chapter[0])
+                self.assertIn(f"See page {first + 14} for repayment", chapter[0])
+                self.assertIn(f"{float(bid['irr']):.2%}", chapter[0])
+                self.assertIn(
+                    f"{r['km']:,.1f} km {r['sites']} {bid['fleet']} "
+                    f"${float(bid['installed_usd_m']):,.1f}m",
+                    chapter[1],
+                )
+                for j, phrase in enumerate(
+                    (
+                        "What automation changes",
+                        "Protomaps",
+                        "Where the tracks can come down to ground",
+                        "Routes, journey times and fleet",
+                        "Direct orders at the proposed timetable",
+                        "haul vehicles",
+                        "Passenger market and fares",
+                        "driverless trains",
+                        "commercial street",
+                        "What would the shops earn?",
+                        "UK content",
+                        "Construction capital and borrowing",
+                        "cover the bills?",
+                        "35-year cash",
+                        "Investment decision",
+                    )
+                ):
+                    self.assertIn(phrase, chapter[j])
+                self.assertIn("shopping centre", chapter[7])
+                self.assertIn("Lease all units", chapter[9])
+                self.assertIn("More staff", chapter[-1])
+                self.assertIn("SWOT for this concession", chapter[-1])
+                if name == "Baghdad":
+                    self.assertIn("includes the Stage 1 routes", chapter[0])
+                elif name == REGION:
+                    self.assertIn(
+                        "replaces the separate Karbala, Hillah and Najaf", chapter[0]
+                    )
+                elif name in CITIES:
+                    self.assertIn("The two plans overlap", chapter[0])
+
+    @unittest.skipUnless(find_spec("pypdf"), "PDF navigation needs pypdf")
+    def test_book_navigation(self):
+        from pypdf import PdfReader
+        from .book import REPO
+
+        book, brief = PdfReader(BOOK), PdfReader(BRIEF)
+        # Text equality alone would miss a missing drawing or changed map.
+        for n, page in enumerate(brief.pages):
+            self.assertEqual(
+                page.get_contents().get_data(),
+                book.pages[n].get_contents().get_data(),
+                f"Drawing commands on page {n + 1}",
+            )
+        destinations = {
+            p.indirect_reference.idnum: n for n, p in enumerate(book.pages, 1)
+        }
+        sources = {}
+        for n, page in enumerate(book.pages, 1):
+            links = {}
+            for ref in page["/Annots"]:
+                link = ref.get_object()
+                if "/Dest" in link:
+                    links[link["/Contents"]] = destinations[link["/Dest"][0].idnum]
+                elif 33 <= n <= 317:
+                    uri = link.get("/A", {}).get("/URI")
+                    sources.setdefault(uri, []).append(n)
+            self.assertEqual(links["Reading guide"], 3 if n <= 30 else 31, n)
+            if n == 31:
+                self.assertIn(1, links.values())
+                self.assertIn(32, links.values())
+                for name, _, start, _ in directory(NAMES):
+                    self.assertEqual(links[_label(name)], start, name)
+        bookmarks = [
+            book.get_destination_page_number(item) + 1
+            for item in book.outline
+            if not isinstance(item, list)
+        ]
+        self.assertEqual(
+            [n for n in bookmarks if n >= 31],
+            [31, *(start for _, _, start, _ in directory(NAMES))],
+        )
+        for filename, offset in (
+            ("annual.csv", 13),
+            ("financing.csv", 14),
+            ("commercial-sites.csv", 8),
+        ):
+            url = REPO + "cities/Iraq/data/" + filename
+            expected = [33 + 15 * i + offset for i in range(19)]
+            self.assertEqual(sources.get(url, []), expected, url)
+
+    @unittest.skipUnless(find_spec("pypdf"), "Chapter extraction needs pypdf")
+    def test_chapter_extract(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from pypdf import PdfReader
+        from . import publish
+        from .book import REPO
+
+        # The CLI's all-city export takes about a minute. Exercise its last
+        # chapter and public alias by default. Run all 19 for a packet review.
+        full = os.environ.get("OSR_TEST_ALL_EXTRACTS") == "1"
+        request = "all" if full else "  CENTRAL Euphrates  "
+        chapters = list(directory(NAMES))[:19]
+        expected = chapters if full else chapters[-1:]
+        home = REPO + "cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=31"
+        with TemporaryDirectory() as tmp, redirect_stdout(StringIO()) as output:
+            target = Path(tmp) / "exports"
+            with self.assertRaisesRegex(ValueError, "Use all"):
+                publish.extract("../Baghdad", destination=target)
+            # A reordered register or a changed book must fail before export.
+            source = Path(tmp) / "fixture"
+            data = source / "data"
+            data.mkdir(parents=True)
+            register = data / "independent.csv"
+            register.write_text("network\n" + "\n".join(reversed(NAMES)))
+            with self.assertRaisesRegex(ValueError, "order"):
+                publish.extract("all", source, target)
+            register.write_bytes((OUT / register.name).read_bytes())
+            (data / "manifest.json").write_bytes((OUT / "manifest.json").read_bytes())
+            (source / COMPANY.name).mkdir()
+            (source / COMPANY.name / BOOK.name).write_bytes(b"truncated")
+            with self.assertRaisesRegex(ValueError, "publication record"):
+                publish.extract("all", source, target)
+            self.assertFalse(target.exists())
+
+            publish.extract(request, destination=target)
+            self.assertEqual(
+                {p.name for p in target.iterdir()},
+                {name + ".pdf" for name, *_ in expected},
+            )
+            for name, _, start, end in expected:
+                with self.subTest(city=name):
+                    path = target / (name + ".pdf")
+                    self.assertIn(f"Pages {start} to {end}   {path}", output.getvalue())
+                    self.assertEqual(_pages(path), _book()[start - 1 : end])
+                    extract = PdfReader(path)
+                    self.assertEqual(
+                        extract.metadata.title,
+                        _label(name) + " | Independent railway proposal",
+                    )
+                    self.assertEqual(len(extract.pages), 15)
+                    self.assertEqual(
+                        [
+                            extract.get_destination_page_number(x)
+                            for x in extract.outline
+                        ],
+                        list(range(15)),
+                    )
+                    for page in extract.pages:
+                        urls = [
+                            x.get_object().get("/A", {}).get("/URI")
+                            for x in page["/Annots"]
+                        ]
+                        self.assertEqual(urls.count(home), 1)
 
     def test_pitch(self):
         with (OUT / "investor-capital.csv").open() as f:

@@ -6,7 +6,14 @@ from .delivery import SOURCES, MILLION
 from . import factory as f
 from .stage_chapter import BLUE, RUST
 
-COUNT = 6
+from math import fsum, isclose
+from reportlab.lib.utils import ImageReader
+
+from .inputs import ROOT
+from .stage_publication import URL
+from .visuals import ASSET
+
+COUNT = 7
 
 
 def girder(b, beam):
@@ -147,39 +154,15 @@ def ground_plan(b, p):
     b.y += 186
 
 
-def range_chart(b, heading, rows, unit, limit=None):
-    """Zero-based bars. Print values directly so colour is optional."""
-    y = b.y
-    height = 43 + len(rows) * 29
-    b.box(43, y, 509, height, WHITE)
-    b.txt(57, y + 18, heading.upper(), 9, SEA, True)
-    maximum = max(v for _, v, _ in rows)
-    for j, (caption, v, colour) in enumerate(rows):
-        top = y + 31 + j * 29
-        b.txt(57, top + 11, caption, 10.3, INK, True, width=183)
-        b.box(246, top, 200, 13, MIST)
-        b.box(246, top, 200 * v / maximum, 13, colour)
-        b.txt(537, top + 11, unit(v), 10.5, INK, True, True)
-    if limit is not None:
-        b.box(246 + 200 * limit / maximum, y + 27, 1.2, height - 40, RUST)
-    b.y += height + 13
-
-
-def pages(b, page, link, one, two):
-    a, other = (p["verification"] for p in (one, two))
+def civil(b, page, one):
+    """Construction details inherited only where geometry and scope match."""
+    a = one["verification"]
     pier, beam, shafts = (a[k] for k in ("pier", "beam", "shafts"))
-    works, trades, cash = (a[k] for k in ("works", "trades", "sensitivity"))
-    e, field, kit, v = (
-        SOURCES[k] for k in ("concrete", "site", "industrial", "vehicle")
-    )
+    trades, cash = a["trades"], a["sensitivity"]
+    e, field = SOURCES["concrete"], SOURCES["site"]
     baseline, weaker, soft = pier["route_trials"]
     lengths = beam["length_m"]
     materials = beam["material_usd"]
-    area = one["hall_m2"]
-    market = one["market"]
-    p = one["components_usd"]
-    count = b.n
-
     page("What goes into a prestressed girder?")
     b.p(
         f"Allow {total(beam['subtotal_usd'])} for {num(beam['count'])} girders on the first three lines, including final stressing. That averages {usd(beam['mean_usd'])} per piece. Keep transport, lifting, bearings and casting beds separate."
@@ -235,8 +218,9 @@ def pages(b, page, link, one, two):
         SOURCES["market"].split("#")[0] + "#page=1",
     )
     b.link("CINOVA  /  15.2 mm strand at the port of export", e["strand"])
-    link(
-        "Inspect the quantity calculations and individual unit prices", "unit-rates.csv"
+    b.link(
+        "Inspect the quantity calculations and individual unit prices",
+        URL + "unit-rates.csv",
     )
 
     page("What does one support cost?")
@@ -245,42 +229,26 @@ def pages(b, page, link, one, two):
     )
     support(b, pier)
     b.table(
-        ["Foundations and supports", "First order", "Additions"],
+        ["Foundations and supports", "Stage 1 direct costs"],
         [
-            ["Shared route positions", num(pier["count"]), num(other["pier"]["count"])],
-            [
-                "Route ingredients and steel",
-                total(pier["material_usd"]),
-                total(other["pier"]["material_usd"]),
-            ],
-            [
-                "Route site work",
-                *[total(i["resources"]["decks_usd"]["supports"]) for i in (one, two)],
-            ],
+            ["Shared route positions", num(pier["count"])],
+            ["Route ingredients and steel", total(pier["material_usd"])],
+            ["Route site work", total(one["resources"]["decks_usd"]["supports"])],
             [
                 "Platform supports before drilling",
-                *[total(i["shafts"]["platform_shallow_usd"]) for i in (a, other)],
+                total(shafts["platform_shallow_usd"]),
             ],
             [
                 "Extra shafts at pillars and platforms",
-                *[
-                    total(i["shafts"]["route_usd"] + i["shafts"]["platform_usd"])
-                    for i in (a, other)
-                ],
+                total(shafts["route_usd"] + shafts["platform_usd"]),
             ],
             [
                 "Water crossing foundation premiums",
-                *[
-                    total(i["shafts"]["water_foundation_premium_usd"])
-                    for i in (a, other)
-                ],
+                total(shafts["water_foundation_premium_usd"]),
             ],
-            [
-                "Identifiable support costs",
-                *[total(i["shafts"]["identifiable_supports_usd"]) for i in (a, other)],
-            ],
+            ["Identifiable support costs", total(shafts["identifiable_supports_usd"])],
         ],
-        [250, 134, 125],
+        [322, 187],
         22,
         10.4,
     )
@@ -291,8 +259,9 @@ def pages(b, page, link, one, two):
     b.call(
         "Count these amounts once. The material sits in the viaduct, platform and crossing accounts. The route works line alone leaves out most of the cost."
     )
-    link(
-        "Check the field allowances and shared deck material line", "package-costs.csv"
+    b.link(
+        "Check the field allowances and shared deck material line",
+        URL + "package-costs.csv",
     )
 
     page("Which ground can take that footing?")
@@ -322,7 +291,7 @@ def pages(b, page, link, one, two):
         10.6,
     )
     b.p(
-        f"If all {num(pier['count'])} supports needed the {weaker['kpa']} kPa footing, shared allowances would bring the increase to {money(outcome['installed_change_m'])}. That would put the order {money(-outcome['remaining_m'])} above its limit before extra field work. This test holds financing fixed. The map cannot tell how many sites would need the change.",
+        f"If all {num(pier['count'])} supports needed the {weaker['kpa']} kPa footing, shared allowances would bring the increase to {money(outcome['installed_change_m'])}. This is an engineering sensitivity before extra field work, delivery premiums or financing. The map cannot tell how many sites would need the change.",
         10.9,
     )
     b.h("The station needs a coordinated foundation")
@@ -337,7 +306,10 @@ def pages(b, page, link, one, two):
         "Check column locations, vertical levels and foundation spacing together. Price a combined foundation or relocate the supports before accepting an installed cost."
     )
     b.link("Read the Baghdad ground study and mapping limitations", field["ground"])
-    link("Try the footing sensitivity in the offline quote checker", "Quote-check.html")
+    b.link(
+        "Test a footing price on the original component allowances",
+        URL + "Quote-check.html",
+    )
 
     page(f"What can a ${pier['field_usd_each']:,.0f} site allowance buy?")
     b.p(
@@ -398,99 +370,310 @@ def pages(b, page, link, one, two):
     b.link("IBAR  /  Iraqi batching and truck example", e["batch"])
     b.link("Fen Zemin  /  Indicative drilling rates outside Türkiye", field["piles"])
 
-    page("Can the train factory open for $11 million?")
-    hall = works["permit_hall_usd"]
-    b.p(
-        f"The first order provides {total(p['tooling_recovery']['hall'])} for a {num(area)} m² hall, {total(works['equipment_usd'])} for tools and jigs, and {total(p['tooling_recovery']['article'])} for prototype work. The resulting {money(one['factory_m'])} excludes rescue vehicles. Get a site price before asking investors to rely on it."
+
+def amounts(b, data, direct, rows):
+    """Every line in this package appears once."""
+    if not isclose(fsum(data.values()) / MILLION, direct, abs_tol=1e-7):
+        raise ValueError(
+            ("Cost groups and direct price differ", direct, fsum(data.values()))
+        )
+    register = []
+    used = []
+    for label, quantity, keys in rows:
+        selected = keys.split()
+        used.extend(selected)
+        register.append(
+            [label, quantity, money(fsum(data[k] for k in selected) / MILLION)]
+        )
+    if sorted(used) != sorted(data):
+        raise ValueError(("Check contents of package", used, sorted(data)))
+    b.table(
+        ["Included in the first order", "Quantity or scope", "Direct cost"],
+        register,
+        [208, 198, 103],
+        22,
+        10.1,
     )
-    range_chart(
+
+
+def plate(b, files, path, title, stats):
+    """Keep earlier illustrations labelled, alongside the current quantities."""
+    source = ROOT / path
+    files.add(source)
+    art = ImageReader(str(source))
+    b.box(43, b.y, 509, 151, INK)
+    b.c.drawImage(
+        art, 43, 842 - b.y - 151, 259, 151, preserveAspectRatio=True, anchor="c"
+    )
+    b.txt(316, b.y + 23, title.upper(), 9, GOLD, True, width=218)
+    for i, (value, caption) in enumerate(stats):
+        b.txt(316, b.y + 48 + i * 40, value, 16, WHITE, True, width=220)
+        b.txt(316, b.y + 61 + i * 40, caption, 9.3, WHITE, width=220)
+    b.y += 164
+
+
+def section(b, g):
+    """Looking down on the same track centres, before any transition design."""
+    y = b.y
+    b.box(43, y, 509, 157, WHITE)
+    b.txt(57, y + 18, "STATION APPROACH    /    CONCEPT PLAN", 9, SEA, True)
+    b.txt(537, y + 18, "Track centres", 9, SLATE, True, True)
+    for dy in (-1, 1):
+        points = [
+            (15, 86 + dy * 11),
+            (96, 86 + dy * 11),
+            (202, 86 + dy * 38),
+            (487, 86 + dy * 38),
+        ]
+        b.draw([("path", points, INK, 6, False), ("path", points, GOLD, 2, False)])
+    b.box(248, y + 61, 278, 50, MIST)
+    for x in (255, 499):
+        b.box(x, y + 68, 19, 36, SEA)
+        for k in range(7):
+            b.box(x + 2, y + 71 + 4.5 * k, 15, 1, WHITE)
+    b.txt(291, y + 83, f"{g['template_m']:g} m island platform", 13, INK, True)
+    b.txt(291, y + 98, "Lift and stair access at both ends", 9.5, SLATE)
+    b.txt(57, y + 90, f"{g['pitch_m']:.1f} m", 10, INK, True)
+    b.txt(528, y + 42, f"{g['station_pitch_m']:.2f} m at station", 9, INK, True, True)
+    b.txt(
+        115,
+        y + 145,
+        "Survey the transition and support positions before fixing pier widths.",
+        9.5,
+        RUST,
+        True,
+    )
+    b.y += 170
+
+
+def depot_plan(b):
+    y = b.y
+    b.box(43, y, 509, 168, WHITE)
+    b.txt(56, y + 17, "DEPOT MOVES    /    ONE POSSIBLE ARRANGEMENT", 9, SEA, True)
+    b.txt(536, y + 17, "Schematic", 9, SLATE, False, True)
+    for lane in range(4):
+        pos = 45 + lane * 13
+        b.draw(
+            [
+                (
+                    "path",
+                    [(12, 102), (63, 102), (148 - lane * 12, pos), (320, pos)],
+                    SLATE,
+                    2,
+                    False,
+                )
+            ]
+        )
+        for j in range(6):
+            b.box(204 + j * 18, y + pos - 4, 17, 8, SEA if lane < 3 else BLUE)
+    b.box(370, y + 34, 165, 59, MIST)
+    b.txt(382, y + 52, "Stabling", 11, SEA, True)
+    b.txt(382, y + 69, "Charge, isolate and clean", 10, INK)
+    b.txt(382, y + 82, "before the next service", 10, INK)
+    b.draw([("path", [(63, 102), (197, 102), (224, 132), (485, 132)], INK, 2, False)])
+    b.box(264, y + 113, 141, 38, BLUE)
+    b.txt(278, y + 136, "Inspect and repair", 11, WHITE, True)
+    b.txt(57, y + 121, "From the line", 10, INK, True)
+    b.txt(57, y + 136, "Protected entry", 9.5, SLATE)
+    b.txt(435, y + 122, "Proving track", 10, INK, True)
+    b.y += 181
+
+
+def pages(b, stages, files, key):
+    review = stages["review"]
+    order = review["pair"][0]
+    d = order["delivery"]
+    works = order["rates"]["optimised"]["build"]
+    base = stages["delivery"]["packages"][0]
+    v = d["vehicle"]
+    parts = v["prices"]["optimised"]["parts_usd"]
+    st = d["stations"]
+    support = base["verification"]
+    if (
+        any(order[k] != base[k] for k in ("assembly", "candidate", "evaluation"))
+        or base["stations"] != st
+        or base["components_usd"]["stations_access"] != d["station_usd"]
+        or support["beam"]["count"] != d["quantities"]["budget_girders"]
+        or support["pier"]["count"] != d["foundation"]["route_supports"]
+        or v["fleet"] != order["fleet"]
+        or v["cars"] != order["cars"]
+        or not isclose(base["build_m"]["elevated_civil"], works["elevated_civil"])
+    ):
+        raise ValueError("Check Stage 1 civil, station, fleet and equipment quantities")
+    start = b.n
+
+    def page(title):
+        b.page("Baghdad Stage 1   /   Construction and equipment", title)
+
+    b.group("Delivery evidence", key)
+    civil(b, page, base)
+    g = base["geometry"]
+    plan = order["programme_bid"]["station_plan"]
+    page("What does a station cost?")
+    b.p(
+        f"Allow {money(works['stations_access'])} for {order['sites']} station sites. Each averages {money(works['stations_access']/order['sites'])} before shared systems, installation premiums and project allowances. Interchanges need several platforms.",
+        11.4,
+    )
+    section(b, g)
+    amounts(
         b,
-        "Hall alone at the same floor area    /    direct cost",
+        d["station_usd"],
+        works["stations_access"],
         [
-            ("Railway building allowance", p["tooling_recovery"]["hall"], SEA),
-            ("Baghdad factory permits", hall, BLUE),
             (
-                "2024 completed estimates",
-                area * market["completed_iqd_m2"] / f.FX,
-                SLATE,
+                "Raised platforms and supports",
+                f"{num(st['panels_before_opening_trim'])} panels before trimming",
+                "island_and_supports",
+            ),
+            (
+                "Surface platform structures",
+                f"{st['platforms']-st['elevated']} platforms",
+                "ground_structure",
+            ),
+            (
+                "Canopies, finishes, lighting and fire",
+                f"{st['platforms']} platform packages",
+                "roof_finishes lighting_fire",
+            ),
+            (
+                "Access and transfers",
+                f"{st['accessible_lifts']} lifts and {st['staircases']} stairs",
+                "access circulation",
+            ),
+            (
+                "Platform doors",
+                f"{st['platform_door_openings']:,} openings",
+                "platform_doors",
+            ),
+            (
+                "Local power and dispatch",
+                "Distribution and controllers",
+                "distribution dispatch",
             ),
         ],
-        total,
     )
+    b.h("The platform and the guideway have to fit")
     b.p(
-        f"The {SOURCES['factories']} permitted factories combined are smaller than this hall. Their {market['factory_permit_iqd_m2']:,.0f} IQD/m² implies {total(works['permit_factory_usd'])} with our tools and prototype. Across {kit['factory_count']} factories in the reporting governorates the figure is {works['all_reporting_iqd_m2']:,.0f} IQD/m². Neither estimate prices a railway plant.",
-        10.7,
-    )
-    b.p(
-        f"For comparison a supplier lists steel and cladding for a workshop with crane provision at ${kit['kit_usd_m2'][0]} to ${kit['kit_usd_m2'][1]}/m² ex works. Ask separately about erection, freight, foundations, crane runways, power, fire systems and floor loading. The kit is only part of the building.",
-        10.7,
-    )
-    b.h("The casting yards have a different job")
-    duty = a["yard_duty"]
-    peak = two["resources"]
-    b.p(
-        f"The first order includes {total(works['yard_direct_usd'])} for moulds and hardstand at {works['yards']} yards in civil works. Its {num(duty['shifts'])} paid shifts require {duty['mean_m3_h']:.1f} m³/h on average. One older {SOURCES['casting']['gross_m3_h']} m³/h placement service per yard would take at least {duty['at_reference_extra_shifts']} more shifts. Confirm sustained delivery into the moulds.",
+        f"The route drawing reserves {g['reservation_m']:g} m while the platform estimate uses {g['template_m']:g} m. A wider shared support could take the cap from {g['standard_cap_m']:.2f} to {g['trial_cap_m']:.2f} m. Across {g['interior_positions']:,} positions, the extra concrete and steel alone could cost {money(g['extra_materials_m'])}. Check loads, foundations, track transitions and erection before accepting any detail.",
         10.8,
     )
     b.p(
-        f"The second order buys {other['works']['yards']} more yards. When work overlaps, reserve {peak['moulds_in_use']} moulds, {peak['casting_posts']} casting posts, {peak['drivers_day']} daytime drivers and {peak['drivers_afternoon']} afternoon drivers.",
-        10.8,
+        f"The platform panels include {money(plan['included_panel_handling_m'])} for casting and lifting. The parallel construction plan calls for {plan['tables']} casting tables. Verify transport, cutting, mobile cranes and safe storage.",
+        10.6,
     )
     b.call(
-        f"If both factory and depot buildings follow Baghdad permit rates, funding rises by {money(market['building_allowance_change_m'])}. Only {money(market['remaining_room_m'])} remains at unchanged financing."
+        f"Include lifts, stairs, emergency lighting and fire systems. Escalators need a separate bid. Check access and evacuation during power cuts. Solar generation and batteries are priced in the shared power system."
     )
     b.link(
-        "Iraqi permit estimates  /  Table 16, new factories and workshops",
-        SOURCES["building_permits"],
+        "Cross-check the platform quantities and foundation allowances",
+        URL + "DELIVERY.md",
     )
-    b.link("Compare the supply scope of a steel building kit for Iraq", kit["kit"])
-    link("Review the equipment, labour and delivery checks")
-
-    page("Power for the stations and cooling for trains")
-    eq = a["equipment"]
-    ac = a["cooling"]
-    warm, hot = ac["summer"]
+    page("What comes with a six-car train?")
+    car = works["vehicles"] * MILLION / v["cars"]
+    parts_cost = parts["vehicles"]
+    kwh = d["supply"]["train"]["pack_kwh"] * v["fleet"]
     b.p(
-        f"The network power budget covers {one['pv_kw']/1000:.2f} MWp of solar and {eq['stationary_kwh']/1000:.3f} MWh of stationary batteries. Together they cost {money(one['build_m']['grid_charging_buffers'])}. Check the land, connections and standby supply for each site."
+        f"Order {v['fleet']} trains for the first three lines. The direct allowance is {money(works['vehicles'])}, or ${car:,.0f} per car including spare components. Site installation, factory equipment and testing have separate budgets.",
+        11.4,
     )
-    b.kpis(
-        (f"{eq['pv_area_m2']/10000:.1f} ha", "Area allowed for solar"),
-        (f"{eq['platform_m2']/10000:.1f} ha", "All platform footprints"),
-        (f"{eq['platform_m2']/eq['pv_area_m2']:.1%}", "Share if fully covered"),
-    )
-    b.p(
-        f"Even perfect use of the platform roofs would leave most of the array elsewhere. At each station the estimate uses {eq['station_design_load_kw']} kW during service. Obtain lighting, fire, lift rescue and local emergency power schedules. No dedicated station battery is specified.",
-        10.7,
-    )
-    b.h("The roof units need a hot-weather test")
-    range_chart(
+    plate(
         b,
-        f"Cooling at {hot['ambient_c']}°C outdoors    /    {ac['occupants']} people    /    thermal kW",
+        files,
+        ASSET + "train-exterior.jpg",
+        "Baghdad assembly concept",
         [
-            ("Twelve 24 kW units", hot["trial_kw"], RUST),
-            ("Required for a 26°C cabin", hot["required_kw"], INK),
-            ("12 × 42 kW, projected", hot["electric_test_kw"], SEA),
+            (money(works["vehicles"] / v["fleet"]), "Per six-car train"),
+            (f"{v['cars']} cars", "Powered axles and automatic control"),
+            ("700 places", "Nominal capacity per train"),
         ],
-        lambda x: f"{x:.1f} kW",
+    )
+    amounts(
+        b,
+        parts_cost,
+        works["vehicles"],
+        [
+            (
+                "Raw stock, frames and assembly",
+                f"{v['cars']} cars, including inspection",
+                "steel frame_work assembly trial_checks",
+            ),
+            (
+                "Wheelsets, suspension and brakes",
+                f"{v['components']['Removable powered bogie']:,} bogies",
+                "wheelset axlebox primary secondary brake_per_bogie",
+            ),
+            (
+                "Drives and protection",
+                f"{v['components']['Axle drive module']:,} powered axles",
+                "motor_gear drive_module mounting_protection",
+            ),
+            (
+                "Energy and charging",
+                f"{kwh/1000:.1f} MWh plus service reserve",
+                "traction_pack emergency thermal_and_fire sockets",
+            ),
+            (
+                "Doors, controls and climate",
+                f"{v['components']['Door opening and controller']:,} train door openings",
+                "door control hvac",
+            ),
+            (
+                "Shell, interior and connections",
+                "Gangways, wiring and auxiliaries",
+                "enclosure_interior couplers_gangways_recovery harness_cooling_auxiliaries",
+            ),
+            ("Spares", "First holding of components", "spares"),
+        ],
     )
     b.p(
-        f"At {warm['ambient_c']}°C the {v['catalogue_kw_thermal']} kW catalogue example has only {warm['margin_kw']:.1f} kW to spare. At {hot['ambient_c']}°C it falls short by {-hot['margin_kw']:.1f} kW. Under the same heat reduction each unit needs at least {hot['min_rated_kw_per_unit']:.1f} kW nominal, before reserve. The {ac['hot_allowance_electric_kw']} kW battery allowance for electrical auxiliaries cannot establish thermal performance.",
-        10.8,
-    )
-    b.p(
-        f"The {usd(f.V['hvac'])} per unit is a purchasing target. The cited bus example needs a separate drive. Ask for an electric system with compressors, ducting, power conversion and filters. Check roof loads and access.",
-        10.8,
+        f"Allow ${parts_cost['enclosure_interior']/v['cars']:,.0f} per car for skin, glazing, insulation, floor and fittings. Include {SOURCES['vehicle']['seats_per_car']} seats and two wheelchair places. Check door opening, boarding and emergency escape.",
+        10.7,
     )
     b.call(
-        "Obtain tested output in sun, dust and humidity at the actual door cycle. The larger bus unit is an example for an enquiry. Its fitted price is unknown."
+        f"Two air conditioners share ${parts_cost['hvac']/v['cars']:,.0f} per car. The summer test on page 19 shows why a supplier must prove cooling performance and battery duty together."
     )
-    b.link(
-        "Inspect the Baghdad heat calculation and assumptions",
-        "cities/Baghdad/engineering/simulation/passenger-guide.md",
+    b.p(
+        f"Cells and pack protection, including cooling and fire systems, total {total(parts_cost['traction_pack']+parts_cost['thermal_and_fire'])}. Recheck supplier prices against the required cycle life, installation and safe isolation.",
+        10.7,
     )
-    b.link("Compare the TKT electric bus equipment data", v["electric_url"])
-    link(
-        "Check battery, air conditioning, interior and solar prices", "Quote-check.html"
+    b.link("Installed train costs and the other delivery packages", URL + "bills.csv")
+    page("Where will trains be serviced?")
+    r = review["cases"]["Order1"][review["preference"]]
+    b.p(
+        f"Plan {v['depots']} depots and one control centre. Allow {money(works['depots_control'])} before shared allowances. The depot and access routes need {(v['depot_m2']+v['approach_m2'])/10000:.2f} ha in total. Agree land and routes before placing orders.",
+        11.2,
     )
-    if b.n - count != COUNT:
-        raise ValueError("Check cost audit page count")
+    depot_plan(b)
+    amounts(
+        b,
+        parts["depots_control"],
+        works["depots_control"],
+        [
+            (
+                "Ground and services",
+                f"{num(v['depot_m2'])} m² before access",
+                "ground services",
+            ),
+            ("Stabling", f"{v['storage_m']/1000:.2f} km of track", "stabling"),
+            ("Junctions", f"{v['turnouts']} turnouts", "turnouts"),
+            ("Depot access", f"{v['approaches']} connections", "yard_access"),
+            ("Workshops", f"{num(v['workshop_m2'])} m²", "workshops"),
+            (
+                "Maintenance equipment",
+                f"{v['maintenance_bays']} maintenance bays",
+                "workshop_kit",
+            ),
+            ("Control centre", "Service supervision", "control"),
+        ],
+    )
+    b.h("Reserve land for growth")
+    b.p(
+        f"Protect {(r['reserved_depot_m2']+r['reserved_access_m2'])/10000:.2f} ha including access for {r['land_sets']} trains. Later workshops and track would need a new order. Reassess the full Baghdad fleet separately. It would exceed this reservation.",
+        11,
+    )
+    b.call(
+        "Prove a safe route from each line to a working depot before taking fares. Simulate the morning departure sequence, failed trains, battery isolation, staff crossings, fire access and rescue moves."
+    )
+    b.link("Check land, equipment and expansion capacity", URL + "PRODUCTION.md")
+    if b.n != start + COUNT:
+        raise ValueError("Construction chapter length")

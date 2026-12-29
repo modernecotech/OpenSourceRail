@@ -1,6 +1,6 @@
 # Samawah railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Samawah.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 273–287](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=273) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=samawah) for the reference city outline. The map below shows the enlarged concession.
 

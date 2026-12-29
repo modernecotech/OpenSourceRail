@@ -2,35 +2,43 @@
 
 ## Private railway concession
 
-[Baghdad investment proposal (PDF)](../../../../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf) · [National comparison](../NATIONAL-BRIEF.md) · [Operating assumptions](../../../../Iraq/Iraqi-Railway-Company/README.md#driverless-service-after-2030)
+Investors would form the **Iraqi Railway Company** to seek a 35-year Baghdad concession. Each 1% share would require a commitment of **$11.16m** including $2.90m for year one. The model projects a 16.96% nominal annual equity return before tax. Investors could lose capital.
 
-**[Two rounds of capital for Baghdad](../../../../Iraq/Baghdad-stages/README.md).** Seek $200m initially for 152.9 km and another $200m one year later to add 135.0 km. At fixed 2026 prices these require $2,168.0m and $2,104.9m including interest, fees and reserves. Arrange $896.5m and $521.6m in additional equity plus separate bank facilities. The founding investor's nominal pre-tax return is 14.66% at equal share prices. [Check the quarterly calls](../../../../Iraq/Baghdad-stages/quarterly.csv) before ordering. The short openings and full Baghdad proposal overlap the staged option.
+**[Baghdad Stage 1](../../../../Iraq/Baghdad-stages/README.md)** would connect outer districts and two city rings. Build 152.9 km and 109 stations. Order 135 six-car battery trains, with 112 in service at peak and 23 spare. Trains would run every 5 minutes in each direction.
 
-**Build in parallel.** [Inspect the construction calendar and SWOT](../../../../Iraq/Baghdad-stages/Delivery-and-costs.pdf). Subject to proving and approval, aim for M09 at month 39, T03 at month 42, M15 at month 48. Commit $290.2m of equity in year one. The extension covers 0.88× of its own debt service at the weakest point. Both orders exceed the $2bn target.
+**Opening sequence.** T03 and M09 could open after month 42 from financial close, then M15 after month 48. Both rings need track connections to T03 and its two proposed outer depots. Secure the sites and train paths and demonstrate cooling, backup power and safety before opening.
 
-[Review production, wages and equipment](../../../../Iraq/Reserves/Reserve-review.pdf). Pay twice the Baghdad trade rate plus retention and shift premiums. Provide capacity for 169 sets against 135 ordered. Validate cooling, standby electricity, foundations and lifting access before committing.
+**Revenue.** At maturity the plan assumes 625,140 daily paid trips, including 16,568 from station minibuses. It counts $2.00 per ride over 350 equivalent days a year. Shops and advertising could bring additional profit.
 
-**First study in eastern Baghdad.** Survey [M09 and T03](../../../../Iraq/First-lines/README.md) together. Test a $2 net fare, without land sales, public operating payments or shop income. M09 alone has 10 stations over 11.66 km. It needs 44,339 paid journeys per day with $169m of shareholder capital. At 62,966 daily journeys the pre-tax return on that cash could reach 16.71%.
+**Capital.** [Installed cost](../../../../Iraq/COSTS.md) is $1,949.6m. The [budget through opening](../../../../Iraq/FUNDING.md) is $2,166.4m including formation, reserves and financing. Shareholders would supply $1,116.3m, including $289.9m due in year one. If the full development budget is spent and credited, shareholders would pay $288.4m of fresh cash at close and $826.4m over the next three calls.
 
-Both lines would reach 504,334 residents within 800 m on foot over 22.45 km. The optimised works estimate is $361.8m. With $200m from shareholders, the pair needs 109,787 paid trips per day. At 98,803 the test gives 1.12× cover and 15.77% equity IRR.
+**Loans.** A bank could lend $414.0m with a UK Export Finance guarantee. That is [85% of the proposed $487.1m export contract](../../../../Iraq/FUNDING.md#what-does-the-85-cover). With $636.0m from Iraqi banks, the two loans would cover 53.9% of installed cost.
 
-At four-minute intervals the two-line option falls below 1.30×. Verify passenger counts and change the borrowing before adding T03. Check the [street routes](../../../../Iraq/Feeders/Iraq_Feeder_Planner.html). Budget $100 per station per day for neighbourhood service.
+**First decision.** Release up to $150,000 for legal and formation work within a $1.5m, 90-day programme. Verify journeys, land, prices and loan terms. The concession and financing remain subject to agreement.
 
-Confirm fares, transfers, component prices and the peak timetable. Both cases pay interest during construction and start repaying debt at opening. [Fieldwork guide](../../../../Iraq/First-lines/Field-book.pdf) · [First routes](../../../../Iraq/First-lines/network.svg) · [Equipment and financing](../../../../Iraq/First-lines/Procurement-and-finance.pdf)
+[30-page investor brief](../../../../Iraq/Iraqi-Railway-Company/Investor-brief.pdf) · [Shareholder cash flow](../../../../Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Route dates](../../../../Iraq/Baghdad-stages/routes.csv)
 
 ## City and network
 
-**Full Baghdad proposal** · 455.9 route km · 291 stations · 360 trains
+**Separate full Baghdad proposal.** The network below includes the three Stage 1 lines. It has its own timetable, fares and financing. Never add the two budgets or passenger counts.
 
-The [optimised estimate](../../../../Iraq/COSTS.md) for this network is **$5,404.5m before finance**, or **$11.85m per route km** at 2026 prices. The cost includes both tracks. Confirm land, traffic and supplier prices before committing funds.
+**8 services · 455.9 route km · 291 stations · 360 trains**
+
+The [installed estimate](../../../../Iraq/COSTS.md) is **$5,404.5m before finance**, or **$11.85m per route km** at 2026 prices. It covers both tracks. The model allows 9 years for construction within a 35-year concession.
+
+[Full Baghdad network, pages 33–47](../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=33) · [National comparison](../NATIONAL-BRIEF.md) · [Network and stations](../../../../Baghdad/concession/README.md)
 
 ![Baghdad concession map](../../../../Baghdad/concession/network.svg)
 
-The [current proposal](../../../../Baghdad/concession/README.md) has 8 services on 455.9 km. Of 202.9 suburban km, 128.0 km could run on fenced ground. The full line includes 11.0 km of ramps and 316.9 km of viaduct. Survey 446 crossing groups and confirm access for the 5,061,121 residents within a 1,300 m street walk.
+Of the 202.9 km in the suburbs, 128.0 km could run on fenced ground. The whole network includes 11.0 km of ramps and 316.9 km of viaduct. Survey 446 crossing groups and check access for the 5,061,121 residents within a 1,300 m walk along mapped streets.
 
-At six-minute intervals, this layout saves an estimated $406.6m against the same service fully elevated. Both use the same [optimised rates](../../../../Iraq/COSTS.md). [Stops](../../../../Baghdad/concession/stations.csv) · [Towns and changes](../../../../Baghdad/concession/settlements.csv) · [Civil works](../../../../Baghdad/concession/guideway.csv) · [GIS](../../../../Baghdad/concession/network.geojson)
+[Stops](../../../../Baghdad/concession/stations.csv) · [Towns and changes](../../../../Baghdad/concession/settlements.csv) · [Civil works](../../../../Baghdad/concession/guideway.csv) · [GIS](../../../../Baghdad/concession/network.geojson)
 
 ### Lines, service and fleet
+
+A $1 entry charge, $0.20 per stop and $0.05 per km give an average fare of $2.98. Compare the cost of a return trip with household budgets and existing bus and taxi fares.
+
+The full Baghdad plan assumes 2,500,000 paid trips a day at an average fare of $2.98 for 365 days a year. It also counts commercial income. A separate [minibus study](../../../../Iraq/data/FEEDERS.md) prioritises outer stations. At $2.00 per ride and 15% uptake among residents within walking distance, it estimates 1,321,530 paid trips a day. Count journeys and check what households can afford before relying on the higher figure.
 
 | Line | Route km | Calls | Peak trains per hour per direction | Trains in use | Paid trips per day |
 |---|---|---|---|---|---|
@@ -43,37 +51,47 @@ At six-minute intervals, this layout saves an estimated $406.6m against the same
 | T04 | 82.50 | 45 | 10 | 44 | 382,246 |
 | U01 | 13.21 | 10 | 10 | 9 | 88,000 |
 
-Test 11,922,288 residents by opening and 13% rail use for accessible journeys before distance pricing. The [service study](../../../../Iraq/Iraqi-Railway-Company/service.csv) sizes 360 trains including spares against 317 at six-minute intervals. The busiest line needs 15 departures an hour in each direction. Validate loads, junctions, power and depot capacity.
+The [service study](../../../../Iraq/data/service.csv) assumes 11,922,288 residents by opening. Before allowing for distance charges, it assigns 12.5% of journeys within reach of stations to rail. The busiest line needs 15 departures an hour in each direction. Check loads, junctions, power and depot capacity.
 
-Schedule 300 active trains in both directions and hold 60 more in reserve. Allow $10.62m a year for [station minibuses](../../../../Iraq/Feeders/README.md). Count feeder users once in the full-network demand.
+Schedule 300 trains across both directions and hold 60 in reserve. Allow $10.62m a year for [station minibuses](../../../../Iraq/data/FEEDERS.md). Count each linked journey once.
 
 ## Energy and propulsion
 
-Build the trains locally, with six 400 kWh traction batteries per set, embedded controllers and bus components where their duty can be verified. Charge through isolated contacts at stations. At the proposed frequency, 836.5 MWp of solar and 492.0 MWh of stationary storage provide 67.3% of 1,077.6 GWh a year. Buy 352.6 GWh from the grid. Seek 669.2 ha of equivalent solar sites. Allow for pack replacement every 3 years. [Review parts, charger limits and verification](../../../../Iraq/BATTERY.md) · [Equipment order](../../../../Iraq/Iraqi-Railway-Company/equipment.csv).
+Assemble the trains in Iraq with one 400 kWh traction battery in each of six cars. Test the proposed bus components and embedded controls for railway use. Use protected charging contacts at stations. Prove cooling, braking, backup power and safe evacuation. At the proposed frequency, 836.5 MWp of solar and 492.0 MWh of stationary storage would supply 67.3% of 1,077.6 GWh a year. Buy 352.6 GWh from the grid and find 669.2 ha of equivalent solar sites. Allow for pack replacement every 3 years.
+
+[Parts and charging limits](../../../../Iraq/BATTERY.md) · [Equipment schedule](../../../../Iraq/data/equipment.csv)
 
 ## Civil works, depot and manufacture
 
-Survey [each crossing](../../../../Baghdad/concession/crossings.csv) before specifying fenced ground track. Where elevation is necessary, reuse standard precast spans and check [how a lower speed changes the curve](../../../../Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits). Price exceptional supports and erection access separately. Seek [land for depots and fabrication](../../../../Iraq/Iraqi-Railway-Company/land-concession.csv) for the concession term. Confirm lifting routes, tooling, inspection and spare parts with local workshops.
+Survey [each crossing](../../../../Baghdad/concession/crossings.csv) before specifying ground track. Where elevation is necessary, reuse standard precast spans. Check [curve speeds](../../../../Iraq/COSTS.md#a-few-seconds-can-change-where-a-line-fits), exceptional supports and erection access.
 
-**[Delivery and installation](../../../../Iraq/Reserves/README.md).** Budget 32,752,075 person-hours in the identified work. Include $258.49m of additional pay and employer costs after existing allowances, plus $14.80m for train deliveries. Check the 56.3 ha vehicle works site, reserve power and equipment access. Offer twice the Baghdad wage proxy, 10% retention and shift premiums. Verify local terms.
+**Six-minute comparison.** At six-minute intervals the estimate uses 317 trains. Ground sections save $406.6m against the same service on an all-elevated railway. The 360-train proposal already includes the selected mix of structures.
+
+Seek [land for depots and fabrication](../../../../Iraq/data/land-concession.csv) including a 56.3 ha vehicle works site. Confirm lifting routes, tooling, inspection and spare parts with local workshops.
 
 ## Workforce and construction programme
 
-The proposed Iraqi Railway Company would open driverless service in 2036 under a 35-year concession including construction. Electronic gates and help points support one security officer at each of 291 stations during 18 hours of service. The roster allows 1063 full-time security roles with relief. Each station shop has one attendant for eight hours and monitored vending afterwards. AI would help 9 office staff prepare orders, schedules and accounts. People approve payments and supervise operations.
+Budget 32,752,075 person-hours for the identified work. Include $258.49m of additional pay and employer costs after existing allowances, plus $14.80m for train deliveries. The [labour estimates](../../../../Iraq/Baghdad-stages/PRODUCTION.md) use twice the Baghdad trade rate, 10% retention and shift premiums. Verify local terms.
+
+The model tests driverless service from 2036. One security officer per station for 18 hours a day requires 1,063 full-time roles including relief. Each station shop has an attendant for eight hours and monitored vending afterwards. The office has 9 staff. People approve payments and supervise operations.
 
 ## Capital, operating costs and whole-life economics
 
-The estimate includes railway-operated shops and food outlets, advertising and selected lettings. Test 72,960 m² of space between stations and a combined annual contribution of $65.1m against [mapped sites](../../../../Iraq/Iraqi-Railway-Company/commercial-sites.csv), permitted uses and observed footfall.
+Annual operating costs at opening are $118.52m. More staff on the same timetable would cost $137.89m a year. The proposed roster costs 14.1% less. Check [staffing](../../../../Iraq/data/staffing.csv), accessible assistance and rescue cover.
 
-Opening annual operating cost is estimated at **$118.52m**, compared with $137.89m for more staff on the same timetable, a **14.1%** reduction. Both cases include automation. The private bid requires $1,741.2m of shareholder cash and models a nominal pre-tax equity IRR of 28.03% with fares and operating prices rising 3% annually after opening. The bid assumes no public operating payment. Test 2,500,000 paid trips daily against a minimum of 993,294.
+The model includes shops, advertising and selected lettings. Match the 72,960 m² between stations to [mapped sites](../../../../Iraq/data/commercial-sites.csv). Check the assumed $65.1m in annual income after costs against actual footfall and rents.
 
-Test 2,500,000 paid journeys per day. A $1 entry fee plus $0.20 per stop and $0.05 per km gives a modelled average of $2.98. Minimum debt cover without public service payments is 3.69×. Confirm passenger and shop demand, supplier prices, land rights and approvals.
+The full network needs **$1,741.2m in shareholder contributions**. The projected nominal annual return on equity is **28.03% before tax**. Investors can lose capital. The estimate assumes fares and operating prices rise 3% annually after opening. This case assumes no public operating payment. At the proposed fare the model needs 993,294 paid journeys a day to meet its financing requirements. Without a public operating payment, cash in the weakest year covers 3.69× the debt payments due.
 
-The full bid assumes construction interest is added to debt and lower payments to the second bank for two years. With 10% fewer journeys, interest paid during construction and full repayment starting at opening, test $2,964.4m in shareholder funds through opening. This gives 2.42× cover and 23.9% equity IRR. [Review the borrowing conditions](../../../../Iraq/FUNDING.md) and [alternative loans](../../../../Iraq/Iraqi-Railway-Company/financing.csv).
+This estimate assumes 80% borrowing against works, adds construction interest to debt and reduces repayments to the second bank for two years.
+
+A stricter borrowing case assumes 10% fewer journeys. Interest falls due during construction and full repayments start at opening. In that case shareholders would need $2,964.4m by opening. Minimum debt cover would be 2.42×. Compare the [account assumptions](../../../../Iraq/data/README.md#complete-networks) and [loan schedules](../../../../Iraq/data/financing.csv).
 
 ## Site, engineering and delivery evidence
 
-Inspect the [route and station plan](../../../../Baghdad/concession/network.svg) with the [intersections between lines](../../../../Baghdad/concession/interline.csv) and [survey priorities](../../../../Baghdad/concession/README.md#checks-before-commitment). Review [operating cash and renewals](../../../../Iraq/Iraqi-Railway-Company/annual.csv) and [investor payments](../../../../Iraq/Iraqi-Railway-Company/investor-cash.csv) against each financing offer.
+Check [intersections between lines](../../../../Baghdad/concession/interline.csv) and [survey priorities](../../../../Baghdad/concession/README.md#checks-before-commitment). Review [operating cash and renewals](../../../../Iraq/data/annual.csv) and [investor payments](../../../../Iraq/data/investor-cash.csv) for the same service and loan terms.
+
+[Find another city in the investment plan, page 31](../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=31)
 
 ## Separate metropolitan planning study
 

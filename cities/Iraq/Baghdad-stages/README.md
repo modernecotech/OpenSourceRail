@@ -1,93 +1,61 @@
-# Baghdad | Open the first three lines in sequence
+# Baghdad Stage 1 delivery and cash flow
 
-[Investor brief](../Iraqi-Railway-Company/Investor-brief.pdf) · [Delivery and costs](Delivery-and-costs.pdf) · [Workers, factories and reserves](../Reserves/README.md) · [Feeder routes](../Feeders/README.md) · [Machine-readable plan](plan.json)
+[Investor brief](../Iraqi-Railway-Company/Investor-brief.pdf) · [Cash workbook](../Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Funding terms](../FUNDING.md) · [Production and pay](PRODUCTION.md)
 
-Start with the 152.9 km order for M09, T03 and M15. At the first close fund the sites, independent crews, utilities, proving line, factory and rolling stock together. Open M09 after month 39 if the route, trains and emergency procedures receive approval. Start the next order only on a separate investment decision at month 12.
+The proposed 35-year concession starts at financial close. Fund the three lines together. Build the depots, factory, guideway, stations and power system in parallel. Open T03 and M09 together, then M15. Each line requires independent approval.
 
-**Stage 1 needs $2,168.0m.** This includes $1,947.2m installed, or $12.74m per route kilometre. A $200m founder needs commitments for $896.5m more equity in addition to both proposed loans. The quarter 3 cash shortfall rules out starting the whole order on the founding subscription alone.
+## When could passengers travel?
 
-Invite the lead investor to subscribe $200.0m and seek a second $200.0m a year later. Set a separate $2bn funding limit for each order until investors agree any increase. Model the next close 4 quarters after the first. Use a 5% allowance on buyer principal for the premium and 0.5% a year on undrawn loans.
+![Stage 1 with streets, the Tigris and stations](network.svg)
 
-## The route decisions
-
-Run trains every 300 seconds at peak. Reserve at least 6 months to test each order. Allow each line to open earlier only after its full trial and approval.
-
-| Order | Route | km | Calls | Active sets | Bays held | Last dependency | Earliest release month |
-|---|---|---:|---:|---:|---:|---|---:|
-| 1 | M09 | 52.03 | 46 | 42 | 299 | rail | 39 |
-| 1 | T03 | 73.16 | 43 | 48 | 215 | stock | 42 |
-| 1 | M15 | 27.70 | 24 | 22 | 162 | stock | 48 |
-| 2 | M16 | 70.53 | 58 | 56 | 386 | rail | 60 |
-| 2 | T01 | 51.29 | 33 | 38 | 244 | rail | 57 |
-| 2 | U01 | 13.21 | 10 | 10 | 74 | stock | 57 |
-
-Count 109 unique stations in Stage 1. A shared station can have more than one platform call. Order 135 six-car trains with 23 spare. Both orders together reach 287.9 km, 202 stations and 260 trains. The route dates run from first close. The second order models no new fares until its three routes are ready. No route is released.
-
-Give each site protected work fronts and staged handovers. Use 7 casting yards and 112 moulds for the first order. Keep separate track, power and signalling teams. Begin series production at risk while proving the type. Allow two months of margin, then six months of integrated testing after all prerequisites. Resolve the held spans, load paths, access rights, power supply and depot connections before promising dates. Hand over complete road groups. Keep track crews off launcher feed decks until the meeting bay releases. Count existing stabling, early fencing and the separate test road. Reserve workspaces for both orders. See [crew and casting schedules](construction.csv), [track handover](../Reserves/handover.csv), [route dependencies](routes.csv) and [production](../Reserves/production.csv).
-
-## What investors would have to subscribe
-
-Both contracts exceed the proposed $2bn limit. These dollar amounts are **incremental**. The second column of orders buys the additional works only. [Installed items](bills.csv) give each scope in millions of 2026 US dollars. Base construction escalation is zero. The financial tests also price rising construction costs.
-
-| Use or source | Stage 1 | Stage 2 addition |
-|---|---:|---:|
-| Installed railway | $1,947.2m | $1,800.4m |
-| Interest during construction | $87.8m | $150.6m |
-| Premium allowance | $20.7m | $18.8m |
-| Arrangement fees | $21.4m | $27.7m |
-| Commitment fees | $16.1m | $18.9m |
-| Formation | $1.5m | $0.0m |
-| Operating cash | $8.6m | $7.6m |
-| Debt reserve | $64.7m | $80.9m |
-| Funding to completion | $2,168.0m | $2,104.9m |
-| Above $2bn | $168.0m | $104.9m |
-| Buyer loan requested | $414.0m | $376.1m |
-| Iraqi loan requested | $657.5m | $1,007.2m |
-| Founding subscription | $200.0m | $200.0m |
-| Other equity needed | $896.5m | $521.6m |
-
-During the 35-year concession, seek [UK buyer credit](https://www.gov.uk/guidance/buyer-credit-facility) on a proposed $487.0m eligible export contract. Identify $97.4m UK content within it. The other 80% needs documented origins. Confirm admissibility, the borrower, security, local costs, environmental and social review, country cover and final terms. A guarantee to a bank leaves the borrower responsible for repayment.
-
-The first buyer loan is 21.3% of installed works. Reserve the full $73.1m deposit in equity. The proposed 10% bank and 5% cash split would put $48.7m and $24.4m into the contract deposit and leave $1,284.5m of works beyond that contract and the founding subscription balance. Obtain lender consent and re-run repayments before changing the equity contribution. [Facilities and timing](facilities.csv) · [Quarterly drawdowns by order](tranches.csv) · [Lender balances](lenders.csv)
-
-## Cash calls and early fares
-
-| Year | Works | Buyer draws | Iraqi draws | Both orders equity | Stage 1 only equity | Both orders fares |
+| Line | km | Stops | Trains in use | With spares | Bays to check | Earliest month |
 |---|---:|---:|---:|---:|---:|---:|
-| 1 | $253.4m | $12.4m | $0.0m | $290.2m | $290.2m | $0.0m |
-| 2 | $722.5m | $70.2m | $0.0m | $713.3m | $423.5m | $0.0m |
-| 3 | $1,211.4m | $256.5m | $555.3m | $431.4m | $239.6m | $0.0m |
-| 4 | $1,138.9m | $314.7m | $824.2m | $194.0m | $143.2m | $87.8m |
-| 5 | $421.5m | $136.4m | $285.2m | $189.3m | $0.0m | $262.6m |
+| M09 | 52.03 | 46 | 42 | 51 | 299 | 42 |
+| T03 | 73.16 | 43 | 48 | 58 | 215 | 42 |
+| M15 | 27.70 | 24 | 22 | 26 | 162 | 48 |
 
-The first order uses $116.7m at close and needs the balance of the first year's equity committed. If a bank reimburses invoices after payment, the temporary liquidity test reaches $184.9m on the first order and $334.4m with both. Source that facility before starting. Its cost requires separate terms.
+The 109 stations include interchanges. At peak, trains run every 300 seconds. Across the three lines, 112 trains cover both directions and 23 provide reserve. 39.8 km can follow protected ground-level routes subject to crossing and drainage checks. Baghdad has no tunnels in this plan.
 
-Allow 60% of ramped fares on each released section. Retain $48.8m from $87.8m before the three-line opening, after operating costs and renewal provision. Keep these funds out of construction sources. Confirm that lenders allow principal to start after full completion even if some lines open earlier. [Quarterly accounts](quarterly.csv) · [Annual accounts](annual.csv) · [Lifecycle items](renewals.csv)
+## How will trains reach a depot?
 
+Seek two sites beside ground-level T03 towards Khan Bani Saad. The proposed yards, workshops and access require **11.87 ha** in total. The route study identifies places to inspect. Ownership, occupation, road access, ground conditions and the final track layout remain unverified.
 
-## Return on actual capital
+| Location to survey | Distance along T03 from Al Nasr Wal Salam | Possible function |
+|---|---:|---|
+| 33.457° N, 44.556° E | 59.7 km | Dispatch trains for the two rings |
+| 33.562° N, 44.556° E | 71.5 km | Dispatch trains for T03 |
 
-Stage 1 tests 625,140 paid journeys per day at $2.00, including minibuses and excluding commercial receipts. Fare and operating costs each rise 3% annually from full opening. Fixed debt can take a smaller share of rising nominal revenue. Faster cost growth, currency movements or a fare freeze could reverse that benefit.
+The budget allows for **two depot tracks and two curves between lines**. The eastern passenger interchanges near km 45.24 and 41.20 locate the enquiry. A crossing on the map does not let a train change lines. Require protected turnouts, suitable gradients, clearances, rescue paths and a timed plan to move the trains before releasing construction funds.
 
-| 35-year result | First only | With second order |
-|---|---:|---:|
-| Minimum annual debt service cover | 1.503× | 1.496× |
-| All equity IRR | 17.19% | 16.45% |
-| Founder IRR on $200m | 15.63% | 14.66% |
-| Founder share at equal subscription prices | 18.24% | 11.00% |
-| Equity NPV at 12% | $792.4m | $1,105.7m |
+The estimate includes $7.1m directly for four connections, signals and six main-line switches. The depot equipment allowance already covers three connections. The additional cost after project allowances is $2.4m. Confirm actual lengths against the provisional 600 m per connection. The extra links do not add passenger route kilometres.
 
-These are nominal pre-tax tests on dated shareholder contributions and distributions. [Investor cash flows](subscriptions.csv) · [Alternative issue prices](issues.csv)
+The desktop check along T03 projects each yard 510 m along the track to its near edge. It uses the tangent over 25 m each side of the turnout and offsets of 175 m left and 175 m right, respectively. The coordinates are rounded survey leads. The plots may be occupied. Check road access, land rights and relocation impacts.
 
-- **Shared repayment risk.** Stage 2 covers only 0.878× of its own incremental debt service at the weakest year. The combined result relies on the same company applying Stage 1 cash to both orders.
-- **Separate lending test.** Limit the extension's local loan to $371.0m and fund $1,206.3m in equity to reach 1.301× on its own added cash in the demand and solar stress. This is a test of how lenders allocate payments. The railway still shares the factory, network and concession.
-- **Pressure on the first order.** With 10% fewer journeys and 25% less sun the first order reaches 1.295×. Reducing local borrowing to $624.0m and committing $1,122.7m of equity lifts that to 1.333×.
-- **Delayed production.** If jobs take 25% longer, allow $2,240.6m and defer receipts to quarter 21 in the full-year funding model. With the original local loan, cost inflation, lower demand, weak sunlight and proof after production, allow $2,485.4m. [All sensitivities](../Reserves/finance-tests.csv) · [Selected order tests](tests.csv)
+Allow 1 return trip per working train each day. This amounts to 2,064,613 empty train-km a year. For T03, allow half the trains to start at each end. Charge these kilometres at the service average for power and maintenance, with grid purchases for all additional electricity. With upkeep on the extra equipment this adds $2.4m a year. Check the starting positions, energy, battery rotation and replacement costs against an actual operating schedule.
 
-## Before release
+Confirm underground services, survey the soil and resolve 676 structural bays. Allow six months to commission each line. Demonstrate braking, evacuation, power during outages, cooling and accessible transfers before service.
 
-Obtain rent-free rights for the complete term, including depots, proving strips, expansion sites, distribution stations, construction yards and factory land. Survey ground, structures, utilities and station access. Resolve the thermal and emergency tests. Validate paid travel, accessibility, service recovery, crew hiring, supplier capacity and price. Both the funding ceilings and physical release remain open.
+[Route dependencies](routes.csv) · [Construction teams](construction.csv) · [Track handovers](handover.csv) · [Train deliveries](production.csv) · [Minibus connections](../data/FEEDERS.md)
 
-[Alignment map](network.svg) · [GIS](network.geojson) · [Order identities](revisions.csv) · [Labour in each order](labour-order.csv) · [Current equipment and wages](../Reserves/README.md)
+## How is the work paid for?
 
-[Engineering comparison](Reference.md) · [Earlier package estimates and measurement checks](DELIVERY.md) · [Quote comparison](Quote-check.html). These retain the earlier scope to identify missing work and compare offers. Use the current annual and quarterly accounts above to assess investment.
+The installed estimate is **$1,949.6m** in 2026 US dollars. Allow another $216.8m for formation, financing and reserves. The requirement through opening is **$2,166.4m**. Shareholders would commit $1,116.3m together, paying $289.9m for year one. Banks would have to lend $1,050.0m. Secure all commitments before placing orders.
+
+| Year from close | Equity call | Per 1% stake | Loans drawn | Works | Fares |
+|---|---:|---:|---:|---:|---:|
+| 1 | $289.9m | $2.90m | $12.4m | $253.7m | $0.0m |
+| 2 | $424.1m | $4.24m | $58.0m | $474.8m | $0.0m |
+| 3 | $261.4m | $2.61m | $509.8m | $751.3m | $0.0m |
+| 4 | $141.0m | $1.41m | $469.8m | $469.8m | $66.5m |
+
+These are selected cash movements in millions. Shareholders subscribe at the beginning of each year. Year two continues paying for the same three routes. Before M15 opens, allow 60% of ramped fares on released lines. Early fares depend on the safety approvals. Follow the [quarterly movements](quarterly.csv) for timing, fees, reserves and cash carried forward.
+
+The revenue projection assumes 625,140 paid journeys per day, with feeders, at an average $2.00. Shops, advertising and other commercial income are excluded from the cash available to repay loans. At minimum, cash available for debt payments is 1.512 times the amount due. With 10% fewer trips and 25% less solar yield coverage is 1.3001, just above the 1.30 minimum. The loan is sized to this constraint.
+
+## Which records belong to this proposal?
+
+Read `first` in [plan.json](plan.json) and `first only` in [annual cash](annual.csv), [loans](facilities.csv), [investor returns](subscriptions.csv) [quarterly lender exposure](lenders.csv) and [funding ratios](tests.csv). [Cost changes](revisions.csv), [installed items](bills.csv), [renewals](renewals.csv) and [labour](labour-order.csv) separate the orders. For [equipment details](configurations.csv) use `Order1` and `resilient`.
+
+In these files, `anchor` means the first annual call for each order and `partner` the subsequent calls. Both come from the same shareholder group. `start_investor` covers the entire Stage 1 group. Use `all` for the consolidated equity account. The earlier budget is a comparison only. In [the risk calculations](finance-tests.csv), filter for `Order1` and `proposed`. Under `joint cost delay`, `irr` assumes all calls are rescheduled before signing. The `after_two_calls` columns preserve the first two payments. Read the annual calls from left to right in millions. These views assume identical revised credit and total equity.
+
+A possible extension is recorded separately under `with_extension` or `two closes`. It needs its own decision. The [GIS file](network.geojson) marks those routes with stage 2. The [component checks](DELIVERY.md), [quote tool](Quote-check.html) and [earlier engineering account](reference/README.md) retain the original scope for comparison and supplier enquiries.

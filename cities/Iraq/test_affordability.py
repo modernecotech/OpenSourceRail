@@ -13,7 +13,7 @@ from .construction import construction_identity
 from .finance import lender_charges
 from .inputs import HERE, study
 
-COMPANY = HERE / "Iraqi-Railway-Company"
+DATA = HERE / "data"
 
 
 class Affordability(unittest.TestCase):
@@ -25,7 +25,7 @@ class Affordability(unittest.TestCase):
         (interval,) = stages["orders"]
         cls.stages = dict(stages, order=stages["orders"][str(interval)])
         cls.spec = tomllib.loads(cost.SPEC.read_text())
-        cls.published = json.loads((COMPANY / "cost-basis.json").read_bytes())
+        cls.published = json.loads((DATA / "cost-basis.json").read_bytes())
 
     def test_same_endpoints_motion_and_girders(self):
         example = cost.corner(self.spec["corner"], 72)
@@ -101,10 +101,10 @@ class Affordability(unittest.TestCase):
         from . import curves
 
         service = self.pair["service"]
-        with (COMPANY / "turn-limits.csv").open() as fh:
+        with (DATA / "turn-limits.csv").open() as fh:
             register = list(csv.DictReader(fh))
         lines = service["rolling_stock_lines"]
-        with (COMPANY / "deck-orders.csv").open() as fh:
+        with (DATA / "deck-orders.csv").open() as fh:
             orders = list(csv.DictReader(fh))
         ids = {
             (r["line"], r["alignment_id"])
@@ -165,7 +165,7 @@ class Affordability(unittest.TestCase):
 
         study = self.published
         control = study["speed_test"]["control"]
-        with (COMPANY / "speed-tests.csv").open() as fh:
+        with (DATA / "speed-tests.csv").open() as fh:
             trials = [
                 {
                     k: (
@@ -175,7 +175,7 @@ class Affordability(unittest.TestCase):
                 }
                 for row in csv.DictReader(fh)
             ]
-        actual = (COMPANY / speed_view.NAME).read_text()
+        actual = (DATA / speed_view.NAME).read_text()
         values = json.loads(actual.split('id="study">')[1].split("</script>")[0])
         self.assertEqual(values, speed_view.subset(study, trials))
         self.assertNotIn("legacy_imported", values)
@@ -183,7 +183,7 @@ class Affordability(unittest.TestCase):
         self.assertEqual([r["cap_kmh"] for r in values["trial"]], list(range(45, 73)))
         self.assertEqual(values["trial"][-1]["fleet"], 56)
         self.assertNotIn("{{SPEED_STUDY}}", actual)
-        workbench = (COMPANY / speed_view.WEB).read_text()
+        workbench = (DATA / speed_view.WEB).read_text()
         self.assertEqual(
             values, json.loads(workbench.split('id="study">')[1].split("</script>")[0])
         )
@@ -291,7 +291,7 @@ class Affordability(unittest.TestCase):
         self.assertEqual(one["fleet"], more["fleet"] + 1)
 
     def test_reprice_at_matched_service(self):
-        with (COMPANY / "speed-tests.csv").open() as fp:
+        with (DATA / "speed-tests.csv").open() as fp:
             rows = list(csv.DictReader(fp))
         self.assertEqual([int(r["cap_kmh"]) for r in rows], list(range(72, 44, -1)))
         self.assertEqual({r["peak_s"] for r in rows}, {"120"})
@@ -354,7 +354,7 @@ class Affordability(unittest.TestCase):
         )
 
     def test_ledger_counts_both_tracks_at_every_interface(self):
-        with (COMPANY / "deck-orders.csv").open() as fp:
+        with (DATA / "deck-orders.csv").open() as fp:
             records = list(csv.DictReader(fp))
         self.assertEqual(
             {row["scope"] for row in records},
@@ -500,7 +500,7 @@ class Affordability(unittest.TestCase):
         self.assertAlmostEqual(
             fsum(row[key] for row in stage["annual"] for key in pay), total
         )
-        self.assertAlmostEqual(total, 6531.4, places=1)
+        self.assertAlmostEqual(total, 6621.0, places=1)
         missing = dict(stage, annual=stage["annual"][:-1])
         with self.assertRaises(ValueError):
             cost.life_cost(dict(first=missing))

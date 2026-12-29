@@ -17,9 +17,62 @@ from . import (
 from . import reserve_system as rs
 from .feeder_inputs import ORDERS
 from .finance import P
+from .funding import ASSUMPTIONS
+from .inputs import export_lines
+from .capital import irr, present
 
 TARIFF = local_cost.TARIFF[factory.SHARED_RATE]["delivered_usd_per_kwh"]
 M = 1e6
+LOCAL_COST_CEILING = ASSUMPTIONS["ukef"]["local_cost_ceiling"]
+
+
+def export_request(order, case, downside):
+    """Reconcile the Stage 1 export enquiry and compare debt service on unchanged works.
+
+    The whole-railway calculation replaces both lenders. It only checks the first
+    repayment year. It supplies no proceeds, cheaper terms or eligibility to the bid.
+    """
+    (f,) = case["facilities"]
+    bill = order["rates"][factory.BASIS]["build"]
+    items = list(
+        export_lines(dict(direct_scope_usd_m=bill, design_usd_m=bill["design"]))
+    )
+    content = fsum(x["included"] for x in items)
+    uplift = bill["uk_premium"]
+    if not (
+        isclose(fsum(bill.values()), f["installed"])
+        and isclose(content * P["uk_share"] * P["uk_uplift"], uplift)
+        and isclose(content + uplift, f["contract"])
+        and isclose(f["contract"] + f["local"], f["installed"])
+        and isclose(f["contract"] * P["loan_share"], f["buyer"])
+        and isclose(f["buyer"] + f["deposit"], f["contract"])
+        and isclose(f["uk"], f["contract"] * P["uk_share"])
+    ):
+        raise ValueError("Stage 1 purchase schedule and proposed export loan differ")
+    first = f["opening"] // raises.Q
+    actual = case["annual"][first]
+    if not (
+        f["opening"] == first * raises.Q == int(downside["opening_quarter"])
+        and isclose(actual["service"], float(downside["first_year_service_m"]))
+    ):
+        raise ValueError("Compare the same first year and repayment schedule")
+    local_cap = LOCAL_COST_CEILING
+    if not 0 <= local_cap <= 0.50:
+        raise ValueError("Local cost support exceeds the Category II limit")
+    principal = P["loan_share"] * f["installed"]
+    payments = raises.service(dict(f, buyer=principal), 0, f["bank_rate"])
+    service = raises.annual(payments, "service")[first]
+    return dict(
+        items=items,
+        uplift=uplift,
+        local_cap=local_cap,
+        local_limit=min(f["local"], local_cap * f["contract"]),
+        principal=principal,
+        service=service,
+        required=raises.MIN_COVER * service,
+        available=actual["cfads"],
+        downside=float(downside["first_year_cfads_m"]),
+    )
 
 
 def fixed(ledger):
@@ -101,12 +154,19 @@ def independent_loans(pair, layouts, samples, ledger):
     return list(feeder_finance.phased(pair, layouts, samples, [selected[:1], selected]))
 
 
+def solar_premium(order):
+    power = order["delivery"]["supply"]
+    return TARIFF * (power["low_sun_grid_gwh"] - power["annual_grid_gwh"])
+
+
 def weak_sun(pair):
     revised = deepcopy(pair)
     for order in revised:
         rates = order["rates"][factory.BASIS]
-        power = order["delivery"]["supply"]
-        extra = TARIFF * (power["low_sun_grid_gwh"] - power["annual_grid_gwh"])
+        if order.get("sun_loss_priced"):
+            raise ValueError("Solar shortfall already charged")
+        order["sun_loss_priced"] = True
+        extra = solar_premium(order)
         rates["upkeep"]["electricity"] += extra
         rates["opex"] += extra
     return revised
@@ -232,7 +292,18 @@ def test_funding(tables, available, layouts):
                     )
                 )
                 for i, (_, p) in enumerate(cash):
-                    record_case(tables, p, ORDERS[i], name, trial)
+                    record_case(
+                        tables,
+                        p,
+                        ORDERS[i],
+                        name,
+                        trial,
+                        original=(
+                            ledger[0][1]
+                            if not i and trial == "joint cost delay"
+                            else None
+                        ),
+                    )
         for trial, changed, volume in (
             ("central", pair, 1.0),
             ("weak sun", weak_sun(pair), 1.0),
@@ -252,11 +323,50 @@ def test_funding(tables, available, layouts):
                 record_case(tables, p, ORDERS[i], name, trial)
 
 
-def record_case(tables, p, network, name, trial):
+def paid_before_delay(original, revised):
+    """Isolate timing. Respect amounts already paid at close and month 12.
+
+    Use the same revised annual invoice requirements, amended credit, opening,
+    renewals and dividends as the pre-close delay. Carry idle equity forward
+    at zero yield. Never refund a payment or call a second time for it.
+    """
+    if any(
+        p["terms"]["stages"] != 1 or p["terms"]["rescue"] > 1e-7
+        for p in (original, revised)
+    ):
+        raise ValueError("Compare one construction order without rescue equity")
+    rows = revised["annual"]
+    cash = [0.0] * (len(rows) + 1)
+    past = original["annual"][:2]
+    if len(past) != 2 or any(x["paid_out"] for x in past):
+        raise ValueError("Two actual construction calls required")
+    balance = 0.0
+    calls = []
+    for i, x in enumerate(rows):
+        need = x["equity"]
+        payment = past[i]["equity"] if i < len(past) else max(0, need - balance)
+        balance += payment - need
+        if balance < -1e-7:
+            raise ValueError("The earlier calls would have missed an invoice")
+        calls.append(payment)
+        cash[i] -= payment
+        cash[i + 1] += x["paid_out"]
+    if not isclose(fsum(calls), revised["terms"]["equity"]) or abs(balance) > 1e-7:
+        raise ValueError("Unreconciled construction equity after a late change")
+    return dict(irr=irr(cash), npv=present(cash, raises.HURDLE), calls=calls)
+
+
+def record_case(tables, p, network, name, trial, *, original=None):
     t = p["terms"]
     f = p["facilities"][-1]
     start = next(x["q"] for x in p["quarterly"] if x["receipts"] > 0)
     early = [x for x in p["quarterly"] if x["q"] <= p["facilities"][0]["opening"]]
+    after = paid_before_delay(original, p) if original is not None else {}
+    # The coverage covenant is annual. Keep the nearby payment dates visible.
+    q = [row for row in p["quarterly"] if row["service"] > 0][:2]
+    year = p["annual"][p["facilities"][0]["opening"] // raises.Q]
+    half_service = raises.total(q, "service")
+    half_cfads = raises.total(q, "cfads")
     tables["finance-tests"].append(
         dict(
             structure=name,
@@ -284,6 +394,19 @@ def record_case(tables, p, network, name, trial):
             incremental_npv_m=t["increment_npv"],
             holders_clear=t["shareholder_hurdle"],
             operating_clear=t["cash_test"],
+            annual_downside_cover=f["stress_cover"],
+            working_m=f["working"],
+            first_year_cfads_m=year["cfads"],
+            first_year_service_m=year["service"],
+            first_six_months_service_m=half_service,
+            first_six_months_cover=half_cfads / half_service,
+            second_payment_gap_m=q[1]["service"] - q[1]["cfads"],
+            first_payment_surplus_m=q[0]["cfads"] - q[0]["service"],
+            after_two_calls_irr=after.get("irr"),
+            after_two_calls_npv_m=after.get("npv"),
+            after_two_calls_m="|".join(
+                f"{v:.9f}" for v in after.get("calls", [])[: f["opening"] // 4]
+            ),
         )
     )
     if trial == "central":
@@ -369,7 +492,7 @@ def hourly(tables, order):
                 degraded_grid_kwh=y["grid_kwh"],
                 degraded_closing_kwh=y["closing_kwh"],
                 **{k + "_kwh": z for k, z in used.items()},
-                unallocated_kwh=dispatch["unallocated_kwh"]
+                unallocated_kwh=dispatch["unallocated_kwh"],
             )
         )
     if (

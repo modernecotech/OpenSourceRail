@@ -1,6 +1,6 @@
 # Fallujah railway proposal
 
-[Investor proposal, 15 pages](../../../../../../Iraq/Iraqi-Railway-Company/Proposals/Fallujah.pdf) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
+[Independent study, pages 138–152](../../../../../../Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=138) · [How the estimates work](../../../../../../Iraq/METROPOLITAN.md) · [Iraq plans](../../../../../../Iraq/README.md)
 
 [Planning workspace](../../../../../../../docs/workbench/planning/index.html?city=fallujah) for the reference city outline. The map below shows the enlarged concession.
 

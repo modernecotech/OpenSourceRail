@@ -39,11 +39,11 @@ a:hover,a:focus{text-decoration:underline}nav strong,small{display:block}small{c
 <a href="cities/Baghdad/engineering/simulation/audited-enquiry.zip" download><strong>Corrected Airport budgetary enquiry</strong><small>Price lots and return forms for the 17.46 km study. Its schedule puts the first girder before its supports. Keep dates and timed cash on hold.</small></a>
 <a href="docs/operator-review/delivery/README.md"><strong>Workforce and training</strong><small>Inspect shift coverage, hiring and training provision.</small></a>
 <a href="cities/Baghdad/engineering/simulation/AUDIT-RESULTS.md"><strong>Corridor assumption audit</strong><small>Review service delivered, electrical outages, civil quantities and the priced scope.</small></a>
-<a href="cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf"><strong>Invest in an Iraqi railway</strong><small>Follow two proposed closings from the first investor payment to fares, debt service and dividends.</small></a>
-<a href="cities/Iraq/Feeders/Iraq_Feeder_Planner.html"><strong>Find neighbourhood connections</strong><small>Check outward and return routes. Compare minibus allocations on the same budget.</small></a>
-<a href="cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf"><strong>Which work sets the opening date?</strong><small>Compare work fronts, wages, installation and vehicle production in the proposed commercial order.</small></a>
+<a href="cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf"><strong>Invest in an Iraqi railway</strong><small>Follow three connected Baghdad lines from the first capital call to fare collection and potential dividends.</small></a>
+<a href="cities/Iraq/data/Iraq_Feeder_Planner.html"><strong>Find neighbourhood connections</strong><small>Check outward and return routes. Compare minibus allocations on the same budget.</small></a>
+<a href="cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx"><strong>What would my share cost?</strong><small>Check the funding requirement, loans and four cash calls. Follow shareholder returns in the workbook.</small></a>
 <a href="cities/Iraq/Baghdad-stages/Quote-check.html"><strong>Check a contractor quote</strong><small>Use the retained engineering scope to identify exclusions. Reconcile quantities with the current order.</small></a>
-<a href="cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html"><strong>What a few seconds can buy</strong><small>Compare two bends and try different speed limits on the proposed M09 and T03 lines. Inspect the separate Stage 1 bill.</small></a>
+<a href="cities/Iraq/data/Speed-and-cost.html"><strong>What a few seconds can buy</strong><small>Compare two bends and try different speed limits on sections of M09 and T03. The Stage 1 budget covers all three lines.</small></a>
 <a href="cities/Baghdad/Baghdad-Metro-Proposal.pdf"><strong>Baghdad metropolitan study</strong><small>Read the routes, local delivery options and the purchasing case.</small></a>
 </nav><p><a href="docs/operator-review/delivery/vehicle-works.svg">Vehicle works plan</a> · <a href="cities/Baghdad/engineering/mechanical/civil/LIVE-STOCK.md">Live viaduct stock</a> · <a href="cities/Baghdad/engineering/mechanical/civil/rail-fed/terminal-yard.png">Terminal yard plan</a> · <a href="cities/Baghdad/METROPOLITAN-NETWORK.md">Baghdad network logic and walking coverage</a></p>
 <p>Use the included documents for design review and indicative quotations. References to the wider engineering repository open with an internet connection. <a href="https://github.com/modernecotech/OpenSourceRail/tree/main/docs/operator-review">Full workplan, screens and sources</a></p></main></html>"""
@@ -116,11 +116,11 @@ def workshop_files():
         if f.suffix in {'.md', '.html', '.css', '.js', '.png', '.json', '.ifc', '.svg', '.pdf'} and f.is_file():
             files.add(f)
     files.update(ROOT / f for f in ('LICENSE.md', 'cities/Baghdad/Baghdad-Metro-Proposal.pdf',
-                 'cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html',
+                 'cities/Iraq/data/Speed-and-cost.html',
                  'cities/Iraq/Baghdad-stages/Quote-check.html',
-                 'cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf',
+                 'cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx',
                  'cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf',
-                 'cities/Iraq/Feeders/Iraq_Feeder_Planner.html',
+                 'cities/Iraq/data/Iraq_Feeder_Planner.html',
                  'cities/Baghdad/IRAQ-CAPITAL.md', 'cities/Baghdad/IRAQ-ESTIMATES.md', 'cities/Baghdad/IRAQ-POWER.md',
                  'cities/Baghdad/airport-integration.html', 'cities/Baghdad/airport-integration.css',
                  'cities/Baghdad/CITYWIDE-SERVICE.md', 'cities/Baghdad/citywide-service.json',

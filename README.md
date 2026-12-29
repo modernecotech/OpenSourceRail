@@ -28,54 +28,31 @@ A city in a developing country can put scarce capital into more useful routes wh
 | Buy common parts and assemble locally | Use commercial off-the-shelf (COTS) drives, processors, sensors and power electronics where they pass railway duty tests. Include protection, cooling, enclosures, installation, spares and maintenance. |
 | Develop the controls in house | Reuse [open control software](crates/README.md) for train protection, interlocking, doors, dispatch and diagnostics. Standard controllers can reduce bespoke electronics and licence fees. Budget for integration, security, continuing support and independent safety assessment. |
 
-**Baghdad Stage 1** illustrates the combined result. The [optimised bill](cities/Iraq/COSTS.md) totals **$1,947.2m for 152.9 km**, or **$12.74m per route km** including 109 stations, 135 trains, depots, factories, power, controls, testing and contingency. Each bid uses one set of preliminary 2026 unit rates. The return calculation uses the cash that shareholders contribute. Supplier bids, field surveys and qualification remain open.
+**Baghdad Stage 1** illustrates the combined result. The [optimised bill](cities/Iraq/COSTS.md) is **$1,949.6m for 152.9 km**, or **$12.75m per route km** including stations, trains, depots, factories, power, controls, installation and contingency. These are preliminary 2026 estimates. [Explore how a bend affects cost and speed](cities/Iraq/data/Speed-and-cost.html).
 
-[Download the interactive speed and cost diagram](cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html) and open it in a browser. Switch bends, try 28 speed limits and see how journey time, fleet size and electricity change.
-
-[![Plan of the same two stops linked by wider and tighter bends, with running times, girders and section costs](docs/operator-review/screens/iraq-speed.png)](cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html)
-
-In the **two-minute engineering comparison for eastern Baghdad**, [matching speed to the actual bends](cities/Iraq/COSTS.md#how-the-train-takes-the-turns-in-baghdad) also saves energy. Accelerating once between stops adds eight seconds along T03. M09 trains can leave the chargers sooner. In the model the smaller power system more than pays for one extra train, reducing the installed bill by $15.8m. The four-minute investment case has its own equipment order. Do not deduct this comparison again.
-
-**Legacy imported costs for comparison only.** The [Lahore Orange Line estimate](https://pma.punjab.gov.pk/system/files/pcI.pdf#page=47) was $59.96m/km in 2015. The closer Iraqi example is the separate 22.45 km elevated opening at $16.11m/km. That 73% difference compares whole works in original dollars. [Scope, capacity and years differ](cities/Iraq/COSTS.md#legacy-imported-costs-for-comparison-only). Only a matched tender can establish the saving. No imported price enters the Iraqi cash flow.
+**Legacy imported costs for comparison only.** The [2015 Lahore Orange Line estimate](https://pma.punjab.gov.pk/system/files/pcI.pdf#page=47) was $59.96m/km. Baghdad uses ground track in outer areas and has a different capacity, construction scope and price year. [Only a matched tender can establish the saving](cities/Iraq/COSTS.md#legacy-imported-costs-for-comparison-only).
 
 ## A private railway for Iraq
 
-**[Read the 30-page investor brief](cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf)** · [See the proposed routes](cities/Iraq/First-lines/README.md) · [Fieldwork guide](cities/Iraq/First-lines/Field-book.pdf) · [Parts, prices and finance](cities/Iraq/First-lines/Procurement-and-finance.pdf) · [Full investment plan](cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf) · [Individual city bids](cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
+**[Read the 30-page investor brief](cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf)** · [Follow the shareholder cash flow](cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Open the investment plan](cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf)
 
-**[Raise capital for Baghdad in two stages](cities/Iraq/Baghdad-stages/README.md).** Establish an Iraqi operator and seek a 35-year concession. Start with M09, T03 and M15. Keep the next three routes subject to a fresh decision after a year. Both orders exceed the proposed $2bn limit. Increase commitments or reduce scope before signing.
+We invite investors to establish the **Iraqi Railway Company** and seek a 35-year concession in Baghdad. It would build and run three connected lines, collect fares, maintain its trains in Iraq and operate station shops. The first decision is whether to spend up to **$150,000** on legal and formation work within a $1.5m, 90-day programme. The investment would follow a separate decision after feasibility, land rights and finance are agreed.
 
-| Order at 2026 prices | Route km | Funding through completion | Lead subscription | Further equity | UK-backed loan sought | Iraqi bank loan |
-|---|---:|---:|---:|---:|---:|---:|
-| M09, T03 and M15 | 152.9 | $2,168.0m | $200.0m | $896.5m | $414.0m | $657.5m |
-| Add M16, T01 and U01 | 135.0 | $2,104.9m | $200.0m | $521.6m | $376.1m | $1,007.2m |
+| What would shareholders invest in? | Baghdad Stage 1 |
+|---|---|
+| Ownership | Investors would buy shares in the company and contribute in proportion to their stake. Each 1% would require **$11.16m**, including **$2.90m in year one**. The model projects a **16.96% nominal annual equity return before tax**. Capital is at risk. |
+| Funding | **$2,166.4m through opening**, including finance and reserves. With $414.0m in UK-backed credit and $636.0m in Iraqi loans, shareholders would need to commit **$1,116.3m**. [How the loans are sized](cities/Iraq/FUNDING.md) |
+| Cash calls | **$289.9m for year one** ($288.4m fresh at close if the full $1.5m is spent and credited), then $424.1m, $261.4m and $141.0m at annual intervals. Agree a separate facility for up to $185.1m if suppliers need payment before banks reimburse invoices. |
+| Service | 109 stations and 135 six-car driverless battery trains. At peak, 112 run in both directions and 23 provide reserve. [Three-line route map](cities/Iraq/Baghdad-stages/network.svg) |
+| Opening | Two outer depots would serve both rings via T03. Subject to land, track connections and approvals, T03 and M09 could open after month 42 from financial close and M15 after month 48. [Delivery plan](cities/Iraq/Baghdad-stages/README.md) |
+| Income | At maturity, 625,140 paid journeys a day at an average $2.00 over 350 equivalent days. The projection includes [station minibuses](cities/Iraq/data/FEEDERS.md). Shops, property and advertising could add income. |
+| Dividends | Each 1% share could receive $1.01m in year five. Cumulative dividends could repay contributions in year ten before tax and discounting. Lower demand or delays could reduce or eliminate distributions. |
 
-Commit **$290.2m of equity in year one**. The founder's $200m on its own runs out in quarter 3. At month 12, call $423.5m for Stage 1 or $713.3m including the extension. At equal share prices the founder's nominal pre-tax return on actual cash is **15.63%** for Stage 1 alone and **14.66%** if both proceed. The extension covers only 0.88× of its own debt payments at the weakest point. Test separate borrowing limits before issuing further shares.
+**How much can the company borrow?** With 10% fewer passengers and 25% lower solar output, the model leaves $1.3001 for every $1 due to lenders in the weakest year. The assumed minimum is $1.30. The first six months fall short of that ratio. Agree how lenders measure it before fixing the round. [See the repayment schedule and the effect of a delay](cities/Iraq/FUNDING.md).
 
-Invite a linked OpenSourceRail UK company to supply equipment, engineering and training. Verify 20% UK value in the proposed $487.0m eligible Stage 1 package and document the other 80% from Iraq and other suppliers. Buyer credit of up to 85% applies to the eligible contract. Seek separate finance for the balance. [Review the assumptions](cities/Iraq/FUNDING.md), [quarterly cash](cities/Iraq/Baghdad-stages/quarterly.csv) and [investor payments](cities/Iraq/Baghdad-stages/subscriptions.csv). No loan, site or concession has been granted.
+The proposed UK OpenSourceRail partner would arrange eligible machinery, components, software integration and training. The [funding plan](cities/Iraq/FUNDING.md#what-does-the-85-cover) targets 20% UK content in a $487.1m export contract. A bank loan guaranteed by UK Export Finance could cover **85% of that contract**, or $414.0m. That is 21.2% of the $1,949.6m installed cost. Together the proposed loans cover 53.9% of installed cost. The Iraqi operator would build in parallel, [pay skilled crews twice the Baghdad trade rate](cities/Iraq/Baghdad-stages/PRODUCTION.md) plus retention and shift premiums, and assemble 810 cars locally. The concession, loans and supplier prices remain unconfirmed.
 
-### What the price and schedule assume
-
-**[Delivery drawings and SWOT](cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf)** · [Factory, wages and engineering reserves](cities/Iraq/Reserves/Reserve-review.pdf) · [Costs by task](cities/Iraq/Reserves/README.md) · [Route map](cities/Iraq/Baghdad-stages/network.svg)
-
-- **Build in parallel and open each proven line.** Mobilise seven casting yards, five road fronts, station and track teams, utilities, depots and train works together. Aim for M09 at month 39, T03 at 42 and M15 at 48. Each requires six months of integrated trials and independent approval. The early fare test retains $48.8m after operating costs and renewal provision.
-- **Retain skilled workers.** Guarantee twice the Baghdad trade rate, add 10% for retention and pay 25% extra on unsocial shifts. Stage 1 identifies 11.44 million person-hours. Credit existing allowances once. Add $91.0m of labour and $5.5m to move assembled cars, before design, tests and risk. Keep safe hours and reward inspected work.
-- **Build and repair in Iraq.** Price 810 cars, 42 assembly bays, 75,600 m² indoors, a 22.8 ha site and 10 MVA of supply. Test 169 sets in the production window for a 135-set order. Reserve land for depot expansion, fabrication, vehicle storage, commercial premises and solar generation under the same concession.
-- **Keep capacity in reserve.** Use driverless battery trains, qualified mass-market parts and embedded controls. Allow 278.1 MWp of solar and 163.6 MWh of stationary batteries. The model supplies 67.1% of annual demand from solar and 62.8% under degraded sunlight. Resolve the cooling shortfall, grid outage risk, support loads and access holds before ordering.
-
-**[Check neighbourhood routes](cities/Iraq/Feeders/OpenSourceRail_Iraq_Feeder_Review.pdf)** · [Download the offline city maps and calculator](cities/Iraq/Feeders/Iraq_Feeder_Planner.html) · [GIS and cash model](cities/Iraq/Feeders/Iraq_Feeder_Model.zip)
-
-The full [Baghdad network](cities/Baghdad/concession/README.md) tests **2.5 million paid journeys per day** including suburban trains and minibuses. Budget $100 per station per day. At 15% walking uptake, the suburban priority plan supports a much smaller 1.32 million. Verify the gap with field counts. The [two-way timetable](cities/Iraq/Feeders/baghdad-runs.csv) assigns 300 active trains and 60 spares, with 3,240 daily runs including both directions of each ring.
-
-**Smaller openings at four-minute intervals.** M09 reaches the most residents within 800 m on foot among 1,599 candidate sections in 18 cities. Survey its connection to T03 near Sadr City. These options overlap the larger order. Each uses a $2 net fare and includes feeder costs, with no shop revenue.
-
-| Alternative | Installed | Investor cash | Paid trips per day | Debt cover | Equity IRR |
-|---|---:|---:|---:|---:|---:|
-| M09, 11.66 km | $195.6m | $169.4m | 62,966 | 3.61× | 16.71% |
-| M09 and T03, 22.45 km | $361.8m | $200.0m | 98,803 | 1.12× | 15.77% |
-
-The two-line opening misses the 1.30× cover test. [Model the phased capital calls](cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Test the two-line opening](cities/Iraq/Iraqi-Railway-Company/Baghdad-two-lines.xlsx) · [Inspect fare sensitivity](cities/Iraq/Reserves/opening-fares.csv)
-
-For [each concession](cities/Iraq/Iraqi-Railway-Company/README.md), test commercial rights to railway-run convenience stores, coffee and hot food, suitable space under viaducts, leases and advertising. Model automated checkout, one security position per station and a small AI-assisted office. Keep safety, maintenance and emergency roles staffed. The [Central Euphrates railway](cities/Iraq/Mid-Euphrates/README.md) connects Karbala, Hillah and Najaf through villages and both airport approaches under one fare. Combine elevated urban tracks with protected suburban sections at ground level. Each bid stands on its own.
+[Explore the Iraqi proposals](cities/Iraq/README.md). The [national plan](cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) separates the 19 complete networks from the first investment. The larger Baghdad study already includes Stage 1. [Central Euphrates](cities/Iraq/Mid-Euphrates/README.md) links Karbala, Najaf, Hillah, villages and airport corridors in one network and overlaps the three individual city proposals.
 
 ## How the projects work together
 

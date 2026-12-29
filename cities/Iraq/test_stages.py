@@ -346,58 +346,65 @@ class Orders(unittest.TestCase):
     def test_funding_note_and_covers_follow_the_cash_schedule(self):
         note = (HERE / "FUNDING.md").read_text()
         current = json.loads((ROOT / "plan.json").read_bytes())
-        year = current["first"]["annual"][0]
-        self.assertAlmostEqual(year["equity"], year["anchor"] + year["partner"])
+        case = current["first"]
+        (f,) = case["facilities"]
+        t = case["terms"]
         for name in ("Investor-brief", "Investment-plan"):
             path = HERE / "Iraqi-Railway-Company" / (name + ".pdf")
             text = subprocess.check_output(
                 ["pdftotext", "-f", "1", "-l", "1", str(path), "-"], text=True
             )
             for token in (
-                f"${year['equity']:.1f}m",
-                f"${year['anchor']:.1f}m",
-                f"${current['first']['terms']['all_in']:,.1f}m",
-                f"{current['first']['terms']['lead_irr']:.2%}",
+                f"${f['first_year_cash']:.1f}m",
+                f"${t['equity']:,.1f}m",
+                f"${t['all_in']:,.1f}m",
+                f"{t['irr']:.2%}",
+                "$150,000",
             ):
                 self.assertIn(token, text)
                 self.assertIn(token, note)
+        self.assertIn(f"${f['fresh_at_close']:.1f}m", note)
+        self.assertIn(f"${f['first_quarter_cash']:.1f}m", note)
+        self.assertNotIn("$200m", note)
 
-    def test_identical_financing_pages(self):
-        def pages(name, first):
+    def test_identical_investment_pages(self):
+        def pages(name):
             pdf = HERE / "Iraqi-Railway-Company" / (name + ".pdf")
             text = subprocess.check_output(
-                [
-                    "pdftotext",
-                    "-layout",
-                    "-f",
-                    str(first),
-                    "-l",
-                    str(first + 9),
-                    str(pdf),
-                    "-",
-                ]
-            ).decode()
-            return [
-                " ".join(page.strip().splitlines()[1:-1]).split()
-                for page in text.split("\f")
-                if page.strip()
-            ]
-
-        chapter = pages("Investor-brief", 3)
-        self.assertEqual(len(chapter), 10)
-        self.assertEqual(chapter, pages("Investment-plan", 4))
-        for i, expected in enumerate(
-            (
-                "Two investment decisions",
-                "M09",
-                "Open each line",
-                "A factory built for the next order",
-                "Pay skilled workers to stay",
-                "$12.74m",
-                "What could UK credit unlock?",
-                "When would investors pay in?",
-                "What could a $200m founder earn?",
-                "Baghdad SWOT and funding risks",
+                ["pdftotext", "-layout", "-f", "1", "-l", "30", str(pdf), "-"],
+                text=True,
             )
+            return [" ".join(page.split()) for page in text.split("\f") if page.strip()]
+
+        chapter = pages("Investor-brief")
+        self.assertEqual(len(chapter), 30)
+        self.assertEqual(chapter, pages("Investment-plan"))
+        for i, expected in {
+            1: "Iraqi Railway Company",
+            2: "What would each investor own?",
+            4: "Three connected lines",
+            13: "Where would the trains spend the night?",
+            14: "A local factory",
+            16: "Pay skilled workers to stay",
+            21: "How much money",
+            24: "When do shareholders have to pay?",
+            26: "Shareholder cash over time",
+            28: "Baghdad SWOT",
+            29: "How to secure the equity",
+            30: "first 90 days",
+        }.items():
+            self.assertIn(expected, chapter[i - 1])
+        for token in ("$200m", "$200.0m", "sponsor 200", "founder’s return"):
+            self.assertNotIn(token, " ".join(chapter))
+        first = json.loads((ROOT / "plan.json").read_bytes())["first"]
+        (f,) = first["facilities"]
+        for v in (
+            f["equity"],
+            f["first_year_cash"],
+            f["later_calls"],
+            first["annual"][4]["paid_out"],
         ):
-            self.assertIn(expected, " ".join(chapter[i]))
+            self.assertIn(f"${v/100:,.2f}m", chapter[1])
+        for v in first["annual"][:4]:
+            self.assertIn(f"${v['equity']:.1f}m", chapter[23])
+        self.assertIn(f"${f['fresh_at_close']:.1f}m", chapter[23])

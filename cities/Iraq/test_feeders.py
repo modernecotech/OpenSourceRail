@@ -13,7 +13,7 @@ from .feeders import BUS, MARKET, unit
 from .feeder_inputs import station_budget
 
 HERE = Path(__file__).resolve().parent
-FOLDER = HERE / "Feeders"
+FOLDER = HERE / "data"
 
 
 def rows(name):
@@ -74,7 +74,7 @@ class Mobility(unittest.TestCase):
         self.assertEqual(int(options["Together"]["duties"]), 19)
         self.assertEqual(int(options["Baghdad"]["duties"]), 256)
         self.assertEqual(int(options["Order1"]["duties"]), 100)
-        with (HERE / "Iraqi-Railway-Company/independent.csv").open() as stream:
+        with (FOLDER / "independent.csv").open() as stream:
             bids = list(csv.DictReader(stream))
         self.assertEqual(len(bids), 19)
         for bid in bids:
