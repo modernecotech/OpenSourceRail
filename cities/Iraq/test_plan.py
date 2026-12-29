@@ -495,7 +495,7 @@ class Concessions(unittest.TestCase):
             .split("\f")
         )
         pages = [p for p in pages if p.strip()]
-        self.assertEqual(len(pages), 347)
+        self.assertEqual(len(pages), 356)
         self.assertIn("Iraqi Railway Company", pages[0])
         self.assertIn("How to fund a railway in Baghdad", pages[0])
         for phrase in (
@@ -556,6 +556,9 @@ class Concessions(unittest.TestCase):
             self.assertIn("Where the tracks can come down to ground", pages[first + 2])
             self.assertIn("driverless trains", pages[first + 7])
             self.assertIn("More staff", pages[first + 14])
+            self.assertIn("SWOT for this concession", pages[first + 14])
+            self.assertIn("Direct orders at the proposed timetable", pages[first + 4])
+            self.assertIn("haul vehicles", pages[first + 5])
             self.assertIn("shopping centre", pages[first + 7])
             self.assertIn("What would the shops earn?", pages[first + 9])
             self.assertIn("Lease all units", pages[first + 9])

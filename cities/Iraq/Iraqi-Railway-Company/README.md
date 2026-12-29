@@ -1,6 +1,6 @@
 # Iraqi Railway Company
 
-**[Investor brief, 30 pages](Investor-brief.pdf)** · [Investment plan, 347 pages](Investment-plan.pdf) · [First lines in eastern Baghdad](../First-lines/README.md) · [National comparison](../../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
+**[Investor brief, 30 pages](Investor-brief.pdf)** · [Investment plan, 356 pages](Investment-plan.pdf) · [First lines in eastern Baghdad](../First-lines/README.md) · [National comparison](../../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
 
 [Explore the speed and cost diagram](Speed-and-cost.html) or [read the cost account](../COSTS.md). The diagram runs offline in a browser and shows when a lower speed changes the civil works.
 
@@ -11,6 +11,10 @@ Form an Iraqi urban railway business with one qualified lead investor or a conso
 **[Raise capital in two stages](../Baghdad-stages/README.md).** Invite $200.0m from a founder to start 152.9 km and $200.0m from a second investor a year later to add 135.0 km. Secure $685.3m and $523.6m of additional equity commitments at the respective closings. The orders cost $1,977.4m and $1,978.5m including interest, fees and reserves at fixed 2026 prices. The first investor could earn 13.27% annually at equal share prices. The 15.73% return for all shareholders uses their actual calls. Both are nominal, pre-tax and subject to field studies, binding supply prices and two credit decisions.
 
 [Capital calls and loan draws by quarter](../Baghdad-stages/quarterly.csv) · [Annual cash](../Baghdad-stages/annual.csv) · [Ownership and dilution](../Baghdad-stages/subscriptions.csv) · [Extension choices](../Baghdad-stages/tests.csv)
+
+[Read the illustrated delivery and cost guide](../Baghdad-stages/Delivery-and-costs.pdf) · [Inspect labour and machinery](../Baghdad-stages/DELIVERY.md) · [Try a different quote offline](../Baghdad-stages/Quote-check.html)
+
+The first order allows $11.01m/km installed, or $12.93m/km with funding through opening. First fares in years 7 and 9 allow six and seven years of work from separate closings. Request an accelerated offer for years 6 and 8. The earlier programme needs $206.7m at formation and $446.7m of equity at month 12. Check the ability to make that call before relying on lower interest.
 
 **Price a shorter opening as a fallback.** A 22.45 km railway would connect M09 and T03 near Sadr City. With a $2 net fare and 286,333 paid journeys daily, $200.0m of shareholder capital could earn 37.26% a year before tax. The installed railway costs $397.8m before financing. Test M09 alone as a smaller first phase. With $167.7m of shareholder cash it requires 48,878 paid trips per day and could earn 35.39% at 183,943.
 
@@ -92,6 +96,6 @@ Seek a complete financing plan. The [UKEF Buyer Credit Facility](https://www.gov
 
 ## Investment book
 
-Pages 1–29 introduce the company and full-network assumptions. Pages 4–13 cover the staged investment. Each proposal has 15 pages. Pages 315–329 cover system interfaces and pages 330–347 illustrate the railway, civil works, rolling stock, power, control and operations. Technical examples retain their stated configuration. They provide no physical acceptance for a city.
+Pages 1–29 introduce the company and full-network assumptions. Pages 4–13 cover the staged investment. Each proposal has 15 pages. Pages 315–329 cover system interfaces and pages 330–347 illustrate the railway, civil works, rolling stock, power, control and operations. Pages 348–356 show the Baghdad programme, station and depot drawings, factory capacity, labour, machines and quotations still needed. Each city closes with its own SWOT. Technical examples retain their stated configuration. They provide no physical acceptance for a city.
 
 [Rebuild and evidence](../METROPOLITAN.md) · [Physical comparison](guideway.csv) · [Annual project flows](annual.csv) · [All scenarios](scenarios.csv) · [Inputs and selected cases](accounts.json) · [Source and publication hashes](manifest.json)

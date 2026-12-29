@@ -202,6 +202,8 @@ def opening(root, prefix):
         f"Arrange ${first['partner']:,.1f}m and ${next_stage['partner']:,.1f}m in additional equity plus separate bank facilities. The founding investor's nominal pre-tax return is {t['lead_irr']:.2%} at equal share prices. "
         f"[Check the quarterly calls]({staged}/quarterly.csv) before ordering. The short openings and full Baghdad proposal overlap the staged option.",
         "",
+        f"[Inspect the construction calendar and SWOT]({staged}/Delivery-and-costs.pdf). Six and seven years of overlapping work put first fares in years 7 and 9. Check station teams, train works, depots, lifting equipment, haulage and wage allowances before pricing earlier service. [Test a contractor quote]({staged}/Quote-check.html).",
+        "",
         f"**First study in eastern Baghdad.** Survey [M09 and T03]({prefix}/README.md) together. Test a $2 net fare, without land sales, public operating payments or shop income. "
         f"M09 alone has {x['First']['cost']['sites']} stations over {x['First']['cost']['km']:.2f} km. It needs {int(m['minimum']):,} paid journeys per day with ${float(m['through_opening']):,.0f}m of shareholder capital. "
         f"At {float(m['paid']):,.0f} daily journeys the pre-tax return on that cash could reach {float(m['irr']):.2%}.",

@@ -43,15 +43,20 @@ def annual(rows, key):
     return by_year([r[key] for r in rows])
 
 
-def entry(order, sequence, delay, accepted, ring=False):
+def entry(order, sequence, delay, accepted, ring=False, *, advance=0):
     """Hold the initial buyer tranche constant when the later close moves."""
     start = sequence * delay
     draw = "ring_" if sequence and ring else ""
-    duration = Q * len(M[draw + "local_draw"]) if draw else BUILD
+    duration = (M["ring_build_quarters"] if draw else BUILD) - advance
     open_q = start + duration
     if (
         start % Q
         or start < 0
+        or type(advance) is not int
+        or advance < 0
+        or advance % Q
+        or duration < Q
+        or duration % Q
         or BUILD % Q
         or delay < Q
         or max(P["term"], TERM) * Q > END - open_q
@@ -60,7 +65,7 @@ def entry(order, sequence, delay, accepted, ring=False):
     ):
         raise ValueError("Timing or loan coverage outside the concession")
     for k in (draw + "export_draw", draw + "local_draw"):
-        if len(M[k]) * Q != duration or min(M[k]) < 0 or not isclose(sum(M[k]), 1):
+        if not M[k] or min(M[k]) < 0 or not isclose(sum(M[k]), 1):
             raise ValueError("Unfunded cash curve")
     contract = order["contract"] * accepted
     loan = P["loan_share"] * contract
@@ -68,6 +73,7 @@ def entry(order, sequence, delay, accepted, ring=False):
         stage=1 + sequence,
         start=start,
         opening=open_q,
+        price_origin=BUILD - advance,
         draw=draw,
         base=order["installed"],
         proposed=order["contract"],
@@ -84,7 +90,9 @@ def operations(term, order, increments, *, ticket, volume, fares, settlement, co
     """Incremental riders only, ramping separately. Expiry is common to both lines."""
     first = term["opening"] // Q
     years = YEARS - first
-    prices = [(1 + costs) ** (y - YEARS_BUILD) for y in range(first, YEARS)]
+    # The annual fare and wage indices start with the first passenger year.
+    origin = term["price_origin"] // Q
+    prices = [(1 + costs) ** (y - origin) for y in range(first, YEARS)]
     bill = []
     for age, index in enumerate(prices, 1):
         replacement = sum(
@@ -110,7 +118,7 @@ def operations(term, order, increments, *, ticket, volume, fares, settlement, co
         operating = order["opex"] * prices[offset] / Q if live else 0.0
         allocation = reserve * prices[offset] / Q if live else 0.0
         due = bill[offset] if live and (i + 1) % Q == 0 else 0.0
-        fare = ticket * (1 + fares) ** max(0, y - YEARS_BUILD)
+        fare = ticket * (1 + fares) ** max(0, y - origin)
         sales = paid * fare * settlement
         yield dict(
             trips_m=paid,
@@ -183,28 +191,55 @@ def available(info, margin, rate, prior, limit):
     return min(maximum, max(0, min(capacity))) if limit else maximum
 
 
-def invoices(term, bank, proportional=False):
-    """Draw the local loan only against local work, never against the deposit.
+def invoice_curve(annual_weights, quarters):
+    """Interpolate the cumulative payment curve onto the new quarter ends.
 
-    Use the committed local works equity first unless a bank requires the
-    same debt fraction on every invoice. Export claims are unchanged.
+    Integrate the original annual shares over exact overlaps. A revised
+    construction date can never discard the last year's equipment invoices.
+    Signing deposits are paid separately and retain their own dates.
     """
+    n = len(annual_weights)
+    if (
+        type(quarters) is not int
+        or quarters < Q
+        or quarters % Q
+        or not n
+        or min(annual_weights) < 0
+        or not isclose(fsum(annual_weights), 1)
+    ):
+        raise ValueError("Invalid work programme or invoice shares")
+    if n * Q == quarters:
+        return [w / Q for w in annual_weights for _ in range(Q)]
+    return [
+        fsum(
+            w * max(0, min((j + 1) * n, (i + 1) * quarters) - max(j * n, i * quarters))
+            for i, w in enumerate(annual_weights)
+        )
+        / quarters
+        for j in range(quarters)
+    ]
+
+
+def invoices(term, bank, proportional=False):
+    """Draw loans on measured shares of work after the separate deposit."""
     local, buyer = term["local"], term["buyer"]
     if not 0 <= bank <= local or local <= 0:
         raise ValueError("Invalid bank fraction")
     equity = local - bank
     available = bank
     draws = []
+    duration = term["opening"] - term["start"]
     for a, b in zip(
-        M[term["draw"] + "local_draw"], M[term["draw"] + "export_draw"], strict=True
+        invoice_curve(M[term["draw"] + "local_draw"], duration),
+        invoice_curve(M[term["draw"] + "export_draw"], duration),
+        strict=True,
     ):
-        for _ in range(Q):
-            work = a * local / Q
-            draw = a * bank / Q if proportional else max(0.0, work - equity)
-            draw = min(draw, available)
-            available -= draw
-            equity = max(0.0, equity - work + draw)
-            draws.append((work, draw, b * buyer / Q))
+        work = a * local
+        draw = a * bank if proportional else max(0.0, work - equity)
+        draw = min(draw, available)
+        available -= draw
+        equity = max(0.0, equity - work + draw)
+        draws.append((work, draw, b * buyer))
     if (
         equity > 1e-7
         or not isclose(fsum(x[1] for x in draws), bank, abs_tol=1e-7)
@@ -224,7 +259,7 @@ def facility(
     opening = m["opening"]
     working = (
         order["opex"]
-        * (1 + costs) ** ((opening - BUILD) // Q)
+        * (1 + costs) ** ((opening - m["price_origin"]) // Q)
         * REQUEST["working_months"]
         / 12
     )
@@ -599,6 +634,7 @@ def programme(
     level="optimised",
     interval=PEAK,
     delay=STEP,
+    advance=0,
     count=2,
     option=1,
     reuse=False,
@@ -620,6 +656,8 @@ def programme(
 ):
     if (
         count not in (1, 2)
+        or type(advance) is not int
+        or advance not in (0, TEST["earlier_quarters"])
         or type(delay) is not int
         or delay < Q
         or delay % Q
@@ -628,7 +666,7 @@ def programme(
         or option < 1
         or not 0 <= accepted <= 1
         or min(volume, settlement, rate, ticket, follow_volume, export_term) <= 0
-        or export_term > YEARS - YEARS_BUILD - (count - 1) * delay / Q
+        or export_term > YEARS - (BUILD - advance + (count - 1) * delay) / Q
         or settlement > 1
         or min(costs, fares, escalation, overrun) < 0
         or locked is not None
@@ -647,7 +685,7 @@ def programme(
     stacks = []
     contracts = []
     for j, (order, plan) in enumerate(zip(inputs, network, strict=True)):
-        term = entry(order, j, delay, accepted, plan["ring"])
+        term = entry(order, j, delay, accepted, plan["ring"], advance=advance)
         if term["opening"] + export_term * Q > END:
             raise ValueError("Tranche exceeds concession")
         term["export_term"] = export_term
@@ -749,6 +787,7 @@ def programme(
         option=option if count == 2 else 0,
         interval=interval,
         delay=delay,
+        advance=advance,
         accepted=accepted,
         rate=rate,
         settlement=settlement,
@@ -909,6 +948,25 @@ def trials():
     yield programme("first only at 90%", count=1, volume=STRESS, locked=loans[:1])
     yield programme(
         "first only at 75%", count=1, volume=T["volume_stress"], locked=loans[:1]
+    )
+
+    # Earlier opening is a quotation target conditional on physical handover.
+    # Keep a failed fixed-loan trial and separately resize the debt.
+    fast = TEST["earlier_quarters"]
+    yield programme("earlier fixed loans", advance=fast, locked=loans)
+    resized = programme("earlier resized loans", advance=fast)
+    yield resized
+    earlier = [x["bank"] for x in resized["facilities"]]
+    yield programme("earlier first only", advance=fast, count=1, locked=earlier[:1])
+    yield programme("earlier 90% traffic", advance=fast, volume=STRESS, locked=earlier)
+    yield programme(
+        "earlier escalation",
+        advance=fast,
+        escalation=TEST["escalation"],
+        locked=earlier,
+    )
+    yield programme(
+        "higher receipt fixed loans", ticket=TEST["alternative_fare"], locked=loans
     )
 
 

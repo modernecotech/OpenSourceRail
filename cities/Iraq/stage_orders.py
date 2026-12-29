@@ -98,7 +98,7 @@ def calendar(system, ring):
         duration = (
             M["build_quarters"] / 4
             if stage == 1 or not ring
-            else len(M["ring_local_draw"])
+            else M["ring_build_quarters"] / 4
         )
         jobs = [r for r in orders if (r["line"] in NETWORK["first"]) == (stage == 1)]
         for job in sorted(jobs, key=lambda x: (-x["calendar_days"], x["section"])):
@@ -207,7 +207,7 @@ def costs(system, level, ring):
         risk_and_freight=row["allowance_usd_m"],
         additional_service=rate,
         automation=staffing["automation_capex"],
-        uk_premium=uplift
+        uk_premium=uplift,
     )
     installed = sum(build.values())
     if not isclose(
@@ -222,7 +222,7 @@ def costs(system, level, ring):
     upkeep = dict(
         **row["annual_operations_usd_m"],
         automation_staff=staffing["rail_change"],
-        additional_service=increment * D["gate_upkeep"]
+        additional_service=increment * D["gate_upkeep"],
     )
     # Persist the first renewal age and cost of each series. Programme the
     # replacements of stage two from its own opening, up to the same expiry.
@@ -278,7 +278,52 @@ def priced(case, reach, interval):
     jobs = calendar(x, ring)
     if f["shift_days_with_tail"] > f["available_shift_days"]:
         raise ValueError("Review the first opening date")
+    # Retain the priced breakdown for the investor's two physical orders.
+    # Keep the opening and cumulative works separate until an explicit diff.
+    from .factory import BASIS
+
+    detail = {}
+    if interval == NETWORK["interval_s"] and set(case["net"]["lines"]) in (
+        set(NETWORK["first"]),
+        set(NETWORK["first"] + NETWORK["next"]),
+    ):
+        cost = x["cost_cases"][BASIS]
+        detail = dict(
+            assembly=x["assembly_id"],
+            candidate=x["candidate_id"],
+            evaluation=x["evaluation_id"],
+            vehicle=f,
+            stations=x["station_templates"],
+            foundation=x["foundation_schedule"],
+            quantities=dict(q),
+            station_usd=cost["station_items_usd"],
+            energy_usd_m=cost["plant_usd_m"],
+            duties=cost["included_logistics_tax_usd_m"],
+            workforce=x["workforce"],
+            train_km_year=s["running_train_km_year"],
+            sections=x["elevated_orders"],
+            yard_plan={
+                k: v
+                for k, v in h.items()
+                if k not in {"paired_line_programmes", "road_line_programmes"}
+            },
+            support_and_track=x["workforce"][
+                "additional_standard_support_and_track_planning_hours"
+            ][BASIS],
+            stationary_mwh=p["stationary_mwh"],
+            grid_gwh=p["annual_grid_gwh"],
+            stock={
+                k: sorted(line["station_ids"])
+                for k, line in case["net"]["lines"].items()
+            },
+            feed=[
+                r["rail_feed_screen"]
+                for r in x["elevated_orders"]
+                if r["rail_feed_screen"]
+            ],
+        )
     return dict(
+        **(dict(delivery=detail) if detail else {}),
         candidate=x["candidate_id"],
         assembly=x["assembly_id"],
         evaluation=x["evaluation_id"],

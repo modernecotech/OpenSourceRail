@@ -53,6 +53,14 @@ Use equity for the early local invoices and start bank draws in quarters 13 and 
 
 The first lines could open in year 7 and the extension in year 9. At the same share price for everyone, the founder’s nominal pre-tax return on $200m is 13.27% a year if both proceed and 14.69% if only Stage 1 proceeds. Before committing, check the cost of delay, changes in fares and borrowing rates, and fewer passengers. Check the [quarterly cash](cities/Iraq/Baghdad-stages/quarterly.csv), [evidence for the second raise](cities/Iraq/Baghdad-stages/issues.csv) and [route map](cities/Iraq/Baghdad-stages/network.svg). No lending, bids or concessions are agreed.
 
+### What the price and schedule assume
+
+**[See the delivery drawings and SWOT](cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf)** · [Trace labour and equipment](cities/Iraq/Baghdad-stages/DELIVERY.md) · [Download the offline quote check](cities/Iraq/Baghdad-stages/Quote-check.html)
+
+The first order targets **$11.01m per route km installed** and **$12.93m through opening**. Its $1,683.04m works bill includes $115.89m for 109 station sites, $228.45m for 129 trains, $27.45m for two depots and control, and $12.31m for the train works and rescue vehicles. These are estimates. A quarter of interest at full borrowing would cost $23.20m, more than the $22.56m left under the first limit.
+
+The programme allows **six years for the first order and seven from the second close**. Work overlaps. First fares fall in years 7 and 9. Ask contractors to price years 6 and 8 with more station teams, a second track crew on M16 and the same six months of trials. At unchanged works prices this would take $206.67m at formation and $446.68m at month 12, up from $200m and $343.34m. Verify land, paid shifts, fuel, hire, lifting equipment, training and vehicle needs before committing.
+
 **Survey two crossing lines in eastern Baghdad.** Of 1,599 potential opening sections in 18 cities, M09 reaches the most residents within an 800 m walk among those serving a mix of destinations. Adding T03 near Sadr City would bring another 184,318 residents within that distance. An Iraqi lead investor could release $150,000 for legal and governance work within a $1.5m founding budget. Use the [first 90 days](cities/Iraq/First-lines/README.md#first-90-days) to count journeys, test prices and agree access.
 
 The shorter openings below follow sections of Stage 1. Choose one programme and count each section once.

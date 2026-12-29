@@ -9,7 +9,7 @@ from .inputs import ROOT
 from .visuals import bar_rows
 
 
-def engineering_pages(b, i, r, a, lines, points, d, results, files):
+def engineering_pages(b, i, r, a, lines, points, d, results, files, plan):
     n = r["name"]
     mid = n == REGION
     title = "Central Euphrates" if mid else n
@@ -245,11 +245,44 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
             ),
             ("Design, testing and risk", cap - c["direct_total_usd_m"]),
         ],
-        step=24,
+        step=22,
     )
     b.p(
-        f"At {q['ground_sites']} ground stations replace elevated supports and panels with a ground slab. Keep all equipment, emergency exits and accessible entrances. With full station rates the saving is {money(saving['no_station_credit_usd_m'])}. Keeping all common civil costs as well leaves {money(saving['full_common_and_stations_usd_m'])}.",
+        f"Retain equipment, exits and accessible entrances at {q['ground_sites']} surface stations. With full station rates, the saving is {money(saving['no_station_credit_usd_m'])}. With common civil costs also unchanged it is {money(saving['full_common_and_stations_usd_m'])}.",
         10.5,
+    )
+    stock = plan["series"]
+    if stock["configuration"] != a["stock_configuration"]:
+        raise ValueError("Bid and factory configuration differ")
+    bid = plan["installed"]["optimised"]["direct_scope_usd_m"]
+    b.h("Direct orders at the proposed timetable")
+    b.table(
+        ["Before shared costs", "Order", "Included in works"],
+        [
+            [
+                "Stations with access",
+                f"{r['sites']} sites",
+                money(bid["stations_access"]),
+            ],
+            [
+                "Trains with spares",
+                f"{a['fleet']} six-car sets",
+                money(bid["vehicles"]),
+            ],
+            [
+                "Depots and control",
+                f"{stock['maintenance_bays']} repair bays",
+                money(bid["depots_control"]),
+            ],
+            [
+                "Factory, tools and rescue",
+                f"{num(stock['vehicle_floor_m2'])} m² hall",
+                money(bid["tooling_recovery"]),
+            ],
+        ],
+        [208, 147, 154],
+        18.5,
+        9.8,
     )
     b.call(
         f"At the costed six-minute service the whole line averages {money(cap/r['km'])} per route-km. The investor case then changes the timetable, prices and commercial scope. Obtain comparable contractor quotations."
@@ -313,6 +346,10 @@ def engineering_pages(b, i, r, a, lines, points, d, results, files):
     b.p(
         f"Start with local inspection, assembly and maintenance of {a['fleet']*6:,} cars. Qualify parts in stages. Check the crane loads, delivery roads, soils, {q['major_bridges']} major water crossings and {q['flyovers']} crossings between lines away from stations. Price exceptional spans before an order.",
         10.8,
+    )
+    b.p(
+        f"The financing plan allows {a['build']} years including at least six months for fit-out and trials after the standard deck. Allow {num(stock['direct_hours'])} hours for train assembly and up to {p['haul_vehicles']} haul vehicles for beams. Quote drivers, lifts, plant hire and standby inside each package. Test earlier openings against access, commissioning and cash calls.",
+        10.5,
     )
     b.h("Power and service changes")
     b.p(

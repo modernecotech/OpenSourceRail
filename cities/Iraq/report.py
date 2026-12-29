@@ -25,6 +25,7 @@ from .illustrations import gallery, PLATES
 from .capital import REQUEST, SOURCE, SEED, investor_cases, parallel
 from .annex import annex
 from .chapters import engineering_pages
+from .stage_chapter import swot
 
 COMPANY = "Iraqi Railway Company"
 ORIGIN = HERE / "origin.toml"
@@ -292,9 +293,11 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
         "Select a network below. Each chapter includes its route plan, operating assumptions, origin budgets, financing, cash flows and conditions for proceeding.",
         10.5,
     )
-    for i, n in enumerate(names + ["Technical annex", "Illustrated guide"]):
+    for i, n in enumerate(
+        names + ["Technical annex", "Illustrated guide", "Baghdad delivery and costs"]
+    ):
         y = b.y
-        j = 30 + 15 * i if i < 20 else 330
+        j = 30 + 15 * i if i < 20 else 330 if i == 20 else 330 + len(PLATES)
         b.box(43, y, 509, 23, MIST if i % 2 else WHITE)
         b.txt(54, y + 16, f"{i+1:02}    {n}", 11, INK, True)
         label = (
@@ -303,7 +306,11 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
             else (
                 "Regional alternative"
                 if i == 18
-                else "System and evidence" if i == 19 else "Engineering drawings"
+                else (
+                    "System and evidence"
+                    if i == 19
+                    else "Engineering drawings" if i == 20 else "Dates and quantities"
+                )
             )
         )
         b.txt(410, y + 16, label, 10, SLATE, False, True)
@@ -315,8 +322,8 @@ def opening(b, base, results, weights, files, offers, rows, first, stages):
             relative=0,
             thickness=0,
         )
-        b.y += 24
-    b.y += 12
+        b.y += 23.5
+    b.y += 4
     b.p(
         "Pages 4-13 cover both rounds of capital in Baghdad. Pages 14-27 explain full-network investment and contracts. Page 29 compares bids. Use the regional offer or its three city alternatives. Returns use nominal dollars.",
         10,
@@ -482,7 +489,7 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
         if l["code"] != x["line"]:
             raise ValueError("Mixed service identity")
         l.update(active=x["active"], seconds=x["seconds"], km_year=x["train_km"])
-    engineering_pages(b, i, r, a, lines, points, d, results, files)
+    engineering_pages(b, i, r, a, lines, points, d, results, files, plan)
 
     def page(t):
         b.page(n, t)
@@ -836,31 +843,39 @@ def proposal(b, i, r, results, detail, annual, weights, files, offers, loans):
             for e in [offers[n, k, "buyer"]]
         ],
         [129, 103, 86, 65, 126],
-        17,
+        15.8,
+        9.7,
     )
     b.p(
-        f"At {P['inflation']:.0%} annual inflation, the nominal return equals {(1+launch['irr'])/(1+P['inflation'])-1:.2%} in purchasing power. Flat prices remove inflation. Frozen fares keep other prices rising. Require $1.30 of available cash per $1 due.",
-        10.5,
+        f"With {P['inflation']:.0%} inflation, the real return is {(1+launch['irr'])/(1+P['inflation'])-1:.2%}. Test $1.30 per $1 due. Both lower debt cases lose 10% of trips. Walk reach excludes public fees. Returns exclude tax.",
+        10.0,
     )
-    b.p(
-        "The walk test caps demand at measured street reach. It excludes public payments. Both lower debt cases assume 10% fewer trips. Investors fund overruns. All returns exclude tax.",
-        10.5,
+    b.h("SWOT for this concession")
+    risk = offers[n, "matched overrun", "buyer"]
+    swot(
+        b,
+        f"One team maintains {a['fleet']} standard trains and serves {r['sites']} stations.",
+        f"Commit {money(launch['through_opening'])} before service. Building takes {a['build']} of the 35 concession years.",
+        f"Test shops at {r['sites']} stations and {a['blocks']} street units. Pilot sales first.",
+        f"A 10% overrun takes cash to {money(risk['through_opening'])}. Check soil, utilities and currency.",
+        size=9.2,
     )
-    b.h("If interest must be paid during construction")
     prompt = loans["prompt repayment"]
     stress = offers[n, "matched lower", "buyer"]
     rate = f"{prompt['irr']:.1%}" if prompt["irr"] is not None else "unresolved"
     b.p(
-        f"With 10% fewer trips, full payments from opening and no public operating fee, test {money(prompt['through_opening'])} of investor cash and {money(prompt['bank'])} of commercial debt. Cover is {prompt['cover']:.2f} times. Equity IRR is {rate}. The buyer pays 15% of the export package directly.",
-        10.6,
+        f"Pay interest during construction and full instalments from opening, with 10% fewer trips and no public fee. Test {money(prompt['through_opening'])} cash and {money(prompt['bank'])} bank debt. Cover is {prompt['cover']:.2f}x. Equity IRR is {rate}.",
+        10.1,
     )
     if a["availability"] or not prompt["screen"]:
-        b.call(
-            "On hold under these terms. Reduce initial scope, revise the bid or secure different finance. Recheck access and willingness to pay before any public support request."
+        b.p(
+            "On hold. Revisit the scope, finance and willingness to pay before requesting public support.",
+            10.6,
         )
     else:
-        b.call(
-            f"Proceed to surveys and lender enquiries only. At half demand under the original terms investors face {money(stress['later_calls'])} of additional calls. Prove the price, service and land rights first."
+        b.p(
+            f"Survey first. Test land and prices. Half demand could require {money(stress['later_calls'])} in later calls.",
+            10.6,
         )
     b.link(
         "Compare borrowing structures and actual investor cash",
@@ -1104,9 +1119,15 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
             single.c.save()
     annex(b, files, first)
     gallery(b, files)
+    from . import delivery_pages
+
+    delivery_pages.pages(b, stages, files)
+    delivery_pages.standalone(
+        path.parent.parent / "Baghdad-stages" / "Delivery-and-costs.pdf", stages, files
+    )
     if b.y > 784:
         raise ValueError(("Final page overflow", b.y))
     b.c.save()
-    if b.n != 329 + len(PLATES):
+    if b.n != 329 + len(PLATES) + delivery_pages.COUNT:
         raise ValueError("Check book pagination")
     return sorted(files)

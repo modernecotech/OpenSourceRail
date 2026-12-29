@@ -6,6 +6,8 @@
 
 **[Two rounds of capital for Baghdad](../../../../Iraq/Baghdad-stages/README.md).** Seek $200m initially for 152.9 km and another $200m one year later to add 135.0 km. At fixed 2026 prices these require $1,977.4m and $1,978.5m including interest, fees and reserves. Arrange $685.3m and $523.6m in additional equity plus separate bank facilities. The founding investor's nominal pre-tax return is 13.27% at equal share prices. [Check the quarterly calls](../../../../Iraq/Baghdad-stages/quarterly.csv) before ordering. The short openings and full Baghdad proposal overlap the staged option.
 
+[Inspect the construction calendar and SWOT](../../../../Iraq/Baghdad-stages/Delivery-and-costs.pdf). Six and seven years of overlapping work put first fares in years 7 and 9. Check station teams, train works, depots, lifting equipment, haulage and wage allowances before pricing earlier service. [Test a contractor quote](../../../../Iraq/Baghdad-stages/Quote-check.html).
+
 **First study in eastern Baghdad.** Survey [M09 and T03](../../../../Iraq/First-lines/README.md) together. Test a $2 net fare, without land sales, public operating payments or shop income. M09 alone has 10 stations over 11.66 km. It needs 48,878 paid journeys per day with $168m of shareholder capital. At 183,943 daily journeys the pre-tax return on that cash could reach 35.39%.
 
 Both lines would reach 504,334 residents within 800 m on foot over 22.45 km. The optimised works estimate is $397.8m. With $200m from shareholders, the pair needs 139,485 paid trips per day. At 286,333 the test gives 3.19× cover and 37.26% equity IRR.

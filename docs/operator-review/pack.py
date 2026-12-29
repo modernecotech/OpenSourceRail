@@ -39,6 +39,8 @@ a:hover,a:focus{text-decoration:underline}nav strong,small{display:block}small{c
 <a href="cities/Baghdad/engineering/simulation/audited-enquiry.zip" download><strong>Corrected Airport budgetary enquiry</strong><small>Price lots and return forms for the 17.46 km study. Its schedule puts the first girder before its supports. Keep dates and timed cash on hold.</small></a>
 <a href="docs/operator-review/delivery/README.md"><strong>Workforce and training</strong><small>Inspect shift coverage, hiring and training provision.</small></a>
 <a href="cities/Baghdad/engineering/simulation/AUDIT-RESULTS.md"><strong>Corridor assumption audit</strong><small>Review service delivered, electrical outages, civil quantities and the priced scope.</small></a>
+<a href="cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf"><strong>Which work sets the opening date?</strong><small>Review the station teams, factory, depots, trains and plant for the phased Baghdad offer.</small></a>
+<a href="cities/Iraq/Baghdad-stages/Quote-check.html"><strong>Check a contractor quote</strong><small>Replace a matched price, allow for field vehicles or see how much an extra quarter of interest would cost.</small></a>
 <a href="cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html"><strong>What a few seconds can buy</strong><small>Compare two bends and try different speed limits on the proposed M09 and T03 lines. Inspect the separate Stage 1 bill.</small></a>
 <a href="cities/Baghdad/Baghdad-Metro-Proposal.pdf"><strong>Baghdad metropolitan study</strong><small>Read the routes, local delivery options and the purchasing case.</small></a>
 </nav><p><a href="docs/operator-review/delivery/vehicle-works.svg">Vehicle works plan</a> · <a href="cities/Baghdad/engineering/mechanical/civil/LIVE-STOCK.md">Live viaduct stock</a> · <a href="cities/Baghdad/engineering/mechanical/civil/rail-fed/terminal-yard.png">Terminal yard plan</a> · <a href="cities/Baghdad/METROPOLITAN-NETWORK.md">Baghdad network logic and walking coverage</a></p>
@@ -113,6 +115,8 @@ def workshop_files():
             files.add(f)
     files.update(ROOT / f for f in ('LICENSE.md', 'cities/Baghdad/Baghdad-Metro-Proposal.pdf',
                  'cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html',
+                 'cities/Iraq/Baghdad-stages/Quote-check.html',
+                 'cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf',
                  'cities/Baghdad/IRAQ-CAPITAL.md', 'cities/Baghdad/IRAQ-ESTIMATES.md', 'cities/Baghdad/IRAQ-POWER.md',
                  'cities/Baghdad/airport-integration.html', 'cities/Baghdad/airport-integration.css',
                  'cities/Baghdad/CITYWIDE-SERVICE.md', 'cities/Baghdad/citywide-service.json',

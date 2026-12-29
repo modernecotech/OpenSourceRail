@@ -93,6 +93,40 @@ The [Iraqi Railway Company proposal](../../cities/Iraq/Iraqi-Railway-Company/Inv
 
 How far would a first $200m go? In the [Baghdad capital plan](../../cities/Iraq/Baghdad-stages/README.md) it pays for studies, loan fees, the deposit and early bills. At fixed 2026 prices, a 152.9 km first order needs another $685.3m of equity and $1,092.2m of loans. A new investor could subscribe $200m a year later for an extension of 135.0 km. Check the [cash by quarter](../../cities/Iraq/Baghdad-stages/quarterly.csv). The first order must stand on its own if the second investor declines.
 
+## How much time does the work need?
+
+The first three lines in the Baghdad capital plan allow six years for
+construction and trials. A year after the first close, the company would
+seek a separate order for the outer ring and two more lines. Allow seven
+years from that second close. The company could then collect fares from
+year seven on the first routes and year nine on the rest.
+
+The [delivery drawings](../../cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf)
+show what it means to save a year. The first order would need 29 station
+teams in place of 19. The outer ring would need two track crews.
+A second order of 720 cars needs production space for 20 more cars
+than its new bays can finish in the proposed window. Agree when a bay
+from the first order can be reused. Test the depot, factory and station
+handovers together before changing the opening date.
+
+## What does a price per kilometre include?
+
+For that first order, the installed price of $11.01m per route kilometre
+already includes the trains, depot and station buildings, equipment and
+power supply. Financing, reserves and formation bring the cash needed
+to $12.93m per kilometre through opening. The price depends on efficient
+local production, available land and firm delivery terms. Iraqi building
+records suggest the factory hall in particular needs a fresh quotation.
+
+An [equipment and labour check](../../cities/Iraq/Baghdad-stages/DELIVERY.md)
+starts with a simple question. Who supplies the driver when a truck moves
+a girder? In this estimate the driver comes with the trip price. The
+launcher crew has a separate payroll. Adding every hour again would count
+part of the work twice. Ask for comparable offers covering crews, waiting
+time, fuel, plant hire, insurance and access.
+
+## Who covers each shift?
+
 A driverless train still needs people to help passengers and recover a failed service. In the private Samawah study, one security officer on duty per station takes 117 full-time posts to cover the roster. The full private Samawah concession allows $15.89m a year for operations, including automation and support. The independent Baghdad concession allows $143.13m. These estimates use the services in the city bids. Ask how the operator will assist a wheelchair user at a busy station during a lift failure.
 
 The larger private Baghdad network includes suburban extensions on fenced track. The [factory and power study](../../cities/Iraq/BATTERY.md) tests steel cars assembled in Iraq, batteries charged at stops and solar electricity. Longer station stops can mean extra trains to keep the same interval. Include the additional cars, depot space, battery replacements and reserve staff when comparing offers.

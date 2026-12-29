@@ -10,6 +10,25 @@ The [two-stage capital plan](Baghdad-stages/README.md) tests a $2bn limit per or
 
 **The timing of debt matters.** Commit the Iraqi loans before starting work. Use the equity allocated to local works first. Draw those loans from quarters 13 and 14 against certified invoices. The orders then need $1,977.4m and $1,978.5m through opening. If the bank must lend against every local invoice from the outset the two requirements rise to $2,037.2m and $2,028.3m. Using equity earlier saves about $109.6m in combined funding. Tying up that cash sooner reduces the present value for all shareholders by $13.0m at a 12% discount rate.
 
+### Can an earlier opening pay for the extra crews?
+
+Keep the same routes. The model allows 24 quarters from the first close and 28 from the second. The second starts in quarter 5. Test opening each four quarters earlier. The [delivery guide](Baghdad-stages/Delivery-and-costs.pdf) shows the parallel station, track, depot and train work. It also identifies the [labour, plant and vehicles inside each price](Baghdad-stages/DELIVERY.md).
+
+| Timing for Stage 1 and the added lines | 6 and 7 years | 5 and 6 years |
+|---|---:|---:|
+| First passenger revenue | Years 7 and 9 | Years 6 and 8 |
+| Equity at formation | $200.00m | $206.67m |
+| Equity at month 12 | $343.34m | $446.68m |
+| First order through opening | $1,977.44m | $1,940.80m |
+| Additional order through opening | $1,978.53m | $1,935.56m |
+| Founder IRR after expansion, equal share price | 13.27% | 14.46% |
+
+Bring $6.67m of partner equity alongside the founder for the faster launch. Otherwise the first account runs short in quarter 4. By month 12 the two calls total $653.36m, up from $543.34m. The $36.64m reduction in first-order funding includes $4.73m from resizing the loans. Total first-order equity falls by $20.34m.
+
+With the original loans the faster case gives 1.282× cover at 90% traffic. Reducing the first commercial loan from $725.53m to $709.24m restores 1.30×. The table assumes no acceleration premium. The apparent $36.64m saving on the first order is a limit to investigate, before changes to funding terms or bid prices. Fares, operating expenses and renewals start indexing with first service. Earlier operation can bring replacements forward within the same concession. See [the additional funding tests](Baghdad-stages/tests.csv).
+
+### Pricing the second investment
+
 At a common share price, the founder's estimated return is 14.69% for the first order alone and 13.27% after expansion. [Test the second share price](Baghdad-stages/issues.csv), check [peak commitments](Baghdad-stages/annual.csv) and [quarterly settlement](Baghdad-stages/quarterly.csv). With 3% annual construction inflation both orders would need more money. Stage 1 includes both eastern sections in the survey. Price the short opening below as a fallback if those orders are too large.
 
 ## Compare the same opening service

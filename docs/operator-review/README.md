@@ -15,6 +15,8 @@ Start with Baghdad’s current route, station access, service and delivery costs
 
 ## Open the engineering evidence
 
+[Check Baghdad delivery and costs](../../cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf) and [try a contractor quote offline](../../cities/Iraq/Baghdad-stages/Quote-check.html). Ask what is included in the crane, factory and haulage rates. Price any missing people or service vehicles before relying on an earlier opening.
+
 [Explore speed and cost in Baghdad](../../cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html). Download the diagram and open it in a browser. Try both bend layouts and change the speed limit of the proposed M09 and T03 services. Identify which costs change with the timetable alone.
 
 The metropolitan package prices its mapped route and construction scope. The **17.46 km Airport** study exercises its own electrical and braking requirements. Obtain matched budgetary supplier returns and identify the measurements needed to close protection and fit. [Airport audit](../../cities/Baghdad/engineering/simulation/AUDIT-RESULTS.md) · [Six-site enquiry](../../cities/Baghdad/engineering/simulation/audited-enquiry.zip) · [Radial enquiry](../../cities/Baghdad/engineering/simulation/audited-enquiry-radial30.zip)

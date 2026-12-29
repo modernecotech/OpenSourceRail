@@ -11,7 +11,7 @@ Regenerate from the repository root with:
 python3 tools/automation/generate-doc-index.py
 ```
 
-Indexed Markdown files: **271**.
+Indexed Markdown files: **272**.
 
 ## Sections
 
@@ -20,7 +20,7 @@ Indexed Markdown files: **271**.
 | [.github](#github) | 1 |
 | [LICENSES](#licenses) | 1 |
 | [Repository Root](#repository-root) | 6 |
-| [cities](#cities) | 97 |
+| [cities](#cities) | 98 |
 | [crates](#crates) | 2 |
 | [deployment](#deployment) | 3 |
 | [docs](#docs) | 141 |
@@ -142,6 +142,7 @@ Indexed Markdown files: **271**.
 | [`cities/Baghdad/maps/README.md`](../cities/Baghdad/maps/README.md) | Baghdad railway maps |
 | [`cities/Baghdad/maps/STATION-PRICING.md`](../cities/Baghdad/maps/STATION-PRICING.md) | Baghdad station sites and prices |
 | [`cities/Iraq/BATTERY.md`](../cities/Iraq/BATTERY.md) | Buying parts and building battery trains in Iraq |
+| [`cities/Iraq/Baghdad-stages/DELIVERY.md`](../cities/Iraq/Baghdad-stages/DELIVERY.md) | Baghdad • what it would take to open |
 | [`cities/Iraq/Baghdad-stages/README.md`](../cities/Iraq/Baghdad-stages/README.md) | Baghdad • Raising capital in two stages |
 | [`cities/Iraq/COSTS.md`](../cities/Iraq/COSTS.md) | How OpenSourceRail can lower the cost of an urban railway |
 | [`cities/Iraq/FUNDING.md`](../cities/Iraq/FUNDING.md) | How far could $200m to $500m of investor cash go? |

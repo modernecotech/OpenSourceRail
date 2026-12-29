@@ -8,6 +8,8 @@ An Iraqi private operator could seek a **35-year concession** for each network. 
 
 **[Finance the first three Baghdad routes and a later extension](Baghdad-stages/README.md).** With a $200m lead subscription, test 152.9 km for $1,977.4m all-in. A further $200m a year later could support a second financing of $1,978.5m for 135.0 km. The company also needs binding subscriptions for $1,208.8m, commercial loans and approved buyer credit. Check the [quarterly account](Baghdad-stages/quarterly.csv). The staged proposal fixes construction at 2026 prices and raises fares and operating costs 3% a year from opening.
 
+[Review the first-order SWOT, labour and equipment](Baghdad-stages/DELIVERY.md) and [compare the overlapping programmes](Baghdad-stages/Delivery-and-costs.pdf). Test years 6 and 8 against first fares in years 7 and 9. Each complete city proposal has its own site counts, fleet, construction period and SWOT.
+
 **Investigate M09 and T03 together in eastern Baghdad.** M09 reached the most residents within 800 m on foot among 1,599 sections in 18 cities. T03 would connect at one station near Sadr City. [Survey the routes](First-lines/Field-book.pdf), transfer, feeder buses, commercial streets, schools and hospitals. Publish the reasons for the choice after 90 days.
 
 ![The first two routes for survey in eastern Baghdad](First-lines/network.svg)

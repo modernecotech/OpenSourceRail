@@ -1037,6 +1037,8 @@ M09, M15 and T03 would cover **{stage['km']:.1f} km** with {stage['stations']} s
 
 That is **${stage['usd_m_per_km']:.2f}m per route km**. The [funding plan](Baghdad-stages/README.md) needs **{money(stage['uses_usd_m'])}** through opening, including formation, interest, fees, working cash and debt reserves. The second order has its own closing. A separate 22 km start or a full city concession would replace these overlapping works.
 
+[Inspect the package costs, paid hours, machinery and vehicles](Baghdad-stages/DELIVERY.md) or [try a matched bid offline](Baghdad-stages/Quote-check.html). The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
+
 ### What the company would spend over 35 years
 
 | Stage 1 alone | Nominal cash cost | Share |

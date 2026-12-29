@@ -163,6 +163,9 @@ INPUTS = tuple(dict.fromkeys((
     "cities/Iraq/Iraqi-Railway-Company/cost-basis.json",
     "cities/Iraq/Iraqi-Railway-Company/staffing.csv",
     "cities/Iraq/Baghdad-stages/plan.json",
+    "cities/Iraq/Baghdad-stages/delivery.json",
+    "cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf",
+    "cities/Iraq/Baghdad-stages/DELIVERY.md",
     "cities/Iraq/COSTS.md",
     "tools/automation/build-doc-book.py",  # Shared Markdown/PDF renderer; historical selection is not imported.
     "tools/automation/build-book-map-excerpts.py",

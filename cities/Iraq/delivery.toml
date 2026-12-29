@@ -1,0 +1,78 @@
+# Baghdad orders at the five-minute peak, 29 December 2026.
+# Working targets for quotations only. These dates run from each financial
+# close. The 35-year common term always runs from the first close.
+# A permit, completed test, supplier offer or entitlement is never implied.
+[programme]
+# Six months for site release, utility diversions and access before erection.
+# Unlike the published crew-only calculation, do not assume a day-zero site.
+site_months = 6
+# The two non-production years in mandate.toml allow opening the works and
+# proving the train. Retain twelve months for each. The last six months
+# from raises.toml are whole-system trials within or after vehicle proving.
+factory_months = 12
+vehicle_proof_months = 12
+ramp_months = 3
+# Witnessed checks on a representative prototype after depot test access.
+# Allow two months for this target, conditional on prior off-site evidence.
+# No automatic release to series if the evidence takes longer.
+prototype_checks_months = 2
+# Starter test access and space for the first deliveries by series start.
+# Remaining depot construction, workshops and stabling by month 24.
+depot_months = 24
+# Ask for this cadence per line platform. Include openings, access, fire
+# and lifts. No credit for shared platforms or night work.
+station_months = 9
+station_fit_months = 3
+# Target of 250 shifts per track gang per year after possession.
+# Test this on the regional crews and obtain shifts incl. travel and testing.
+track_shifts_year = 250
+# Rolling handover of ten surveyed lots per line at whole-shift boundaries. Prove release sequence,
+# interface testing, land and crossing access. One month after the last rail
+# for the final power, signalling and control connections before system tests.
+track_lots = 10
+tie_in_months = 1
+
+[enquiry]
+# Illustrative staffing test for a site front. Apply only to the comparison
+# with an inclusive station rate. No roster, productivity or labour order.
+engineer = 1
+skilled = 3
+semi_skilled = 2
+unskilled = 4
+
+# Context only. No rate in this table changes a budget, vehicle choice or
+# financing limit. The two building tables use Baghdad governorate and
+# estimated cost in thousands of Iraqi dinars.
+[evidence]
+checked = "2026-12-29"
+building_permits = "https://www.cosit.gov.iq/documents/buildings/Construction%20permits/2025/%D8%AA%D9%82%D8%B1%D9%8A%D8%B1%20%D8%A7%D8%AC%D8%A7%D8%B2%D8%A7%D8%AA%202025%D8%A7%D9%84%D8%A8%D9%86%D8%A7%D8%A1%20%D9%88%D8%A7%D9%84%D8%AA%D8%B1%D9%85%D9%8A%D9%85%20%20%D8%A7%D9%84%D8%A7%D8%AE%D9%8A%D8%B1.pdf#page=26"
+permits_table = "Iraq Statistics and GIS Authority, 2025 construction permits, table 16"
+factories = 12
+factory_thousand_iqd = 9454000
+factory_m2 = 23158
+workshops = 1
+workshop_thousand_iqd = 122000
+workshop_m2 = 305
+completed = "https://www.cosit.gov.iq/documents/buildings/Private%20sector%20buildings/%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B9%20%D8%A7%D9%84%D8%AE%D8%A7%D8%B52024%20.pdf#page=20"
+completed_table = "Iraq Statistics and GIS Authority, 2024 private buildings, table 8, estimated cost of completed buildings"
+completed_count = 6
+completed_thousand_iqd = 6662244
+completed_m2 = 15719
+market = "https://cosit.gov.iq/documents/buildings/Employees%20wages/2026/%D8%A7%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%AF%20%D8%A7%D9%84%D8%A7%D9%86%D8%B4%D8%A7%D8%A6%D9%8A%D8%A9%20%D9%84%D8%B4%D9%87%D8%B1%20%D8%AA%D8%B4%D8%B1%D9%8A%D9%86%20%20%D8%A7%D9%84%D8%A7%D9%88%D9%84.pdf#page=4"
+market_table = "Iraq Statistics and GIS Authority, October 2026 daily wages by governorate, p. 4, Baghdad"
+# IQD per day, observed wages. Eight hours per shift from the erection
+# model is a comparison convention. Employer burdens are additional.
+wage_skilled = 75000
+wage_semi_skilled = 35000
+wage_unskilled = 25000
+wage_engineer = 80000
+# Single retail asking price, not a paid invoice or wholesale award.
+pickup = "https://www.iqcars.net/en/car/baghdad/toyota/hilux/541307"
+pickup_measure = "iQ Cars, Baghdad, advert 541307, 2025 double-cab 4x2 pickup, listed 0 km, IQD"
+pickup_iqd = 50000000
+packs = "https://about.bnef.com/insights/clean-transport/battery-pack-prices-rise-5-to-117-per-kilowatt-hour-as-storage-demand-and-policy-changes-push-up-costs-bloombergnef/"
+pack_measure = "BloombergNEF battery price survey, 1 December 2026, LFP packs across applications, USD/kWh"
+lfp_pack_usd_kwh = 88
+pv = "https://www.irena.org/-/media/files/irena/agency/publication/2026/jul/irena_tec_rpgc_in_2025_2026.pdf#page=59"
+pv_measure = "IRENA, Renewable power generation costs in 2025, p. 59, utility-scale solar PV, China weighted average total installed USD/kW"
+pv_installed_usd_kw = 533

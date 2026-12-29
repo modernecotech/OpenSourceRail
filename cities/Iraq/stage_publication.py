@@ -3,7 +3,7 @@
 from html import escape
 from itertools import chain
 import json
-from . import cartography as art
+from . import cartography as art, delivery
 from .book import money, num, price
 from .capital import write_csv
 from .inputs import study
@@ -223,6 +223,7 @@ def publish(parent):
         order=order[PEAK][:2],
     )
     plan["limits"] = limits
+    plan["delivery"] = delivery.publish(folder, plan)
     reader(folder, plan)
     return plan
 
@@ -242,6 +243,10 @@ def year_end_renewals(full):
 
 def reader(folder, p):
     case = p["cases"]
+    audit = p["delivery"]
+    pkg = audit["packages"][0]
+    fast = audit["cash"]["earlier resized loans"]
+    labour = pkg["resources"]
     full = p["full"]
     first = p["first"]
     a, b = p["order"]
@@ -277,6 +282,10 @@ def reader(folder, p):
     for key, heading in [
         ("first only", "First stage only"),
         ("two closes", "Two stages"),
+        ("earlier fixed loans", "Earlier service with unchanged loans"),
+        ("earlier resized loans", "Earlier service with resized loans"),
+        ("earlier 90% traffic", "Earlier service at 90% traffic"),
+        ("earlier escalation", "Earlier service, 3% annual works inflation"),
         ("second delayed", "Raise Stage 2 a year late"),
         ("reuse surplus", "Reinvest available cash"),
         ("advance invoices", "Banks reimburse a quarter later"),
@@ -325,6 +334,14 @@ One 35-year Baghdad concession would contain two orders. Start with complete lin
 
 [Open the map](network.svg) · [Download lines and stations](network.geojson) · [Inspect service loads](routes.csv) · [Construction sequence](construction.csv)
 
+## What would make an earlier opening credible
+
+[See the schedule, labour, machinery and SWOT](DELIVERY.md) · [Illustrated cost guide](Delivery-and-costs.pdf) · [Test a contractor price](Quote-check.html)
+
+Allow six years for the first railway, then seven years from the separate second close for the larger ring order. The work overlaps. First fares arrive in years 7 and 9. The ring allowance is {RULES['mandate']['ring_build_quarters']} quarters. Bring both openings forward {RULES['test']['earlier_quarters']} quarters in the timing test. Ask contractors to price years 6 and 8 with the same lines and safety checks. Bring {money(fast['annual_equity_first_m'])} at formation, including {money(fast['annual_equity_first_m']-f['anchor'])} alongside the founder. That moves month 12 equity from {money(yr[1]['equity'])} to {money(fast['annual_equity_second_m'])} before any extra construction premium. The faster case needs earlier handovers and resized loans.
+
+The first {f['km']:.1f} km allow **{money(pkg['installed_per_km'])}/km installed** and **{money(pkg['funded_per_km'])}/km through opening**. Station, train, depot, control, factory and rescue packages comprise {money(pkg['direct_m'])} before shared costs. [The bill](package-costs.csv) includes equipment and contracted work. [Recorded hours](labour.csv) cover {labour['identified_hours']/1e6:.2f} million hours in delivery and train works, with rail and fastener supply shown separately. Site services, special works, training and field vehicles need matched bids.
+
 ## What the company needs to raise
 
 | Optimised local production | Stage 1 | Added in Stage 2 |
@@ -338,7 +355,7 @@ One 35-year Baghdad concession would contain two orders. Start with complete lin
 {funding('Loan fees','fee')}
 {funding('Insurance premium allowance','premium')}
 {funding('Undrawn loan charges','undrawn_fee')}
-{funding('Six months of peak debt service','debt_reserve')}
+{funding('Half the highest annual debt service','debt_reserve')}
 {funding('Working cash','working')}
 {funding('Formation and diligence','seed')}
 {funding('Total needed','total')}
@@ -372,7 +389,7 @@ The last column includes earmarked cash. The [annual accounts](annual.csv) also 
 
 Arrange direct settlement with suppliers on each agreed draw date. If the company pays invoices before receiving that quarter's loans, the maximum shortfall across the two dedicated accounts is **{money(maxq['before_reimbursement'])} in quarter {maxq['q']}**. That figure allows for the unspent equity in each account.
 
-Ask for separate revolving limits of {money(bl1['bridge_limit'])} and {money(bl2['bridge_limit'])} against all qualifying bills for up to one quarter. In the [advance invoices test](tests.csv), each draw clears at quarter end. The two limits peak at different times. Price 9% on amounts used, 2% upfront and 0.5% a year on the rest. Interest and fees add {money(bridge['terms']['all_in']-r['all_in'])}. Stage totals rise to {money(bl1['total'])} and {money(bl2['total'])}. That breaches the Stage 1 limit. Negotiate direct payment or resize the first order. A longer delay would need another test. This facility cannot replace an equity commitment.
+Ask for separate revolving limits of {money(bl1['bridge_limit'])} and {money(bl2['bridge_limit'])} against all qualifying bills for up to one quarter. In the [advance invoices test](tests.csv), each draw clears at quarter end. The two limits peak at different times. Price 9% on amounts used, 2% upfront and 0.5% a year on the rest. Interest and fees add {money(bridge['terms']['all_in']-r['all_in'])}. Stage totals rise to {money(bl1['total'])} and {money(bl2['total'])}. That breaches both stage limits. Negotiate direct payment or resize the first order. A longer delay would need another test. This facility cannot replace an equity commitment.
 
 ## What a UK guarantee could support
 
@@ -423,7 +440,7 @@ Read [the construction and finance inputs](../raises.toml), [capital model](../r
 - Count each resident once at the shortest walk on the street graph. Split exact ties. Give full weight within 800 m and half from 800 to 1,300 m. Test 2.4 linked trips per person, 15% by rail, 95% collected and 350 equivalent paid days. Test $2 net per paid trip. No extra airport, visitor or growth premium. Allow 1.25 boardings per linked journey, 8.5 km maximum assumed mean per boarding and unequal onboard loads. Check actual platform movements and origin-destination flows.
 - Run trains every {PEAK} seconds at peak and every six minutes in the shoulders and evenings. Run for 18 hours every day. Allow {RULES['mandate']['build_quarters']} quarters to build the first lines, with the next close {RULES['mandate']['interval_quarters']} quarters after the first. Allow seven years for the extension with a third road plant set and casting yard. On the long rings, price distinct morning and afternoon crews and verify the access permits. Include at least {RULES['mandate']['trial_months']} months to test each order. Survey sites, validate 270-tonne braking and charging, prove production and certify unattended running before accepting the timetable. Keep the six-minute proposal as a failed first-stage peak comparison.
 - Each order repays its own 7.5% 15-year export loan with equal principal every half year and a 9% 20-year bank loan with level quarterly payments from service. Cap debt at 80% of installed cost and bank lending at remaining local scope. Reduce lending to keep annual cover at least 1.30× with 10% fewer journeys. Confirm the bank appetite and draw dates. Test 2% fees, a 5% allowance on buyer principal for insurance and 0.5% a year on undrawn loans. Obtain a premium quote.
-- Spend 15% of the export package at each close. Apportion other annual invoices evenly over four quarter ends. Pay construction interest on prior balances. Set aside six months of highest annual service and three months of running costs. Start each passenger increment at 60%, then 80%, then full demand. Fares, operations and renewal costs rise by 3% per year from first service. Size quarterly deposits to fund each replacement when due and 3% handback cost on expiry.
+- Spend 15% of the export package at each close. On the original dates, spread each annual invoice share evenly over four quarter ends. For an earlier opening, keep deposits and spread the other shares in proportion to how much of each work period falls in each new quarter. Pay construction interest on prior balances. Set aside half the highest annual debt service and three months of running costs. Start each passenger increment at 60%, then 80%, then full demand. Fares, operations and renewal costs rise by 3% per year from first service. Size quarterly deposits to fund each replacement when due and 3% handback cost on expiry.
 - Allow 50% of the initial automation equipment price for replacement after 15 years. At year 35, spend {money(yr[-1]['renewal_bill'])} on renewals and handback including {money(nominal)} on traction storage for the second fleet. This assumes a serviceable fleet on return. Verify the transfer contract, duty cycles, battery warranties and disposal costs.
 - Apply available receipts first to operations, scheduled replacement contributions and loans. Retain surpluses until both orders in the case operate and cover passes. Pay dividends at year end. Return residual reserves at year 35. Terminal land and railway value to shareholders is zero. Record any cash deficit as a separate emergency subscription. The tests distinguish debt cover, shareholders’ present value, capacity and the funding limit for each order.
 

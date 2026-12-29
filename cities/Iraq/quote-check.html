@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baghdad • Check a bid against funding</title>
+<style>
+:root{color-scheme:light;--sea:#00665e;--ink:#112e42;--mist:#dfefec;--red:#9d351e;--line:#d2ddd9}
+*{box-sizing:border-box}
+body{font:16px/1.45 system-ui,sans-serif;margin:0;color:var(--ink);background:#f6f6f0;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:26px 3% 50px}strong,small{display:block}
+header{border-top:6px solid var(--sea);padding:17px 0 0;color:var(--sea);font-weight:700;letter-spacing:2px;font-size:.84rem}
+h1{font-size:clamp(1.7rem,4vw,2.5rem);margin:17px 0 5px;letter-spacing:-.025em}
+h2{margin:0 0 .55em;font-size:1.25rem}
+p{margin:.4em 0 1em;max-width:84ch}
+.options,.actions{display:flex;gap:12px;align-items:end;flex-wrap:wrap}
+input,button,select{font:inherit;background:white;border:1px solid #849d9a;border-radius:4px;color:var(--ink);padding:8px;max-width:100%}
+label{font-weight:600}select{display:block;margin-top:4px;font-weight:400}
+button{cursor:pointer;font-weight:600;color:var(--sea);border-color:var(--sea)}
+#shortTotal{display:none}
+button:disabled{opacity:.6;cursor:default}button:hover{background:var(--mist)}:focus-visible{outline:3px solid #d6970b;outline-offset:2px}
+input{width:8.5em;text-align:right;font-variant-numeric:tabular-nums;border-color:#9eafaa}
+input:invalid{background:#ffe8df;border-color:var(--red)}
+small{font-size:.85rem;color:#496070;margin:.2em 0}
+main>section{display:grid;grid-template-columns:1fr 325px;gap:18px;align-items:start;margin-top:20px}
+aside{color:white;background:var(--ink);padding:22px;position:sticky;top:15px}
+aside small{color:#c8dfeb}aside b{font-size:1.9rem}aside em{font-style:normal;color:#ffce6b}
+#status{background:var(--mist);color:var(--sea);font-weight:bold;padding:12px;margin:16px 0}
+#status.warn{background:#ffddd0;color:var(--red)}
+dl{display:grid;grid-template-columns:1fr auto;gap:.5em;font-size:.91rem;border-top:1px solid #89a3b5;padding-top:15px}
+dd{margin:0;text-align:right}
+article{padding:18px;background:#fff;min-width:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 104px 148px;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.row>*:nth-child(n+2){text-align:right}
+.row .measure{display:block;color:var(--sea);font-weight:600;font-size:.83rem;margin:.1em 0}
+.row span{overflow-wrap:anywhere}
+#entries input.changed{background:#fff1c8;border-color:#896707}
+#entries input:invalid{background:#ffe8df;border-color:var(--red)}
+.row>input{justify-self:end}
+#entries label{font-size:.97rem}
+#entries small{font-weight:400}
+.head{font-size:.86rem;color:var(--sea);font-weight:700;letter-spacing:.02em}
+#extras{margin-top:24px}
+#limit{width:100%;height:9px;background:#4b6373;margin:14px 0 6px}
+#bar{height:100%;background:#f3bb45}
+.bounds{display:flex;justify-content:space-between;gap:5px;font-size:.82rem;color:#d1e1e9}
+.actions{margin-top:14px}
+footer{max-width:90ch;margin-top:22px}
+footer small{overflow-wrap:anywhere}
+@media(max-width:840px){
+main>section{grid-template-columns:1fr}
+#shortTotal{display:block;position:sticky;bottom:0;background:var(--ink);color:white;font-weight:600;text-decoration:none;padding:10px;font-size:.86rem}
+#shortTotal.warn{background:var(--red)}
+aside{position:static;grid-row:1}article{padding:13px}.row{grid-template-columns:minmax(0,1fr) 90px 120px;font-size:.87rem;gap:6px;padding-inline:0}
+#entries label{font-size:.88rem}#entries small{font-size:.78rem}.head{font-size:.76rem}input{padding:8px 4px}
+}
+@media(max-width:500px){.row{grid-template-columns:1fr 1fr}.row>label,.row>.first{grid-column:1/-1}.row>:nth-child(2){text-align:left}.head>.first{display:none}}
+@media print{#shortTotal{display:none}main{padding:0}main>section{display:block}aside{position:static;background:white;color:var(--ink);break-inside:avoid}aside small,aside em{color:var(--ink)}.row{break-inside:avoid}.actions,button,.bounds,#limit{display:none}}
+</style>
+<main>
+<header>IRAQI RAILWAY COMPANY &nbsp; / &nbsp; BAGHDAD</header>
+<h1>Will the contractor’s price fit?</h1>
+<p>Compare a bid with the 2026 budget. Enter whole packages in <b>millions of US dollars</b> or use dollars per unit for labour, machinery and vehicles. Changes stay on this device until you reload.</p>
+<div class="options"><label>Order<select id="order"><option>1 • M09, M15 and T03</option><option>2 • M16, T01 and U01 added</option></select></label>
+<label>Timing<select id="timing"><option>Original programme</option><option>One year earlier with resized debt</option></select></label>
+<label>Enter bids as<select id="basis"><option>Package totals</option><option>Unit rates where available</option></select></label>
+<button id="reset">Reset this order</button><button id="print">Print</button></div>
+<section><article>
+<h2>Replace a matched amount</h2>
+<small id="entryNote"></small>
+<div class="actions"><button id="permits">Try permit rates for both buildings</button></div>
+<div class="row head"><span class="first">Direct package</span><span>Budget</span><span>Quote</span></div>
+<div id="entries"></div>
+<p id="retained"></p><div id="extras"><h2>Check exclusions</h2>
+<p>Use only amounts missing from the entire order. Include all related overheads in these additions.</p>
+<div class="row"><label for="extra">Additional scope, $m</label><span></span><input id="extra" type="number" value="0" min="0" step="any" required></div>
+<div class="row"><label for="fleet">Additional field vehicles</label><span></span><input id="fleet" type="number" value="0" min="0" step="1" required></div>
+<div class="row"><label for="unit">Each vehicle in USD</label><span></span><input id="unit" type="number" min="0" step="any" required></div>
+<div class="row"><label for="lag">Extra quarters at full debt</label><span></span><input id="lag" type="number" value="0" min="0" step="1" required></div>
+<div class="actions"><button id="pickups">Try a site fleet</button></div>
+<small id="note"></small></div>
+<a href="#summary" id="shortTotal"></a></article>
+<aside id="summary" aria-live="polite" aria-atomic="true">
+<small id="period"></small>
+<h2 id="name"></h2>
+<small>Required through opening</small>
+<b id="total"></b>
+<div id="limit"><div id="bar"></div></div><div class="bounds"><span>$0</span><span id="cap"></span></div>
+<div id="status"></div><div id="details"></div>
+<small id="disclosure"></small>
+<button id="download">Save cost comparison (CSV)</button>
+</aside></section>
+<footer><h2>How to read this check</h2>
+<p>Each change replaces the matching amount and carries the order’s design, testing, equipment logistics and contingency factors. Other installed amounts, UK origin, loan principal, reserves and premiums stay fixed for the chosen timetable. If loans exceed the limit, the outside cash figure caps them mechanically. Reprice interest and fees after resizing. Extra quarters charge simple interest at full balances. The site fleet uses a single Baghdad asking price before vehicle running costs.</p>
+<p>This screen cannot approve a price. Verify what a quotation includes, then rerun the quarterly accounts, duties, borrowing, renewals and equity returns. The earlier timetable has no quoted acceleration premium. Add the cost if a contractor requires one.</p>
+<p>Save one comparison at a time. In the CSV, add the funding changes for direct and extra rows to the starting cash requirement. Check the result against the total row. All exported money is in dollars.</p>
+<small id="review"></small></footer></main>
+<script>
+"use strict";
+const data=__QUOTES__;
+const el=id=>document.getElementById(id);
+const state=data.stages.map(s=>({extra:"0",fleet:"0",unit:(s.pickupsRate*1e6).toFixed(2),lag:"0"}));
+const fmt=v=>v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const amount=v=>(v<0?"−":"")+"$"+fmt(Math.abs(v))+"m";
+const current=()=>data.stages[el("order").selectedIndex];
+const time=()=>current().plans[el("timing").selectedIndex];
+const presets=data.stages.map(()=>false);
+const fields=()=>state[el("order").selectedIndex];
+// Keep unrounded millions for each order through unit and timetable changes.
+const perUnit=r=>el("basis").selectedIndex===1 && r.unit;
+const scale=r=>perUnit(r)?1e6/r.quantity:1;
+const bid=r=>fields()[r.id]??r.allowance;
+const count=v=>v.toLocaleString("en-US",{maximumFractionDigits:2});
+const display=v=>Number.isFinite(v)?String(Number(v.toFixed(Math.abs(v)>=10000?2:6))):"";
+const measures=r=>perUnit(r)?"$ per "+r.unit+" · quantity "+count(r.quantity):"$m for this order";
+function show(){
+ const s=current(),p=time();
+ el("name").textContent="Order "+(el("order").selectedIndex+1)+" · "+s.km.toFixed(1)+" km";
+ el("cap").textContent=amount(data.limit)+" limit";
+ el("period").textContent=p.months+" months · "+p.teams+" station teams";
+ el("note").textContent="Try "+p.pickups+" pickups for this programme. Check for vehicles already supplied by contractors.";
+ el("retained").textContent="Keep the "+amount(s.heldExtras)+" for special beams and bridges outside the viaduct quote."+(s.extraYard?" A separate "+amount(s.extraYard)+" for the new yard also stays in the bill.":"");
+ if(presets[el("order").selectedIndex])fields().fleet=String(p.pickups);
+ el("entryNote").textContent=(el("basis").selectedIndex===1?
+   "Read the unit under each item. Enter a blended dollar rate for the stated quantity. Mixed packages stay in $m.":
+   "Each entry is a package total in $m. Select unit rates above to price one hour, lift, trip or vehicle.")+
+   " Highlighted entries replace the budget. Order 2 shows additional work only.";
+ el("entries").replaceChildren();
+ for(const r of s.rows){
+  const line=document.createElement("div"),label=document.createElement("label"),unit=document.createElement("small");
+  const field=document.createElement("input"),cost=document.createElement("span");
+  line.className="row";
+  label.textContent=r.name;label.htmlFor=r.id;unit.textContent=r.note;
+  const measure=document.createElement("span");
+  measure.className="measure";measure.textContent=measures(r);
+  label.append(measure,unit);
+  cost.textContent=fmt(r.allowance*scale(r));
+  Object.assign(field,{type:"number",min:"0",required:true,step:"any",id:r.id});
+  field.defaultValue=display(r.allowance*scale(r));
+  field.value=display(bid(r)*scale(r));
+  line.append(label,cost,field);el("entries").append(line);
+ }
+ for(const k of ["extra","lag","unit","fleet"])el(k).value=fields()[k];
+ recalc();
+}
+function recalc(){
+ const s=current(),p=time();
+ let direct=0,installed=0;
+ for(const r of s.rows){
+   const input=el(r.id);
+   const change=bid(r)-r.allowance;
+   input.classList.toggle("changed",Number.isFinite(change)&&Math.abs(change)>1e-10);
+   direct+=change;installed+=change*r.factor;
+ }
+ const extra=el("extra").valueAsNumber+el("fleet").valueAsNumber*el("unit").valueAsNumber/1e6;
+ const delay=el("lag").valueAsNumber*p.delay;
+ const total=p.total+installed+extra+delay;
+ const margin=data.limit-total;
+ // An exclusion or delay does not establish an eligible works price.
+ const eligible=s.installed+installed;
+ const excess=p.bank+p.buyer-data.leverage*eligible;
+ const resize=excess>1e-7;
+ const missing=s.rows.some(row=>el(row.id).valueAsNumber===0);
+ const invalid=document.querySelector("input:invalid")||!Number.isFinite(total);
+ el("download").disabled=!!invalid;
+ el("status").className=invalid||resize||missing||margin<0?"warn":"";
+ el("status").textContent=invalid?"Complete each box with a valid non-negative number.":amount(Math.abs(margin))+(margin<0?" over limit":" remaining");
+ if(!invalid&&resize)el("status").textContent+=". Resize loans by at least "+amount(excess)+". Debt exceeds "+(100*data.leverage).toFixed(0)+"% of revised installed cost.";
+ if(!invalid&&missing)el("status").textContent+=" Check zero quotes for missing scope.";
+ el("total").textContent=invalid?"Review inputs":amount(total);
+ el("shortTotal").textContent=el("total").textContent+(invalid?"":" · "+amount(Math.abs(margin))+(margin<0?" over":" left")+(resize||missing?" · Check terms":""))+" ↑";
+ el("shortTotal").className=el("status").className;
+ el("bar").style.width=invalid?"0":Math.max(0,Math.min(100,100*total/data.limit))+"%";
+ el("details").replaceChildren();
+ el("disclosure").textContent=""; if(invalid)return;
+ el("download").onclick=()=>saveReview(p,total);
+ const details=document.createElement("dl");
+ for(const [name,value] of [["Starting requirement",p.total],["Direct change",direct],["Related allowances",installed-direct],["Added items",extra],["Delay interest",delay],["Funded per km",total/s.km],["Funds outside capped loans",Math.max(0,total-Math.min(p.bank+p.buyer,eligible*data.leverage))]]){
+   const k=document.createElement("dt"),v=document.createElement("dd");
+   k.textContent=name;v.textContent=amount(value);details.append(k,v);
+ }
+ el("details").append(details);
+ el("disclosure").textContent="First fare quarter "+(p.quarter+el("lag").valueAsNumber)+" from formation. Check each order separately. Extra funds need an identified source.";
+}
+// A fixed-width, single-order comparison that can be opened offline.
+function saveReview(plan,total){
+ const order=el("order").selectedIndex+1;
+ const money=v=>(v*1e6).toFixed(2);
+ const rows=[["order","months","kind","item","unit","quantity","budget_unit_usd","tested_unit_usd",
+              "budget_usd","tested_usd","funding_change_usd","context"]];
+ const add=(...cells)=>rows.push([order,plan.months,...cells]);
+ for(const r of current().rows){
+   const tested=bid(r), q=r.quantity;
+   add("direct",r.name,r.unit||"package",Number(q.toFixed(6)),
+       (r.allowance*1e6/q).toFixed(6),(tested*1e6/q).toFixed(6),
+       money(r.allowance),money(tested),money((tested-r.allowance)*r.factor),r.note);
+ }
+ function other(name,unit,n,price){
+   add("extra",name,unit,n,0,money(price),0,money(n*price),money(n*price),"Check exclusions");
+ }
+ other("Additional scope","order",1,el("extra").valueAsNumber);
+ other("Field vehicles","vehicle",el("fleet").valueAsNumber,el("unit").valueAsNumber/1e6);
+ other("Delay at full draw","quarter",el("lag").valueAsNumber,plan.delay);
+ add("total","Cash through opening","order",1,"","",money(plan.total),money(total),
+     money(total-plan.total),el("status").textContent);
+ add("record","Delivery review","","","","","","","","Estimates with unchanged finance. "+data.review);
+ const escapeCell=x=>'"'+String(x).replaceAll('"','""')+'"';
+ const csv=rows.map(row=>row.map(escapeCell).join(",")).join("\r\n")+"\r\n";
+ const url=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}));
+ const link=document.createElement("a");
+ link.href=url;link.download="Baghdad-order-"+order+"-"+plan.months+"-months.csv";
+ link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+document.querySelector("article").addEventListener("input",event=>{
+ const t=event.target;
+ if(t.id==="fleet")presets[el("order").selectedIndex]=false;
+ const r=current().rows.find(r=>r.id===t.id);
+ if(r){
+   if(t.valueAsNumber===Number(t.defaultValue))delete fields()[t.id];
+   else fields()[t.id]=t.valueAsNumber/scale(r);
+ } else fields()[t.id]=t.value;
+ recalc();
+});
+el("order").onchange=show;
+el("timing").onchange=show;
+el("basis").onchange=show;
+el("reset").onclick=()=>{
+ const i=el("order").selectedIndex;
+ presets[i]=false;
+ state[i]={extra:"0",fleet:"0",unit:(current().pickupsRate*1e6).toFixed(2),lag:"0"};show();
+};
+el("permits").onclick=()=>{
+ for (const k of ["hall","workshop"])fields()[k]=current().rows.find(r=>r.id===k).allowance+current()[k];
+ show();
+};
+el("pickups").onclick=()=>{presets[el("order").selectedIndex]=true;show()};
+el("print").onclick=()=>window.print();
+el("review").textContent="Delivery review "+data.review;
+show();
+</script></html>

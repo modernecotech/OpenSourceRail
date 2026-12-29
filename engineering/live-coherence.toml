@@ -2522,3 +2522,303 @@ dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/finance.py"]
 path = "cities/Iraq/Baghdad-stages/README.md"
 values = ['(?P<value>[0-9.]+)% a year on undrawn loans']
 scale = 0.01
+
+# Two funded Baghdad orders, one conditional earlier handover.
+[[spec]]
+id = "iraq-delivery-ring-build-quarters"
+source = "cities/Iraq/raises.toml"
+key = "mandate.ring_build_quarters"
+
+[[spec.code]]
+path = "cities/Iraq/stage_orders.py"
+symbol = "M"
+reference = 'RULES["mandate"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.mandate.ring_build_quarters"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/raises.py", "cities/Iraq/stage_orders.py", "cities/Iraq/stage_chapter.py", "cities/Iraq/stage_publication.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+required = ['The ring allowance is {value} quarters']
+
+[[spec]]
+id = "iraq-delivery-earlier-quarters"
+source = "cities/Iraq/raises.toml"
+key = "test.earlier_quarters"
+
+[[spec.code]]
+path = "cities/Iraq/raises.py"
+symbol = "TEST"
+reference = 'RULES["test"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.test.earlier_quarters"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/raises.py", "cities/Iraq/stage_orders.py", "cities/Iraq/stage_chapter.py", "cities/Iraq/stage_publication.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+required = ['Bring both openings forward {value} quarters']
+
+[[spec]]
+id = "iraq-delivery-site-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.site_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.site_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['Allow {value} months for rights']
+
+[[spec]]
+id = "iraq-delivery-factory-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.factory_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.factory_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['Start at month {value} of each order']
+
+[[spec]]
+id = "iraq-delivery-vehicle-proof-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.vehicle_proof_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.vehicle_proof_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['with {value} months of vehicle proving']
+
+[[spec]]
+id = "iraq-delivery-ramp-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.ramp_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.ramp_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['and {value} more for setup']
+
+[[spec]]
+id = "iraq-delivery-depot-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.depot_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.depot_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['whole depot by month {value}']
+
+[[spec]]
+id = "iraq-delivery-station-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.station_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.station_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['Allow {value} months per platform']
+
+[[spec]]
+id = "iraq-delivery-station-fit-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.station_fit_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.station_fit_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['last {value} months for fit-out']
+
+[[spec]]
+id = "iraq-delivery-track-lots"
+source = "cities/Iraq/delivery.toml"
+key = "programme.track_lots"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.track_lots"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['Release track in {value} assumed lots']
+
+[[spec]]
+id = "iraq-delivery-tie-in-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.tie_in_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.tie_in_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['Reserve {value} month for final connections']
+
+[[spec]]
+id = "iraq-delivery-track-shifts-year"
+source = "cities/Iraq/delivery.toml"
+key = "programme.track_shifts_year"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.track_shifts_year"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['At {value} shifts per team per year']
+
+[[spec]]
+id = "iraq-delivery-prototype-checks-months"
+source = "cities/Iraq/delivery.toml"
+key = "programme.prototype_checks_months"
+
+[[spec.code]]
+path = "cities/Iraq/delivery.py"
+symbol = "TIMING"
+reference = 'CONFIG["programme"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/delivery.json"
+keys = ["guidance.programme.prototype_checks_months"]
+
+[[spec.record]]
+path = "cities/Iraq/Iraqi-Railway-Company/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/delivery.toml", "cities/Iraq/delivery.py", "cities/Iraq/stage_resources.py", "cities/Iraq/delivery_reader.py", "cities/Iraq/delivery_pages.py", "cities/Iraq/quote_check.py", "cities/Iraq/quote-check.html"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/DELIVERY.md"
+required = ['Reserve {value} months for witnessed prototype checks']

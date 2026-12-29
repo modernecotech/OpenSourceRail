@@ -22,6 +22,8 @@ The [Iraqi Railway Company](../Iraq/Iraqi-Railway-Company/Proposals/Baghdad.pdf)
 
 **A year later.** A further 135.0 km including the airport needs a separate $1,978.5m closing. Seek a new $200m subscription, $523.6m of other equity and $1,255.0m in loans. Check the [quarterly calls](../Iraq/Baghdad-stages/quarterly.csv) and the [30-page investor brief](../Iraq/Iraqi-Railway-Company/Investor-brief.pdf). Funding remains conditional.
 
+**[Construction and pricing](../Iraq/Baghdad-stages/Delivery-and-costs.pdf).** Allow six years for the first order and seven from the second close. Test opening a year earlier against station teams, train assembly, depots, track work and commissioning. The first order allows $11.01m per route km installed and $12.93m through opening. Verify payroll, machine hire, vehicle and fuel costs in each bid.
+
 **[Smaller opening](../Iraq/First-lines/README.md).** Survey the crossing near Sadr City. M09 alone covers 11.66 km for $205.5m. With T03 the pair covers 22.45 km for $397.8m. At a $2 net fare, M09 needs 48,878 paid journeys a day with $167.7m of equity. Both lines need 139,485 with $200m, including $31.86m at signing. Seek [equipment and loan quotations](../Iraq/First-lines/Procurement-and-finance.pdf).
 
 **[Full private network](concession/README.md).** The 8 services cover 455.93 km with 291 station sites and 128.04 km of protected ground track. Allow 9 construction years and $5,496.6m of installed works. Test 551 locally assembled [battery trains](../Iraq/BATTERY.md), including 73 spares, with up to 26 departures per hour each way. Solar and storage supply an estimated 58% of annual electricity.

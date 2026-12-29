@@ -10,6 +10,14 @@ One 35-year Baghdad concession would contain two orders. Start with complete lin
 
 [Open the map](network.svg) · [Download lines and stations](network.geojson) · [Inspect service loads](routes.csv) · [Construction sequence](construction.csv)
 
+## What would make an earlier opening credible
+
+[See the schedule, labour, machinery and SWOT](DELIVERY.md) · [Illustrated cost guide](Delivery-and-costs.pdf) · [Test a contractor price](Quote-check.html)
+
+Allow six years for the first railway, then seven years from the separate second close for the larger ring order. The work overlaps. First fares arrive in years 7 and 9. The ring allowance is 28 quarters. Bring both openings forward 4 quarters in the timing test. Ask contractors to price years 6 and 8 with the same lines and safety checks. Bring $206.7m at formation, including $6.7m alongside the founder. That moves month 12 equity from $343.3m to $446.7m before any extra construction premium. The faster case needs earlier handovers and resized loans.
+
+The first 152.9 km allow **$11.0m/km installed** and **$12.9m/km through opening**. Station, train, depot, control, factory and rescue packages comprise $384.1m before shared costs. [The bill](package-costs.csv) includes equipment and contracted work. [Recorded hours](labour.csv) cover 1.93 million hours in delivery and train works, with rail and fastener supply shown separately. Site services, special works, training and field vehicles need matched bids.
+
 ## What the company needs to raise
 
 | Optimised local production | Stage 1 | Added in Stage 2 |
@@ -23,7 +31,7 @@ One 35-year Baghdad concession would contain two orders. Start with complete lin
 | Loan fees | $21.8m | $25.1m |
 | Insurance premium allowance | $18.3m | $16.7m |
 | Undrawn loan charges | $23.5m | $28.9m |
-| Six months of peak debt service | $65.0m | $73.3m |
+| Half the highest annual debt service | $65.0m | $73.3m |
 | Working cash | $7.8m | $7.1m |
 | Formation and diligence | $1.5m | $0.0m |
 | Total needed | $1,977.4m | $1,978.5m |
@@ -64,7 +72,7 @@ The last column includes earmarked cash. The [annual accounts](annual.csv) also 
 
 Arrange direct settlement with suppliers on each agreed draw date. If the company pays invoices before receiving that quarter's loans, the maximum shortfall across the two dedicated accounts is **$181.0m in quarter 20**. That figure allows for the unspent equity in each account.
 
-Ask for separate revolving limits of $108.9m and $89.7m against all qualifying bills for up to one quarter. In the [advance invoices test](tests.csv), each draw clears at quarter end. The two limits peak at different times. Price 9% on amounts used, 2% upfront and 0.5% a year on the rest. Interest and fees add $60.3m. Stage totals rise to $2,006.1m and $2,010.1m. That breaches the Stage 1 limit. Negotiate direct payment or resize the first order. A longer delay would need another test. This facility cannot replace an equity commitment.
+Ask for separate revolving limits of $108.9m and $89.7m against all qualifying bills for up to one quarter. In the [advance invoices test](tests.csv), each draw clears at quarter end. The two limits peak at different times. Price 9% on amounts used, 2% upfront and 0.5% a year on the rest. Interest and fees add $60.3m. Stage totals rise to $2,006.1m and $2,010.1m. That breaches both stage limits. Negotiate direct payment or resize the first order. A longer delay would need another test. This facility cannot replace an equity commitment.
 
 ## What a UK guarantee could support
 
@@ -86,6 +94,10 @@ Ask separately about eligible local costs. [OECD category II for Iraq](https://w
 |---|---:|---:|---:|---:|---:|---:|---|
 | First stage only | $1,977.4m | — | $885.3m | 1.50× | 14.7% | 16.8% | Pass |
 | Two stages | $1,977.4m | $1,978.5m | $1,608.8m | 1.50× | 13.3% | 15.7% | Pass |
+| Earlier service with unchanged loans | $1,945.5m | $1,935.6m | $1,534.0m | 1.48× | 14.5% | 16.9% | Fails |
+| Earlier service with resized loans | $1,940.8m | $1,935.6m | $1,545.5m | 1.50× | 14.5% | 16.8% | Pass |
+| Earlier service at 90% traffic | $1,940.8m | $1,935.6m | $1,545.5m | 1.30× | 13.2% | 15.2% | Pass |
+| Earlier service, 3% annual works inflation | $2,092.4m | $2,153.6m | $1,915.2m | 1.50× | 13.0% | 15.3% | Over budget |
 | Raise Stage 2 a year late | $1,977.4m | $1,978.7m | $1,609.1m | 1.50× | 13.0% | 15.8% | Pass |
 | Reinvest available cash | $1,977.4m | $1,978.5m | $1,544.3m | 1.50× | 13.4% | 15.8% | Pass |
 | Banks reimburse a quarter later | $2,006.1m | $2,010.1m | $1,669.1m | 1.50× | 13.0% | 15.5% | Over budget |
@@ -135,7 +147,7 @@ Read [the construction and finance inputs](../raises.toml), [capital model](../r
 - Count each resident once at the shortest walk on the street graph. Split exact ties. Give full weight within 800 m and half from 800 to 1,300 m. Test 2.4 linked trips per person, 15% by rail, 95% collected and 350 equivalent paid days. Test $2 net per paid trip. No extra airport, visitor or growth premium. Allow 1.25 boardings per linked journey, 8.5 km maximum assumed mean per boarding and unequal onboard loads. Check actual platform movements and origin-destination flows.
 - Run trains every 300 seconds at peak and every six minutes in the shoulders and evenings. Run for 18 hours every day. Allow 24 quarters to build the first lines, with the next close 4 quarters after the first. Allow seven years for the extension with a third road plant set and casting yard. On the long rings, price distinct morning and afternoon crews and verify the access permits. Include at least 6 months to test each order. Survey sites, validate 270-tonne braking and charging, prove production and certify unattended running before accepting the timetable. Keep the six-minute proposal as a failed first-stage peak comparison.
 - Each order repays its own 7.5% 15-year export loan with equal principal every half year and a 9% 20-year bank loan with level quarterly payments from service. Cap debt at 80% of installed cost and bank lending at remaining local scope. Reduce lending to keep annual cover at least 1.30× with 10% fewer journeys. Confirm the bank appetite and draw dates. Test 2% fees, a 5% allowance on buyer principal for insurance and 0.5% a year on undrawn loans. Obtain a premium quote.
-- Spend 15% of the export package at each close. Apportion other annual invoices evenly over four quarter ends. Pay construction interest on prior balances. Set aside six months of highest annual service and three months of running costs. Start each passenger increment at 60%, then 80%, then full demand. Fares, operations and renewal costs rise by 3% per year from first service. Size quarterly deposits to fund each replacement when due and 3% handback cost on expiry.
+- Spend 15% of the export package at each close. On the original dates, spread each annual invoice share evenly over four quarter ends. For an earlier opening, keep deposits and spread the other shares in proportion to how much of each work period falls in each new quarter. Pay construction interest on prior balances. Set aside half the highest annual debt service and three months of running costs. Start each passenger increment at 60%, then 80%, then full demand. Fares, operations and renewal costs rise by 3% per year from first service. Size quarterly deposits to fund each replacement when due and 3% handback cost on expiry.
 - Allow 50% of the initial automation equipment price for replacement after 15 years. At year 35, spend $307.5m on renewals and handback including $84.3m on traction storage for the second fleet. This assumes a serviceable fleet on return. Verify the transfer contract, duty cycles, battery warranties and disposal costs.
 - Apply available receipts first to operations, scheduled replacement contributions and loans. Retain surpluses until both orders in the case operate and cover passes. Pay dividends at year end. Return residual reserves at year 35. Terminal land and railway value to shareholders is zero. Record any cash deficit as a separate emergency subscription. The tests distinguish debt cover, shareholders’ present value, capacity and the funding limit for each order.
 

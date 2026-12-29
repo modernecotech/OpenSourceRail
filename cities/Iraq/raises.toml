@@ -5,7 +5,11 @@ lead_cash = 200
 second_cash = 200
 stage_target = 2000
 interval_quarters = 4
+# 29 December 2026. Finance allowances after closing, not measured durations.
+# Quote one year earlier at unchanged scope. The outer ring has its own
+# duration, independent of the number of weights in the invoice curve.
 build_quarters = 24
+ring_build_quarters = 28
 # Earlier studies fit the full manufacturing order into two production years.
 # Retain that allowance and six months for site acceptance as separate checks.
 trial_months = 6
@@ -38,6 +42,8 @@ comparison_s = [360, 300, 240]
 # 15% of trips at the reference net fare before collection. No population
 # growth, induced trips, tourist income, commercial sales or public payment.
 [test]
+# Calendar enquiry. Rephase the same work and underwrite both bank loans.
+earlier_quarters = 4
 alternative_fare = 2.50
 delay_quarters = 8
 escalation = 0.03

@@ -16,6 +16,23 @@ This review starts from [7405e8f6](https://github.com/modernecotech/OpenSourceRa
 | What if the larger order cannot close? | The [22.45 km opening](../cities/Iraq/First-lines/README.md) uses parts of M09 and T03. At a $2 net fare with $200m of equity, coverage needs 139,485 paid journeys a day. A sharper peak can exceed train capacity even if yearly revenue looks adequate. | Count directional boardings and transfers by time of day. Check affordability and accessible walks to schools, jobs, hospitals and buses. Choose one order for overlapping works. |
 | Where else does this apply? | The [metropolitan studies](../cities/Iraq/METROPOLITAN.md) cover 18 cities and a connected Central Euphrates system combining Karbala, Hillah, Najaf and the villages between them. | Judge each proposal on its own service and cash. Treat the regional plan as an alternative to its three city proposals. Keep the separate [Baghdad metropolitan plan](../cities/Baghdad/README.md) in its own scope. |
 
+## Delivery, staff and plant
+
+**Request for comment on earlier service.** Retain the prices and opening dates in the [published financing plan](https://github.com/modernecotech/OpenSourceRail/blob/f506cd675a9f81540ce22fb003b2e7c686d2b2e8/cities/Iraq/Baghdad-stages/README.md). Invite contractors to price an earlier opening on the same quantities. Ask the Iraqi partner to confirm access dates and supplier exclusions. Ask lenders to confirm draw dates, cover and reserves. Before adopting an offer, rerun the quarterly accounts with the quoted premium and actual dates. Keep the original dates if site access, acceptance time or the additional funding cannot be secured.
+
+Review the [two orders](../cities/Iraq/Baghdad-stages/DELIVERY.md) on the five-minute service. The [nine-page appendix](../cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf) follows one bill from the factory to service. Its [order register](../cities/Iraq/Baghdad-stages/package-costs.csv) separates direct packages from the sums already inside them. The [offline quote check](../cities/Iraq/Baghdad-stages/Quote-check.html) flags the 80% works borrowing ceiling as well as the $2bn funding limit.
+
+| What the team checked | Result and decision |
+|---|---|
+| Earlier opening | The six- and seven-year allowances start at separate closings. Four and five years fail even the standard deck and trial check. Request five- and six-year offers subject to earlier site releases, more simultaneous station teams, rolling track handovers and extra M16 capacity. Require a priced recovery plan. |
+| Vehicles and works | The second order needs an earlier assembly bay. Queuing complete cars and then complete trains for tests takes both runs past the 500th working day. Allow four more days each. Prove the prototype, shift handover and full routing, including the 102 hours of equipment setup credited on reuse. |
+| Labour | Identify 1.93 million first-order construction and train hours plus 0.82 million inside rail and fastener supply. Separate payroll from staffed machinery. Verify station teams, specialists, training, relief, overnight cover, fuel, access and insurance. |
+| Unit prices | Match 11 rates to the paid quantities. Road lifts follow girders placed, transport follows loaded return cycles, and a launcher day includes its flatbed. Check the printed comparison or export a CSV. Sum the changes on direct and extra rows and reconcile with the change in cash at opening. |
+| Geometry | The 125 m island differs from the 110 m allowance. Confirm transitions and foundations. The T03 girder width and mean transporter axle load exceed the simple clearance and axle screens. Obtain a checked transport and lifting solution before relying on time or price. |
+| Funding | The accelerated case needs $206.67m at formation and $446.68m at month 12. Fixed borrowing misses 1.30× stress cover. The resized case restores it, subject to prices, demand, loan terms, security and timing. Neither order stays inside $2bn with 3% annual build escalation. |
+
+The first and cumulative assembly identities start with `0bb0def580e4` and `1c74241fd97a`. [The delivery record](../cities/Iraq/Baghdad-stages/delivery.json) carries the full physical, evaluation and review identifiers. Three reviewers independently reconstructed prices, financing and scheduling under read-only instructions without operating-system isolation. The tests compare the same bills to the published accounts and exercise lost shifts, incompatible orders, insufficient time and failed debt cover. These are planning calculations. The site, training, supplier and approval evidence remains open.
+
 ## Speed, concrete and the timetable
 
 [Try the two bends](../cities/Iraq/Iraqi-Railway-Company/Speed-and-cost.html) in a browser. The 45-degree example fixes both stations. Reducing the local speed from 72 to 50.9 km/h brings the railway 20.6 m closer to the corner for an extra 7.1 seconds. The number of curved girders falls from 40 to 20. Both designs still need 40 spans and 41 supports. The curved fabrication premium halves, while direct construction across the bend falls by $73,895 (1.9%). For a 50% saving on that section, a survey would have to find about $3.75m of additional work that only the wider alignment needs.
@@ -45,7 +62,8 @@ The eastern opening is `iraq-route-15fc61472400ce783a`. The first row of the spe
 Run from the repository root with the project environment installed. After input changes, regenerate the Iraq studies with `python3 -m cities.Iraq.publish` and city readers with `python3 -m engineering.city_reports.publication publish`. Refresh Baghdad’s overlapping investment options with `python3 -m cities.Baghdad.concession_readers --write`, then run `python3 -m cities.Baghdad.render_pdf` and `python3 docs/operator-review/pack.py`. Run packet replacement and verification in sequence.
 
 ```sh
-python3 -m unittest cities.Iraq.test_affordability cities.Iraq.test_plan cities.Iraq.test_first_lines cities.Iraq.test_battery cities.Iraq.test_metropolitan cities.Iraq.test_stages
+python3 -m unittest cities.Iraq.test_affordability cities.Iraq.test_plan cities.Iraq.test_first_lines cities.Iraq.test_battery cities.Iraq.test_metropolitan cities.Iraq.test_stages cities.Iraq.test_delivery
+OSR_BROWSER_EXECUTABLE=/usr/bin/google-chrome node cities/Iraq/test-quotes.mjs
 python3 -m cities.Iraq.publish --check
 python3 -m cities.Iraq.metropolitan check
 python3 -m engineering.station_rail.concessions

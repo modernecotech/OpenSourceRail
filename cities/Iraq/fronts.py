@@ -160,7 +160,7 @@ def company(folder, first, stages):
     }
     (folder / "README.md").write_text(f"""# Iraqi Railway Company
 
-**[Investor brief, 30 pages](Investor-brief.pdf)** · [Investment plan, 347 pages](Investment-plan.pdf) · [First lines in eastern Baghdad](../First-lines/README.md) · [National comparison](../../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
+**[Investor brief, 30 pages](Investor-brief.pdf)** · [Investment plan, 356 pages](Investment-plan.pdf) · [First lines in eastern Baghdad](../First-lines/README.md) · [National comparison](../../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md)
 
 [Explore the speed and cost diagram](Speed-and-cost.html) or [read the cost account](../COSTS.md). The diagram runs offline in a browser and shows when a lower speed changes the civil works.
 
@@ -171,6 +171,10 @@ Form an Iraqi urban railway business with one qualified lead investor or a conso
 **[Raise capital in two stages](../Baghdad-stages/README.md).** Invite {money(initial['anchor'])} from a founder to start {initial['km']:.1f} km and {money(expansion['anchor'])} from a second investor a year later to add {expansion['km']:.1f} km. Secure {money(initial['partner'])} and {money(expansion['partner'])} of additional equity commitments at the respective closings. The orders cost {money(initial['total'])} and {money(expansion['total'])} including interest, fees and reserves at fixed 2026 prices. The first investor could earn {plan['lead_irr']:.2%} annually at equal share prices. The {plan['irr']:.2%} return for all shareholders uses their actual calls. Both are nominal, pre-tax and subject to field studies, binding supply prices and two credit decisions.
 
 [Capital calls and loan draws by quarter](../Baghdad-stages/quarterly.csv) · [Annual cash](../Baghdad-stages/annual.csv) · [Ownership and dilution](../Baghdad-stages/subscriptions.csv) · [Extension choices](../Baghdad-stages/tests.csv)
+
+[Read the illustrated delivery and cost guide](../Baghdad-stages/Delivery-and-costs.pdf) · [Inspect labour and machinery](../Baghdad-stages/DELIVERY.md) · [Try a different quote offline](../Baghdad-stages/Quote-check.html)
+
+The first order allows ${stages['delivery']['packages'][0]['installed_per_km']:.2f}m/km installed, or ${stages['delivery']['packages'][0]['funded_per_km']:.2f}m/km with funding through opening. First fares in years 7 and 9 allow six and seven years of work from separate closings. Request an accelerated offer for years 6 and 8. The earlier programme needs {money(stages['delivery']['cash']['earlier resized loans']['annual_equity_first_m'])} at formation and {money(stages['delivery']['cash']['earlier resized loans']['annual_equity_second_m'])} of equity at month 12. Check the ability to make that call before relying on lower interest.
 
 **Price a shorter opening as a fallback.** A 22.45 km railway would connect M09 and T03 near Sadr City. With a $2 net fare and {num(pair['paid'])} paid journeys daily, {money(pair['through_opening'])} of shareholder capital could earn {pair['irr']:.2%} a year before tax. The installed railway costs {money(pair['installed'])} before financing. Test M09 alone as a smaller first phase. With {money(base['through_opening'])} of shareholder cash it requires {num(base['minimum'])} paid trips per day and could earn {base['irr']:.2%} at {num(base['paid'])}.
 
@@ -234,7 +238,7 @@ Seek a complete financing plan. The [UKEF Buyer Credit Facility](https://www.gov
 
 ## Investment book
 
-Pages 1–29 introduce the company and full-network assumptions. Pages 4–13 cover the staged investment. Each proposal has 15 pages. Pages 315–329 cover system interfaces and pages 330–347 illustrate the railway, civil works, rolling stock, power, control and operations. Technical examples retain their stated configuration. They provide no physical acceptance for a city.
+Pages 1–29 introduce the company and full-network assumptions. Pages 4–13 cover the staged investment. Each proposal has 15 pages. Pages 315–329 cover system interfaces and pages 330–347 illustrate the railway, civil works, rolling stock, power, control and operations. Pages 348–356 show the Baghdad programme, station and depot drawings, factory capacity, labour, machines and quotations still needed. Each city closes with its own SWOT. Technical examples retain their stated configuration. They provide no physical acceptance for a city.
 
 [Rebuild and evidence](../METROPOLITAN.md) · [Physical comparison](guideway.csv) · [Annual project flows](annual.csv) · [All scenarios](scenarios.csv) · [Inputs and selected cases](accounts.json) · [Source and publication hashes](manifest.json)
 """)
@@ -268,6 +272,8 @@ An Iraqi private operator could seek a **35-year concession** for each network. 
 ## Where to start
 
 **[Finance the first three Baghdad routes and a later extension](Baghdad-stages/README.md).** With a $200m lead subscription, test {first_order['km']:.1f} km for {money(first_order['total'])} all-in. A further $200m a year later could support a second financing of {money(later['total'])} for {later['km']:.1f} km. The company also needs binding subscriptions for {money(first_order['partner']+later['partner'])}, commercial loans and approved buyer credit. Check the [quarterly account](Baghdad-stages/quarterly.csv). The staged proposal fixes construction at 2026 prices and raises fares and operating costs 3% a year from opening.
+
+[Review the first-order SWOT, labour and equipment](Baghdad-stages/DELIVERY.md) and [compare the overlapping programmes](Baghdad-stages/Delivery-and-costs.pdf). Test years 6 and 8 against first fares in years 7 and 9. Each complete city proposal has its own site counts, fleet, construction period and SWOT.
 
 **Investigate M09 and T03 together in eastern Baghdad.** M09 reached the most residents within 800 m on foot among {num(first['windows'])} sections in 18 cities. T03 would connect at one station near Sadr City. [Survey the routes](First-lines/Field-book.pdf), transfer, feeder buses, commercial streets, schools and hospitals. Publish the reasons for the choice after 90 days.
 

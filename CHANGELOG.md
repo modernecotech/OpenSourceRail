@@ -2,6 +2,7 @@
 
 ## Since v0.7.2
 
+- The [Iraq proposals](cities/Iraq/Iraqi-Railway-Company/README.md) include a SWOT for each concession. Baghdad’s [delivery guide](cities/Iraq/Baghdad-stages/Delivery-and-costs.pdf) traces the crews, machinery, stations, trains and depots in the first two orders. Compare the cost of earlier service and the equity calls. The [offline quote check](cities/Iraq/Baghdad-stages/Quote-check.html) accepts whole bids and unit prices, flags borrowing limits and exports a CSV.
 - The [engineering audit](cities/Baghdad/engineering/simulation/AUDIT-RESULTS.md) replaces the Airport schematic with a 17.46 km horizontal study for new enquiries. It compares service, loaded vehicles, degraded traction, feeder architectures, civil quantities and costs for the same candidate.
 - The [supplier workflow](cities/Baghdad/engineering/simulation/audit-production-guide.md) carries equipment, fabrication, renewal lots and competing offers through to the buyer's cash flow. The [first-article decision](cities/Baghdad/engineering/prototype/PRODUCTION-READINESS.md) records the open v0.8 interfaces and tests.
 - Superseded city maglev studies, twin exports, assurance runs and procurement comparisons have moved to [commit-pinned archives](docs/archives/README.md). The [project introduction](README.md) identifies the current release, development work and earlier research designs.

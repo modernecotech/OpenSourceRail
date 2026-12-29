@@ -20,6 +20,7 @@ from . import (
     funding,
     factory,
     stage_access,
+    delivery,
     stage_publication,
 )
 from .capital import REQUEST
@@ -124,6 +125,7 @@ def save(folder, rows):
         first_routes.FILE,
         first_routes.SPEC,
         stage_access.SPEC,
+        *delivery.inputs(),
         stage_access.WALKS,
         HERE / "plan.toml",
         HERE / "FUNDING.md",
