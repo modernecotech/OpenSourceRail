@@ -1,14 +1,14 @@
 # Planning and costing the Iraqi concessions
 
-[Baghdad Stage 1](Baghdad-stages/README.md) · [Iraqi Railway Company](Iraqi-Railway-Company/README.md) · [National comparison](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) · [Systems review](../../docs/SYSTEM-REVIEW.md)
+[Baghdad Phase 1](Baghdad-stages/README.md) · [Iraqi Railway Company](Iraqi-Railway-Company/README.md) · [National comparison](../catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) · [Systems review](../../docs/SYSTEM-REVIEW.md)
 
-**29 December 2026 · Concept studies for field investigation.** The [investment](FUNDING.md) concerns all three Baghdad Stage 1 lines. Size shareholder commitments from the installed cost, finance and reserves after the two proposed loans. The initial decision funds investigation. It grants no land rights, purchase authority, finance, certification or permission to operate.
+**30 December 2026 · Concept studies for field investigation.** The [investment](FUNDING.md) would finance four complete lines. M09 joins T01 (airport and Nahrawan), T02 (Basmaya) and T03 (Abu Ghraib). Phase 1 covers 262.0 km and 171 stations within the [eight-line Baghdad vision](Baghdad-stages/network.svg) of 455.9 km and 291 stations. Retain both other rings, T04 and U01 for later decisions. Size shareholder commitments from the installed cost, finance and reserves after the two proposed loans. The initial decision funds investigation. It grants no land rights, purchase authority, finance, certification or permission to operate.
 
 ## Three decisions with separate numbers
 
 | Question | Evidence to use |
 |---|---|
-| Can trains reach their depots? | Survey [two outer T03 sites](Baghdad-stages/README.md), their ground approaches and the connections to M09 and M15. The [inner sections](First-lines/README.md) are places to count trips. They cannot operate on their own. |
+| Can trains reach their depots? | Survey [three outer sites on T01, T02 and T03](Baghdad-stages/README.md), their ground approaches and the two connecting curves to M09. The [inner sections](First-lines/README.md) are places to count trips. They cannot operate on their own. |
 | How much of the enlarged route could descend to ground? | [Guideway quantities](data/guideway.csv), [Baghdad](../Baghdad/concession/README.md) and [Central Euphrates](Mid-Euphrates/README.md). Compare an identical service at six-minute intervals. |
 | Could a whole network pay its way? | [Independent proposals](data/independent.csv) under project-specific demand, frequency, supplier and financing conditions |
 

@@ -526,6 +526,47 @@ class Concessions(unittest.TestCase):
                     self.assertGreater(colours.get((168, 153, 130), 0), 0)
                     self.assertGreater(colours.get((0, 111, 105), 0), 5)
 
+    def test_investor_route_key_matches_the_map(self):
+        from io import BytesIO
+        from PIL import Image, ImageColor
+        from .stage_publication import PHASE
+
+        from xml.etree import ElementTree
+
+        # Read the whole page. The journey above the table can wrap, so sample
+        # each stripe at the height of the actual service label. At 144 dpi
+        # the sum of a word's PDF y bounds is its centre in rendered pixels.
+        page = ["-f", "4", "-l", "4"]
+        boxes = subprocess.check_output(["pdftotext", "-bbox", *page, str(BRIEF), "-"])
+        rows = sorted(
+            (round(float(w.get("yMin")) + float(w.get("yMax"))), w.text)
+            for w in ElementTree.fromstring(boxes).iterfind(".//{*}word")
+            if w.text in PHASE and abs(float(w.get("xMin")) - 53) < 0.5
+        )
+        self.assertEqual([line for _, line in rows], list(PHASE))
+        data = subprocess.check_output(
+            [
+                "pdftoppm",
+                *page,
+                "-singlefile",
+                "-r",
+                "144",
+                "-x",
+                "89",
+                "-W",
+                "3",
+                str(BRIEF),
+            ]
+        )
+        with Image.open(BytesIO(data)) as strip:
+            for middle, line in rows:
+                pixels = [
+                    strip.getpixel((1, y)) for y in range(middle - 17, middle + 18)
+                ]
+                self.assertGreater(
+                    pixels.count(ImageColor.getrgb(PHASE[line])), 30, line
+                )
+
     def test_book(self):
         from .evaluation import folder
 
@@ -539,13 +580,20 @@ class Concessions(unittest.TestCase):
         for n, page in enumerate(pages, 1):
             self.assertTrue(page.endswith(f" {n:03}"), f"Printed page {n}")
         self.assertIn("Iraqi Railway Company", pages[0])
-        self.assertIn("BAGHDAD / STAGE 1", pages[0])
+        self.assertIn("BAGHDAD / PHASE 1", pages[0])
         opening = " ".join(pages[:30])
         for phrase in (
-            "M09 52.0 km",
-            "T03 73.2 km",
-            "M15 27.7 km",
-            "152.9 km 112 135",
+            "The Baghdad vision",
+            "When would the other four lines follow?",
+            "reduce net present value for all shareholders by $13.7m",
+            "291 stations across 455.9 km",
+            "M15, M16, T04, U01",
+            "M09 Interchange ring 52.0 42 51 month 45",
+            "T01 Airport and Nahrawan 51.3 38 46 month 45",
+            "T02 Sab al Bor via Basmaya to Al Hafriyah 85.5 58 69 month 48",
+            "T03 Al Nasr Wal Salam via Abu Ghraib to Khan Bani Saad 73.2 48 58 month 45",
+            "262.0 km of railway, 171 stations, 224 trains",
+            "T02 would have 69 trains, with 58 in service and 11 spare",
             "no tunnels",
             "depot access",
             "90 days",
@@ -564,8 +612,14 @@ class Concessions(unittest.TestCase):
         self.assertEqual(entries[19][2], 318)
         self.assertIn("Find a city or an engineering drawing", pages[30])
         self.assertIn("How to read a city proposal", pages[31])
-        self.assertIn("Route length 152.9 km 455.9 km", pages[31])
+        self.assertIn("Route length 262.0 km 455.9 km", pages[31])
         self.assertIn("Revenue days a year 350 365", pages[31])
+        self.assertIn("Daily paid trips 750,958 2,500,000", pages[31])
+        self.assertIn("Loans as share of works 32.2% 80%", pages[31])
+        self.assertIn("Equity through opening $2,294.3m $1,741.2m", pages[31])
+        self.assertIn(
+            "Only the Phase 1 figures form the shareholder request.", pages[31]
+        )
         self.assertIn("Do not add the city accounts", pages[31])
         guide = (COMPANY / "README.md").read_text()
         for path in (
@@ -667,7 +721,7 @@ class Concessions(unittest.TestCase):
                 self.assertIn("More staff", chapter[-1])
                 self.assertIn("SWOT for this concession", chapter[-1])
                 if name == "Baghdad":
-                    self.assertIn("includes the Stage 1 routes", chapter[0])
+                    self.assertIn("includes the Phase 1 routes", chapter[0])
                 elif name == REGION:
                     self.assertIn(
                         "replaces the separate Karbala, Hillah and Najaf", chapter[0]

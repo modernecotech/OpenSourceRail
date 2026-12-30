@@ -47,7 +47,9 @@ humidity_pct = [18,25]
 isolation_extra_s = 1
 brake_delay_s = 2  # seconds, coast before full independent braking
 # A second enquiry, tested on the same charging equipment and departure interval.
-baghdad_dwell_s = { M09 = 42, M15 = 42, T03 = 45 }
+# 30 Dec 2026. Use 42 s where the four-line opening allows 40 s,
+# 45 s on the longer 42 s trunk calls. Retain M15 for the prior case.
+baghdad_dwell_s = { M09 = 42, M15 = 42, T01 = 42, T02 = 45, T03 = 45 }
 # Deliberately illustrative calls per hour in kWh. No financial credit.
 secondary_kwh = [1800,3000,2500,1500,900,8000,750,5000]
 

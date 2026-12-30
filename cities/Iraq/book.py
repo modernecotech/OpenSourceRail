@@ -111,7 +111,7 @@ class Book:
         self.txt(
             43,
             810,
-            "IRAQI RAILWAY COMPANY     /     FEASIBILITY PROPOSAL                                29 DEC 2026",
+            "IRAQI RAILWAY COMPANY     /     FEASIBILITY PROPOSAL                                30 DEC 2026",
             9,
             SLATE,
             True,
@@ -172,7 +172,8 @@ class Book:
             )
             x = 43
             if colors and i:
-                self.box(x, self.y, 5, height, PALETTE[i - 1])
+                palette = PALETTE if colors is True else colors
+                self.box(x, self.y, 5, height, palette[i - 1])
             for j, (v, w) in enumerate(zip(row, widths, strict=True)):
                 self.txt(
                     x + 10 if not j else x + w - 7,
@@ -241,12 +242,16 @@ class Book:
                 canvas.setFillColor(HexColor(colour))
                 canvas.drawString(u + 43, 842 - y - v, t)
 
-    def map(self, d, layers=(), *, civil=False):
+    def map(self, d, layers=(), *, civil=False, overlay=None, key=None, shift=0):
         """Draw the full dated extent, then add the detailed city layers."""
         y = self.y
         self.box(43, y, 509, 303, charts.PAPER)
         self.box(43, y + 303, 509, 29, MIST)
-        project, ratio = charts.projection(d)
+        project0, ratio = charts.projection(d)
+
+        def project(p):
+            u, v = project0(p)
+            return u + shift, v
 
         def xy(p):
             u, v = project(p)
@@ -263,10 +268,14 @@ class Book:
         self.draw(charts.context(d["geography"], project))
         if layers:
             background(canvas, layers, xy, 842 - y - 303)
-        self.draw(charts.content(d, civil, project, ratio))
+        self.draw(
+            overlay(d, project, ratio)
+            if overlay
+            else charts.content(d, civil, project, ratio)
+        )
         canvas.restoreState()
         lines = d["geography"]["cases"]["extended"]["net"]["lines"]
-        legend = (
+        legend = key or (
             [
                 ("Ground level", charts.LEVEL["ground"]),
                 ("Viaduct", charts.LEVEL["elevated"]),
@@ -276,7 +285,7 @@ class Book:
             else zip(lines, PALETTE)
         )
         for i, (label, colour) in enumerate(legend):
-            x = 52 + i * 492 / (3 if civil else len(lines))
+            x = 52 + i * 492 / (len(key) if key else 3 if civil else len(lines))
             self.box(x, y + 315, 10, 4, colour)
             self.txt(x + 14, y + 321, label, 9, INK, True)
         self.y += 345

@@ -500,7 +500,7 @@ class Affordability(unittest.TestCase):
         self.assertAlmostEqual(
             fsum(row[key] for row in stage["annual"] for key in pay), total
         )
-        self.assertAlmostEqual(total, 6621.0, places=1)
+        self.assertAlmostEqual(total, 9775.5, places=1)
         missing = dict(stage, annual=stage["annual"][:-1])
         with self.assertRaises(ValueError):
             cost.life_cost(dict(first=missing))

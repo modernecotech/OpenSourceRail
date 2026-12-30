@@ -43,7 +43,7 @@ class Delivery(unittest.TestCase):
         self.assertEqual(signed["source_orders"], [o["assembly"] for o in self.orders])
         first, extra = self.pack
         self.assertEqual(
-            (first["site_count"], first["stations"]["platforms"]), (109, 113)
+            (first["site_count"], first["stations"]["platforms"]), (171, 176)
         )
         self.assertEqual(
             (
@@ -51,9 +51,9 @@ class Delivery(unittest.TestCase):
                 extra["existing_sites"],
                 extra["stations"]["platforms"],
             ),
-            (93, 6, 101),
+            (120, 13, 137),
         )
-        self.assertEqual([p["fleet"] for p in self.pack], [129, 120])
+        self.assertEqual([p["fleet"] for p in self.pack], [214, 163])
         self.assertEqual(sum(p["cars"] for p in self.pack), self.orders[1]["cars"])
         self.assertEqual(sum(p["depots"] for p in self.pack), self.orders[1]["depots"])
         self.assertAlmostEqual(
@@ -116,7 +116,7 @@ class Delivery(unittest.TestCase):
             )
             self.assertGreater(p["contingency_m"], 0)
             self.assertLess(p["price_room_m"], p["full_draw_quarter_m"])
-        self.assertAlmostEqual(self.pack[0]["direct_m"], 384.09465, places=4)
+        self.assertAlmostEqual(self.pack[0]["direct_m"], 615.5792855077851, places=4)
 
     def test_matched_unit_pricing(self):
         self.assertTrue(d.SOURCES["market"].endswith("#page=4"))
@@ -147,23 +147,23 @@ class Delivery(unittest.TestCase):
     def test_plant_hours_and_handling_holds(self):
         p = self.pack[0]
         r = p["resources"]
-        self.assertEqual(r["haul_units"], 8)
+        self.assertEqual(r["haul_units"], 16)
         self.assertEqual(self.pack[1]["resources"]["haul_units"], 18)
-        self.assertAlmostEqual(r["decks_usd"]["haul"], 4752330)
-        self.assertAlmostEqual(r["decks_usd"]["erection"], 62730756)
-        self.assertEqual(r["launcher_machine_days"], 1023)
-        self.assertEqual(r["hours"]["frame"] + r["hours"]["finishing"], 774000)
-        self.assertEqual(r["hours"]["final_test"], 30960)
-        self.assertAlmostEqual(r["identified_hours"], 1932402.85891, places=4)
+        self.assertAlmostEqual(r["decks_usd"]["haul"], 4373696.25)
+        self.assertAlmostEqual(r["decks_usd"]["erection"], 57732790.5)
+        self.assertEqual(r["launcher_machine_days"], 3373)
+        self.assertEqual(r["hours"]["frame"] + r["hours"]["finishing"], 1284000)
+        self.assertEqual(r["hours"]["final_test"], 51360)
+        self.assertAlmostEqual(r["identified_hours"], 3550587.67043668, places=4)
         self.assertAlmostEqual(
-            r["including_track_factory_hours"], 2794564.4592, places=3
+            r["including_track_factory_hours"], 5025717.07414739, places=3
         )
         self.assertIsNone(r["all_in_labour_m"])
         self.assertIsNone(r["support_vehicle_m"])
         payroll = r["operating"]
-        self.assertEqual(sum(v for k, v in payroll.items() if k.endswith("_fte")), 452)
+        self.assertEqual(sum(v for k, v in payroll.items() if k.endswith("_fte")), 694)
         self.assertEqual(payroll["driver_posts"], 0)
-        self.assertAlmostEqual(payroll["identifiable_pay_m"], 10.384682, places=5)
+        self.assertAlmostEqual(payroll["identifiable_pay_m"], 16.659311, places=5)
         self.assertAlmostEqual(payroll["annual_m"], fsum(p["annual_m"].values()))
         for order, package in zip(self.orders, self.pack, strict=True):
             self.assertTrue(all(not j["delivery_release"] for j in order["programme"]))
@@ -172,10 +172,12 @@ class Delivery(unittest.TestCase):
             self.assertGreater(
                 package["geometry"]["template_m"], package["geometry"]["reservation_m"]
             )
-        self.assertAlmostEqual(p["geometry"]["extra_materials_m"], 0.951303, places=6)
-        (feed,) = self.orders[0]["delivery"]["feed"]
-        self.assertTrue(feed["raised_cradle_review"] and feed["axle_group_review"])
-        self.assertFalse(feed["release"])
+        self.assertAlmostEqual(p["geometry"]["extra_materials_m"], 1.242518, places=6)
+        feeds = self.orders[0]["delivery"]["feed"]
+        self.assertEqual(len(feeds), 3)
+        for feed in feeds:
+            self.assertTrue(feed["raised_cradle_review"] and feed["axle_group_review"])
+            self.assertFalse(feed["release"])
         (job,) = [
             j for j in self.orders[0]["delivery"]["sections"] if j["section"] == "T03.2"
         ]
@@ -191,13 +193,13 @@ class Delivery(unittest.TestCase):
         self.assertEqual([c["end"] for c in regular], [72, 96])
         self.assertEqual([c["end"] for c in faster], [60, 84])
         self.assertEqual([c["opening_quarter"] for c in faster], [21, 29])
-        self.assertEqual([c["stations"]["teams"] for c in regular], [19, 15])
-        self.assertEqual([c["stations"]["teams"] for c in faster], [29, 17])
-        self.assertEqual([c["gangs"] for c in faster], [3, 4])
+        self.assertEqual([c["stations"]["teams"] for c in regular], [30, 20])
+        self.assertEqual([c["stations"]["teams"] for c in faster], [44, 23])
+        self.assertEqual([c["gangs"] for c in faster], [4, 5])
         self.assertTrue(0 < faster[1]["track_margin"] < 0.4)
-        self.assertEqual(faster[1]["margin"], 0)
-        self.assertEqual(self.pack[1]["manufacture"]["reuse_bays"], 1)
-        self.assertLess(
+        self.assertAlmostEqual(faster[1]["margin"], -0.152)
+        self.assertEqual(self.pack[1]["manufacture"]["reuse_bays"], 0)
+        self.assertGreaterEqual(
             self.pack[1]["manufacture"]["incremental_capacity"], self.pack[1]["cars"]
         )
         for case, rows in self.dates.items():
@@ -210,8 +212,10 @@ class Delivery(unittest.TestCase):
                 )
                 self.assertGreater(cal["no_lead_lower_bound"], (48, 60)[i])
                 self.assertFalse(cal["construction_release"])
-                self.assertTrue(cal["calendar_fits"])
-                self.assertGreaterEqual(cal["trial_start"], cal["ready"])
+                missed = case == "earlier resized loans" and i == 1
+                self.assertEqual(cal["calendar_fits"], not missed)
+                self.assertEqual(cal["ready"] > cal["trial_start"], missed)
+                self.assertAlmostEqual(cal["trial_start"] - cal["ready"], cal["margin"])
                 self.assertEqual(cal["end"] - cal["trial_start"], 6)
                 for j in cal["jobs"]:
                     crew = j["mode"][:4], j["crew"]
@@ -252,19 +256,20 @@ class Delivery(unittest.TestCase):
         for i, p in enumerate(self.pack):
             m = p["manufacture"]
             q = m["routing"]
-            self.assertLessEqual(q["last_bay_day"], m["days"])
+            self.assertEqual(q["last_bay_day"], (507.5, 490)[i])
+            self.assertEqual(m["extra_days"], ceil(q["last_set_day"] - m["days"]))
             self.assertGreater(q["last_end_check"], m["days"])
             self.assertGreater(q["last_set_day"], q["last_end_check"])
-            self.assertEqual(m["extra_days"], 4)
-            self.assertEqual(m["repeated_setup_h"], (0, 102)[i])
-            self.assertEqual(m["extra_hire_usd"], (0, 1200)[i])
+            self.assertEqual(m["extra_days"], (18, 6)[i])
+            self.assertEqual(m["repeated_setup_h"], (0, 158)[i])
+            self.assertEqual(m["extra_hire_usd"], (0, 1264)[i])
             c = self.dates["earlier resized loans"][i]
             self.assertEqual(c["prototype_gate"] - c["starter_depot"], 2)
             self.assertGreaterEqual(c["series_start"], c["prototype_gate"])
             self.assertGreater(c["series_end"], c["assembly_window_end"])
             self.assertLess(c["single_possession_margin"], 0)
             self.assertGreater(c["equal_lot_shifts"], c["shifts"])
-            self.assertEqual(c["equal_lot_shifts"], (1030, 920)[i])
+            self.assertEqual(c["equal_lot_shifts"], (1770, 1320)[i])
             for t in c["tracks"]:
                 self.assertEqual(len(t["lots"]), 10)
                 for lot in t["lots"]:
@@ -303,7 +308,7 @@ class Delivery(unittest.TestCase):
         ledger = defaultdict(list)
         for r in read("reference/quarterly"):
             ledger[r["case"]].append(r)
-        self.assertEqual(len(ledger), 37)
+        self.assertEqual(len(ledger), 33)
         fast = ledger["earlier resized loans"]
         for k, opening in (("two closes", 25), ("earlier resized loans", 21)):
             flow = ledger[k]
@@ -325,8 +330,8 @@ class Delivery(unittest.TestCase):
             )
             self.assertAlmostEqual(float(flow[-1]["bank_out"]), 0, places=6)
             self.assertAlmostEqual(float(flow[-1]["buyer_out"]), 0, places=6)
-        self.assertAlmostEqual(float(fast[0]["equity"]), 206.673451, places=5)
-        self.assertAlmostEqual(float(fast[4]["equity"]), 446.683886, places=5)
+        self.assertAlmostEqual(float(fast[0]["equity"]), 309.161590, places=5)
+        self.assertAlmostEqual(float(fast[4]["equity"]), 632.419744, places=5)
         self.assertGreater(
             float(fast[3]["work_after_deposit"]),
             2 * float(fast[0]["work_after_deposit"]),
@@ -342,16 +347,22 @@ class Delivery(unittest.TestCase):
         p = self.pack[0]
         measure = p["market"]
         table = 9454000000 / 23158
-        hall = (table - 250000) * 50400 / 1510
-        depot = (400000 - 300000) * 12480 / 1510
+        hall = (table - 250000) * 81000 / 1510
+        depot = (400000 - 300000) * 21120 / 1510
         self.assertAlmostEqual(
             measure["building_allowance_change_m"],
             (hall * 1.093 + depot * 1.073) * 1.12 / 1e6,
         )
-        self.assertGreater(measure["remaining_room_m"], 0)
-        self.assertAlmostEqual(p["four_scope_increase"], 0.048317685, places=7)
         self.assertAlmostEqual(
-            p["packages"]["trains"]["remaining_per_unit_usd"], 142882.43, places=2
+            measure["remaining_room_m"],
+            p["price_room_m"] - measure["building_allowance_change_m"],
+        )
+        self.assertAlmostEqual(p["price_room_m"], raises.TARGET - p["financed_m"])
+        # The former envelope cannot be restored even with free trains.
+        self.assertLess(p["four_scope_increase"], -1.0)
+        self.assertLess(
+            p["packages"]["trains"]["remaining_per_unit_usd"],
+            -p["packages"]["trains"]["average_usd"],
         )
         self.assertIn(self.bundle["review_id"], (ROOT / "Quote-check.html").read_text())
 
@@ -359,9 +370,9 @@ class Delivery(unittest.TestCase):
         note = (ROOT / "DELIVERY.md").read_text()
         for key in (
             "SWOT",
-            "$22.56m",
-            "$206.67m",
-            "1,023",
+            "$21.90m",
+            "$309.16m",
+            "3,373",
             "(PRODUCTION.md)",
             "(Quote-check.html)",
         ):
@@ -396,7 +407,7 @@ class Delivery(unittest.TestCase):
             f"{order['fleet']} trains",
             f"{order['depots']} depots",
             "How trains would reach the depots",
-            "Release neither ring without T03",
+            "Three outer depots would serve four lines",
             "Releasing the civil works",
             "Can the factory deliver on time?",
             "Who delivers and installs each item?",
@@ -406,4 +417,4 @@ class Delivery(unittest.TestCase):
         access = order["programme_bid"]["depot_access"]
         for site in access["sites"]:
             self.assertIn(f"km {site['turnout_km']:.2f}", body)
-        self.assertIn(f"{access['empty_km_year']:,.0f} train-km a year", body)
+        self.assertIn(f"{access['empty_km_year']:,.0f} empty train-km a year", body)

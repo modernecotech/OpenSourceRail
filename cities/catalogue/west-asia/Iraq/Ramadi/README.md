@@ -2,7 +2,7 @@
 
 ## Private railway concession
 
-**The full Ramadi network** is an independent option with its own land agreement and funding. Ask the city for permission to survey the routes and count journeys. The [Baghdad Stage 1 investigation](../../../../Iraq/Baghdad-stages/README.md) is separate. There are no supplier or lender offers.
+**The full Ramadi network** is an independent option with its own land agreement and funding. Ask the city for permission to survey the routes and count journeys. The [Baghdad Phase 1 investigation](../../../../Iraq/Baghdad-stages/README.md) is separate. There are no supplier or lender offers.
 
 ## City and network
 

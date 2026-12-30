@@ -128,6 +128,7 @@ def test_fast_lane_can_rebuild_the_complete_operator_workshop():
     assert {
         "cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx",
         "cities/Iraq/Baghdad-stages/Quote-check.html",
+        "cities/Iraq/Baghdad-stages/network.svg",
         "cities/Iraq/data/Speed-and-cost.html",
         "cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf",
         "cities/Iraq/data/Iraq_Feeder_Planner.html",

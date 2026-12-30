@@ -2,19 +2,23 @@
 
 ## The founding investment in Baghdad
 
-Investors would form the **Iraqi Railway Company** to seek a 35-year Baghdad concession. Each 1% share would require a commitment of **$11.16m** including $2.90m for year one. The model projects a 16.96% nominal annual equity return before tax. Investors could lose capital.
+Investors would form the **Iraqi Railway Company** to seek a 35-year Baghdad concession. Each 1% share would require a commitment of **$22.94m** including $4.39m for year one. The model projects a 12.25% nominal annual equity return before tax. Investors could lose capital.
 
-**[Baghdad Stage 1](../../../Iraq/Baghdad-stages/README.md)** would connect outer districts and two city rings. Build 152.9 km and 109 stations. Order 135 six-car battery trains, with 112 in service at peak and 23 spare. Trains would run every 5 minutes in each direction.
+**[The Baghdad vision](../../../Iraq/Baghdad-stages/network.svg)** covers 455.9 km and 291 stations on eight lines. Keep the central ring M15, outer ring M16, north–south route T04 and local link U01 for later funding decisions.
 
-**Opening sequence.** T03 and M09 could open after month 42 from financial close, then M15 after month 48. Both rings need track connections to T03 and its two proposed outer depots. Secure the sites and train paths and demonstrate cooling, backup power and safety before opening.
+**[Baghdad Phase 1](../../../Iraq/Baghdad-stages/README.md)** would connect the airport forecourt and Nahrawan on T01, Basmaya on T02 and Abu Ghraib on T03. The M09 ring joins them at five interchanges. Build 262.0 km and 171 stations. Order 224 six-car battery trains, with 186 in service at peak and 38 spare. Trains would run every 5 minutes in each direction.
 
-**Revenue.** At maturity the plan assumes 625,140 daily paid trips, including 16,568 from station minibuses. It counts $2.00 per ride over 350 equivalent days a year. Shops and advertising could bring additional profit.
+**Opening sequence.** Build all four lines together. T01, T03 and M09 could open after month 45 from financial close, then T02 after month 48. Fund three outer depots and two curves linking M09 to the T01 and T03 depots. Secure the plots and demonstrate access, cooling, backup power and safety before opening.
 
-**Capital.** [Installed cost](../../../Iraq/COSTS.md) is $1,949.6m. The [budget through opening](../../../Iraq/FUNDING.md) is $2,166.4m including formation, reserves and financing. Shareholders would supply $1,116.3m, including $289.9m due in year one. If the full development budget is spent and credited, shareholders would pay $288.4m of fresh cash at close and $826.4m over the next three calls.
+**Revenue.** At maturity the plan assumes 750,958 daily paid trips, including 22,629 from station minibuses. It counts $2.00 per ride over 350 equivalent days a year. Shops and advertising could bring additional profit.
 
-**Loans.** A bank could lend $414.0m with a UK Export Finance guarantee. That is [85% of the proposed $487.1m export contract](../../../Iraq/FUNDING.md#what-does-the-85-cover). With $636.0m from Iraqi banks, the two loans would cover 53.9% of installed cost.
+**Capital.** [Installed cost](../../../Iraq/COSTS.md) is $3,059.5m. The [budget through opening](../../../Iraq/FUNDING.md) is $3,279.3m including formation, reserves and financing. Shareholders would supply $2,294.3m, including $439.4m due in year one. If the full development budget is spent and credited, shareholders would pay $437.9m of fresh cash at close and $1,855.0m over the next three calls.
 
-**First decision.** Release up to $150,000 for legal and formation work within a $1.5m, 90-day programme. Verify journeys, land, prices and loan terms. The concession and financing remain subject to agreement.
+**Loans.** A bank could lend $670.0m with a UK Export Finance guarantee. That is [85% of the proposed $788.2m export contract](../../../Iraq/FUNDING.md#what-does-the-85-cover). With $315.0m from Iraqi banks, the two loans would cover 32.2% of installed cost.
+
+**First decision.** Invite expressions of interest. Appoint a lead for 90 days and authorise up to $150,000 for formation and governance within a $1.5m development budget. Verify fares, land, prices and loan terms before choosing the scope of detailed feasibility.
+
+**[Compare the first contracts](../../../Iraq/Iraqi-Railway-Company/Investor-brief.pdf#page=15).** From Abu Ghraib a passenger could reach Imamain Al-Kadhimain Medical City in an estimated 42 minutes via T03 and M09. These two lines with the larger factory would require $820.1m of equity. The three-line comparison adds M15. The four-line proposal reaches all four priority destinations.
 
 [30-page investor brief](../../../Iraq/Iraqi-Railway-Company/Investor-brief.pdf) · [Shareholder cash flow](../../../Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Route dates](../../../Iraq/Baghdad-stages/routes.csv)
 
@@ -24,7 +28,7 @@ The first 30 pages of the investment plan are identical to the brief. Continue t
 
 ## Independent city and regional options
 
-The book compares 18 full city networks and one regional railway. Each needs its own 35-year concession, borrower, land agreement and accounts. The full Baghdad network includes the Stage 1 lines. Never add their costs or passenger counts.
+The book compares 18 full city networks and one regional railway. Each needs its own 35-year concession, borrower, land agreement and accounts. The full Baghdad network includes the Phase 1 lines. Never add their costs or passenger counts.
 
 **One regional railway or three city railways.** The [Central Euphrates plan](../../../Iraq/Mid-Euphrates/README.md) (Mid-Euphrates) combines Karbala, Hillah and Najaf. E1, E2 and E3 continue through villages between the cities. Choose the regional concession or the three separate city proposals. Counting both would duplicate passengers, works and income.
 

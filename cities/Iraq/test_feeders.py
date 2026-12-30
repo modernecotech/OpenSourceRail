@@ -47,8 +47,8 @@ class Mobility(unittest.TestCase):
 
     def test_catchments_and_budget_for_each_independent_network(self):
         basis = json.loads((FOLDER / "basis.json").read_bytes())
-        self.assertEqual(basis["counts"]["Initial"], dict(full=2966, all=3945))
-        self.assertEqual(basis["counts"]["Return"], dict(full=2725, all=3629))
+        self.assertEqual(basis["counts"]["Initial"], dict(full=2966, all=4320))
+        self.assertEqual(basis["counts"]["Return"], dict(full=2725, all=3948))
         self.assertFalse(basis["observed_demand"] or basis["operating_approval"])
         service = rows("supply")
         self.assertEqual(len(service), 186)
@@ -73,7 +73,7 @@ class Mobility(unittest.TestCase):
             )
         self.assertEqual(int(options["Together"]["duties"]), 19)
         self.assertEqual(int(options["Baghdad"]["duties"]), 256)
-        self.assertEqual(int(options["Order1"]["duties"]), 100)
+        self.assertEqual(int(options["Order1"]["duties"]), 147)
         with (FOLDER / "independent.csv").open() as stream:
             bids = list(csv.DictReader(stream))
         self.assertEqual(len(bids), 19)

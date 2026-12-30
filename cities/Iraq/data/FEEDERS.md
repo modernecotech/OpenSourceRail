@@ -1,10 +1,10 @@
 # Neighbourhood minibuses and rail journeys
 
-[Read the Baghdad decision on page 7](../Iraqi-Railway-Company/Investor-brief.pdf#page=7) · [Explore the feeder map](Iraq_Feeder_Planner.html) · [Stage 1 funding](../Baghdad-stages/README.md)
+[Read the Baghdad decision on page 7](../Iraqi-Railway-Company/Investor-brief.pdf#page=7) · [Explore the feeder map](Iraq_Feeder_Planner.html) · [Phase 1 funding](../Baghdad-stages/README.md)
 
-Budget **$100 a day per station** for a complete 12-hour duty. Buy fuel, drivers, insurance, accessible vehicles, maintenance and spare cover in one contract. Quotes and site checks are outstanding. For Stage 1 in Baghdad, 100 of 109 stations have a return route in this search. Keep all $4.0m in the yearly budget. An extra 16,568 paid rail journeys per day would leave $7.6m a year at maturity before changes to train service.
+Budget **$100 a day per station** for a complete 12-hour duty. Buy fuel, drivers, insurance, accessible vehicles, maintenance and spare cover in one contract. Quotes and site checks are outstanding. For Phase 1 in Baghdad, 147 of 171 stations have a return route in this search. Keep all $6.2m in the yearly budget. An extra 22,629 paid rail journeys per day would leave $9.6m a year at maturity before changes to train service.
 
-Download the HTML and open it locally in a modern browser with gzip decompression. It contains the city layers and every route. It opens on Baghdad Stage 1 with two-way route checks and one duty per station. The other railways and service options are separate comparisons. Inspect the station before testing prices. The calculator recomputes bus duties and contributions. It shows financing only when the inputs match a published cash model. Vehicle duties cover a day of service. Contracted spare vehicles are additional.
+Download the HTML and open it locally in a modern browser with gzip decompression. It contains the city layers and every route. It opens on Baghdad Phase 1 with two-way route checks and one duty per station. The other railways and service options are separate comparisons. Inspect the station before testing prices. The calculator recomputes bus duties and contributions. It shows financing only when the inputs match a published cash model. Vehicle duties cover a day of service. Contracted spare vehicles are additional.
 
 ## What one minibus can earn
 
@@ -12,10 +12,10 @@ A 14-seat vehicle can run 24 circuits in 12 hours. That gives 672 seat legs a da
 
 ## Can a passenger get back home?
 
-The original study supplied on 29 December 2026 identified 3,945 routes. This includes 2,966 in the 19 city and regional networks. Four overlapping openings and orders account for the balance. Of 1,016 first choices in full networks, 758 have flags. 908 miss the cycle at 15 km/h and 873 miss it with 20-second stops. These tests overlap.
+The original study supplied on 29 December 2026 identified 4,320 routes. This includes 2,966 in the 19 city and regional networks. Four overlapping openings and orders account for the balance. Of 1,016 first choices in full networks, 758 have flags. 908 miss the cycle at 15 km/h and 873 miss it with 20-second stops. These tests overlap.
 
 - **Initial** reproduces the outward-only comparison on the original scope. Keep it for checking the supplied analysis.
-- **Return** searches afresh in both directions, including nearer turnarounds. It finds 3,629 candidate pairs, 2,725 in full networks. It uses the active station lines, revised staffing and provision for reserves. Compare allocations within one cost basis. The difference between Initial and Return also includes changes to prices, service and funding.
+- **Return** searches afresh in both directions, including nearer turnarounds. It finds 3,948 candidate pairs, 2,725 in full networks. It uses the active station lines, revised staffing and provision for reserves. Compare allocations within one cost basis. The difference between Initial and Return also includes changes to prices, service and funding.
 - Inspect [routes and warnings](stations.csv), [vehicle assignments](duties.csv), [daily budgets](supply.csv), [rail capacity](line-checks.csv) and [transfer penalties](connections.csv). Drive the route at peak, confirm traffic restrictions, measure wheelchair boarding, kerb space, crossings and crowding. Replace straight-line pickup distances with surveyed paths. No route here is authorised.
 
 ## Separate full Baghdad network, including suburbs

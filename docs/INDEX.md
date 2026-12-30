@@ -144,10 +144,10 @@ Indexed Markdown files: **276**.
 | [`cities/Iraq/BATTERY.md`](../cities/Iraq/BATTERY.md) | Buying parts and building battery trains in Iraq |
 | [`cities/Iraq/Baghdad-stages/DELIVERY.md`](../cities/Iraq/Baghdad-stages/DELIVERY.md) | Baghdad | Component checks and earlier engineering comparison |
 | [`cities/Iraq/Baghdad-stages/PRODUCTION.md`](../cities/Iraq/Baghdad-stages/PRODUCTION.md) | Iraq | Build for reliability and future growth |
-| [`cities/Iraq/Baghdad-stages/README.md`](../cities/Iraq/Baghdad-stages/README.md) | Baghdad Stage 1 delivery and cash flow |
+| [`cities/Iraq/Baghdad-stages/README.md`](../cities/Iraq/Baghdad-stages/README.md) | Baghdad’s eight-line vision and the first four lines |
 | [`cities/Iraq/Baghdad-stages/reference/README.md`](../cities/Iraq/Baghdad-stages/reference/README.md) | Earlier engineering account |
 | [`cities/Iraq/COSTS.md`](../cities/Iraq/COSTS.md) | How OpenSourceRail can lower the cost of an urban railway |
-| [`cities/Iraq/FUNDING.md`](../cities/Iraq/FUNDING.md) | How would Baghdad Stage 1 be financed? |
+| [`cities/Iraq/FUNDING.md`](../cities/Iraq/FUNDING.md) | How would Baghdad Phase 1 be financed? |
 | [`cities/Iraq/First-lines/README.md`](../cities/Iraq/First-lines/README.md) | Eastern Baghdad fieldwork |
 | [`cities/Iraq/Iraqi-Railway-Company/README.md`](../cities/Iraq/Iraqi-Railway-Company/README.md) | Iraqi Railway Company |
 | [`cities/Iraq/METROPOLITAN.md`](../cities/Iraq/METROPOLITAN.md) | Planning and costing the Iraqi concessions |

@@ -244,7 +244,7 @@ def screen(
     fleet = series["fleet"]
     supplies = land_and_factory(series, len(lines), mode)
     future = station_and_grid(power, lines, sites, depots, mode)
-    # Retain the two interline curves when protecting a growing number of
+    # Retain all interline curves when protecting a growing number of
     # depot sites. Future land does not release construction funding.
     extra_power = 0
     if access is not None:
@@ -258,11 +258,14 @@ def screen(
         strip = yard["approach_m"] * yard["approach_width_m"]
         supplies["reserved_access_m2"] += extra * strip
         supplies["reserved_approaches"] += extra
-        supplies["reserved_turnouts"] += supplies["reserved_depots"] + 2 * curves
+        from .parallel import mainline_connections
+
+        junctions = mainline_connections(supplies["reserved_depots"], curves)
+        supplies["reserved_turnouts"] += junctions["connection_points"]
         more = extra * (
             yard["approach_m"] * yard["approach_usd_metre"] + yard["connection_signals"]
         )
-        more += (supplies["reserved_depots"] + 2 * curves) * yard["turnout"]
+        more += junctions["junction_usd"]
         supplies["later_depot_build_m"] += more / M - access["extra_m"]
         future["ultimate_land_m2"] += (
             future["ultimate_depots"]

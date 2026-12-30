@@ -10,7 +10,7 @@
     Partner: "Operator partnerships",
   };
   const names = {
-    Order1: "Baghdad · Stage 1",
+    Order1: "Baghdad · Phase 1",
     "Mid-Euphrates": "Central Euphrates",
     Order2: "Comparison · Baghdad with extension",
     Baghdad: "Comparison · full Baghdad",
@@ -194,7 +194,7 @@
         "×. Other conditions apply.";
       if (key() === "Order1" && field("roads") === "Return") {
         note +=
-          " Stage 1 would need $" + number(term.equity_m, 1) +
+          " Phase 1 would need $" + number(term.equity_m, 1) +
           "m in shareholder commitments including $" + number(term.initial_call_m, 1) +
           "m for year one. The loans are proposals.";
       }

@@ -356,17 +356,38 @@ def paid_before_delay(original, revised):
     return dict(irr=irr(cash), npv=present(cash, raises.HURDLE), calls=calls)
 
 
+def opening_coverage(rows, opening):
+    """Six calendar months after the first opening, even with semiannual debt."""
+    half_year = rows[opening : opening + 2]
+    if [x["q"] for x in half_year] != [opening + 1, opening + 2]:
+        raise ValueError("Need two consecutive quarters after opening")
+    debt = raises.total(half_year, "service")
+    dates = [x for x in rows[opening:] if x["service"] > 0][:2]
+    return dict(
+        first_six_months_service_m=debt,
+        first_six_months_cover=(
+            raises.total(half_year, "cfads") / debt if debt else None
+        ),
+        # Separate the actual payment events from the calendar period.
+        first_payment_quarter=dates[0]["q"] if dates else None,
+        second_payment_quarter=dates[1]["q"] if len(dates) == 2 else None,
+        second_payment_gap_m=(
+            dates[1]["service"] - dates[1]["cfads"] if len(dates) == 2 else None
+        ),
+        first_payment_surplus_m=(
+            dates[0]["cfads"] - dates[0]["service"] if dates else None
+        ),
+    )
+
+
 def record_case(tables, p, network, name, trial, *, original=None):
     t = p["terms"]
     f = p["facilities"][-1]
     start = next(x["q"] for x in p["quarterly"] if x["receipts"] > 0)
     early = [x for x in p["quarterly"] if x["q"] <= p["facilities"][0]["opening"]]
     after = paid_before_delay(original, p) if original is not None else {}
-    # The coverage covenant is annual. Keep the nearby payment dates visible.
-    q = [row for row in p["quarterly"] if row["service"] > 0][:2]
-    year = p["annual"][p["facilities"][0]["opening"] // raises.Q]
-    half_service = raises.total(q, "service")
-    half_cfads = raises.total(q, "cfads")
+    opening = p["facilities"][0]["opening"]
+    year = p["annual"][opening // raises.Q]
     tables["finance-tests"].append(
         dict(
             structure=name,
@@ -398,10 +419,7 @@ def record_case(tables, p, network, name, trial, *, original=None):
             working_m=f["working"],
             first_year_cfads_m=year["cfads"],
             first_year_service_m=year["service"],
-            first_six_months_service_m=half_service,
-            first_six_months_cover=half_cfads / half_service,
-            second_payment_gap_m=q[1]["service"] - q[1]["cfads"],
-            first_payment_surplus_m=q[0]["cfads"] - q[0]["service"],
+            **opening_coverage(p["quarterly"], opening),
             after_two_calls_irr=after.get("irr"),
             after_two_calls_npv_m=after.get("npv"),
             after_two_calls_m="|".join(

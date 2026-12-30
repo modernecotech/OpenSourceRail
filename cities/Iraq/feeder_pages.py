@@ -29,13 +29,13 @@ def overview(b, tables, policy, layouts, sources, key=None):
     b.kpis(
         (
             str(lead["active_sites"]) + " / " + str(lead["sites"]),
-            "Stage 1 sites with routes",
+            "Phase 1 sites with routes",
         ),
         ("+" + num(lead["new_paid"]), "Paid rail journeys / day"),
         (money(lead["contribution_m"]), "Mature gain / year"),
     )
     b.p(
-        f"Contract a {DUTY['seats']}-seat minibus for ${DUTY['daily_usd']} per station per day. In Baghdad, set aside {money(lead['bus_cost_m'])} a year for all three lines, including those awaiting a safe route. Offer a single ticket, a sheltered transfer and a published connection time."
+        f"Contract a {DUTY['seats']}-seat minibus for ${DUTY['daily_usd']} per station per day. In Baghdad, set aside {money(lead['bus_cost_m'])} a year for all four lines, including those awaiting a safe route. Offer a single ticket, a sheltered transfer and a published connection time."
     )
     b.h("What one vehicle could earn")
     b.p(
@@ -344,14 +344,14 @@ def evidence(b, tables, policy):
 
 
 def transfer(b, tables):
-    b.page(TITLE + "   /   Baghdad Stage 1", "Why the bus connection matters")
+    b.page(TITLE + "   /   Baghdad Phase 1", "Why the bus connection matters")
     b.h("Recruit local operators before buying vehicles")
     b.p(
         "Offer existing operators a daily rate for a guaranteed station service. Invite schools, employers and hospitals to offer contracted peaks. Test demand-responsive trips in quieter suburbs. An operating partner must identify who pays any remaining cost."
     )
     b.h("What if a passenger misses the bus?")
     b.p(
-        "A single ticket and reliable service are the basis of the three-line proposal. The table shows how missed connections, separate fares or a timed bus could affect daily paid journeys.",
+        "A single ticket and reliable service are the basis of the four-line proposal. The table shows how missed connections, separate fares or a timed bus could affect daily paid journeys.",
         11,
     )
     b.table(

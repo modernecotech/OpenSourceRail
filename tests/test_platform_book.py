@@ -78,6 +78,15 @@ def test_book_and_front_page_reconcile_to_iraq_orders():
         assert f"{plan['first']['terms']['irr']:.2%}" in text
         assert "$200m" not in text and "Delivery-and-costs.pdf" not in text
         assert "Baghdad-capital.xlsx" in text
+        opening, vision = plan["orders"][str(plan["first"]["terms"]["interval"])]
+        for route in vision["codes"]:
+            assert route in text
+        for network in (opening, vision):
+            assert f"{network['km']:.1f} km" in text
+            assert f"{network['sites']} stations" in text
+        for place in ("Airport", "Nahrawan", "Basmaya", "Abu Ghraib"):
+            assert place.lower() in text.lower()
+        assert "Baghdad-stages/network.svg" in text
     for row in plan["first"]["annual"][:4]:
         assert f"${row['equity']:.1f}m" in front
     assert f"${first['later_calls']:,.1f}m" in iraq

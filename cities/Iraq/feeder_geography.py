@@ -23,7 +23,16 @@ from scipy.sparse import csr_matrix
 from engineering.performance import run_reserved_command
 from engineering.station_rail.common import identity
 from . import geography as geo, survey, inputs
-from .feeder_inputs import STREET, SNAPSHOT, LICENCE, stamp, layouts, CYCLE, DUTY
+from .feeder_inputs import (
+    STREET,
+    SNAPSHOT,
+    LICENCE,
+    stamp,
+    layouts,
+    smaller_layouts,
+    CYCLE,
+    DUTY,
+)
 
 POP = survey.ROOT / "build/irc/investor"
 LIMIT = STREET["max_one_way_m"]
@@ -419,7 +428,10 @@ def solve(name, warnings):
             print(key, len(sites), step, len(chosen), round(total), flush=True)
         return result
 
-    for layout in layouts(name, survey.HERE):
+    cases = list(layouts(name, survey.HERE))
+    if name == "Baghdad":
+        cases.extend(smaller_layouts())
+    for layout in cases:
         key, sites, near, far = (layout[k] for k in ("name", "sites", "near", "far"))
         walk = walking([s["coordinates"] for s in sites.values()])
         if (
@@ -458,6 +470,10 @@ def main():
     for city in survey.NAMES:
         data["networks"].update(solve(city, warnings))
         gc.collect()
+
+    from .stage_access import smaller_scopes
+
+    data["comparisons"] = {k: data["networks"].pop(k) for k in smaller_scopes()}
 
     def encoded(x):
         return json.dumps(

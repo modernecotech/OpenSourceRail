@@ -1,15 +1,20 @@
 # Iraqi Railway Company
 
-The proposed company seeks **$1,116.3m in equity commitments** to build and operate three connected lines in Baghdad. The first year requires **$289.9m** from the investor group. Each investor chooses a stake and contributes that share of each payment.
+**We invite founders to lead a 90-day review in Baghdad.** Start with up to $150,000 for formation and governance inside a $1.5m development limit. Indicate interest without committing construction funds. Verify demand, site rights, prices and loan terms before deciding what to finance.
+
+The proposed company would need **$2,294.3m in equity commitments** at financial close for the first four lines of [Baghdad’s eight-line vision](../Baghdad-stages/README.md). The 262.0 km first phase connects Baghdad airport, Nahrawan, Basmaya and Abu Ghraib via the M09 ring. The full network would reach 455.9 km. The first year requires **$439.4m** from the investor group. Each investor chooses a stake and contributes that share of each payment.
 
 1. [Read the 30-page investment proposal](Investor-brief.pdf) for the company, route map, funding request, projected dividends and risks.
-2. [Calculate your share of the payments](Baghdad-capital.xlsx) over the proposed 35-year concession.
+2. [Follow a passenger from Abu Ghraib](Investor-brief.pdf#page=4), [compare the three contract sizes](Investor-brief.pdf#page=15) and [review the founders’ decision](Investor-brief.pdf#page=30).
+3. [Calculate your share of the payments](Baghdad-capital.xlsx) over the proposed 35-year concession. Enter your stake in **Summary C17**. See **Returns** from row 79 for sale targets. Change fare and demand on **Fare review**.
 
-The **[investment plan](Investment-plan.pdf)** opens with those same 30 pages. Continue at [page 31](Investment-plan.pdf#page=31) for the directory, then page 32 for the difference between Stage 1 and a full city network. If your viewer ignores a link, enter the printed page number or use the PDF bookmarks.
+[Could I sell my stake?](Investor-brief.pdf#page=26) Once the first lines earn fares the founders could prepare for an Iraq Stock Exchange listing. [Compare a partial and a full exit](../FUNDING.md#could-a-founder-sell-some-or-all-of-their-shares). The model relies on dividends. No sale date, price or buyer is assured.
+
+The **[investment plan](Investment-plan.pdf)** opens with those same 30 pages. Continue at [page 31](Investment-plan.pdf#page=31) for the directory, then page 32 for the difference between Phase 1 and a full city network. If your viewer ignores a link, enter the printed page number or use the PDF bookmarks.
 
 ## Individual proposals
 
-Each chapter studies a complete railway with its own demand, fare, commercial operations and financing. The Baghdad chapter includes the Stage 1 routes. Central Euphrates overlaps Hillah, Karbala and Najaf. Keep all accounts separate.
+Each chapter studies a complete railway with its own demand, fare, commercial operations and financing. The Baghdad chapter includes the Phase 1 routes. Central Euphrates overlaps Hillah, Karbala and Najaf. Keep all accounts separate.
 
 | Map and local plan | Book pages |
 |---|---:|

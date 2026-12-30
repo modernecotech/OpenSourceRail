@@ -1,16 +1,16 @@
 # Buying parts and building battery trains in Iraq
 
-**29 December 2026** · [Three-line investment](Baghdad-stages/README.md) · [Illustrated equipment budget](Iraqi-Railway-Company/Investment-plan.pdf#page=351) · [Train components](Baghdad-stages/mechanical.csv) · [Route and civil quantities](METROPOLITAN.md) · [Financing](FUNDING.md)
+**30 December 2026** · [Four-line investment](Baghdad-stages/README.md) · [Illustrated equipment budget](Iraqi-Railway-Company/Investment-plan.pdf#page=351) · [Train components](Baghdad-stages/mechanical.csv) · [Route and civil quantities](METROPOLITAN.md) · [Financing](FUNDING.md)
 
 ## The commercial train order
 
-The [Stage 1 order](Baghdad-stages/README.md) prices 810 cars, 135 six-car trains, including 23 spare. The [factory plan](Baghdad-stages/PRODUCTION.md) equips 42 assembly bays for up to 169 sets in 500 working days and allows for a bay, an end-test lane and a test road to be unavailable. Obtain binding reservations for frame production, coating, heavy lifts, power and dynamic testing. Protect a 22.8 ha site for the works, storage, proving line and growth.
+The [Phase 1 order](Baghdad-stages/README.md) prices 1,344 cars for 224 six-car trains, including 38 in reserve. The 186 working trains cover both directions on M09, T01, T02 and T03. The [factory plan](Baghdad-stages/PRODUCTION.md) equips 69 assembly bays for up to 280 sets in 500 working days and allows for a bay, an end-test lane and a test road to be unavailable. Obtain binding reservations for frame production, coating, heavy lifts, power and dynamic testing. Protect a 36.3 ha site for the works, storage, proving line and growth.
 
-The [current equipment provision](Baghdad-stages/PRODUCTION.md) prices 278.1 MWp, 163.6 MWh of stationary storage, standby charging modules, a critical parts stock and delivery and installation work. The battery and cooling upgrades are engineering trials. The priced cooling configuration fails the 48°C stop test. Recheck heat, humidity, loss of a unit, axle load, stopping distance, dwell, degraded charging and the timetable before releasing a train order. Review [all three equipment configurations](Baghdad-stages/configurations.csv) at the same unit prices.
+The [current equipment provision](Baghdad-stages/PRODUCTION.md) prices 454.1 MWp, 267.1 MWh of stationary storage, standby charging modules, a critical parts stock and delivery and installation work. The battery and cooling upgrades are engineering trials. The priced cooling configuration fails the 48°C stop test. Recheck heat, humidity, loss of a unit, axle load, stopping distance, dwell, degraded charging and the timetable before releasing a train order. Review [all three equipment configurations](Baghdad-stages/configurations.csv) at the same unit prices.
 
 ## What the factory would deliver
 
-The following engineering examples retain the original two-minute sections and quantities for technical comparison. Use the [five-minute Stage 1 accounts](Baghdad-stages/annual.csv) and the commercial order above for funding decisions.
+The following engineering examples retain the original two-minute sections and quantities for technical comparison. Use the [five-minute Phase 1 accounts](Baghdad-stages/annual.csv) and the commercial order above for funding decisions.
 
 Quote a powered six-car steel train, `osr-iraq-battery-01`, for unattended urban service. Carry passengers at both outer ends. Provide independent rescue couplings. Allow 700 passengers including standing places, 48 powered door openings and two wheelchair spaces per car. Test 72 km/h on suitable sections with 0.6 m/s² acceleration. The [276-place development reference](../../engineering/development-baseline.toml) remains a separate seated design with passive wheels.
 

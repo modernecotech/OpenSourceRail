@@ -106,10 +106,10 @@ def directory(names):
         page += length
 
 
-def index(b, entries, results, stage):
+def index(b, entries, results, review, full_equity):
     b.page("Study directory", "Find a city or an engineering drawing", "contents", True)
     b.p(
-        "Pages 1 to 30 are the Baghdad Stage 1 proposal. The following studies have separate land, fare and funding assumptions. Select a row or print the indicated pages to share one chapter.",
+        "Pages 1 to 30 are the Baghdad Phase 1 proposal. The following studies have separate land, fare and funding assumptions. Select a row or print the indicated pages to share one chapter.",
         11.2,
     )
     b.jump("Return to the Baghdad investment decision on page 1", "page1")
@@ -172,7 +172,7 @@ def index(b, entries, results, stage):
         )
         b.y += 19.7
     b.y += 4
-    b.jump("How the full networks differ from Stage 1 on page 32", "page32")
+    b.jump("How the full networks differ from Phase 1 on page 32", "page32")
 
     b.page("Independent networks", "How to read a city proposal")
     b.p(
@@ -181,22 +181,36 @@ def index(b, entries, results, stage):
     )
     b.h("Check the scope before comparing figures")
     full = results["Baghdad", PRIMARY]
+    stage = review["pair"][0]
+    first = review["alone"]
+    (loan,) = first["facilities"]
+    share = (loan["buyer"] + loan["bank"]) / loan["installed"]
     b.table(
-        ["Baghdad only", "Stage 1", "Full network study"],
+        ["Baghdad only", "Phase 1", "Full network study"],
         [
             ["Route length", f"{stage['km']:.1f} km", f"{full['km']:.1f} km"],
             ["Where to find the account", "Pages 1 to 30", "Pages 33 to 47"],
-            ["Passenger price", "Average collected fare", "Base, stops and distance"],
+            [
+                "Daily paid trips",
+                num(first["terms"]["daily"]),
+                num(full["annual_paid_m"] * 1e6 / 365),
+            ],
+            ["Average fare", price(first["terms"]["ticket"]), price(full["ticket"])],
             ["Revenue days a year", "350", "365"],
             ["Income for loan payments", "Fares", "Fares and commercial use"],
-            ["Loan calculation", "Sized on cash available", "Target share of works"],
+            [
+                "Loans as share of works",
+                f"{share:.1%}",
+                f"{full['loan']/full['installed']:.0%}",
+            ],
+            ["Equity through opening", money(loan["equity"]), money(full_equity)],
         ],
         [166, 148, 195],
-        24.0,
+        21.0,
         10.1,
     )
     b.p(
-        "The larger Baghdad study already includes the three Stage 1 routes. Its demand and return cannot be applied to the smaller order. The same exclusion applies to the combined Central Euphrates railway and the separate Karbala, Najaf and Hillah networks.",
+        "The larger Baghdad study already includes the four Phase 1 routes. It shows less equity because it assumes banks lend a much larger share. Phase 1 limits debt to what fares can repay with fewer riders and less solar power. Only the Phase 1 figures form the shareholder request.",
         11,
     )
     b.h("Fares and funding in the city chapters")
@@ -205,7 +219,7 @@ def index(b, entries, results, stage):
         11,
     )
     b.p(
-        "Each study assumes debt for 80% of installed works with reduced initial payments on one loan. Read the last page of the chapter for the effect of full repayments from opening. A required annual service payment is a separate request to the authority.",
+        "The city studies assume reduced initial payments on one loan. The last page of each chapter shows the effect of full repayments from opening. Any annual service payment needs separate approval from the authority. Central Euphrates overlaps the individual Karbala, Najaf and Hillah proposals.",
         11,
     )
     b.call(
@@ -235,7 +249,7 @@ def investment(b, i, n, a, e, without, higher):
     b.p(
         f"Allow {a['build']} years to build {a['km']:,.1f} km and {years} years of service under a 35-year concession. "
         + (
-            "This larger Baghdad study includes the Stage 1 routes. Its finances and fares belong only to the full network."
+            "This larger Baghdad study includes the Phase 1 routes. Its finances and fares belong only to the full network."
             if n == "Baghdad"
             else (
                 "This unified network replaces the separate Karbala, Hillah and Najaf proposals."
@@ -903,7 +917,13 @@ def report(path, base, results, detail, rows, annual, first, view, stages):
     b = Book(path)
     brief.pages(b, files, weights, first, view, stages)
     entries = list(directory([r["name"] for r in rows]))
-    index(b, entries, results, stages["review"]["pair"][0])
+    index(
+        b,
+        entries,
+        results,
+        stages["review"],
+        offers["Baghdad", PRIMARY, "buyer"]["through_opening"],
+    )
     cash = defaultdict(list)
     for x in annual:
         if x["scenario"] == PRIMARY:

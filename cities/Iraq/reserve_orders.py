@@ -36,16 +36,31 @@ def revision(base, series, power, mode):
     )
 
 
-def equipment(base, fleet, sites, km, service_km, mode, *, pv=None, historical=False):
+def equipment(
+    base,
+    fleet,
+    sites,
+    km,
+    service_km,
+    mode,
+    *,
+    pv=None,
+    historical=False,
+    factory_for=None
+):
     """Use the same departure frequency, geometry, dwell and traction duty."""
     if pv is not None and mode != rs.BASE:
         raise ValueError("Isolate generation before adding other reserves")
+    if factory_for is not None and (historical or pv):
+        raise ValueError("Compare factory sizes on the priced service only")
     active = base["active_fleet"]
     target = rs.reserve_target(base["name"], mode)
     sets = max(fleet, active + ceil(active * target - 1e-10))
     lines = len(base["lines"])
     series = (
-        factory.order(sets, lines) if historical or pv else rs.stock(sets, lines, mode)
+        factory.order(sets, lines)
+        if historical or pv
+        else rs.stock(sets, lines, mode, factory_for=factory_for)
     )
     if series["fleet"] != sets:
         raise ValueError("Different reserve fleet")
@@ -61,7 +76,7 @@ def equipment(base, fleet, sites, km, service_km, mode, *, pv=None, historical=F
     return series, power, variable
 
 
-def stage(order, mode, *, pv=None, duration=1.0):
+def stage(order, mode, *, pv=None, duration=1.0, factory_for=None):
     """Rebuild a cumulative order. Stage 2 purchases only the positive difference."""
     detail = order["delivery"]
     level = factory.BASIS
@@ -74,7 +89,14 @@ def stage(order, mode, *, pv=None, duration=1.0):
     ):
         raise ValueError("Mixed original stage")
     series, supply, variable = equipment(
-        power, order["fleet"], order["sites"], order["km"], km, mode, pv=pv
+        power,
+        order["fleet"],
+        order["sites"],
+        order["km"],
+        km,
+        mode,
+        pv=pv,
+        factory_for=factory_for,
     )
     direct = old["build"].copy()
     for key in (
@@ -253,10 +275,18 @@ def opening(candidate, seconds, mode):
     )
 
 
-def concurrent(orders, mode, *, duration=1.0):
+def concurrent(orders, mode, *, duration=1.0, comparison=None, factory_for=None):
     from . import parallel
 
-    if len(orders) != 2:
+    if factory_for is not None and comparison != "TwoLines":
+        raise ValueError("Apply the larger workshop trial only to the connected pair")
+    if comparison:
+        if (
+            len(orders) != 1
+            or orders[0]["codes"] != parallel.stage_access.smaller_scopes()[comparison]
+        ):
+            raise ValueError("Supply one complete comparison order")
+    elif len(orders) != 2:
         raise ValueError("Give both orders for the calendar")
     pair = []
     for x in orders:
@@ -264,5 +294,5 @@ def concurrent(orders, mode, *, duration=1.0):
         changed = dict(
             x, delivery=dict(delivery, workforce=parallel.workforce(delivery))
         )
-        pair.append(stage(changed, mode, duration=duration))
-    return parallel.install(pair, duration=duration)
+        pair.append(stage(changed, mode, duration=duration, factory_for=factory_for))
+    return parallel.install(pair, duration=duration, comparison=comparison)

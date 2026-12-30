@@ -1,6 +1,6 @@
-# 29 Dec 2026. Sponsor target for the Baghdad M09, M15 and T03 commercial order.
+# 30 Dec 2026. Sponsor target for the connected Baghdad opening and full vision.
 # For pricing and contractor challenge, no right to start or run.
-revision = "baghdad-depot-access-3"
+revision = "baghdad-four-lines-2"
 # One paid surface front per mapped reach. Provisional double-track metres
 # of route completed per working day including drainage and access works.
 surface_setup_months = 2
@@ -12,8 +12,12 @@ early_depot_usd = 420000 # per order for phased connections, protection, securit
 # Start simultaneous self-contained sections when usable plots are released.
 # Add second road fronts and block closures to both long orbital contracts.
 fronts = { M09 = 2, M16 = 2 }
-priority = ["M09","T03","M15","M16","T01","U01"]
-station_teams = [57,51] # maximum in each stage, stagger by route
+priority = ["T01","T03","M09","T02","M15","M16","U01","T04"]
+# Sell a connected service from the first day. A solo T03 start would cost
+# more than its interim fares after the common costs and renewal deposit.
+# T02 joins the ring as soon as its own tests and trains are ready.
+first_interchange = ["T01","T03","M09"]
+station_teams = [88,69] # maximum in each stage, stagger by route
 track_crews_line = 2
 station_waves = 2
 first_panel_month = 12
@@ -25,7 +29,10 @@ control_month = 24
 first_proven_month = 17
 each_delivery_months = 1
 access_margin_months = 2
-individual_test_teams = 4
+# Four crews protect the 15 dispatch sidings at the first works. For the
+# larger second batch purchase two more. Six cover the faster shop when
+# inspection takes 25% longer, still on one independently booked test strip.
+individual_test_teams = [4,6]
 individual_test_days = 4
 # Lock a fully funded calendar. Do not rely on early receipts for construction.
 advance_years = 2
@@ -46,33 +53,64 @@ ground_equipment_usd = 230000 # compaction, grading, pumps per surface front
 trial_team_usd = 260000 # proof and running equipment per individual test cell
 switch_over_usd = 900000 # temporary route isolation and revenue interfaces per opening
 # Yard equipment checked inside post-tensioned girder fabrication.
-# 29 Dec 2026, Baghdad Stage 1. Desktop enquiry on the retained street,
-# terrain, water and population layers. Two possible railway turnouts in
-# kilometres along T03 from Al Nasr Wal Salam, with approximate yard centres
-# in WGS84 degrees. Survey both sites before fixing a curve, price or date.
-# The geometry key prevents reusing these measurements on a different route.
-# Assume one daily out-and-back positioning move per working train. Use the
-# loaded service energy per km at the delivered grid price, without solar credit.
-# Two links from yards to T03 and two from T03 to elevated rings. Allow one
-# extra main-line turnout per yard and two per ring connection. Apply the
-# yard approach length, signalling and installed price in local-production.
-[depot_access]
-candidate = "iraq-route-ad5aa4a5a3c9d52906"
-trunk = "T03"
-rings = ["M09", "M15"]
-leads = [
-    { turnout_km=58.960, centre_km=59.695, latitude=33.457, longitude=44.556, length_m=450, width_m=154 },
-    { turnout_km=70.800, centre_km=71.485, latitude=33.562, longitude=44.556, length_m=350, width_m=150 },
-]
-round_trips_daily = 1
+# 30 December 2026. Desktop enquiries in WGS84 degrees. Measure from the
+# start of each through line. Use the same service cost and electricity per
+# km, full grid tariff and one return positioning move per working train daily.
+# A curve at an elevated transfer needs separate railway track and two
+# junctions. At every connection to a running line allow for one turnout
+# plus a two-turnout crossover and additional signalling for returns.
+# Confirm levels, reversals, merging, occupation and terminal arrangements
+# before fixing the track plan. Include the leads in the existing 600 m rate.
+# Baghdad depot study, 30 Dec 2026. Analyst trials, seconds and minutes.
+# A short empty interval deliberately favours the works. Neither value is a
+# proven operating limit or an approved possession. Test a clear trunk, then
+# the local gap between passenger streams. Neither test permits extra tracks.
+[overnight]
+empty_separation_s = 120
+protected_min = 60
 
-# 29 December 2026. Desktop map projection only. The enquiry rectangles
-# follow the local track tangent. Shift across 475 m and provide 35 m
-# straight before the near edge. Offset to the left as chainage increases,
-# negative for the second site on the right. Re-survey before fixing access.
+[depot_access]
+candidate = "iraq-route-87fafa87d01294c056"
+full_candidate = "iraq-route-3245431f9445922bbc"
+round_trips_daily = 1
+# Direction is measured along (+1) or against (-1) increasing chainage.
+# Approximate links to a mapped road, OSM Iraq 26 Dec 2026. T02 at km 83.76
+# would occupy mapped farmland. Prefer km 71.15 between T02_end-002 and
+# T02_end-003. Survey the alternative, in particular 400 kV line 385870477
+# about 47 m away, site drainage, and the approach road crossing both T02
+# and power line 1194914044 on its way to Route 6. Tie in to way 4281397
+# near 33.088506, 44.715378. The shorter projection only locates a plot.
+# Quote pavement, drainage, junctions and utility relocations before release.
+# Use the factory apron rate plus the drainage and access-management rates.
+# Add 25% for alignment, round up each to a 50 m work lot and allow 10 m
+# total width. These are preliminary right-of-way and civil allowances.
+road_width_m = 10
+road_factor = 1.25
+road_lot_m = 50
+leads = [
+    { id="A", road_gap_m=31.94, road_way=1597062503, stage=1, trunk="T01", home=true, turnout_km=36.000, direction=-1, centre_km=35.265, offset_m=-175, latitude=33.342377, longitude=44.550342, length_m=450, width_m=154 },
+    { id="B", road_gap_m=431.04, road_way=4281397, stage=1, trunk="T02", home=true, turnout_km=71.150, direction=-1, along_m=380, centre_km=70.620, offset_m=-125, latitude=33.086715, longitude=44.721532, length_m=300, width_m=220 },
+    { id="C", road_gap_m=191.47, road_way=1226463352, stage=1, trunk="T03", home=true, turnout_km=58.960, direction=1, centre_km=59.695, offset_m=175, latitude=33.456578, longitude=44.556481, length_m=450, width_m=154 },
+    { id="D", road_gap_m=187.13, road_way=47650206, stage=2, trunk="T03", home=false, turnout_km=70.800, direction=1, centre_km=71.485, offset_m=-200, latitude=33.561846, longitude=44.555789, length_m=350, width_m=200 },
+    { id="E", road_gap_m=26.45, road_way=1591769882, stage=2, trunk="T04", home=true, turnout_km=75.280, direction=-1, centre_km=74.610, offset_m=-175, latitude=33.486074, longitude=44.453501, length_m=320, width_m=210 },
+]
+# Allocation of the working formations. Price the leads and curves as separate
+# 600 m links pending survey. Actual movements, levels, curves and ownership
+# must be demonstrated before a site selection or a loan application.
+curves = [
+    { line="M09", depot="A", station="X-T01-M09-6ac223e357", working=24 },
+    { line="M09", depot="C", station="X-T03-M09-0d308b6183", working=18 },
+    { line="M15", depot="D", station="X-T03-M15-453fd2c442", working=22 },
+    { line="M16", depot="D", station="X-T03-M16-3323c44c30", working=44 },
+    { line="M16", depot="B", station="X-T02-M16-e8fbe8c0cb", working=8 },
+    { line="M16", depot="E", station="X-T04-M16-f33607b078", working=4 },
+    { line="U01", depot="E", station="X-U01-T04-5ef0f95bb0", working=10 },
+]
+
+# Desktop projection. Move along the tangent to reach the near edge of the
+# plot. Offsets are positive on the left looking up chainage.
 [depot_survey]
 along_m = 510
-offsets_m = [175, -175]
 tangent_half_m = 25
 
 [yard]
@@ -86,3 +124,93 @@ extra_slots = 8
 extra_slot_m2 = 100
 utilities_kw = 500 # provisional peak, request matched vendor list
 standby_days = 2
+
+# FAY, 30 December 2026. Standalone smaller tenders keep two outer sites
+# on T03. C hosts T03. D houses the M09 sets and, for the three-line bid,
+# M15. Retain the same service, road and crossover pricing, testing teams
+# and proof periods. Scale station teams by the same two waves.
+[smaller]
+yards = ["C", "D"]
+ring_yard = "D"
+sequence = ["M09","T03","M15"]
+[smaller.TwoLines]
+candidate = "iraq-route-bb0739f7d8819fb58c"
+station_teams = 45
+[smaller.ThreeLines]
+candidate = "iraq-route-ad5aa4a5a3c9d52906"
+station_teams = 57
+
+# Site B land enquiry, 30 December 2026. WGS84 node reference, longitude,
+# latitude. © OpenStreetMap contributors, ODbL. Extract Iraq 26 Dec 2026
+# (metro.toml inputs.osm). Keep the contiguous nodes spanning all segments
+# intersecting 44.710–44.731 E, 33.082–33.1002 N. All four ways need survey.
+# The spur and new access are straight cost allowances. Tie to the local
+# road about 100 m beyond the closest approach to avoid the overhead line.
+[site_b]
+tie = [44.71537803, 33.08850617]
+target_node = 25814678
+waypoint_tolerance_m = 0.05
+source_sha256 = "1c11a3acbe2a01e8ed77b37434dae1f3fec069b950df64369447b1e05212b420"
+
+[site_b.road]
+way = 4281397
+nodes = [
+  [25815170, 44.7116971, 33.0751102],
+  [25814759, 44.7136068, 33.0821224],
+  [25814749, 44.7150874, 33.0874351],
+  [25814742, 44.7169435, 33.0942754],
+  [25814741, 44.7174799, 33.0959922],
+  [25814740, 44.7176409, 33.0964146],
+  [25814738, 44.7177589, 33.0966303],
+  [25814678, 44.7191834, 33.0992669],
+]
+
+[site_b.highway]
+way = 4281142
+ref = "6"
+nodes = [
+  [4167915117, 44.7166753, 33.1009133],
+  [25814678, 44.7191834, 33.0992669],
+  [7085503222, 44.7202107, 33.0986086],
+  [7085503223, 44.7208384, 33.0981614],
+  [25819202, 44.722394, 33.096948],
+  [25820110, 44.7264175, 33.0937875],
+  [25820330, 44.7286894, 33.091983],
+  [25820302, 44.729706, 33.0911965],
+  [25820369, 44.7304933, 33.090588],
+  [25820743, 44.7338794, 33.0879179],
+]
+
+[site_b.span]
+way = 1194914044
+voltage_v = 400000
+nodes = [
+  [6783735404, 44.7152084, 33.1004803],
+  [6783735403, 44.7137654, 33.0974244],
+  [5476633408, 44.7122419, 33.0943729],
+  [5476633409, 44.7110081, 33.0918247],
+  [5476633410, 44.7110295, 33.090018],
+  [6783732781, 44.7134489, 33.0898607],
+  [6783732780, 44.7190064, 33.0895191],
+  [6783732779, 44.7247463, 33.0892],
+  [6783732778, 44.7301966, 33.0889079],
+  [6783732777, 44.7355396, 33.0884944],
+]
+
+[site_b.edge]
+way = 385870477
+voltage_v = 400000
+nodes = [
+  [6783735415, 44.7162813, 33.1038731],
+  [5476633416, 44.7142857, 33.0997568],
+  [5476633417, 44.7126389, 33.0963346],
+  [5476633418, 44.7099942, 33.0950605],
+  [5476633411, 44.7099513, 33.0929123],
+  [5476633412, 44.709962, 33.0900764],
+  [6783732776, 44.713017, 33.0884989],
+  [6783732775, 44.7163859, 33.0870584],
+  [6783732774, 44.720428, 33.0853369],
+  [6783732773, 44.724403, 33.083566],
+  [6783732772, 44.7277209, 33.0821165],
+  [6793498650, 44.7309985, 33.0806962],
+]

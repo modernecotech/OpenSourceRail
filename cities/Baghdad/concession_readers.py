@@ -32,21 +32,21 @@ SECTIONS = {
 
 
 def section(*, compact=False):
-    """Keep the full private case separate from Stage 1 and the public design."""
+    """Keep the full private case separate from Phase 1 and the public design."""
     prefix = "../Iraq"
     first = "\n".join(iraq.opening(ROOT, prefix))
     full = iraq.offers(ROOT)["Baghdad"]
     chapter = iraq.chapter_link(prefix, full, "Full Baghdad network")
     if compact:
         return (
-            f"{first}\n[Full Baghdad network](concession/README.md) includes these three lines. "
+            f"{first}\n[Full Baghdad network](concession/README.md) includes these four lines. "
             "[Compare the plans and staffing budgets](PROPOSAL.md#could-a-private-operator-deliver-the-service). "
             "The municipal estimates below use the separate [public planning design](METROPOLITAN-NETWORK.md)."
         )
     return f"""{first}
 The company would seek a 35-year concession. The city would oversee fares, passenger protection and the condition of the railway at handback. Value the requested rent-free land for track, depots, factories and solar panels. Agree access, utility diversions and compensation with residents before committing sites.
 
-**[Separate full Baghdad network](concession/README.md).** This option covers {full['km']} km, {full['sites']} stations and {full['routes']} services. It includes the three Stage 1 lines. Allow {full['build']} years for construction and {full['installed']} for installed works before finance. Keep these figures separate from the Stage 1 budget and the public planning reference.
+**[Separate full Baghdad network](concession/README.md).** This option covers {full['km']} km, {full['sites']} stations and {full['routes']} services. It includes the four Phase 1 lines. Allow {full['build']} years for construction and {full['installed']} for installed works before finance. Keep these figures separate from the Phase 1 budget and the public planning reference.
 
 {chapter} · [Full network accounts]({prefix}/data/independent.csv) · [Service by line]({prefix}/data/service.csv)
 

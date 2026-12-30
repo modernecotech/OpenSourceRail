@@ -268,14 +268,18 @@ def former_production(sets, lines, mode):
 
 
 @lru_cache(maxsize=1024)
-def stock(sets, lines, mode):
+def stock(sets, lines, mode, *, factory_for=None):
     """Price fleet spares separately from hardware spares and factory capacity."""
     series = factory.order(sets, lines)
     if mode not in CONFIG:
         raise ValueError("Unknown reserve configuration")
     settings = CONFIG[mode]
     series = deepcopy(series)
-    control = former_production(sets, lines, mode)
+    # Size only the production equipment for the larger comparison. Buy, service
+    # and maintain the trains ordered in this tender, including their spares.
+    if factory_for is not None and (type(factory_for) is not int or factory_for < sets):
+        raise ValueError("Factory capacity below the ordered fleet")
+    control = former_production(factory_for or sets, lines, mode)
     target = control["capacity_sets"]
     shop = factory.order(target, lines)
     campus = industrial.completion(series, shop, control, mode != BASE)

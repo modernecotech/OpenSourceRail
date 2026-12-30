@@ -97,7 +97,7 @@ def plan(
     market = replace(MARKET, fare_usd=fare, feed_share=share, additional=additional)
     priority = (
         {k for k, s in sites.items() if outer(s)}
-        if g["name"] in ("Baghdad", *ORDERS)
+        if g["name"] in ("Baghdad", *ORDERS, "TwoLines", "ThreeLines")
         else set()
     )
     jobs = allocate(sites, scheme, duty, market, DUTY["max_duties"], priority=priority)

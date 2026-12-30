@@ -7,7 +7,7 @@ import { resolve } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 const folder =
   process.argv[2] || fileURLToPath(new URL("data/", import.meta.url));
-const trial = JSON.parse(
+const { trial, request } = JSON.parse(
   execFileSync(
     "python3",
     [
@@ -27,7 +27,11 @@ for name in ("networks","openings","stages"):
 assert len(supply)==len(terms)==186
 live=[dict(x,finance=terms[key(x)]) for x in supply if x["network"] not in ("First","Together")]
 assert len(live)==170
-print(json.dumps(live))
+opening, = [row for row in data("stages") if key(row)==("Order1","Return","Single")]
+equity=float(opening["equity_m"])
+initial=float(opening["initial_call_m"])
+request=f"Phase 1 would need \${equity:,.1f}m in shareholder commitments including \${initial:,.1f}m for year one."
+print(json.dumps(dict(trial=live,request=request)))
 `,
     ],
     { cwd: folder, encoding: "utf8" },
@@ -86,7 +90,8 @@ try {
   assert.equal(await field("network").inputValue(), "Order1");
   assert.equal(await field("roads").inputValue(), "Return");
   assert.equal(await field("scheme").inputValue(), "Single");
-  assert.match(await field("financeNote").innerText(), /\$1,116\.3m in shareholder commitments including \$289\.9m for year one/);
+  const note = await field("financeNote").innerText();
+  assert.ok(note.includes(request), note);
   await screenshot("feeders-wide");
   const seen = await page.evaluate((rows) => {
     const el = (id) => document.getElementById(id);
@@ -162,7 +167,7 @@ try {
   await field("network").selectOption("Order1");
   assert.ok(await field("download").isDisabled());
   assert.ok((await field("station").inputValue()).length > 0);
-  assert.match(await field("served").innerText(), /109/);
+  assert.match(await field("served").innerText(), /171/);
   assert.deepEqual(errors, []);
   await field("reset").click();
   await field("network").selectOption("Baghdad");

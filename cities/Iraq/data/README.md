@@ -1,6 +1,6 @@
 # Iraq study data
 
-For the **three-line Baghdad investment**, use the [Stage 1 ledger and delivery plan](../Baghdad-stages/README.md). The files here describe independent networks, feeder tests and cost comparisons. Identify the network and service before using a figure.
+For the **four-line Baghdad investment**, use the [Phase 1 ledger and delivery plan](../Baghdad-stages/README.md). The files here describe independent networks, feeder tests and cost comparisons. Identify the network and service before using a figure.
 
 | Question | Evidence |
 |---|---|

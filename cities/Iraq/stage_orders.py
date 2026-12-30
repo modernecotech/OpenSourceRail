@@ -11,7 +11,7 @@ from .finance import P
 from .first_cash import D, O
 from .inputs import PROFILE, export_lines
 from .local_cost import increased_service
-from .stage_access import NETWORK, RULES, load, stages
+from .stage_access import NETWORK, RULES, load, stages, smaller_scopes
 
 M = RULES["mandate"]
 
@@ -192,6 +192,7 @@ def staffed_yards(programme, workforce, jobs, ring):
         concurrent_construction_flatbeds=programme["concurrent_construction_flatbeds"],
         active_road_day_teams=offsite,
         shared_yards_in_elevated_civil=paid,
+        purchased_yard_sites=offsite + 2 * len(rail),
         separate_road_yards=int(ring),
         shared_offsite_yards=offsite,
         shared_offsite_yard_lease_days=programme["shared_offsite_yard_lease_days"],
@@ -356,6 +357,7 @@ def priced(case, reach, interval):
     if interval == NETWORK["interval_s"] and set(case["net"]["lines"]) in (
         set(NETWORK["first"]),
         set(NETWORK["first"] + NETWORK["next"]),
+        *(set(lines) for lines in smaller_scopes().values()),
     ):
         cost = x["cost_cases"][BASIS]
         yards, workforce = staffed_yards(h, x["workforce"], jobs, ring)
@@ -415,8 +417,14 @@ def priced(case, reach, interval):
         codes=reach["codes"],
         airport="Airport-00" in case["net"]["stations"],
         programme_id=identity([x["evaluation_id"], jobs]),
-        yards=h["concurrent_yard_sites"] + int(ring),
-        yard_ha=h["concurrent_yard_area_ha"] + ring * YARD["area_ha"],
+        # Terminal forms and slabs are purchased for both ends of every
+        # rail-fed section, even when a launcher pair is reused later.
+        yards=(
+            paid_yards := h["shared_offsite_yards"]
+            + int(ring)
+            + 2 * sum(r["method"].startswith("rail_") for r in jobs)
+        ),
+        yard_ha=paid_yards * YARD["area_ha"],
         road_teams=h["active_road_day_teams"] + int(ring),
         pairs=h["active_launcher_pairs"],
         solar_mwp=p["pv_mwp"],
@@ -426,6 +434,15 @@ def priced(case, reach, interval):
         boarding=demand,
         rates={k: costs(x, k, ring) for k in CASES},
     )
+
+
+@lru_cache(maxsize=2)
+def smaller_order(comparison):
+    """Keep the smaller opening's physical order separate from the investment pair."""
+    from .stage_access import layout, smaller_reviews
+
+    reach = smaller_reviews()[comparison]
+    return priced(layout(reach["codes"]), reach, NETWORK["interval_s"])
 
 
 @lru_cache(maxsize=1)

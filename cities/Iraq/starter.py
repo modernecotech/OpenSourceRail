@@ -58,7 +58,7 @@ def route(b, first, view, files, net):
     transfer = view["geography"]["cases"]["extended"]["net"]["transfers"][0]["id"]
     b.page(TRIAL, "Where passengers could change trains")
     b.p(
-        f"Start fieldwork on two busy sections of M09 and T03. The map shows part of the three-line railway on page 4. Walk both sides of the road with residents, from Hayy Sabah Nisan towards Ur.",
+        f"Start fieldwork on two busy sections of M09 and T03. The map shows part of the railway on page 2. Walk both sides of the road with residents, from Hayy Sabah Nisan towards Ur.",
         11.2,
     )
     b.map(view, list(contexts("Baghdad", files)))
@@ -116,7 +116,7 @@ def social(b, stage):
     headway = stage["pair"][0]["interval"]
     places = service["initial_usable"] / service["tph"]
     annual = railway["paid"] * DAYS
-    label = service["line"] + " on Stage 1"
+    label = service["line"] + " on Phase 1"
     b.page("Public value", "What else could move this many people?")
     b.p(
         "Ask an independent team to price better buses, dedicated lanes, a protected surface railway where streets allow it and a viaduct. Compare the same trips, accessibility and operating hours, including time to walk and change.",
@@ -161,7 +161,7 @@ def social(b, stage):
         23,
     )
     b.p(
-        f"Stage 1 assumes {num(railway['paid'])} paying trips on {DAYS} equivalent days. "
+        f"Phase 1 assumes {num(railway['paid'])} paying trips on {DAYS} equivalent days. "
         + "Interview passengers who shift from cars, taxis and buses. Measure vehicle occupancy, fuel, grid energy, crashes and air quality. Include disruption, displacement, lost trading time and extra walking.",
         10.7,
     )
@@ -304,7 +304,7 @@ def research(b):
         b.h(subject)
         b.p(line, 10.8)
     b.call(
-        "Report paid journeys, the busiest section in each direction and measured time savings. Repeat the count on M15 before estimating demand for all three lines. Treat the two short sections as a sample."
+        "Report paid journeys, the busiest section in each direction and measured time savings. Repeat the count on T01 and T02 before estimating demand for all four lines. Treat the two short sections as a sample."
     )
     b.link(
         "Check passenger assumptions against available seats",

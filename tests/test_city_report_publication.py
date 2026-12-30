@@ -225,12 +225,23 @@ def test_iraqi_concessions_follow_the_investor_schedules():
         "M09",
         "T03",
         "M15",
+        "M16",
+        "U01",
+        "T04",
+        "Basmaya on T02",
+        "Abu Ghraib on T03",
+        "Nahrawan on T01",
+        "airport forecourt",
+        "262.0 km",
+        "455.9 km",
+        "291 stations",
+        "five interchanges",
         "30-page investor brief",
         "Investment-plan.pdf#page=31",
         "Baghdad-capital.xlsx",
-        "625,140",
-        "109 stations",
-        "135 six-car",
+        "750,958",
+        "171 stations",
+        "224 six-car",
         "2,500,000",
         "300 active trains",
         "60 spares",
@@ -347,7 +358,7 @@ def test_baghdad_municipal_readers_stay_with_the_private_schedules(
     for name in readers.SECTIONS:
         source = (readers.HERE / name).read_text()
         first = json.loads((ROOT / readers.iraq.STAGES).read_bytes())["first"]
-        assert f"${first['terms']['equity']:,.1f}m" in source and "625,140" in source
+        assert f"${first['terms']['equity']:,.1f}m" in source and "750,958" in source
         assert "$200m" not in source and "Baghdad-capital.xlsx" in source
         if name == "PROPOSAL.md":
             assert "$118.52m" in source and "$137.89m" in source
@@ -355,7 +366,7 @@ def test_baghdad_municipal_readers_stay_with_the_private_schedules(
     monkeypatch.setattr(readers, "HERE", tmp_path)
     path = tmp_path / "PROPOSAL.md"
     saved = path.read_text()
-    path.write_text(saved.replace("625,140", "625,141"))
+    path.write_text(saved.replace("750,958", "750,959"))
     with pytest.raises(ValueError, match="Stale PROPOSAL"):
         readers.refresh()
     readers.refresh(write=True)

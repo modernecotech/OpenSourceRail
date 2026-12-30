@@ -46,14 +46,70 @@ local_loan_step_m = 1.0
 include_solar_loss = true
 
 [network]
-first = ["M09", "M15", "T03"]
-next = ["M16", "T01", "U01"]
-# Compare all other connected extensions of 135-165 km using this library,
-# plus a shorter residential option. A range for comparison, no rule on bids.
+# Baghdad vision, 30 December 2026. Preserve every service in the concession.
+# T01 reaches the airport and Nahrawan, T02 Basmaya and T03 Abu Ghraib.
+# Compare complete rings to connect them before sizing the Phase 1 raise.
+first = ["M09", "T01", "T02", "T03"]
+next = ["M15", "M16", "T04", "U01"]
+# Retain the shorter extension tests for comparison only. The full vision
+# is independent of the distance window used in the original funding exercise.
 comparison_km = [135,165]
 reserve = ["M16","U01"]
 interval_s = 300
 comparison_s = [360, 300, 240]
+
+[vision]
+# Retained concession settlement IDs and airport stop. A town pin must be
+# within the walking limit on its own route. None of these is a surveyed gate.
+airport = "Airport-00"
+towns = { Basmaya = "n10916647741", Nahrawan = "n10010899825", "Abu Ghraib" = "n4381386254" }
+previous = ["M09", "M15", "T03"]
+# FAY discussion paper, 30 December 2026, sections 1–4. Test contracting the
+# two connected services without a commitment to the central ring. The
+# original concessions, rates, reserve policy, service and 35-year term apply.
+defer = "M15"
+
+# Illustrative sale of ordinary shares by a Phase 1 founder. USD millions
+# after the year-end dividend. 30 Dec 2026 decision, no market quotation.
+# Year 7 is the third full revenue year. It fixes a comparison date only.
+# Rule 6, regular market, 13 Sep 2026, articles 1–9, 14–19, Arabic original.
+# Confirm current rules, shareholder restrictions, lender and public consents.
+[listing]
+example_year = 7
+stake = 0.01
+partial = 0.50
+rules = "https://uploads.isc.gov.iq/upload/2026/09/13/6aa699a52914f.pdf"
+regulator = "https://isc.gov.iq/en/pages/19"
+
+[founders]
+# User-supplied FAY translation. Keep the original year-five sensitivity
+# reproducible beside the repriced layouts. Source at the revision below,
+# cities/Iraq/Baghdad-stages/plan.json, first and orders.300.0. USD millions.
+reference_commit = "71bb69a3e023e38098803a976d6de8b7990933fb"
+reference_evaluation = "2ef78a95f0a381eca613b621aa8074037a7faa9c6182b40eaff927e9542d4644"
+reference_installed_m = 1949.5759610513965
+reference_total_m = 2166.3891475823166
+reference_equity_m = 1116.33993286694
+reference_daily = 625140.0085202134
+reference_equity_irr = 0.16957556158897757
+reference_fares_m = 262.55880357848963
+reference_opex_m = 36.79487024484445
+reference_renewal_m = 33.802472262313174
+reference_debt_service_m = 126.98961605682325
+# Average collected USD per paid journey. Fixed demand, no second
+# collection haircut. The survey must test fares and demand together.
+fares = [2.0, 1.8, 1.5, 1.0]
+# 30 Dec 2026 journey comparisons on the concession, all five-minute services.
+# Walk, entrance and transfer trials follow cities/Baghdad/holistic_journeys.py.
+# Slower walking trial from Baghdad/engineering/simulation/corridor.py.
+# One hour by road is a comparison point awaiting local journey diaries.
+[journey]
+walk_m_s = 1.2
+slow_m_s = 0.75
+station_access_s = 60
+transfer_walk_s = 120
+comparison_minutes = 60
+
 # 15% of trips at the reference net fare before collection. No population
 # growth, induced trips, tourist income, commercial sales or public payment.
 [test]

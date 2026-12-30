@@ -1,11 +1,44 @@
 {
   "guidance": {
     "capital_plan": {
+      "founders": {
+        "fares": [
+          2.0,
+          1.8,
+          1.5,
+          1.0
+        ],
+        "reference_commit": "71bb69a3e023e38098803a976d6de8b7990933fb",
+        "reference_daily": 625140.0085202134,
+        "reference_debt_service_m": 126.98961605682325,
+        "reference_equity_irr": 0.16957556158897757,
+        "reference_equity_m": 1116.33993286694,
+        "reference_evaluation": "2ef78a95f0a381eca613b621aa8074037a7faa9c6182b40eaff927e9542d4644",
+        "reference_fares_m": 262.55880357848963,
+        "reference_installed_m": 1949.5759610513965,
+        "reference_opex_m": 36.79487024484445,
+        "reference_renewal_m": 33.802472262313174,
+        "reference_total_m": 2166.3891475823166
+      },
       "historical": {
         "subscriptions_m": [
           200,
           200
         ]
+      },
+      "journey": {
+        "comparison_minutes": 60,
+        "slow_m_s": 0.75,
+        "station_access_s": 60,
+        "transfer_walk_s": 120,
+        "walk_m_s": 1.2
+      },
+      "listing": {
+        "example_year": 7,
+        "partial": 0.5,
+        "regulator": "https://isc.gov.iq/en/pages/19",
+        "rules": "https://uploads.isc.gov.iq/upload/2026/09/13/6aa699a52914f.pdf",
+        "stake": 0.01
       },
       "mandate": {
         "build_index": 0,
@@ -63,13 +96,15 @@
         ],
         "first": [
           "M09",
-          "M15",
+          "T01",
+          "T02",
           "T03"
         ],
         "interval_s": 300,
         "next": [
+          "M15",
           "M16",
-          "T01",
+          "T04",
           "U01"
         ],
         "reserve": [
@@ -89,6 +124,20 @@
         "escalation": 0.03,
         "local_ceiling": 0.5,
         "rate_shock": 0.02
+      },
+      "vision": {
+        "airport": "Airport-00",
+        "defer": "M15",
+        "previous": [
+          "M09",
+          "M15",
+          "T03"
+        ],
+        "towns": {
+          "Abu Ghraib": "n4381386254",
+          "Basmaya": "n10916647741",
+          "Nahrawan": "n10010899825"
+        }
       }
     },
     "commercial_delivery": {
@@ -98,45 +147,154 @@
       "connections_usd": 750000,
       "control_month": 24,
       "depot_access": {
-        "candidate": "iraq-route-ad5aa4a5a3c9d52906",
+        "candidate": "iraq-route-87fafa87d01294c056",
+        "curves": [
+          {
+            "depot": "A",
+            "line": "M09",
+            "station": "X-T01-M09-6ac223e357",
+            "working": 24
+          },
+          {
+            "depot": "C",
+            "line": "M09",
+            "station": "X-T03-M09-0d308b6183",
+            "working": 18
+          },
+          {
+            "depot": "D",
+            "line": "M15",
+            "station": "X-T03-M15-453fd2c442",
+            "working": 22
+          },
+          {
+            "depot": "D",
+            "line": "M16",
+            "station": "X-T03-M16-3323c44c30",
+            "working": 44
+          },
+          {
+            "depot": "B",
+            "line": "M16",
+            "station": "X-T02-M16-e8fbe8c0cb",
+            "working": 8
+          },
+          {
+            "depot": "E",
+            "line": "M16",
+            "station": "X-T04-M16-f33607b078",
+            "working": 4
+          },
+          {
+            "depot": "E",
+            "line": "U01",
+            "station": "X-U01-T04-5ef0f95bb0",
+            "working": 10
+          }
+        ],
+        "full_candidate": "iraq-route-3245431f9445922bbc",
         "leads": [
           {
-            "centre_km": 59.695,
-            "latitude": 33.457,
+            "centre_km": 35.265,
+            "direction": -1,
+            "home": true,
+            "id": "A",
+            "latitude": 33.342377,
             "length_m": 450,
-            "longitude": 44.556,
+            "longitude": 44.550342,
+            "offset_m": -175,
+            "road_gap_m": 31.94,
+            "road_way": 1597062503,
+            "stage": 1,
+            "trunk": "T01",
+            "turnout_km": 36.0,
+            "width_m": 154
+          },
+          {
+            "along_m": 380,
+            "centre_km": 70.62,
+            "direction": -1,
+            "home": true,
+            "id": "B",
+            "latitude": 33.086715,
+            "length_m": 300,
+            "longitude": 44.721532,
+            "offset_m": -125,
+            "road_gap_m": 431.04,
+            "road_way": 4281397,
+            "stage": 1,
+            "trunk": "T02",
+            "turnout_km": 71.15,
+            "width_m": 220
+          },
+          {
+            "centre_km": 59.695,
+            "direction": 1,
+            "home": true,
+            "id": "C",
+            "latitude": 33.456578,
+            "length_m": 450,
+            "longitude": 44.556481,
+            "offset_m": 175,
+            "road_gap_m": 191.47,
+            "road_way": 1226463352,
+            "stage": 1,
+            "trunk": "T03",
             "turnout_km": 58.96,
             "width_m": 154
           },
           {
             "centre_km": 71.485,
-            "latitude": 33.562,
+            "direction": 1,
+            "home": false,
+            "id": "D",
+            "latitude": 33.561846,
             "length_m": 350,
-            "longitude": 44.556,
+            "longitude": 44.555789,
+            "offset_m": -200,
+            "road_gap_m": 187.13,
+            "road_way": 47650206,
+            "stage": 2,
+            "trunk": "T03",
             "turnout_km": 70.8,
-            "width_m": 150
+            "width_m": 200
+          },
+          {
+            "centre_km": 74.61,
+            "direction": -1,
+            "home": true,
+            "id": "E",
+            "latitude": 33.486074,
+            "length_m": 320,
+            "longitude": 44.453501,
+            "offset_m": -175,
+            "road_gap_m": 26.45,
+            "road_way": 1591769882,
+            "stage": 2,
+            "trunk": "T04",
+            "turnout_km": 75.28,
+            "width_m": 210
           }
         ],
-        "rings": [
-          "M09",
-          "M15"
-        ],
-        "round_trips_daily": 1,
-        "trunk": "T03"
+        "road_factor": 1.25,
+        "road_lot_m": 50,
+        "road_width_m": 10,
+        "round_trips_daily": 1
       },
       "depot_storage_month": 19,
       "depot_survey": {
         "along_m": 510,
-        "offsets_m": [
-          175,
-          -175
-        ],
         "tangent_half_m": 25
       },
       "each_delivery_months": 1,
       "early_depot_usd": 420000,
       "early_fixed_share": 0.3,
       "field_pickups_per_front": 2,
+      "first_interchange": [
+        "T01",
+        "T03",
+        "M09"
+      ],
       "first_panel_month": 12,
       "first_proven_month": 17,
       "fronts": {
@@ -145,27 +303,288 @@
       },
       "ground_equipment_usd": 230000,
       "individual_test_days": 4,
-      "individual_test_teams": 4,
+      "individual_test_teams": [
+        4,
+        6
+      ],
       "interim_demand": 0.6,
       "opening_quarters": [
         16,
         16
       ],
+      "overnight": {
+        "empty_separation_s": 120,
+        "protected_min": 60
+      },
       "priority": [
-        "M09",
+        "T01",
         "T03",
+        "M09",
+        "T02",
         "M15",
         "M16",
-        "T01",
-        "U01"
+        "U01",
+        "T04"
       ],
-      "revision": "baghdad-depot-access-3",
+      "revision": "baghdad-four-lines-2",
       "road_handover_bays": 25,
       "road_mobilisation_usd": 450000,
+      "site_b": {
+        "edge": {
+          "nodes": [
+            [
+              6783735415,
+              44.7162813,
+              33.1038731
+            ],
+            [
+              5476633416,
+              44.7142857,
+              33.0997568
+            ],
+            [
+              5476633417,
+              44.7126389,
+              33.0963346
+            ],
+            [
+              5476633418,
+              44.7099942,
+              33.0950605
+            ],
+            [
+              5476633411,
+              44.7099513,
+              33.0929123
+            ],
+            [
+              5476633412,
+              44.709962,
+              33.0900764
+            ],
+            [
+              6783732776,
+              44.713017,
+              33.0884989
+            ],
+            [
+              6783732775,
+              44.7163859,
+              33.0870584
+            ],
+            [
+              6783732774,
+              44.720428,
+              33.0853369
+            ],
+            [
+              6783732773,
+              44.724403,
+              33.083566
+            ],
+            [
+              6783732772,
+              44.7277209,
+              33.0821165
+            ],
+            [
+              6793498650,
+              44.7309985,
+              33.0806962
+            ]
+          ],
+          "voltage_v": 400000,
+          "way": 385870477
+        },
+        "highway": {
+          "nodes": [
+            [
+              4167915117,
+              44.7166753,
+              33.1009133
+            ],
+            [
+              25814678,
+              44.7191834,
+              33.0992669
+            ],
+            [
+              7085503222,
+              44.7202107,
+              33.0986086
+            ],
+            [
+              7085503223,
+              44.7208384,
+              33.0981614
+            ],
+            [
+              25819202,
+              44.722394,
+              33.096948
+            ],
+            [
+              25820110,
+              44.7264175,
+              33.0937875
+            ],
+            [
+              25820330,
+              44.7286894,
+              33.091983
+            ],
+            [
+              25820302,
+              44.729706,
+              33.0911965
+            ],
+            [
+              25820369,
+              44.7304933,
+              33.090588
+            ],
+            [
+              25820743,
+              44.7338794,
+              33.0879179
+            ]
+          ],
+          "ref": "6",
+          "way": 4281142
+        },
+        "road": {
+          "nodes": [
+            [
+              25815170,
+              44.7116971,
+              33.0751102
+            ],
+            [
+              25814759,
+              44.7136068,
+              33.0821224
+            ],
+            [
+              25814749,
+              44.7150874,
+              33.0874351
+            ],
+            [
+              25814742,
+              44.7169435,
+              33.0942754
+            ],
+            [
+              25814741,
+              44.7174799,
+              33.0959922
+            ],
+            [
+              25814740,
+              44.7176409,
+              33.0964146
+            ],
+            [
+              25814738,
+              44.7177589,
+              33.0966303
+            ],
+            [
+              25814678,
+              44.7191834,
+              33.0992669
+            ]
+          ],
+          "way": 4281397
+        },
+        "source_sha256": "1c11a3acbe2a01e8ed77b37434dae1f3fec069b950df64369447b1e05212b420",
+        "span": {
+          "nodes": [
+            [
+              6783735404,
+              44.7152084,
+              33.1004803
+            ],
+            [
+              6783735403,
+              44.7137654,
+              33.0974244
+            ],
+            [
+              5476633408,
+              44.7122419,
+              33.0943729
+            ],
+            [
+              5476633409,
+              44.7110081,
+              33.0918247
+            ],
+            [
+              5476633410,
+              44.7110295,
+              33.090018
+            ],
+            [
+              6783732781,
+              44.7134489,
+              33.0898607
+            ],
+            [
+              6783732780,
+              44.7190064,
+              33.0895191
+            ],
+            [
+              6783732779,
+              44.7247463,
+              33.0892
+            ],
+            [
+              6783732778,
+              44.7301966,
+              33.0889079
+            ],
+            [
+              6783732777,
+              44.7355396,
+              33.0884944
+            ]
+          ],
+          "voltage_v": 400000,
+          "way": 1194914044
+        },
+        "target_node": 25814678,
+        "tie": [
+          44.71537803,
+          33.08850617
+        ],
+        "waypoint_tolerance_m": 0.05
+      },
       "site_office_usd": 185000,
+      "smaller": {
+        "ThreeLines": {
+          "candidate": "iraq-route-ad5aa4a5a3c9d52906",
+          "station_teams": 57
+        },
+        "TwoLines": {
+          "candidate": "iraq-route-bb0739f7d8819fb58c",
+          "station_teams": 45
+        },
+        "ring_yard": "D",
+        "sequence": [
+          "M09",
+          "T03",
+          "M15"
+        ],
+        "yards": [
+          "C",
+          "D"
+        ]
+      },
       "station_teams": [
-        57,
-        51
+        88,
+        69
       ],
       "station_tools_usd": 95000,
       "station_waves": 2,
@@ -1065,6 +1484,8 @@
         "baghdad_dwell_s": {
           "M09": 42,
           "M15": 42,
+          "T01": 42,
+          "T02": 45,
           "T03": 45
         },
         "bay_down": 1,

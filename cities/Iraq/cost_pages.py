@@ -165,7 +165,7 @@ def civil(b, page, one):
     materials = beam["material_usd"]
     page("What goes into a prestressed girder?")
     b.p(
-        f"Allow {total(beam['subtotal_usd'])} for {num(beam['count'])} girders on the first three lines, including final stressing. That averages {usd(beam['mean_usd'])} per piece. Keep transport, lifting, bearings and casting beds separate."
+        f"Allow {total(beam['subtotal_usd'])} for {num(beam['count'])} girders on the first four lines, including final stressing. That averages {usd(beam['mean_usd'])} per piece. Keep transport, lifting, bearings and casting beds separate."
     )
     girder(b, beam)
     b.table(
@@ -229,7 +229,7 @@ def civil(b, page, one):
     )
     support(b, pier)
     b.table(
-        ["Foundations and supports", "Stage 1 direct costs"],
+        ["Foundations and supports", "Phase 1 direct costs"],
         [
             ["Shared route positions", num(pier["count"])],
             ["Route ingredients and steel", total(pier["material_usd"])],
@@ -499,11 +499,11 @@ def pages(b, stages, files, key):
         or v["cars"] != order["cars"]
         or not isclose(base["build_m"]["elevated_civil"], works["elevated_civil"])
     ):
-        raise ValueError("Check Stage 1 civil, station, fleet and equipment quantities")
+        raise ValueError("Check Phase 1 civil, station, fleet and equipment quantities")
     start = b.n
 
     def page(title):
-        b.page("Baghdad Stage 1   /   Construction and equipment", title)
+        b.page("Baghdad Phase 1   /   Construction and equipment", title)
 
     b.group("Delivery evidence", key)
     civil(b, page, base)
@@ -573,7 +573,7 @@ def pages(b, stages, files, key):
     parts_cost = parts["vehicles"]
     kwh = d["supply"]["train"]["pack_kwh"] * v["fleet"]
     b.p(
-        f"Order {v['fleet']} trains for the first three lines. The direct allowance is {money(works['vehicles'])}, or ${car:,.0f} per car including spare components. Site installation, factory equipment and testing have separate budgets.",
+        f"Order {v['fleet']} trains for the first four lines. The direct allowance is {money(works['vehicles'])}, or ${car:,.0f} per car including spare components. Site installation, factory equipment and testing have separate budgets.",
         11.4,
     )
     plate(

@@ -15,11 +15,13 @@ Start with Baghdad’s current route, station access, service and delivery costs
 
 ## Open the engineering evidence
 
-Read the [Iraqi company brief](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf) and [check the shareholder cash flow](../../cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx). The first investment covers three connected lines, two outer depots and local train production. The [delivery plan](../../cities/Iraq/Baghdad-stages/PRODUCTION.md) includes premium wages and installation. Use the [quote checker](../../cities/Iraq/Baghdad-stages/Quote-check.html) to identify exclusions on the earlier engineering scope. Match quantities before adopting any price.
+Read the [Iraqi company brief](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf) and [check the shareholder cash flow](../../cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx). The [eight-line Baghdad vision](../../cities/Iraq/Baghdad-stages/network.svg) retains all 291 stations. Phase 1 covers four connected lines, three outer depots and local train production. The [delivery plan](../../cities/Iraq/Baghdad-stages/PRODUCTION.md) includes premium wages and installation. Use the [quote checker](../../cities/Iraq/Baghdad-stages/Quote-check.html) to identify exclusions on the earlier engineering scope. Match quantities before adopting any price.
+
+Compare [two, three and four lines](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf#page=15). Enter your stake in **Summary C17**. Use the **Returns** sheet from row 79 to check the proceeds you would need from a buyer for a [partial or full exit](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf#page=26). The projections assume no listing or sale.
 
 [Try the minibus planner](../../cities/Iraq/data/Iraq_Feeder_Planner.html). Download the file, open it locally and compare allocations to outer stations with the same annual budget. Inspect the streets in both directions before commissioning a route.
 
-[Explore speed and cost in Baghdad](../../cities/Iraq/data/Speed-and-cost.html). Download the diagram and open it in a browser. Try both bend layouts and change the speed limit on the two surveyed sections of M09 and T03. Identify which costs change with the timetable alone.
+[Explore speed and cost in Baghdad](../../cities/Iraq/data/Speed-and-cost.html). Download the diagram and open it in a browser. Try both bend layouts and change the speed limit on the two study sections of M09 and T03. Identify which costs change with the timetable alone.
 
 The metropolitan package prices its mapped route and construction scope. The **17.46 km Airport** study exercises its own electrical and braking requirements. Obtain matched budgetary supplier returns and identify the measurements needed to close protection and fit. [Airport audit](../../cities/Baghdad/engineering/simulation/AUDIT-RESULTS.md) · [Six-site enquiry](../../cities/Baghdad/engineering/simulation/audited-enquiry.zip) · [Radial enquiry](../../cities/Baghdad/engineering/simulation/audited-enquiry-radial30.zip)
 

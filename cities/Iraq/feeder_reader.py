@@ -27,11 +27,11 @@ def write(folder, tables, policy, layouts):
     detail = "\n".join(map(line, tables["concessions"]))
     (folder / "FEEDERS.md").write_text(f"""# Neighbourhood minibuses and rail journeys
 
-[Read the Baghdad decision on page 7](../Iraqi-Railway-Company/Investor-brief.pdf#page=7) · [Explore the feeder map](Iraq_Feeder_Planner.html) · [Stage 1 funding](../Baghdad-stages/README.md)
+[Read the Baghdad decision on page 7](../Iraqi-Railway-Company/Investor-brief.pdf#page=7) · [Explore the feeder map](Iraq_Feeder_Planner.html) · [Phase 1 funding](../Baghdad-stages/README.md)
 
-Budget **${DUTY['daily_usd']} a day per station** for a complete {DUTY['hours']}-hour duty. Buy fuel, drivers, insurance, accessible vehicles, maintenance and spare cover in one contract. Quotes and site checks are outstanding. For Stage 1 in Baghdad, {d['active_sites']} of {d['sites']} stations have a return route in this search. Keep all {money(d['bus_cost_m'])} in the yearly budget. An extra {num(d['new_paid'])} paid rail journeys per day would leave {money(d['contribution_m'])} a year at maturity before changes to train service.
+Budget **${DUTY['daily_usd']} a day per station** for a complete {DUTY['hours']}-hour duty. Buy fuel, drivers, insurance, accessible vehicles, maintenance and spare cover in one contract. Quotes and site checks are outstanding. For Phase 1 in Baghdad, {d['active_sites']} of {d['sites']} stations have a return route in this search. Keep all {money(d['bus_cost_m'])} in the yearly budget. An extra {num(d['new_paid'])} paid rail journeys per day would leave {money(d['contribution_m'])} a year at maturity before changes to train service.
 
-Download the HTML and open it locally in a modern browser with gzip decompression. It contains the city layers and every route. It opens on Baghdad Stage 1 with two-way route checks and one duty per station. The other railways and service options are separate comparisons. Inspect the station before testing prices. The calculator recomputes bus duties and contributions. It shows financing only when the inputs match a published cash model. Vehicle duties cover a day of service. Contracted spare vehicles are additional.
+Download the HTML and open it locally in a modern browser with gzip decompression. It contains the city layers and every route. It opens on Baghdad Phase 1 with two-way route checks and one duty per station. The other railways and service options are separate comparisons. Inspect the station before testing prices. The calculator recomputes bus duties and contributions. It shows financing only when the inputs match a published cash model. Vehicle duties cover a day of service. Contracted spare vehicles are additional.
 
 ## What one minibus can earn
 

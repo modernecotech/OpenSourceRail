@@ -248,7 +248,8 @@ def opening(root, prefix):
     year = case["annual"][0]
     network = plan["guidance"]["network"]
     mandate = plan["guidance"]["mandate"]
-    order = plan["orders"][str(network["interval_s"])][0]
+    order, full = plan["orders"][str(network["interval_s"])][:2]
+    calendar = guidance["commercial_delivery"]
     programme = order["programme_bid"]
     routes = programme["routes"]
     delivery = order["delivery"]
@@ -285,7 +286,7 @@ def opening(root, prefix):
         or not hot
         or any(float(row["normal_margin_kw"]) >= 0 for row in hot)
     ):
-        raise ValueError("Check Baghdad Stage 1 approvals, offers and cooling evidence")
+        raise ValueError("Check Baghdad Phase 1 approvals, offers and cooling evidence")
     if (
         network != guidance["capital_plan"]["network"]
         or mandate != guidance["capital_plan"]["mandate"]
@@ -297,7 +298,16 @@ def opening(root, prefix):
             for k in ("reserve_id", "candidate", "evaluation", "assembly")
         )
         or order["provision"] != "resilient"
-        or [route["line"] for route in routes] != ["M09", "T03", "M15"]
+        or calendar != plan["guidance"]["calendar"]
+        or network["first"] != ["M09", "T01", "T02", "T03"]
+        or network["next"] != ["M15", "M16", "T04", "U01"]
+        or [route["line"] for route in routes]
+        != calendar["priority"][: len(network["first"])]
+        or full["codes"] != network["first"] + network["next"]
+        or full["candidate"] != calendar["depot_access"]["full_candidate"]
+        or order["candidate"] != calendar["depot_access"]["candidate"]
+        or full["sites"] <= first["sites"]
+        or order["transfers"] != 5
         or sorted(order["codes"]) != sorted(network["first"])
         or terms["interval"] != order["interval"]
         or first["sites"] != order["sites"]
@@ -314,7 +324,7 @@ def opening(root, prefix):
             terms["daily"], order["boarding"]["paid"] + float(bus["new_paid"])
         )
     ):
-        raise ValueError("Check Baghdad Stage 1 routes, trains and station links")
+        raise ValueError("Check Baghdad Phase 1 routes, trains and station links")
     if (
         plan["price_level"] != "2026 USD million"
         or terms["stages"] != 1
@@ -346,12 +356,21 @@ def opening(root, prefix):
         or not isclose(first["deposit"] + first["buyer"], first["contract"])
         or not isclose(first["contract"] + first["local"], first["installed"])
     ):
-        raise ValueError("Check Baghdad Stage 1 funding")
+        raise ValueError("Check Baghdad Phase 1 funding")
 
     dates = {r["line"]: r["earn_month"] for r in routes}
     access = programme["depot_access"]
     if (
-        min(dates.values()) < dates[access["trunk"]]
+        {k for k, v in dates.items() if v == min(dates.values())}
+        != set(calendar["first_interchange"])
+        or dates["T02"] != programme["latest_month"]
+        or {s["trunk"] for s in access["sites"]} != {"T01", "T02", "T03"}
+        or {s["trunk"] for s in access["contacts"].values()} != {"T01", "T03"}
+        or any(
+            dates[p["line"]] < dates[p["trunk"]] for p in access["contacts"].values()
+        )
+        or sum(s["assigned"] for s in access["sites"]) != order["fleet"]
+        or access["links"] != len(access["sites"]) + len(access["contacts"])
         or access["train_path_proved"]
         or access["land_secured"]
         or len(access["contacts"]) != 2
@@ -359,6 +378,21 @@ def opening(root, prefix):
         raise ValueError("Review the limits on opening and depot access")
     days = guidance["opening"]["service"]["equivalent_days"]
     stage = f"{prefix}/Baghdad-stages"
+    review = plan["founding"]
+    trip = review["journeys"]["peak"]["examples"]["medical_city"]
+    proposal = review["alternatives"]["Order1"]
+    smaller = review["alternatives"]["Ready"]
+    if (
+        review["proposal"] != "Order1"
+        or review["financing_committed"]
+        or review["award_authorised"]
+        or proposal["ids"]["finance"] != first["finance_evaluation"]
+        or not isclose(proposal["funding_m"], first["total"])
+        or smaller["codes"] != ["M09", "T03"]
+        or [leg["line"] for leg in trip["legs"]] != ["T03", "M09"]
+        or review["journeys"]["road_observed"]
+    ):
+        raise ValueError("Update the contract comparison and passenger example")
     pool = case["investors"]["all"]
     if (
         terms["subscriptions"] != "pro_rata"
@@ -375,14 +409,18 @@ def opening(root, prefix):
         f"${year['equity']/100:,.2f}m for year one. The model projects a {terms['irr']:.2%} nominal annual "
         "equity return before tax. Investors could lose capital.",
         "",
-        f"**[Baghdad Stage 1]({stage}/README.md)** would connect outer districts and two city rings. "
+        f"**[The Baghdad vision]({stage}/network.svg)** covers {full['km']:.1f} km and {full['sites']} stations on eight lines. "
+        "Keep the central ring M15, outer ring M16, north–south route T04 and local link U01 for later funding decisions.",
+        "",
+        f"**[Baghdad Phase 1]({stage}/README.md)** would connect the airport forecourt and Nahrawan on T01, "
+        "Basmaya on T02 and Abu Ghraib on T03. The M09 ring joins them at five interchanges. "
         f"Build {first['km']:.1f} km and {first['sites']} stations. Order {order['fleet']} six-car battery trains, "
         f"with {active} in service at peak and {order['fleet']-active} spare. "
         f"Trains would run every {order['interval']/60:g} minutes in each direction.",
         "",
-        f"**Opening sequence.** T03 and M09 could open after month {dates['T03']} from financial close, "
-        f"then M15 after month {dates['M15']}. Both rings need track connections to T03 and its two proposed "
-        "outer depots. Secure the sites and train paths and demonstrate cooling, backup power and safety before opening.",
+        f"**Opening sequence.** Build all four lines together. T01, T03 and M09 could open after month {dates['T03']} from financial close, "
+        f"then T02 after month {dates['T02']}. Fund three outer depots and two curves linking M09 to the T01 and T03 depots. "
+        "Secure the plots and demonstrate access, cooling, backup power and safety before opening.",
         "",
         f"**Revenue.** At maturity the plan assumes {terms['daily']:,.0f} daily paid trips, "
         f"including {float(bus['new_paid']):,.0f} from station minibuses. It counts ${terms['ticket']:.2f} per ride "
@@ -400,9 +438,14 @@ def opening(root, prefix):
         f"({prefix}/FUNDING.md#what-does-the-85-cover). With ${first['bank']:,.1f}m from Iraqi banks, "
         f"the two loans would cover {(first['buyer']+first['bank'])/first['installed']:.1%} of installed cost.",
         "",
-        f"**First decision.** Release up to ${initial*1_000_000:,.0f} for legal and formation work within "
-        f"a ${first['seed']:.1f}m, 90-day programme. Verify journeys, land, prices and loan terms. "
-        "The concession and financing remain subject to agreement.",
+        f"**First decision.** Invite expressions of interest. Appoint a lead for 90 days and authorise up to "
+        f"${initial*1_000_000:,.0f} for formation and governance within a ${first['seed']:.1f}m development budget. "
+        "Verify fares, land, prices and loan terms before choosing the scope of detailed feasibility.",
+        "",
+        f"**[Compare the first contracts]({prefix}/{BRIEF}#page=15).** From Abu Ghraib a passenger could "
+        f"reach Imamain Al-Kadhimain Medical City in an estimated {trip['minutes']:.0f} minutes via T03 and M09. "
+        f"These two lines with the larger factory would require ${smaller['equity_m']:,.1f}m of equity. "
+        "The three-line comparison adds M15. The four-line proposal reaches all four priority destinations.",
         "",
         f"[{BRIEF_PAGES}-page investor brief]({prefix}/{BRIEF}) · "
         f"[Shareholder cash flow]({prefix}/{COMPANY.name}/Baghdad-capital.xlsx) · "
@@ -464,7 +507,7 @@ def city(root, name):
             [
                 "## City and network",
                 "",
-                "**Separate full Baghdad proposal.** The network below includes the three Stage 1 lines. "
+                "**Separate full Baghdad proposal.** The network below includes all four Phase 1 lines. "
                 "It has its own timetable, fares and financing. Never add the two budgets or passenger counts.",
                 "",
             ]
@@ -474,7 +517,7 @@ def city(root, name):
             [
                 f"**The full {name} network** is an independent option with its own land agreement and funding. "
                 "Ask the city for permission to survey the routes and count journeys. "
-                f"The [Baghdad Stage 1 investigation]({prefix}/Baghdad-stages/README.md) is separate. "
+                f"The [Baghdad Phase 1 investigation]({prefix}/Baghdad-stages/README.md) is separate. "
                 "There are no supplier or lender offers.",
                 "",
                 "## City and network",
@@ -662,7 +705,7 @@ def national(root, cities):
             "",
             f"The book compares {len(cities)} full city networks and one regional railway. Each needs "
             "its own 35-year concession, borrower, land agreement and accounts. "
-            "The full Baghdad network includes the Stage 1 lines. Never add their costs or passenger counts.",
+            "The full Baghdad network includes the Phase 1 lines. Never add their costs or passenger counts.",
             "",
             regional_choice(prefix),
             "",

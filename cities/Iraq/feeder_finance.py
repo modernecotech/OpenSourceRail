@@ -211,12 +211,14 @@ def phased(
     volume=1.0,
     ticket=raises.TICKET,
     programme="concurrent",
+    comparison=None,
     escalation=raises.M["build_index"]
 ):
     """Cumulative demand, but incremental commitments and project accounts."""
     series = deepcopy(orders[:2])
     rows = []
-    for i, (key, sample, order) in enumerate(zip(ORDERS, results, series, strict=True)):
+    keys = (comparison,) if comparison else ORDERS
+    for i, (key, sample, order) in enumerate(zip(keys, results, series, strict=True)):
         d, _, loads = sample
         g = layouts[key]
         if (
@@ -260,6 +262,7 @@ def phased(
             "feeder",
             count=i + 1,
             service_orders=series,
+            comparison=comparison,
             escalation=escalation,
             calendar=programme if "programme_bid" in series[0] else "original",
             volume=volume,

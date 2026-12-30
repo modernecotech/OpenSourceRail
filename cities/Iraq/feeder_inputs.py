@@ -136,6 +136,28 @@ def layouts(name, root):
         )
 
 
+def smaller_layouts():
+    """Standalone Baghdad comparisons have their own walking and bus assignments."""
+    from . import stage_access
+
+    for name, walk in stage_access.smaller_reviews().items():
+        case = stage_access.layout(walk["codes"])
+        n = case["net"]
+        if (
+            n["candidate_id"] != walk["candidate"]
+            or len(n["stations"]) != walk["sites"]
+        ):
+            raise ValueError("Founding comparison station mismatch")
+        yield scope(
+            name,
+            n["stations"],
+            walk["near"],
+            walk["reached"],
+            {k: v["geometry"] for k, v in n["lines"].items()},
+            dict(candidate=n["candidate_id"], study=case["parent"]),
+        )
+
+
 def stamp():
     return dict(
         method=POLICY["method"],
@@ -151,22 +173,42 @@ def stamp():
     )
 
 
-def load(root=survey.HERE, path=SNAPSHOT):
+def attach(layout, evidence):
+    key = layout["name"]
+    if (
+        identity(layout) != evidence["layout"]
+        or evidence["sites"].keys() != layout["sites"].keys()
+    ):
+        raise ValueError("Feeder geometry or identity changed in " + key)
+    for k, site in layout["sites"].items():
+        site.update(evidence["sites"][k])
+    layout["layout_id"] = evidence["layout"]
+    return layout
+
+
+def snapshot(path):
+    from .stage_access import smaller_scopes
+
     obj = json.loads(gzip.decompress(path.read_bytes()))
-    if obj["basis"] != stamp() or set(obj["networks"]) != set(NAMES):
+    if (
+        obj["basis"] != stamp()
+        or set(obj["networks"]) != set(NAMES)
+        or set(obj.get("comparisons", {})) != set(smaller_scopes())
+    ):
         raise ValueError(
             "Refresh feeder catchments against the pinned street and population data"
         )
+    return obj
+
+
+def load_smaller(path=SNAPSHOT):
+    comparison = snapshot(path)["comparisons"]
+    for layout in smaller_layouts():
+        yield attach(layout, comparison[layout["name"]])
+
+
+def load(root=survey.HERE, path=SNAPSHOT):
+    obj = snapshot(path)
     for city in survey.NAMES:
         for layout in layouts(city, root):
-            key = layout["name"]
-            evidence = obj["networks"][key]
-            if (
-                identity(layout) != evidence["layout"]
-                or evidence["sites"].keys() != layout["sites"].keys()
-            ):
-                raise ValueError("Feeder geometry or identity changed in " + key)
-            for k, site in layout["sites"].items():
-                site.update(evidence["sites"][k])
-            layout["layout_id"] = evidence["layout"]
-            yield layout
+            yield attach(layout, obj["networks"][layout["name"]])

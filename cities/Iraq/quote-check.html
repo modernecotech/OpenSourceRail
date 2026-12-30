@@ -66,9 +66,9 @@ aside{position:static;grid-row:1}article{padding:13px}.row{grid-template-columns
 <main>
 <header>IRAQI RAILWAY COMPANY &nbsp; / &nbsp; BAGHDAD</header>
 <h1>Will the contractor’s price fit?</h1>
-<p><strong>Earlier package comparison.</strong> Check a quote against the original engineering bill. Use the <a href="https://github.com/modernecotech/OpenSourceRail/blob/main/cities/Iraq/Reserves/README.md">current wage, factory and installation allowances</a> and the <a href="https://github.com/modernecotech/OpenSourceRail/blob/main/cities/Iraq/Baghdad-stages/README.md">current accounts</a> before deciding.</p>
-<p>Compare a bid with the 2026 budget. Enter whole packages in <b>millions of US dollars</b> or switch to unit rates. Each row replaces part of the same order. Changes stay on this device until you reload.</p>
-<div class="options"><label>Order<select id="order"><option>1 • M09, M15 and T03</option><option>2 • M16, T01 and U01 added</option></select></label>
+<p><strong>Earlier package comparison.</strong> Check a quote against the original engineering bill. Use the <a href="https://github.com/modernecotech/OpenSourceRail/blob/main/cities/Iraq/Baghdad-stages/PRODUCTION.md">current wage, factory and installation allowances</a> and the <a href="https://github.com/modernecotech/OpenSourceRail/blob/main/cities/Iraq/Baghdad-stages/README.md">current accounts</a> before deciding.</p>
+<p>Compare a bid with the 2026 bill. The former $2bn limit is a historical comparison. The second order misses its accelerated target. Enter whole packages in <b>millions of US dollars</b> or switch to unit rates. Each row replaces part of the same order. Changes stay on this device until you reload.</p>
+<div class="options"><label>Order<select id="order"><option>1 • M09, T01, T02 and T03</option><option>2 • M15, M16, T04 and U01 added</option></select></label>
 <label>Timing<select id="timing"><option>Original programme</option><option>One year earlier with resized debt</option></select></label>
 <label>Enter bids as<select id="basis"><option>Package totals</option><option>Unit rates where available</option></select></label>
 <button id="reset">Reset this order</button><button id="print">Print</button></div>
@@ -139,7 +139,7 @@ function jump(label,id){
 function show(){
  const s=current(),p=time();
  el("name").textContent="Order "+(el("order").selectedIndex+1)+" · "+s.km.toFixed(1)+" km";
- el("cap").textContent=amount(data.limit)+" limit";
+ el("cap").textContent=amount(data.limit)+" former limit";
  el("period").textContent=p.months+" months · "+p.teams+" station teams";
  el("note").textContent="Try "+p.pickups+" pickups for this programme. Check for vehicles already supplied by contractors.";
  el("retained").textContent="Keep the "+amount(s.heldExtras)+" for special beams and bridges outside the viaduct quote."+(s.extraYard?" A separate "+amount(s.extraYard)+" for the new yard also stays in the bill.":"");

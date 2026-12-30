@@ -1,16 +1,16 @@
 # What a whole railway costs
 
-An investor considering the first three Baghdad lines needs to know
+An investor considering the first four Baghdad lines needs to know
 how much the railway costs, when the company must pay and what it will
 take to keep the service running. The same project has three useful
 figures. Each answers a different question.
 
-| Question | Stage 1 on its own |
+| Question | Phase 1 on its own |
 |---|---|
-| What does the company build? | 152.9 km, 109 stations and 135 six-car trains |
-| What does the installed railway cost? | $1,949.6m at 2026 prices, including testing and contingency |
-| How much cash must be available through opening? | $2,166.4m including formation, financing and liquidity |
-| What would the company spend over 35 years? | $6,621.0m in nominal dollars, including operating costs, renewals, handback and interest |
+| What does the company build? | 262.0 km, 171 stations and 224 six-car trains |
+| What does the installed railway cost? | $3,059.5m at 2026 prices, including testing and contingency |
+| How much cash must be available through opening? | $3,279.3m including formation, financing and liquidity |
+| What would the company spend over 35 years? | $9,775.5m in nominal dollars, including operating costs, renewals, handback and interest |
 
 The company can spend a dollar only once. A bank loan helps pay for
 a train. Counting the train purchase and the loan principal as separate
@@ -18,11 +18,11 @@ costs would count that dollar twice. Interest is an additional cost.
 The same distinction applies to the cash put aside for new batteries
 and the bill paid on replacement day.
 
-For [Baghdad Stage 1](../../cities/Iraq/FUNDING.md), lenders would need to
-provide $1,050.0m. Deduct that from the funding through opening to find
-the $1,116.3m investors would have to commit. Each shareholder would
+For [Baghdad Phase 1](../../cities/Iraq/FUNDING.md), lenders would need to
+provide $985.0m. Deduct that from the funding through opening to find
+the $2,294.3m investors would have to commit. Each shareholder would
 contribute in proportion to their stake. In year one the group needs
-$289.9m, including formation. The largest call, $424.1m, comes a year later.
+$439.4m, including formation. The largest call, $872.7m, comes in year three.
 
 ## Where the savings come from
 
@@ -92,8 +92,8 @@ M09 takes ten seconds less because trains can leave the chargers
 sooner. The railway needs one extra train. Annual traction energy
 falls from 127.1 to 99.5 GWh. Lower power and charging costs more
 than pay for the extra train, saving $15.8m on installed works.
-These figures describe survey sections. The Stage 1 price already includes
-the service on three full lines and their depot connections.
+These figures describe survey sections. The Phase 1 price already includes
+the service on four full lines and their depot connections.
 
 The [speed study](../../cities/Iraq/data/speed-tests.csv)
 keeps two-minute peak departures and the same track. A 72 km/h

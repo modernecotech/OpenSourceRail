@@ -19,6 +19,7 @@ from .book import (
 )
 from . import (
     feeder_pages,
+    founding,
     reserve_pages,
     stage_chapter as work,
     starter as opening,
@@ -26,7 +27,7 @@ from . import (
 )
 from .visuals import image, BASE, bar_rows, station
 from .stage_chapter import series_chart, BLUE, URL, contrast
-from .stage_publication import view as stage_view
+from .stage_publication import view as stage_view, LEGEND, PHASE, vision_overlay
 from .basemap import contexts
 from .inputs import PROFILE
 from .funding import ASSUMPTIONS
@@ -70,14 +71,14 @@ def bullet(b, n, heading, detail, fs=11):
 
 
 def brief(path, files, weights, first, view, stages):
-    b = Book(path, "Baghdad Stage 1")
+    b = Book(path, "Baghdad Phase 1")
     pages(b, files, weights, first, view, stages)
     b.c.save()
 
 
 def pages(b, files, weights, first, view, stages):
     review = stages["review"]
-    a = review["pair"][0]
+    a, future = review["pair"]
     s = a["programme_bid"]
     plan = review["alone"]
     (f,) = plan["facilities"]
@@ -120,20 +121,20 @@ def pages(b, files, weights, first, view, stages):
 
     def group(title, key):
         b.group(title, key)
-        b.navigation = "Baghdad   /   Stage 1   /   " + title
+        b.navigation = "Baghdad   /   Phase 1   /   " + title
 
     def page(n, title):
-        b.page("Baghdad Stage 1", title)
+        b.page("Baghdad Phase 1", title)
         if b.n != n:
             raise ValueError((b.n, n, title))
 
     group("Founding investment", "founding")
     page(1, "Iraqi Railway Company")
     b.p(
-        "We invite investors to form a private Iraqi company to build and operate three connected rail lines in Baghdad under a 35-year concession.",
+        f"We invite investors to form a private Iraqi railway company. Baghdad’s full network would span {future['km']:.1f} km. Our proposed four-line Phase 1 links the airport, Abu Ghraib, Nahrawan and Basmaya under a 35-year concession.",
         13.2,
     )
-    image(b, files, BASE + "hero-elevated-station.webp", 207)
+    image(b, files, BASE + "hero-elevated-station.webp", 185)
     b.p("Proposed OpenSourceRail station in Baghdad. Concept illustration.", 9.5)
     b.kpis(
         (money(f["equity"]), "Equity to secure"),
@@ -142,62 +143,50 @@ def pages(b, files, weights, first, view, stages):
     )
     b.h("What investors would own")
     b.p(
-        "Investors would buy shares in the Iraqi Railway Company. Passenger fares would pay for operations, future repairs and scheduled loan payments. Shareholders would receive their share of the cash left over.",
+        "Shareholders would own the Iraqi operator. Fares would pay for operations, renewals and loan repayments before any dividend.",
         11.7,
     )
     b.p(
-        f"The railway needs {money(f['total'])} through opening. The plan seeks {money(f['bank']+f['buyer'])} in loans. Investors would commit the balance together and pay in four annual instalments. The projected annual return is before tax. Capital is at risk.",
+        f"Phase 1 needs {money(f['total'])} through opening. The plan seeks {money(f['bank']+f['buyer'])} in loans. Investors would commit the balance together and pay in four annual instalments. The pre-tax return is close to the 12% target. Lower traffic could take it below target.",
         11.05,
     )
     b.call(
-        f"The first decision is to authorise up to ${num(FIRST_RELEASE*1e6)} for legal and formation work within a {money(f['seed'])} development budget. The full investment depends on the concession, land, feasibility and signed finance agreements."
+        f"Today we seek expressions of interest and a lead for 90 days of checks. Approve up to ${num(FIRST_RELEASE*1e6)} for formation and legal work within a {money(f['seed'])} development budget. Compare two, three and four lines on page 15 before committing to construction."
     )
     links(
         b,
-        ("02    Buying shares", 2),
+        ("02    Baghdad vision", 2),
         ("03    Capital required", 3),
         ("30    First 90 days", 30),
     )
 
+    vision_page(b, a, future, files, review)
+    page(3, "Investing in the first four lines")
+    b.p(
+        f"Phase 1 buys {a['km']:.1f} km of railway, {a['sites']} stations, {a['fleet']} trains, three outer depots, a factory and power systems. Allow {money(f['installed'])} for installation and {money(f['total']-f['installed'])} for formation, financing and reserves.",
+        11.4,
+    )
+    b.p(
+        f"To raise {money(f['total'])}, seek {money(t['buyer'])} in UK-backed credit and {money(t['bank'])} from Iraqi banks. Shareholders would commit the balance in advance and pay as work proceeds. No loan or site is secured.",
+        11.4,
+    )
     stake(b, plan)
-    page(3, "The investment at a glance")
     b.p(
-        f"One company would operate {a['km']:.1f} km of railway, {a['sites']} stations and {selected['fleet']} trains. The proposed term includes construction. At expiry the railway would pass back to the authority under agreed conditions.",
-        12.1,
-    )
-    b.h("What the company would buy")
-    b.table(
-        ["Through the opening of all three lines", "US$ millions"],
-        [
-            [
-                "Installed railway, trains, depots, factory and power",
-                money(f["installed"]),
-            ],
-            [
-                "Formation, financing costs and cash reserves",
-                money(f["total"] - f["installed"]),
-            ],
-            ["Total funding required", money(f["total"])],
-        ],
-        [360, 149],
-        25.5,
+        "Once the first lines earn fares, the company could prepare for an Iraq Stock Exchange listing. A founder could then seek a partial or full exit. The projected return assumes no share sale.",
         11.1,
-    )
-    b.h("How the company would raise the money")
-    b.p(
-        f"Seek {money(t['buyer'])} of UK-backed credit and {money(t['bank'])} from Iraqi lenders. That leaves {money(t['equity'])} for shareholders. Secure commitments before construction. No loan, concession or site is secured.",
-        11.6,
     )
     b.h("Follow the investment")
     for j, (label, pg) in enumerate(
         (
-            ("How shares and dividends work", 2),
-            ("The route map, fares and passenger demand", 4),
+            ("The full vision and the four lines seeking capital", 2),
+            ("Changing trains, fares and passenger demand", 4),
             ("The concession, station businesses and train service", 9),
             ("Opening dates, depots and local manufacturing", 12),
+            ("How much railway to finance first", 15),
             ("Costs, borrowing and yearly cash calls", 20),
-            ("Debt repayments and shareholder dividends", 25),
-            ("What could go wrong and the first 90 days", 27),
+            ("Loan repayments", 25),
+            ("Dividends and a possible stock exchange exit", 26),
+            ("Risks, Central Euphrates and the first 90 days", 27),
         )
     ):
         b.box(43, b.y, 509, 27, MIST if j % 2 else WHITE)
@@ -215,64 +204,12 @@ def pages(b, files, weights, first, view, stages):
     b.link("Open the shareholder cash workbook", COMPANY + "Baghdad-capital.xlsx")
 
     group("Passengers and revenue", "public")
-    page(4, "Three connected lines across Baghdad")
-    b.p(
-        f"T03 crosses both rings from Al Nasr Wal Salam to Khan Bani Saad. About {a['near']/1e6:.1f} million residents live within an 800 m walk of a proposed station.",
-        11.4,
-    )
-    network = stage_view()
-    net = network["geography"]["cases"]["extended"]["net"]
-    if set(net["lines"]) != set(a["codes"]) or len(net["stations"]) != a["sites"]:
-        raise ValueError("The Stage 1 map differs from the costed routes")
-    b.map(network, list(contexts("Baghdad", files)))
-    b.p(
-        "Proposed routes. Streets and land uses © OpenStreetMap contributors, Natural Earth and Protomaps.",
-        9.5,
-    )
-    b.table(
-        ["Route", "Length", "Peak trains", "With spares", "First fares after"],
-        [
-            [
-                r["line"],
-                f"{r['km']:.1f} km",
-                str(r["working"]),
-                str(r["new_sets"]),
-                f"Month {r['earn_month']}",
-            ]
-            for r in s["routes"]
-        ]
-        + [
-            [
-                "All three",
-                f"{a['km']:.1f} km",
-                str(selected["active"]),
-                str(a["fleet"]),
-                f"Month {max(r['earn_month'] for r in s['routes'])}",
-            ]
-        ],
-        [105, 88, 96, 99, 121],
-        20.4,
-        10.25,
-    )
-    b.p(
-        f"Plan {a['ground']:.1f} km at ground level, with protected crossings and no tunnels. Count months from financial close. Each opening depends on depot access and independent approval.",
-        10.95,
-    )
-    b.p(
-        f"At peak, {selected['active']} trains cover both directions and {selected['spare']} are kept in reserve. The three routes share stations. Count an interchange once, even when more than one service calls.",
-        10.7,
-    )
-
-    links(
-        b,
-        ("05    Cost advantages", 5),
-        ("11    Peak service", 11),
-        ("12    Earliest opening dates", 12),
-    )
+    page(4, "How the four lines connect")
+    opening_routes(b, a, selected, review["founding"])
     advantage(b, a, first, files)
-    passenger_demand(b, a, plan, stages)
+    passenger_demand(b, a, plan, stages, review["founding"]["fare_review"]["example"])
     feeder_pages.overview(b, *stages["feeders"], files)
-    income(b, plan)
+    income(b, plan, review["founding"]["fare_review"])
     group("Public agreement and operations", "concession")
     partnership(b, review)
     operation(b, review)
@@ -280,13 +217,13 @@ def pages(b, files, weights, first, view, stages):
     group("Delivery and operations", "delivery")
     page(12, "When could fare collection begin?")
     b.p(
-        "Open T03 and M09 together, then M15. Build the factory, track and stations in parallel. Both rings depend on T03 for access to the outer depots.",
+        f"Build all four lines together. Aim to open T01, T03 and the M09 ring after month {s['fare_month']}. Bring T02 into service after month {s['latest_month']}. The initial raise covers all four.",
         11.6,
     )
     work.timeline(b, s)
     b.h("What could delay the first passenger?")
     b.p(
-        f"Before releasing a line, prove its power, signalling, stations and trains together for six months. Provide a working interchange, safe depot access and time to correct defects. Resolve {num(s['held'])} structural bays held for review across the three routes.",
+        f"Before releasing a line, prove its power, signalling, stations and trains together for six months. Provide a working interchange, safe depot access and time to correct defects. Resolve {num(s['held'])} structural bays held for review across the four routes.",
         11.2,
     )
     b.p(
@@ -294,7 +231,7 @@ def pages(b, files, weights, first, view, stages):
         10.9,
     )
     b.call(
-        f"Early service could bring in {money(yrs[3]['receipts'])} before all three routes open. After operating costs and renewal savings, {money(yrs[3]['cfads'])} remains. The construction budget requires the full financing commitment even if those fares arrive on time."
+        f"Early service could bring in {money(yrs[3]['receipts'])} before all four routes open. After operating costs and renewal savings, {money(yrs[3]['cfads'])} remains. The construction budget requires the full financing commitment even if those fares arrive on time."
     )
     links(
         b,
@@ -303,10 +240,10 @@ def pages(b, files, weights, first, view, stages):
         ("Construction milestones", URL + "concurrent.csv"),
     )
 
-    depots(b, review)
+    depots(b, review, files)
     page(14, f"A local factory for {a['fleet']} trains")
     work.factory_page(b, review)
-    public_value(b, a, plan)
+    choice(b, review)
     page(16, "Pay skilled workers to stay")
     work.wages_page(b, review)
     page(17, "Electric trains without overhead lines")
@@ -320,15 +257,15 @@ def pages(b, files, weights, first, view, stages):
     funding(b, f, t, yrs)
     industry(b, review, weights)
     lending(b, review)
-    equity(b, plan)
+    equity(b, plan, review["founding"]["delayed_draw"])
     fares(b, plan)
-    returns(b, plan)
+    returns(b, plan, review["founding"]["share_sale"])
     group("Risk and next steps", "decisions")
     page(27, "What could reduce the return?")
     work.sensitivity(b, review)
     page(28, "Baghdad SWOT and partner responsibilities")
     work.risks(b, review)
-    governance(b, review)
+    region(b, files, review)
     decision(b, plan)
     if b.n != BRIEF_PAGES or b.y > 784:
         raise ValueError(("Brief pagination", b.n, b.y))
@@ -336,7 +273,7 @@ def pages(b, files, weights, first, view, stages):
 
 
 def partnership(b, review):
-    """Use the Stage 1 proposal for public land, production and staffing decisions."""
+    """Use the Phase 1 proposal for public land, production and staffing decisions."""
     a = review["pair"][0]
     land = review["cases"]["Order1"][review["preference"]]
     scope = review["alone"]["facilities"][0]
@@ -349,18 +286,18 @@ def partnership(b, review):
         11.2,
     )
     b.table(
-        ["Stage 1 site search", "Provision to verify"],
+        ["Phase 1 site search", "Provision to verify"],
         [
             [
                 "Corridor, access and interchanges",
                 f"{a['km']:.1f} km and {a['sites']} stations",
             ],
             [
-                f"{land['depots']} depots and connections",
-                f"{site['depot_access']['land_m2']/1e4:.2f} ha at opening",
+                f"{land['depots']} depots, plot margins and access",
+                f"{site['depot_access']['enquiry_m2']/1e4:.2f} ha to inspect",
             ],
             [
-                "Depot land including expansion",
+                "Rail facilities at double fleet size",
                 f"{(land['reserved_depot_m2']+land['reserved_access_m2'])/1e4:.2f} ha for {land['land_sets']} trains",
             ],
             [
@@ -400,7 +337,7 @@ def partnership(b, review):
 
 
 def industry(b, review, weights):
-    """Use the Stage 1 proposal for public land, production and staffing decisions."""
+    """Use the Phase 1 proposal for public land, production and staffing decisions."""
     a = review["pair"][0]
     land = review["cases"]["Order1"][review["preference"]]
     scope = review["alone"]["facilities"][0]
@@ -453,7 +390,7 @@ def operation(b, review):
         10.5,
     )
     b.call(
-        "Stage 1 relies on fare income alone. Start with a 24-hour store at a busy interchange and at a quieter stop. Deduct stock, waste, power, labour, security and maintenance before counting any trading profit."
+        "Phase 1 relies on fare income alone. Start with a 24-hour store at a busy interchange and at a quieter stop. Deduct stock, waste, power, labour, security and maintenance before counting any trading profit."
     )
     b.p(
         "Set response times for medical help, a stalled train or loss of radio. Confirm that the duty roster includes breaks, leave and training. A single on-duty post can require several employees.",
@@ -462,7 +399,7 @@ def operation(b, review):
     b.link("Example of railway-run businesses at Tokyo Metro", EXAMPLES[-1][-1])
 
 
-def passenger_demand(b, a, plan, stages):
+def passenger_demand(b, a, plan, stages, commute):
     t = plan["terms"]
     lead = feeder_pages.find(
         stages["feeders"][0]["stages"],
@@ -498,7 +435,7 @@ def passenger_demand(b, a, plan, stages):
     )
     b.h("How the estimate was built")
     b.table(
-        ["One daily market across the three routes", "Estimate"],
+        ["One daily market across the four routes", "Estimate"],
         [
             ["Residents within an 800 m walk", num(near)],
             ["Additional residents from 800 m to 1.3 km", num(farther)],
@@ -527,11 +464,11 @@ def passenger_demand(b, a, plan, stages):
     )
     b.h("Compare a month of travel")
     b.p(
-        f"At {price(t['ticket'])}, a commuter making two paid trips on 22 working days would spend {price(t['ticket']*44)} a month. Ask families to compare that with their actual bus, car and taxi costs including connections, waiting and walking.",
+        f"At IQD {num(commute['one_trip_iqd'])} each way over {commute['workdays']} workdays, one commuter spends IQD {num(commute['monthly_iqd'])} ({price(commute['monthly_usd'])}) a month. Two spend IQD {num(commute['pair_iqd'])}. Compare with a shared taxi, a car or buses including the last leg. Use IQD {num(commute['iqd_per_usd'])} per dollar for illustration.",
         11.2,
     )
     b.call(
-        "Negotiate reduced fares for students and low-income riders. Identify who would pay the difference before relying on a discount or public payment."
+        "Test passes and family prices in dinars. For public discounts, agree who pays the difference, when and against which ticket records. Count no subsidy until signed."
     )
     links(b, ("07   Feeder assumptions", 7), ("25   Revenue and debt payments", 25))
 
@@ -556,7 +493,7 @@ def capacity(b, a, review):
         (str(base["spare"]), "Additional trains"),
     )
     b.p(
-        f"The two rings run clockwise and anticlockwise. On T03, trains turn and return. The working fleet includes both directions. The proposed {O['places']}-place train has six cars and allows standing. Confirm the layout, boarding time and accessible spaces with passengers.",
+        f"M09 runs in both directions. Trains on T01, T02 and T03 turn back at each end. The working fleet includes both directions. The proposed {O['places']}-place train has six cars and allows standing. Confirm the layout, boarding time and accessible spaces with passengers.",
         11.5,
     )
     b.table(
@@ -594,7 +531,7 @@ def capacity(b, a, review):
         11,
     )
     b.call(
-        "A spare train can replace a failed one. More trains per hour also require clear tracks, working chargers and enough platform space."
+        "Keep a rescue set at each depot. If a train fails, protect the section, hold following trains, dispatch a spare and arrange buses. Prove evacuation, towing and re-entry before passenger service."
     )
     b.link("Capacity and missed-departure checks", URL + "lines.csv")
 
@@ -618,7 +555,7 @@ def power(b, a, selected):
         11.6,
     )
     b.table(
-        ["Planned supply and storage", "Stage 1"],
+        ["Planned supply and storage", "Phase 1"],
         [
             ["Locations equipped to charge trains", num(selected["stations_charged"])],
             ["Charging positions with a standby module", num(selected["faces"])],
@@ -648,7 +585,7 @@ def power(b, a, selected):
 
 
 def funding(b, f, t, yrs):
-    b.page("Stage 1 funding", "How much money must be raised?")
+    b.page("Phase 1 funding", "How much money must be raised?")
     b.p(
         "Start with the cost of opening the railway. Add the financing costs and cash reserves. Subtract the loans the company could support. Shareholders must commit the balance.",
         11.9,
@@ -735,7 +672,7 @@ def lending(b, review):
         11.8,
     )
     b.table(
-        ["How we calculated the loan request", "Stage 1"],
+        ["How we calculated the loan request", "Phase 1"],
         [
             ["Installed railway", money(f["installed"])],
             [
@@ -781,7 +718,7 @@ def lending(b, review):
         10.5,
     )
     b.p(
-        "We assume payments start after all three lines open. Agree the dates, security and currency terms. Ask the European Bank for Reconstruction and Development (EBRD) to share the Iraqi loan. No lender has committed.",
+        "We assume payments start after all four lines open. Agree the dates, security and currency terms. Ask the European Bank for Reconstruction and Development (EBRD) to share the Iraqi loan. No lender has committed.",
         10.9,
     )
     b.call(
@@ -804,7 +741,7 @@ def lending(b, review):
     )
 
 
-def equity(b, plan):
+def equity(b, plan, timing):
     (f,) = plan["facilities"]
     yrs = plan["annual"]
     b.page("Equity", "When do shareholders have to pay?")
@@ -813,6 +750,7 @@ def equity(b, plan):
         11.6,
     )
     schedule = [dict(r, debt=r["buyer_draw"] + r["bank_draw"]) for r in yrs[:4]]
+    largest = max(schedule, key=lambda r: r["equity"])
     series_chart(
         b,
         schedule,
@@ -839,13 +777,13 @@ def equity(b, plan):
         f"¹ Year one includes the {money(f['seed'])} development budget. If already spent and credited to shares, the new cash due at close is {money(f['fresh_at_close'])}. Signing costs total {money(f['cash_at_close'])} including setup and the export deposit. Net cash needed reaches {money(f['first_quarter_cash'])} by quarter end. Both figures sit inside the year’s call.",
         10.95,
     )
-    b.h("Why the second payment is larger")
+    b.h("How to secure the equity")
     b.p(
-        f"In year two, work rises to {money(yrs[1]['works'])}. Banks would draw only {money(schedule[1]['debt'])} against invoices that year. Investors must be ready to pay {money(yrs[1]['equity'])} at month 12.",
+        f"Secure proof of funds for every call. The largest falls at month {12*(largest['year']-1)}, when shareholders owe {money(largest['equity'])}. Agree a cure period for late payments, then a standby subscription or dilution. Set limits on extra calls for overruns.",
         11,
     )
     b.call(
-        f"If suppliers are paid before banks reimburse the company, it may need up to {money(plan['terms']['temporary_shortfall'])} temporarily. Agree simultaneous payment or secure a separate credit line before ordering."
+        f"Paying suppliers ahead of reimbursement can tie up {money(plan['terms']['temporary_shortfall'])}. If both banks are a quarter late, allow {money(timing['limit_m'])} in quarter {timing['peak_q']}. Agree same-day settlement or price a separate credit line."
     )
     b.link("Quarterly payments and loan draws", URL + "quarterly.csv")
 
@@ -865,7 +803,7 @@ def fares(b, plan):
         (f"{r['cover']:.3f}×", "Cash / debt payments"),
     )
     b.p(
-        f"Year 5 is the first complete year with all three lines open. The model starts at {raises.P['ramp'][0]:.0%} of mature ridership. At {price(t['ticket'])} per paid journey, {r['trips_m']:.1f} million trips would produce {money(r['receipts'])}.",
+        f"Year 5 is the first complete year with all four lines open. The model starts at {raises.P['ramp'][0]:.0%} of mature ridership. At {price(t['ticket'])} per paid journey, {r['trips_m']:.1f} million trips would produce {money(r['receipts'])}.",
         11.6,
     )
     b.table(
@@ -900,15 +838,15 @@ def fares(b, plan):
     b.link("Annual cash accounts for the 35-year term", URL + "annual.csv")
 
 
-def returns(b, plan):
+def returns(b, plan, sale):
     (f,) = plan["facilities"]
     t = plan["terms"]
     y = plan["annual"]
     holders = plan["investors"]
-    b.page("Shareholders", "Shareholder cash over time")
+    b.page("Shareholders", "Dividends and a possible exit")
     b.p(
-        "Contributions fall due at the start of each construction year. Dividends would be paid at the end of the year after loan payments, operations and reserves. The example uses one percentage point of ownership throughout.",
-        11.8,
+        f"Holding 1% until the concession ends could earn {t['irr']:.2%} a year before tax. The calculation starts at financial close, uses the four payments on page 24 and assumes no sale. Dividends come after operating costs, reserves and loan payments, subject to lender consent.",
+        11.35,
     )
     b.table(
         ["Year", "Total dividends", "Each 1% gets", "1% to date"],
@@ -919,30 +857,72 @@ def returns(b, plan):
                 f"${y[j-1]['paid_out']/100:,.2f}m",
                 f"${fsum(k['paid_out'] for k in y[:j])/100:,.2f}m",
             ]
-            for j in (5, 6, 7, 8, 9, 10, 20, 25, 35)
+            for j in sorted(
+                {
+                    5,
+                    6,
+                    sale["year"],
+                    10,
+                    int(holders["all"]["payback_year"]),
+                    20,
+                    len(y),
+                }
+            )
         ],
         [77, 152, 139, 141],
-        23.2,
-        10.65,
+        21.5,
+        10.5,
     )
     b.p(
-        f"The last column adds nominal payments before tax. By year {holders['all']['payback_year']:.0f}, dividends could recover the ${f['equity']/100:,.2f}m paid per 1% stake. The last payment includes release of remaining reserves.",
+        f"Dividends could cover the ${f['equity']/100:,.2f}m paid for 1% in year {holders['all']['payback_year']:.0f}, before discounting. The final payment releases remaining reserves. Tax, currency losses or extra calls could reduce returns.",
+        10.8,
+    )
+    b.h("Could I sell part or all of my stake?")
+    b.p(
+        "Once trains carry paying passengers, prepare audited results and assess demand for an Iraq Stock Exchange listing. If the shares are admitted and buyers are available, a founder could sell in stages or exit fully. Any shares retained would still earn dividends if declared.",
         11.15,
     )
-    b.h("What the return measures")
     b.p(
-        f"The projected annual internal rate of return is {t['irr']:.2%}. It uses each scheduled equity payment and each dividend on its actual modelled date. Bank loans earn no shares. An investor following the same payment schedule would earn the same percentage on any stake.",
-        11.2,
+        f"Suppose you sell just after the year {sale['year']} dividend. Your 1% has received ${sale['dividends_m']:.2f}m by then. How much would you need from a buyer after selling costs, before tax?",
+        11.1,
+    )
+    b.table(
+        [
+            "From a 1% stake",
+            "Sell",
+            "Keep",
+            "Recover capital",
+            f"Earn {sale['hurdle']:.0%} a year",
+        ],
+        [
+            [
+                title,
+                f"{row['sold']:.2%}",
+                f"{row['retained']:.2%}",
+                f"${row['recovery_m']:.2f}m",
+                f"${row['hurdle_m']:.2f}m",
+            ]
+            for title, row in (
+                ("Partial exit", sale["partial"]),
+                ("Full exit", sale["full"]),
+            )
+        ],
+        [116, 65, 67, 128, 133],
+        22.5,
+        10.5,
     )
     b.p(
-        "The return starts at financial close. It credits approved development costs then. Money spent earlier is at risk for longer. Tax, currency conversion and additional calls could reduce the realised return.",
-        10.95,
+        "Each target uses unrounded contributions and dividends on the shares sold. One recovers the original payments. The other allows for the time invested. Neither predicts a price or listing date.",
+        10.7,
     )
     b.call(
-        "No sale of land or future railway is assumed. Dividends depend on operating results and lender consent."
+        "Buyers pay the selling shareholders. Issuing new shares could fund more lines but would dilute existing owners who do not participate. The railway relies on neither transaction."
     )
-    b.link(
-        "Follow each year in the shareholder workbook", COMPANY + "Baghdad-capital.xlsx"
+    links(
+        b,
+        ("24    Capital calls", 24),
+        ("Workbook   /   Returns row 79", COMPANY + "Baghdad-capital.xlsx"),
+        ("28    Listing conditions", 28),
     )
 
 
@@ -950,84 +930,297 @@ def decision(b, plan):
     (f,) = plan["facilities"]
     b.page("Mandate", "What happens in the first 90 days?")
     b.p(
-        "Give an Iraqi founding team a limited mandate to investigate Baghdad. Require an independent board, a register of interests and invoices before releasing further funds.",
+        "Invite non-binding interest. Appoint an independent lead in Iraq to compare the contracts on page 15 and return to the founders with evidence and a recommendation.",
         12,
     )
     bullet(
         b,
         "01",
         "Days 1 to 15    /    Founders",
-        f"Check ownership and funding. Release up to ${num(FIRST_RELEASE*1e6)} for legal and governance work within the {money(SEED)} allowance. Separate the UK supply agreement from the Iraqi company’s equity.",
+        f"Authorise up to ${num(FIRST_RELEASE*1e6)} for formation, governance and legal advice on a future listing. The board must approve each later payment against agreed work and invoices.",
     )
     bullet(
         b,
         "02",
         "Days 16 to 30    /    City and transport teams",
-        "Seek written access for all three lines. Map crossings, utilities and land for stations, depots and the factory. Compare bus alternatives and check the proposed 35-year land rights.",
+        "Map title, compensation, crossings and utilities. Name each approving authority and record its response for every route, depot, factory and solar site.",
     )
     bullet(
         b,
         "03",
-        "Days 31 to 55    /    Passenger research",
-        "Count riders by stop, time and direction. Ask households, schools and employers about prices and connections. Compare travel time and total price with existing services.",
+        "Days 31 to 55    /    Survey team",
+        "Return paid-fare and door-to-door journey surveys by time, direction, weekday and holiday. Include transfers, household size, passes, feeder use and competing trips.",
     )
     bullet(
         b,
         "04",
-        "Days 31 to 65    /    Suppliers and lenders",
-        "Split invoices by UK, third-country and Iraqi origin. Ask UKEF which exports and local costs qualify and when repayments begin. Ask EBRD and Iraqi banks for written terms on rates, maturity, security, currency and construction risk.",
+        "Days 31 to 65    /    Procurement and finance leads",
+        "Obtain written quotations by origin and replies from UKEF, banks and insurers on eligible costs, rates, currency, security and draw dates. Test assembly against imports.",
     )
     bullet(
         b,
         "05",
-        "Days 66 to 80    /    Independent review",
-        "Compare a concession with public delivery. Value land and guarantees. Review safety, demand, power reliability, delays, affordable fares and loan payments together.",
+        "Days 66 to 80    /    Independent reviewers",
+        "Compare two, three and four lines on the same fares, capacity, public costs and terms. Report approval gaps, a fallback service and quarterly cash needs.",
     )
     bullet(
         b,
         "06",
-        "Days 81 to 90    /    Board and public authority",
-        "Decide whether to fund detailed feasibility, revise the route or pause. Publish a summary, the conditions and the next spending limit. Give other concessions separate accounts.",
+        "Days 81 to 90    /    Founders",
+        "Fund detailed feasibility, revise the scope or stop. Record the vote, next spending ceiling, conditions and review date. Reserve the construction decision for later.",
     )
-    b.h("Before construction")
+    b.h(f"How the {money(SEED)} development limit works")
+    lines = REQUEST["development"]
+    budgets = [
+        lines[key]
+        for key in (
+            "Formation, legal advice and governance",
+            "Local project team and office",
+            "Demand, fares and accessibility fieldwork",
+            "Land applications and site due diligence",
+            "Independent bid and supplier review",
+            "Lender, insurance and currency diligence",
+            "Contingency under board control",
+        )
+    ]
+    if (
+        len(lines) != len(budgets)
+        or budgets[0] != FIRST_RELEASE
+        or not isclose(fsum(budgets), f["seed"])
+    ):
+        raise ValueError("Reconcile the 90-day budget with the first call")
     b.p(
-        f"Ask investors to indicate the share they can fund. Arrange {money(f['bank']+f['buyer'])} of debt on written terms, then sign equity commitments covering the remaining {money(f['equity'])}. Obtain proof of funds, a schedule of calls and a plan for overruns.",
-        11.15,
+        f"The legal ceiling sits inside this sum. The balance allows ${num(budgets[1]*1e6)} for the team, ${num(budgets[2]*1e6)} for surveys, ${num(budgets[3]*1e6)} for land checks, ${num(budgets[4]*1e6)} for bid review, ${num(budgets[5]*1e6)} for finance advice and ${num(budgets[6]*1e6)} for board contingency.",
+        10.9,
     )
     b.call(
-        "The first 90 days buy evidence for a decision. The board must separately approve the cost of detailed feasibility, the concession and the finance agreements."
+        "Before ordering, sign the concession and land terms, resolve safety requirements and secure loans, contingency funding and all equity subscriptions."
     )
     links(
         b,
-        ("03    Investment summary", 3),
-        ("09    Land request", 9),
-        ("23    Lender questions", 23),
+        ("03    Ownership", 3),
+        ("09    Public terms", 9),
+        ("15    Contract size", 15),
+    )
+
+
+def vision_page(b, a, future, files, review):
+    """The geographic extent is the whole concession. Only Phase 1 seeks capital."""
+    network = stage_view(first=False)
+    n = network["geography"]["cases"]["extended"]["net"]
+    opening = stage_view()["geography"]["cases"]["extended"]["net"]
+    if (
+        n["candidate_id"] != future["candidate"]
+        or opening["candidate_id"] != a["candidate"]
+        or len(n["stations"]) != future["sites"]
+        or set(a["codes"]) != set(PHASE)
+    ):
+        raise ValueError(
+            "Different opening and vision on the drawing and in the budget"
+        )
+    b.page("Baghdad", "The Baghdad vision")
+    b.p(
+        f"Three rings, four cross-city lines and one local link would connect {future['sites']} stations across {future['km']:.1f} km. The coloured lines show the first investment.",
+        12.2,
+    )
+    b.map(network, list(contexts("Baghdad", files)), overlay=vision_overlay, key=LEGEND)
+    b.p(
+        "Proposed alignments. Walks start at mapped place markers. City layers © OpenStreetMap contributors, Natural Earth and Protomaps.",
+        9.3,
+    )
+    b.table(
+        ["Scope", "Lines", "Route km", "Stations", "Residents in reach*"],
+        [
+            [
+                "Phase 1",
+                ", ".join(a["codes"]),
+                f"{a['km']:.1f}",
+                str(a["sites"]),
+                f"{a['reached']/1e6:.2f} million",
+            ],
+            [
+                "Later additions",
+                ", ".join(k for k in future["codes"] if k not in a["codes"]),
+                f"{future['km']-a['km']:.1f}",
+                f"+{future['sites']-a['sites']}",
+                f"+{(future['reached']-a['reached'])/1e6:.2f} million",
+            ],
+            [
+                "Whole vision",
+                "8 services",
+                f"{future['km']:.1f}",
+                str(future["sites"]),
+                f"{future['reached']/1e6:.2f} million",
+            ],
+        ],
+        [111, 127, 72, 68, 131],
+        22.7,
+        10.1,
+    )
+    b.p(
+        "*Within a 1.3 km street walk. Each resident and station counts once. Rounded distances may differ by 0.1 km.",
+        9.6,
+    )
+    change = review["both"]["terms"]["increment_npv"]
+    b.h("When would the other four lines follow?")
+    b.p(
+        f"Protect the routes now. Financing them {raises.STEP * 3} months later would "
+        f"{'reduce' if change < 0 else 'increase'} net present value for all shareholders by {money(abs(change))} at a {raises.HURDLE:.0%} target. Seek fresh approval after observing demand.",
+        10.9,
+    )
+    links(
+        b,
+        ("04   How to change trains", 4),
+        ("Zoomable city map", URL + "network.svg"),
+        ("Full network study", COMPANY + "Investment-plan.pdf#page=33"),
+    )
+
+
+def ring_diagram(b, net):
+    """Unroll M09 in track order. Adjacent platform gaps sum to one circuit."""
+    ring = net["lines"]["M09"]
+    calls = sorted(
+        (
+            ring["station_chainage_km"][v["id"]],
+            next(k for k in v["lines"] if k != "M09"),
+        )
+        for v in net["transfers"]
+        if "M09" in v["lines"]
+    )
+    if [k for _, k in calls] != ["T03", "T02", "T03", "T01", "T02"]:
+        raise ValueError("Recheck the order of interchanges on M09")
+    labels = ("North-east", "North-west", "West", "Airport side", "South-east")
+    y = b.y
+    b.box(43, y, 509, 122, WHITE)
+    b.txt(
+        55,
+        y + 17,
+        "M09    /    FIVE INTERCHANGES IN TRAVEL ORDER",
+        9.4,
+        PHASE["M09"],
+        True,
+    )
+    b.txt(539, y + 17, "SCHEMATIC", 8.6, SLATE, True, True)
+    ticks = [90 + i * 104 for i in range(5)]
+    b.box(ticks[0], y + 60, ticks[-1] - ticks[0], 3.2, PHASE["M09"])
+    for i, ((km, key), x, label) in enumerate(zip(calls, ticks, labels, strict=True)):
+        gap = (calls[(i + 1) % len(calls)][0] - km) % ring["one_way_km"]
+        b.box(x - 20, y + 29, 40, 19, PHASE[key])
+        b.txt(x - 10, y + 42, key, 10.2, WHITE, True)
+        b.box(x - 1.2, y + 48, 2.4, 13, PHASE[key])
+        b.draw([("point", x - 43, 61.6, 4.8, INK, WHITE)])
+        b.txt(
+            x - stringWidth(label, "Helvetica-Bold", 9.3) / 2,
+            y + 82,
+            label,
+            9.3,
+            INK,
+            True,
+        )
+        if i + 1 < len(ticks):
+            b.txt(x + 34, y + 54, f"{gap:.1f} km", 8.8, SLATE, True)
+    b.txt(
+        55,
+        y + 108,
+        f"The loop continues {gap:.1f} km back to the first interchange. Trains run both ways.",
+        9.8,
+        PHASE["M09"],
+        True,
+    )
+    b.y += 137
+
+
+def opening_routes(b, a, selected, evidence):
+
+    net = stage_view()["geography"]["cases"]["extended"]["net"]
+    routes = {r["line"]: r for r in a["programme_bid"]["routes"]}
+    names = {
+        "M09": "Interchange ring",
+        "T01": "Airport and Nahrawan",
+        "T02": "Sab al Bor via Basmaya to Al Hafriyah",
+        "T03": "Al Nasr Wal Salam via Abu Ghraib to Khan Bani Saad",
+    }
+    times = evidence["journeys"]
+    base = times["peak"]
+    trip = base["examples"]["medical_city"]
+    start = trip["origin"]
+    end = trip["destination"]
+    change = trip["transfers"][0]
+    if change != "X-T03-M09-f395a6bf0c" or [s["line"] for s in trip["legs"]] != [
+        "T03",
+        "M09",
+    ]:
+        raise ValueError("Check the hospital journey against the diagram")
+    minutes = trip["minutes"]
+    road = times["road_comparator_min"]
+    hours = trip["seconds"]
+    ride = (hours["running_s"] + hours["dwell_s"]) / 60
+    ticket = evidence["fare_review"]["example"]["one_trip_iqd"]
+    b.h(f"{start['name']} to {end['name']}")
+    b.p(
+        f"From the town marker, walk {num(start['total_m'])} m and board T03 towards Khan Bani Saad. Change at West for clockwise M09. Ride two stops and walk about {num(end['total_m'])} m to the hospital marker. One {price(raises.TICKET)} fare covers both trains, about IQD {num(ticket)}.",
+        11.5,
+    )
+    b.p(
+        f"Allow {minutes:.1f} minutes at peak, including {ride:.1f} on board, {hours['waiting_s']/60:g} waiting and {minutes-ride-hours['waiting_s']/60:.1f} for walking, entry and the change. If the same road trip takes {road:g} minutes, rail saves {road-minutes:.1f} minutes. Time both journeys from real homes to the hospital entrance before promising a saving.",
+        10.95,
+    )
+    ring_diagram(b, net)
+    b.table(
+        ["Phase 1 service", "km", "Working", "Fleet", "Fares after*"],
+        [
+            [
+                k + "   " + names[k],
+                f"{routes[k]['km']:.1f}",
+                str(routes[k]["working"]),
+                str(routes[k]["new_sets"]),
+                f"month {routes[k]['earn_month']}",
+            ]
+            for k in PHASE
+        ],
+        [275, 45, 59, 45, 85],
+        22.5,
+        10.15,
+        colors=tuple(PHASE.values()),
+    )
+    b.p(
+        f"*From financial close, subject to approval. The {selected['active']} working trains cover both directions. The fleet includes {selected['spare']} spares. Allow {a['ground']:.1f} km at ground level with protected crossings and no tunnels.",
+        10.45,
+    )
+    b.h("Which destinations come within an hour?")
+
+    def reach(x):
+        return base["cases"][x]["origins"]["abu_ghraib"]["within"]["60"]
+
+    b.p(
+        f"From Abu Ghraib the model reaches {reach('two')} mapped destinations with two lines, {reach('three')} with three, {reach('phase1')} with four and {reach('full')} with all eight. M15 helps central trips. T01 and T02 add different destinations. From Al-Adil, take M09 to T01 for an estimated {base['examples']['airport']['minutes']:.0f} minutes to the airport.",
+        10.9,
+    )
+    b.p(
+        "The through lines need M09 for transfers. Nahrawan has direct airport service on T01. From Basmaya, take T02 and change via M09. Protect the single T01 connection with a replacement bus plan.",
+        10.85,
+    )
+    links(
+        b,
+        ("02   City map", 2),
+        ("06   Passenger demand", 6),
+        ("12   Opening dates", 12),
     )
 
 
 def stake(b, plan):
-    t = plan["terms"]
     (f,) = plan["facilities"]
     y = plan["annual"]
     owner = plan["investors"]["all"]
     if not isclose(owner["paid"], fsum(x["equity"] for x in y)):
         raise ValueError("All investor payments must reach the offer")
-    b.page("Founding investment", "What would each investor own?")
-    b.p(
-        "A shareholder would own part of the Iraqi operating company. Its principal asset would be the right to build, operate and earn income from Baghdad’s three lines. The government would retain the land.",
-        12.2,
-    )
-    b.h("Each investor chooses a share")
-    b.p(
-        "The company would seek subscriptions from several investors. Each would pay the same percentage of every capital call and receive that percentage of any dividend. The table shows what one percentage point means.",
-        11.4,
-    )
+    b.h("What a shareholder pays and receives")
 
     def small(v):
         return f"${v/100:,.2f}m"
 
     b.table(
-        ["Stage 1", "All investors", "For each 1%"],
+        ["Phase 1", "All investors", "For each 1%"],
         [
             [label, money(v), small(v)]
             for label, v in (
@@ -1038,34 +1231,16 @@ def stake(b, plan):
             )
         ],
         [248, 139, 122],
-        27,
-        10.9,
+        22,
+        10.65,
     )
     b.p(
-        "The 1% column is a way to calculate any stake. There is no minimum subscription in this proposal. Final ownership, voting rights and the share price require agreement.",
+        f"Each investor pays and receives the same percentage of every call and dividend. Cumulative dividends could recover the investment in year {int(owner['payback_year'])}, before tax and discounting.",
         11.15,
     )
-    b.h("When could shareholders receive cash?")
-    b.p(
-        f"The company would retain early fares during construction. It could first pay a dividend in year 5. Cumulative dividends could recover the amount paid for shares in year {int(owner['payback_year'])}, before tax and without discounting.",
-        11.65,
-    )
-    b.p(
-        "The proposed term begins at financial close. At expiry the operator would hand the railway back in agreed condition. The projection includes no land sale or concession renewal.",
-        11.05,
-    )
-    b.call(
-        "Fewer passengers, higher costs or delays could stop dividends. Investors could lose the money they contribute."
-    )
-    links(
-        b,
-        ("08    First dividend", 8),
-        ("26    Shareholder cash", 26),
-        ("29    Raising equity", 29),
-    )
 
 
-def income(b, plan):
+def income(b, plan, audit):
     t = plan["terms"]
     yrs = plan["annual"]
     y = yrs[4]
@@ -1080,7 +1255,7 @@ def income(b, plan):
         raise ValueError("Trace fare receipts through the first distribution")
     b.page("Passenger revenue", "Where each fare goes")
     b.p(
-        f"Year 5 would be the first full year with all three lines open. At {price(t['ticket'])} per paid journey, the company expects {y['trips_m']:.1f} million journeys and {money(y['receipts'])} of fares in that year.",
+        f"Year 5 would be the first full year with all four lines open. At {price(t['ticket'])} per paid journey, the company expects {y['trips_m']:.1f} million journeys and {money(y['receipts'])} of fares in that year.",
         12.25,
     )
     b.h(f"How the company would use a {price(t['ticket'])} fare in year 5")
@@ -1110,119 +1285,164 @@ def income(b, plan):
         b.txt(68, b.y + 14, label, 11.4, INK, True)
         b.txt(545, b.y + 14, money(amount), 11.8, INK, True, True)
         b.y += 27
-    b.y += 8
+    b.y += 2
     b.p(
-        "Running costs include train service, staff, power, maintenance and connecting minibuses. Separate savings pay for future equipment such as replacement batteries. Each amount is rounded independently.",
+        f"The company could pay {money(y['paid_out'])} in year 5 dividends. That combines {money(surplus)} from year 5 with {money(held)} saved from the first three months of service in year 4.",
+        10.6,
+    )
+    fixed = audit["fixed"]
+    rows = fixed["fares"]
+    short = next(x for x in rows if x["net_usd"] == 1.50)
+    b.h("How much must each passenger pay?")
+    b.table(
+        [
+            "Average fare",
+            "Annual fares",
+            "Debt cover",
+            f"Trips for {raises.MIN_COVER:.2f}×",
+            f"Meets {raises.MIN_COVER:.2f}×",
+        ],
+        [
+            [
+                price(x["net_usd"]),
+                money(x["revenue_m"]),
+                f"{x['cover']:.3f}×",
+                f"{x['required_trips_m']:.1f}m",
+                "Yes" if x["meets"] else "No",
+            ]
+            for x in rows
+        ],
+        [93, 105, 96, 115, 100],
+        21.5,
+        10.35,
+    )
+    b.p(
+        f"Hold journeys, running costs, renewals and debt payments fixed. The lowest whole-cent fare for {raises.MIN_COVER:.2f}× cover is {price(fixed['minimum_cent_fare'])}. At {price(short['net_usd'])}, paid journeys would have to rise {short['change_needed']:.1%}. The survey must show how people respond to price.",
         10.9,
     )
-    b.h("How the first dividend would be funded")
-    b.p(
-        f"Add {money(held)} retained from early service in year 4 to the {money(surplus)} left after year 5 payments. This gives {money(y['paid_out'])} for shareholders, or ${y['paid_out']/100:,.2f}m for each 1% holding.",
-        11.7,
-    )
     b.call(
-        "The dividend assumes all scheduled payments and reserve requirements have been met. The forecast uses fares alone. Any profit from shops or advertising would be additional."
+        f"With unchanged dinar fares, a {1-audit['settlement']['share']:.0%} fall in dollar receipts per trip gives {price(audit['settlement']['net_usd'])} and {audit['settlement']['cover']:.3f}× cover. Agree a currency hedge or fare adjustment before borrowing in dollars."
     )
     links(
         b,
-        ("18    Shops and advertising", 18),
-        ("25    Debt payments", 25),
+        ("Fare review worksheet", COMPANY + "Baghdad-capital.xlsx"),
+        ("25    Repayment", 25),
         ("26    Dividends", 26),
     )
 
 
-def public_value(b, a, plan):
-    from .first_cash import OPEN
-
-    b.page("Public benefit", "What a faster journey could mean")
-    y = plan["terms"]
-    daily = y["daily"]
+def choice(b, review):
+    evidence = review["founding"]
+    options = evidence["alternatives"]
+    fast, three, four = [
+        options[k] for k in (founding.EQUIPPED, founding.TRIO, founding.OFFER)
+    ]
+    delay = evidence["defer"]
+    later = evidence["manufacturing"]["return_m15"]
+    restart = later["cases"]["retain"]
+    b.page("First contract", "How much railway should we finance?")
     b.p(
-        "A railway earns its place in the city if people can reach work, hospitals and schools more easily. Count the full trip, including the walk, minibus, waiting time and changes of train.",
-        12.35,
-    )
-    b.h("Time returned to passengers")
-    b.p(
-        f"At {num(daily)} paid journeys per day over {raises.DAYS} equivalent days, even a small improvement affects many households. The figures below show what a measured saving would be worth in time.",
-        11.65,
-    )
-    b.table(
-        ["Time saved per trip", "Hours saved by passengers per year"],
-        [
-            [f"{v:g} minutes", num(daily * raises.DAYS * v / 60)]
-            for v in OPEN["benefits"]["minutes_saved"]
-        ],
-        [210, 299],
-        28,
+        "Test the four-line proposal against two smaller contracts. All include the T03 crossing, M09 ring, suburban depots, factory, controls, power and feeders. Three lines add the central M15 ring. Four use T01 and T02 instead to reach the airport, Nahrawan and Basmaya.",
         11.3,
     )
-    b.h("What the authority should measure")
-    bullet(
-        b,
-        "01",
-        "Reliable access",
-        "Compare peak and evening journey times against today’s buses, taxis and cars. Check step-free routes, shade and walking distances.",
+
+    def row(label, key, fmt):
+        return [label, *(fmt(option[key]) for option in (fast, three, four))]
+
+    b.table(
+        ["Independent contracts", "Two lines", "Three lines", "Four lines"],
+        [
+            row("Route length", "km", lambda z: f"{z:.1f} km"),
+            row("Stations", "sites", num),
+            row("Trains with spares", "fleet", num),
+            row("Funding to opening", "funding_m", money),
+            row("Shareholder capital", "equity_m", money),
+            row("Paid journeys per mature day", "paid_daily", num),
+            row("Daily journeys per $1m funded", "paid_per_million", num),
+            row("Minimum annual debt cover", "coverage", lambda z: f"{z:.3f}×"),
+            row(
+                "Cover with less traffic and sun", "annual_joint", lambda z: f"{z:.4f}×"
+            ),
+            row("Pre-tax equity return", "equity_irr", lambda z: f"{z:.2%}"),
+        ],
+        [197, 103, 107, 102],
+        21.2,
+        10.25,
     )
-    bullet(
-        b,
-        "02",
-        "Travel costs",
-        "Compare actual household spending before and after opening. Agree who would pay for any fare discounts.",
+    b.p(
+        "The two-line case buys the most journeys per dollar among these three. The four-line case reaches the four priority destinations. The shorter three-line network includes M15, so it serves some central trips better. Verify travel choices before selecting the first contract.",
+        10.95,
     )
-    bullet(
-        b,
-        "03",
-        "Streets and employment",
-        "Publish traffic counts, fuel use, local hiring and skills gained. Record construction disruption, loss of trade and access complaints.",
+    b.h("What if M15 waits?")
+    b.p(
+        f"Opening T03 and M09 after month {fast['first_month']} without committing to M15 saves {money(delay['funding_saved_m'])} upfront against three lines. It also gives up {num(delay['paid_lost'])} daily journeys. Protect the route. Adding M15 now costs {money(later['immediate_difference_m'])} installed. A separate return with new temporary stabling costs about {money(restart['with_new_early_stabling_m'])} before inflation, financing, bus replacement and disruption.",
+        10.9,
+    )
+    b.p(
+        f"FAY reviewed the 29 December three-line estimate of {money(founding.POLICY['reference_total_m'])}. The table updates depot access costs. Debt stress assumes 10% fewer trips and 25% less solar generation at unchanged loan amounts. Returns are nominal.",
+        10.35,
     )
     b.call(
-        "The time values are examples. They contribute no cash to the shareholder return."
+        "At day 90 choose the scope of detailed feasibility. Keep every passenger departure and price any extra track needed for depot movements before committing construction funds."
     )
     links(
         b,
-        ("06    Passenger demand", 6),
-        ("09    Public agreement", 9),
-        ("16    Skilled work", 16),
+        ("04    Connections", 4),
+        ("14    Factory", 14),
+        ("Scope calculations", URL + "README.md"),
     )
 
 
-def depots(b, review):
+def depots(b, review, files):
     order = review["pair"][0]
-    r = review["cases"]["Order1"][review["preference"]]
     v = order["delivery"]["vehicle"]
     access = order["programme_bid"]["depot_access"]
-    from .cost_pages import depot_plan
+    from .stage_publication import land_overlay
 
+    land = review["founding"]["land"]
+    test = review["founding"]["overnight"]
+    short = -test["bids"]["Order1"]["sites"]["C"]["spare_before_protection_min"]
+    if land["physical"] != order["reserve_id"] or land["granted"]:
+        raise ValueError("Update the land register and approval status")
+
+    yard = next(s for s in access["sites"] if s["trunk"] == "T02")
     b.page("Land and access", "Where would the trains spend the night?")
     b.p(
-        f"The company would build {v['depots']} depots beside the outer part of T03 towards Khan Bani Saad. Empty trains would use T03 to reach both rings.",
+        f"Seek {v['depots']} outer depots, one each on T01, T02 and T03. M09 would draw its trains from the T01 and T03 depots via two new track connections.",
         12.1,
     )
-    depot_plan(b)
-    b.table(
-        ["Provision in the operating plan", "Opening requirement"],
-        [
-            ["Space for the fleet", f"{v['fleet']} trains"],
-            ["Stabling track", f"{v['storage_m']/1000:.2f} km"],
-            ["Maintenance bays", str(v["maintenance_bays"])],
-            ["Workshops", f"{v['workshop_m2']:,.0f} m²"],
-            ["Land, including access", f"{access['land_m2']/10000:.2f} hectares"],
-        ],
-        [295, 214],
-        23,
-        10.85,
+    key = [
+        ("Phase 1", "#274866"),
+        ("Crossings", "#c1730d"),
+        ("Rail conflicts", "#853969"),
+        ("Plot B", PHASE["M09"]),
+    ]
+    b.map(
+        stage_view(),
+        list(contexts("Baghdad", files)),
+        overlay=land_overlay(access["sites"], land),
+        key=key,
+        shift=-78,
     )
-    b.h("A condition for investing")
     b.p(
-        "The budget allows for two depot tracks and a connection to each ring. The stations where passengers change trains need separate track connections for trains to do the same.",
-        11.5,
+        f"Dots group {sum(map(len,land['road_groups'].values()))} surface crossings. Purple marks {len(land['railway_crossings'])} rail crossings away from interchanges. City layers © OpenStreetMap contributors, Natural Earth and Protomaps.",
+        9.4,
+    )
+    b.h("What each depot must prove")
+    b.p(
+        f"Seek {access['enquiry_m2']/10000:.2f} ha including margins and approaches. Provide {v['storage_m']/1000:.2f} km of stabling, {v['maintenance_bays']} maintenance bays and {num(v['workshop_m2'])} m² of workshops. Confirm charging, junctions, rescue access and empty train paths.",
+        10.9,
+    )
+    b.p(
+        f"T02 would have {yard['assigned']} trains, with {yard['working']} in service and {yard['assigned']-yard['working']} spare. Only passengers can transfer to M09. On T03, empty trains {test['assumptions']['empty_separation_s']} seconds apart need at least {short:.1f} minutes more than the overnight gap. Prove how depot moves can overlap with passenger service.",
+        10.6,
     )
     b.call(
-        "Neither site is secured. Confirm the land, junction cost and daily timetable for empty trains before releasing construction funds. A problem here could delay all three lines."
+        "All plots await approval. Resolve ownership, compensation, drainage and safe clearances with the city and utility owners. A factory site remains to be identified."
     )
     links(
         b,
-        ("04    Route plan", 4),
+        ("02    Route map", 2),
         ("09    Land agreement", 9),
         ("12    Opening sequence", 12),
     )
@@ -1333,56 +1553,44 @@ def readiness(b, review):
     )
 
 
-def governance(b, review):
-    t = review["alone"]["terms"]
-    b.page("Shareholder agreement", "How to secure the equity")
-    (f,) = review["alone"]["facilities"]
+def region(b, files, review):
+    from .inputs import study
+    from .survey import REGION
+    from .mobility import D as mobility
+
+    network = study(REGION)
+    lines = network["geography"]["cases"]["extended"]["net"]["lines"]
+    account = review["cases"][REGION][review["preference"]]
+    services = ("E1", "E2", "E3")
+    sites = set().union(*(lines[k]["station_ids"] for k in services))
+    example = len(sites) * DUTY["daily_usd"]
+    b.navigation = "Iraqi Railway Company   /   Regional opportunities"
+    b.page("Iraq", "Central Euphrates on one ticket")
     b.p(
-        f"Seek subscriptions for {money(t['equity'])} from investors able to fund all four calls. Appoint a lead arranger and give each potential shareholder the same project information and cash schedule.",
-        11.7,
+        f"Link Karbala, Hillah and Najaf with villages and both airport approaches. All {len(lines)} services share {account['sites']} stations. Compare this railway with the three separate city proposals. Never add their passengers or revenue.",
+        11.3,
     )
-    bullet(
-        b,
-        "01",
-        "Invite expressions of interest",
-        "Approach Iraqi business groups, long-term infrastructure investors and operating partners. Record the share each could take, their conditions and proof of funds. Keep non-binding interest separate from commitments.",
-        11.0,
-    )
-    bullet(
-        b,
-        "02",
-        "Confirm the amount left for shareholders",
-        f"Obtain written terms for both loans. If the proposed {money(f['bank'])} local loan changes, recalculate costs and size the equity round again. Record currency and guarantee requirements.",
-        11.0,
-    )
-    bullet(
-        b,
-        "03",
-        "Agree the shareholders’ terms",
-        "Set the price, voting rights, dividend rules and limits on extra calls. Agree what happens if a shareholder misses a payment. Require independent approval of related-party purchases.",
-        11.0,
-    )
-    bullet(
-        b,
-        "04",
-        "Close only when the round is covered",
-        f"Sign the concession, loan and subscription agreements together. Verify {money(f['first_year_cash'])} for the first year and enforceable commitments for {money(f['later_calls'])} to follow. Agree an exit process and a separate contingency facility.",
-        11.0,
-    )
-    b.h("How to track the amount still to raise")
+    b.map(network, list(contexts(REGION, files)))
     b.p(
-        f"Start with {money(t['equity'])}. Deduct only signed subscriptions that match the payment dates. For every 1% still open, find investors for ${t['equity']/100:.2f}m in total, including ${f['first_year_cash']/100:.2f}m for year one. Check each year separately before signing construction contracts.",
-        11.0,
+        "E1 via Al Hindiyah   /   E2 via Al Kifl and Kufa   /   E3 via the airports. Map data © OpenStreetMap contributors, Natural Earth and Protomaps.",
+        9.3,
     )
-    b.call(
-        "The investment covers Baghdad Stage 1. Any extension or another city, including Central Euphrates, would need its own decision and funding. The return assumes no sale of development rights elsewhere."
+    b.h("Ordinary travel and the Arbaeen pilgrimage")
+    b.p(
+        f"The separate regional study models {account['paid']/1e6:.2f} million paid journeys on a mature day, including a {mobility['regional_visitors']:.0%} visitor allowance. Verify work, school and market journeys on ordinary days. The model adds no Arbaeen surge to that forecast.",
+        10.85,
+    )
+    b.p(
+        f"One extra {DUTY['hours']}-hour minibus at each of the {len(sites)} distinct E1–E3 stops would cost ${num(example)} per event day at ${DUTY['daily_usd']} each. Survey crowds separately. Price extra trains, power, cleaning, marshals and medical cover with the authority and agree who pays before advertising a special service.",
+        10.85,
     )
     links(
         b,
-        ("02    Ownership", 2),
-        ("24    Capital calls", 24),
+        ("Regional chapter", COMPANY + "Investment-plan.pdf#page=303"),
+        ("Station map", "cities/Iraq/Mid-Euphrates/network.svg"),
         ("30    First 90 days", 30),
     )
+    b.navigation = "Baghdad   /   Phase 1   /   Risk and next steps"
 
 
 def advantage(b, a, first, files):

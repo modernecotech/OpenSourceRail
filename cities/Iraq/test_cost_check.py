@@ -18,7 +18,7 @@ class Components(unittest.TestCase):
     def test_measured_girder_support_and_foundation_scope(self):
         p = self.review["packages"][0]["verification"]
         beam = p["beam"]
-        self.assertEqual(beam["count"], 13854)
+        self.assertEqual(beam["count"], 19506)
         steel = beam["main_t"] + beam["links_t"]
         self.assertAlmostEqual(beam["bar_t"], steel)
         self.assertAlmostEqual(
@@ -35,7 +35,7 @@ class Components(unittest.TestCase):
         self.assertIsNone(beam["qualified_mix"])
         self.assertIsNone(beam["installed_anchor_count"])
         pier = p["pier"]
-        self.assertEqual(pier["count"], 6930)
+        self.assertEqual(pier["count"], 9762)
         self.assertAlmostEqual(
             pier["subtotal_usd"],
             pier["material_usd"] + pier["count"] * pier["field_usd_each"],
@@ -61,10 +61,10 @@ class Components(unittest.TestCase):
         v = detail["vehicle"]
         actual = v["prices"][factory.BASIS]["parts_usd"]["vehicles"]
         h = comparison["verification"]["equipment"]
-        self.assertEqual((comparison["cars"], v["cars"]), (774, 810))
-        self.assertEqual(self.order["sites"], 109)
-        self.assertEqual(detail["stations"]["accessible_lifts"], 218)
-        self.assertEqual(detail["stations"]["staircases"], 218)
+        self.assertEqual((comparison["cars"], v["cars"]), (1284, 1344))
+        self.assertEqual(self.order["sites"], 171)
+        self.assertEqual(detail["stations"]["accessible_lifts"], 342)
+        self.assertEqual(detail["stations"]["staircases"], 342)
         self.assertEqual(h["seat_target"], comparison["cars"] * 20)
         self.assertEqual(h["wheelchair_target"], comparison["cars"] * 2)
         self.assertIsNone(h["glazing_m2"])

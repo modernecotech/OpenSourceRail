@@ -163,7 +163,23 @@ def workshop(o):
     batches = [factory.frames(t["cars"]) for t in f["frame_orders"]]
     machine_counts = Counter()
     frame = Counter()
+    rounding = 0
     for row in batches:
+        # The workshop quote rounds four components and their total
+        # independently to whole USD. Keep the total and show the residual.
+        quote = row["price"][BASIS]
+        residual = quote["total_usd"] - sum(
+            quote[k]
+            for k in (
+                "setup_tooling_usd",
+                "hours_and_shifts_hire_usd",
+                "direct_local_labour_usd",
+                "consumables_upkeep_allowance_usd",
+            )
+        )
+        if not -2 <= residual <= 2:
+            raise ValueError("Frame price exceeds the rounding bound")
+        rounding += residual
         machine_counts.update(row["machines"])
         frame.update(row["price"][BASIS])
     setup = frame["setup_tooling_usd"]
@@ -176,6 +192,7 @@ def workshop(o):
         raise ValueError("Check production tools")
     costs = Counter(
         frame_tools=setup,
+        frame_quote_rounding=rounding,
         frame_hire=frame["hours_and_shifts_hire_usd"],
         frame_wages=frame["direct_local_labour_usd"],
         frame_consumables=frame["consumables_upkeep_allowance_usd"],
@@ -240,8 +257,10 @@ def included(order, before, package, source):
         "paid yard shifts",
     )
     yards = a["yard_plan"]
-    check(yards["concurrent_yard_sites"], order["yards"], "funded yards")
-    check(yards["concurrent_yard_area_ha"], order["yard_ha"], "funded yard area")
+    check(yards["purchased_yard_sites"], order["yards"], "funded yards")
+    check(order["yards"] * YARD["area_ha"], order["yard_ha"], "funded yard area")
+    if yards["concurrent_yard_sites"] > order["yards"]:
+        raise ValueError("Calendar uses more sites than the order paid for")
     frame = f["frame_hours"] - b.get("vehicle", {}).get("frame_hours", 0)
     left = f["direct_hours"] - b.get("vehicle", {}).get("direct_hours", 0) - frame
     tests = package["cars"] * factory.V["final_test_hours"]

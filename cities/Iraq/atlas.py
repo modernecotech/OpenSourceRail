@@ -254,9 +254,9 @@ def note(d):
         ]
     if n == "Baghdad":
         out += [
-            "[Stage 1 investment decision](../../Iraq/Iraqi-Railway-Company/Investor-brief.pdf) · [M09 and T03 survey sections](../../Iraq/First-lines/README.md)",
+            "[Phase 1 investment decision](../../Iraq/Iraqi-Railway-Company/Investor-brief.pdf) · [M09 and T03 survey sections](../../Iraq/First-lines/README.md)",
             "",
-            "The three orbitals, four through routes, river crossings, airport access and urban gap service are retained. Compare the same urban core with six longer ends on three routes. Some platforms move to reach streets or clear mapped restrictions. Survey the revised airport forecourt and every shared station.",
+            "Keep all eight lines. [Phase 1](../../Iraq/Baghdad-stages/README.md) connects the airport forecourt and Nahrawan on T01, Basmaya on T02 and Abu Ghraib on T03 via M09. Protect M15, M16, T04 and U01 for the full network. The city figures here include the four opening lines. Compare the same urban core with six longer ends on three routes. Some platforms move to reach streets or clear mapped restrictions. Survey the revised airport forecourt and every shared station.",
             "",
         ]
     out += [

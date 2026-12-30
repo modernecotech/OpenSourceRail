@@ -38,78 +38,41 @@ platform fit and station entrance before preferring the midpoint to either
 original location. The software can make those alternatives traceable;
 people in Samawah must establish which place works.
 
-## Baghdad: keep a large network intelligible
+## Baghdad’s eight lines and the first investment
 
-The Baghdad catalogue outline is about 494.43 route kilometres over 14
-lines, with 157 operational platform groups and 45 explicit interchange
-references. Its modelled fleet including reserve is 533 six-car trainsets.
-One ring is about 96.79 kilometres long, while several cross-city lines
-reach beyond the central cluster. The map makes the transfer problem
-visible: the apparent density of coloured routes is useful only if
-passengers can make practical, accessible connections and if the service
-pattern supports them.
+Investors would create a private [Iraqi Railway Company](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf) to seek a 35-year concession in Baghdad. The [Baghdad vision](../../cities/Iraq/Baghdad-stages/network.svg) has eight lines, 455.9 km and 291 stations. Phase 1 would fund 262.0 km and 171 stations. Three through routes link outlying towns to the city. T01 runs from the airport forecourt to Nahrawan. T02 serves Basmaya. T03 serves Abu Ghraib.
 
-![Baghdad's active network with three rings and four cross-Tigris trunks](../../cities/Baghdad/maps/baghdad-metropolitan-network.png)
+The three through routes have no common station. The M09 ring links them at five interchanges. It gives all four destinations access to a common railway with one fare. Protect M15, M16, T04 and U01 for a separate investment decision. These four additions would reach 120 more stations over 193.9 km. Starting them a year later would reduce net present value by $13.7m at the proposed 12% discount rate. Keep the corridors available and review timing when demand and financing are clearer. The [survey sections](../../cities/Iraq/First-lines/README.md) on M09 and T03 help locate passenger counts. Neither section provides a depot.
 
-*Calculated Baghdad route outline. Alignment and access are unsurveyed;
-the interchange symbols do not approve station construction.*
+## Which journeys would the first contract buy?
 
-The current metropolitan proposal uses three rings and four cross-Tigris
-trunks. Each trunk connects to all three rings at shared passenger stations.
-A 1.3 km street walk
-and housing trips with up to two changes provide the access comparison.
-The same route and station register drives the capital, operating and
-delivery allowances, including curved-girder fabrication and both-end
-launching work orders. [Current Baghdad study and map](../../cities/Baghdad/METROPOLITAN-NETWORK.md)
+From the Abu Ghraib marker, a passenger could take T03 towards Khan Bani Saad, change at the western interchange and ride clockwise on M09 for two stops to reach Imamain Al-Kadhimain Medical City. The [modelled journey](../../cities/Iraq/Baghdad-stages/README.md#what-can-a-passenger-reach) takes about 42 minutes. It includes five minutes of waiting and a single $2 fare. Measure the walk from actual homes, the transfer and competing road trips at the same times.
 
-The size of the Baghdad proposal multiplies uncertainty. A model can
-calculate line times, fleet and cost for its declared network, but a city
-decision would need observed travel patterns, river and bridge options,
-ground and utility information, station access, road impacts and land
-rights. A long ring deserves its own demand case: it may relieve journeys
-that would otherwise cross the centre, or it may be a costly route with
-few useful transfers. The outline alone cannot settle that choice.
-
-In the published v0.6.1 software, Baghdad is a retained, read-only atlas
-comparison. It should not be described as a fresh Baghdad calculation
-from that release. Later development has exercised a native map-edit and
-reprice cycle on a Baghdad line, but that is still digital workflow
-evidence, not a surveyed alignment. The city's source-bound maps and
-calculations remain valuable because they expose exactly which next
-local investigation would make the planning result more credible.
-
-For a city team, a workable Baghdad pilot would begin by naming one
-passenger corridor and its alternatives. The selected study would need
-measured trips, terminal and interchange opportunities, a chosen train
-formation and a station pattern. Only then would it make sense to compare
-construction quantities and fleet requirements under equal service. A
-cost from the larger outline cannot be divided by kilometres and called
-the price of that pilot. A short stage may carry depot, power or factory
-costs that the network total spreads across many lines.
-
-## Who would operate the railway?
-
-Investors would create a private [Iraqi Railway Company](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf) to seek a 35-year concession in Baghdad. The first investment covers three connected lines, 152.9 km and 109 stations. T03 gives trains on the M09 and M15 rings a route to two proposed outer depots. The [shorter survey sections](../../cities/Iraq/First-lines/README.md) help locate passenger counts. Neither section provides a depot.
+The [contract comparison](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf#page=15) keeps the factory and two outer depots in the two-line opening. It models 533,050 daily paid journeys for $1,741.4m through opening. Funding M15 at the same close raises the three-line requirement to $2,167.5m and gives 92,090 more daily journeys. Four lines reach the airport, Nahrawan, Basmaya and Abu Ghraib. The original three-line network reaches more central destinations from Abu Ghraib within an hour. The founders should weigh actual trips and time saved against capital at risk.
 
 ## How much must shareholders commit?
 
-Start from the [cash needed through opening](../../cities/Iraq/FUNDING.md). The estimate is $2,166.4m, including financing costs, formation and reserves. A bank could lend $414.0m with a UK Export Finance guarantee. That is [85% of the proposed $487.1m export contract](../../cities/Iraq/FUNDING.md#what-does-the-85-cover). With $636.0m from Iraqi banks, the two loans total $1,050.0m and cover 53.9% of installed cost. That leaves **$1,116.3m** for shareholders, with the full amount committed before construction. Year one needs $289.9m. If the entire $1.5m development allowance has already been paid and credited, the new cash due at close is $288.4m. The next three calls total $826.4m.
+Start from the [cash needed through opening](../../cities/Iraq/FUNDING.md). The estimate is $3,279.3m, including financing costs, formation and reserves. A bank could lend $670.0m with a UK Export Finance guarantee. That is [85% of the proposed $788.2m export contract](../../cities/Iraq/FUNDING.md#what-does-the-85-cover). With $315.0m from Iraqi banks, the two loans total $985.0m and cover 32.2% of installed cost. That leaves **$2,294.3m** for shareholders, with the full amount committed before construction. Year one needs $439.4m. If the entire $1.5m development allowance has already been paid and credited, the new cash due at close is $437.9m. The next three calls total $1,855.0m.
 
-Each 1% stake would require $11.16m over four payments. Under the [projected cash flow](../../cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx), a shareholder could start receiving dividends in year five. The projected nominal return on paid equity is 16.96% a year before tax. Revenue depends on 625,140 paid journeys per day at maturity, averaging $2.00 over 350 equivalent days. A delay after investors have paid can reduce that return sharply. Neither the concession nor the loans are secured.
+Each 1% stake would require $22.94m over four payments. Under the [projected cash flow](../../cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx), a shareholder could start receiving dividends in year five. The projected nominal return on paid equity is 12.25% a year before tax. Revenue depends on 750,958 paid journeys per day at maturity, averaging $2.00 over 350 equivalent days. A delay after investors have paid can reduce that return sharply. Neither the concession nor the loans are secured.
+
+Once the first lines generate fare revenue, the company could prepare for an Iraq Stock Exchange listing. A founder could keep the shares, sell part or seek a full exit. The [year-seven example](../../cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf#page=26) calculates what the seller would need to receive after dividends. Any listing and sale depend on approvals, reported profits and buyers. The company would need a separate share issue to raise new capital.
+
+The [fare review](../../cities/Iraq/FUNDING.md) holds year-five demand and costs fixed. At $1.80, cash covers debt service 1.308 times. At $1.50, the ratio falls to 0.939. The immediate request is an independent 90-day review, with $150,000 for formation and governance within a $1.5m limit. Verify fares, household budgets, land rights and lender responses before financing detailed feasibility.
 
 ## How soon could passengers board?
 
-Run the work on several sites together. Use seven casting yards, 112 moulds, five road fronts and 57 station teams for the first order. Prepare utilities and depots while the factory proves the trains and assembles the first batch. The company takes the risk of rework if it starts series production before the design passes its trials.
+Run the work on several sites together. Use 14 casting yards, 224 moulds, eight road fronts and 88 station teams for the first order. Prepare utilities and depots while the factory proves the trains and assembles the first batch. The company takes the risk of rework if it starts series production before the design passes its trials.
 
-The [delivery drawings](../../cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=351) show the equipment needed to open. Run a six-month commissioning programme on each line. Subject to approval, open T03 and M09 together after month 42, then M15 after month 48. Demonstrate that trains can reach both depots via the new track connections. The model retains $36.0m of early fares after operations and the provision for renewals. It uses none of this money to pay for construction.
+The [delivery drawings](../../cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf#page=351) show the equipment needed to open. Run a six-month commissioning programme on each line. Subject to approval, open T01, T03 and M09 together after month 45, then T02 after month 48. Secure three outer depots. Prove the connections from both T01 and T03 onto M09. The model retains $16.8m of early fares after operations and the provision for renewals. It uses none of this money to pay for construction.
 
 ## What does a price per kilometre include?
 
-The $12.75m per route kilometre covers stations, depots, train assembly, rolling stock, power, control and installation. Financing, reserves and formation bring this to $14.17m through opening. Ask which costs a contractor already covers. A driver may come with a truck. A launcher needs its own crew.
+The $11.68m per route kilometre covers stations, depots, train assembly, rolling stock, power, control and installation. Financing, reserves and formation bring this to $12.52m through opening. Ask which costs a contractor already covers. A driver may come with a truck. A launcher needs its own crew.
 
-The [workforce and factory plan](../../cities/Iraq/Baghdad-stages/PRODUCTION.md) identifies 11.44 million person-hours. Guarantee twice the local trade wage. Add 10% for retention through inspected handovers and 25% on unsocial shifts. Provide training, relief, safe hours and cooling. Counting previous allowances once leaves $91.0m in additional labour and $5.5m for moving assembled cars before associated costs.
+The [workforce and factory plan](../../cities/Iraq/Baghdad-stages/PRODUCTION.md) identifies 17.88 million person-hours. Guarantee twice the local trade wage. Add 10% for retention through inspected handovers and 25% on unsocial shifts. Provide training, relief, safe hours and cooling. Counting previous allowances once leaves $142.2m in additional labour and $9.2m for moving assembled cars before associated costs.
 
-Allow 75,600 m² indoors on 22.8 hectares with 10 MVA of supply. The works would test production of 169 trains against an order for 135. Confirm storage, handling, inspection, access and power availability with suppliers. Keep land for a larger fleet in the concession.
+Allow 124,200 m² indoors on 36.3 hectares with 14 MVA of supply. The works would test production of 280 trains against an order for 224. Confirm storage, handling, inspection, access and power availability with suppliers. Keep land for a larger fleet in the concession.
 
 ## Who covers each shift?
 
@@ -117,9 +80,21 @@ A driverless train still needs people to help passengers and recover a failed se
 
 The larger private Baghdad network includes suburban extensions on fenced track. The [factory and power study](../../cities/Iraq/BATTERY.md) tests steel cars assembled in Iraq, batteries charged at stops and solar electricity. Longer station stops can mean extra trains to keep the same interval. Include the additional cars, depot space, battery replacements and reserve staff when comparing offers.
 
-For the full Baghdad bid, count [both directions](../../cities/Iraq/data/baghdad-runs.csv). The 300 trains in service make 3,240 daily runs. The remaining 60 trains protect service during inspections and repairs. A target of 2.5 million daily paid journeys includes suburban passengers and people using [feeder minibuses](../../cities/Iraq/data/FEEDERS.md). A 15% walking catchment take-up and priority for outer stations support only 1.32 million. Survey the difference before relying on the investment return.
+The separate full-city operating study covers all eight lines, including the first four. Count [both directions](../../cities/Iraq/data/baghdad-runs.csv). The 300 trains in service make 3,240 daily runs. The remaining 60 trains protect service during inspections and repairs. A target of 2.5 million daily paid journeys includes suburban passengers and people using [feeder minibuses](../../cities/Iraq/data/FEEDERS.md). In the same full-city study, a 15% walking catchment take-up and priority for outer stations support only 1.32 million. Survey the difference before relying on the investment return.
 
 The [national brief](../../cities/catalogue/west-asia/Iraq/NATIONAL-BRIEF.md) gives each operator its own financing test. The Central Euphrates plan connects Karbala, Hillah and Najaf through the villages between them. It would replace the three separate city concessions.
+
+## Which Baghdad map should planners use?
+
+For the concession, start with the [four initial lines and all eight planned services](../../cities/Iraq/Baghdad-stages/README.md). The walking study counts 2.92 million residents within 1.3 km of a Phase 1 station and 5.06 million for the whole plan. Each person counts once in each comparison. Check road crossings, entrances and the path to each platform with local passengers before relying on those distances.
+
+A separate [metropolitan design study](../../cities/Baghdad/METROPOLITAN-NETWORK.md) explores suburban through services over 350.25 km and 256 stations. Its three rings connect four cross-Tigris trunks. It compares housing trips with up to two changes. The same route register drives the construction and operating estimates, including curved girder fabrication and launching from both ends.
+
+![Baghdad’s separate metropolitan design study with three rings and four cross-Tigris trunks](../../cities/Baghdad/maps/baghdad-metropolitan-network.png)
+
+*Metropolitan design study. The lines and transfer points still need surveys. Use the concession map for investment decisions.*
+
+The [earlier catalogue outline](../SYSTEM-REVIEW.md#earlier-baghdad-layouts) used different routes and train quantities. The published v0.6.1 atlas kept Baghdad as a read-only comparison. Later map edits and recalculations demonstrate what the software can do. Land rights, river crossings, utilities and observed travel demand still need local evidence.
 
 ## What the pair teaches
 

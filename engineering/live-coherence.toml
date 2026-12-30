@@ -1944,7 +1944,7 @@ required = ['10% fewer passengers and 25% lower solar yield']
 [[spec]]
 id = "iraq-depot-connection"
 source = "cities/Iraq/commercial-delivery.toml"
-key = "depot_access.trunk"
+key = "depot_access.leads.0.trunk"
 
 [[spec.code]]
 path = "cities/Iraq/parallel.py"
@@ -1953,9 +1953,9 @@ reference = 'tomllib.loads(SPEC.read_text())'
 
 [[spec.record]]
 path = "cities/Iraq/Baghdad-stages/plan.json"
-keys = ["guidance.calendar.depot_access.trunk"]
+keys = ["guidance.calendar.depot_access.leads.0.trunk"]
 fixed = {"orders.300.0.programme_bid.depot_access.land_secured" = false, "orders.300.0.programme_bid.depot_access.train_path_proved" = false}
-matches = {"guidance.calendar.depot_access.trunk" = "orders.300.0.programme_bid.depot_access.trunk", "guidance.calendar.depot_access.candidate" = "orders.300.0.candidate"}
+matches = {"guidance.calendar.depot_access.leads.0.trunk" = "orders.300.0.programme_bid.depot_access.sites.0.trunk", "guidance.calendar.depot_access.candidate" = "orders.300.0.candidate"}
 
 [[spec.record]]
 path = "cities/Iraq/data/manifest.json"
@@ -1964,7 +1964,7 @@ dependencies = ["cities/Iraq/commercial-delivery.toml", "cities/Iraq/parallel.py
 
 [[spec.reader]]
 path = "cities/Iraq/Baghdad-stages/README.md"
-required = ['check along {value}', 'two curves between lines', 'turnouts', 'sites beside ground-level {value}']
+required = ['A on {value}', 'two connecting curves', 'main-line turnouts', 'three sites beside protected ground-level track']
 
 [[spec]]
 id = "iraq-depot-positioning"
@@ -2038,7 +2038,7 @@ values = ['tangent over (?P<value>[0-9]+) m']
 [[spec]]
 id = "iraq-depot-offset"
 source = "cities/Iraq/commercial-delivery.toml"
-key = "depot_survey.offsets_m.0"
+key = "depot_access.leads.1.offset_m"
 
 [[spec.code]]
 path = "cities/Iraq/parallel.py"
@@ -2047,7 +2047,7 @@ reference = 'tomllib.loads(SPEC.read_text())'
 
 [[spec.record]]
 path = "cities/Iraq/Baghdad-stages/plan.json"
-keys = ["guidance.calendar.depot_survey.offsets_m.0"]
+keys = ["guidance.calendar.depot_access.leads.1.offset_m", "orders.300.0.programme_bid.depot_access.sites.1.offset_m"]
 
 [[spec.record]]
 path = "cities/Iraq/data/manifest.json"
@@ -2056,7 +2056,7 @@ dependencies = ["cities/Iraq/commercial-delivery.toml", "cities/Iraq/parallel.py
 
 [[spec.reader]]
 path = "cities/Iraq/Baghdad-stages/README.md"
-values = ['offsets of (?P<value>[0-9]+) m left']
+values = ['^\| B on T02 \| [^|]+ \| [^|]+ \| (?P<value>-?[0-9]+) \|']
 
 [[spec]]
 id = "iraq-stage-budget"
@@ -2173,6 +2173,124 @@ dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "citie
 [[spec.reader]]
 path = "cities/Iraq/Baghdad-stages/README.md"
 values = ['At peak, trains run every (?P<value>[0-9]+) seconds']
+
+[[spec]]
+id = "iraq-baghdad-vision"
+source = "cities/Iraq/raises.toml"
+key = "network.first.0"
+
+[[spec.code]]
+path = "cities/Iraq/stage_access.py"
+symbol = "NETWORK"
+reference = 'RULES["network"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.network.first.0"]
+matches = {"guidance.network.first" = "orders.300.0.codes"}
+external = {path = "cities/Iraq/raises.toml", matches = {"guidance.network" = "network"}}
+fixed = {"orders.300.0.sites" = 171, "orders.300.0.transfers" = 5, "orders.300.1.sites" = 291, "orders.300.1.codes" = ["M09", "T01", "T02", "T03", "M15", "M16", "T04", "U01"]}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/Baghdad-stages/walks.json", "cities/Iraq/stage_orders.py", "cities/Iraq/stage_publication.py", "cities/Iraq/reserve_reader.py", "cities/Iraq/brief.py", "cities/Iraq/fronts.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+required = ['Phase 1 \| {value}, T01, T02, T03', 'Later additions \| M15, M16, T04, U01', 'Full Baghdad vision \| All eight', 'network\.svg', 'five interchanges']
+
+[[spec.reader]]
+path = "README.md"
+required = ['455\.9 km, 291 stations', '262\.0 km, 171 stations', '{value} ring', 'Baghdad-stages/network\.svg']
+
+[[spec.reader]]
+path = "docs/book/51-iraq-samawah-baghdad.md"
+required = ['455\.9 km and 291 stations', '262\.0 km and 171 stations', '{value} ring', 'M15, M16, T04 and U01']
+
+[[spec]]
+id = "iraq-baghdad-destinations"
+source = "cities/Iraq/raises.toml"
+key = "vision.airport"
+
+[[spec.code]]
+path = "cities/Iraq/stage_access.py"
+symbol = "VISION"
+reference = 'RULES["vision"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.vision.airport"]
+external = {path = "cities/Iraq/raises.toml", matches = {"guidance.vision" = "vision"}}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/stage_access.py", "cities/Iraq/Baghdad-stages/walks.json", "cities/Iraq/book.py", "cities/Iraq/stage_publication.py", "cities/Iraq/brief.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/network.svg"
+required = ['T01 serves the airport and Nahrawan', 'T02 Basmaya', 'T03 Abu Ghraib', 'M15, M16, T04 and U01', 'OpenStreetMap']
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+required = ['airport forecourt and Nahrawan', 'secure onward connection', 'serves Basmaya', 'serves Abu Ghraib']
+
+[[spec]]
+id = "iraq-baghdad-delivery"
+source = "cities/Iraq/commercial-delivery.toml"
+key = "revision"
+
+[[spec.code]]
+path = "cities/Iraq/parallel.py"
+symbol = "T"
+reference = 'tomllib.loads(SPEC.read_text())'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.calendar.revision"]
+external = {path = "cities/Iraq/commercial-delivery.toml", matches = {"guidance.calendar.depot_access" = "depot_access", "guidance.calendar.first_interchange" = "first_interchange", "guidance.calendar.priority" = "priority", "guidance.calendar.station_teams" = "station_teams", "guidance.calendar.individual_test_teams" = "individual_test_teams"}}
+matches = {"guidance.calendar.depot_access.full_candidate" = "orders.300.1.candidate", "guidance.calendar.station_teams.0" = "orders.300.0.programme_bid.station_plan.teams", "guidance.calendar.station_teams.1" = "orders.300.1.programme_bid.station_plan.teams", "guidance.calendar.individual_test_teams.0" = "orders.300.0.programme_bid.individual_teams", "guidance.calendar.individual_test_teams.1" = "orders.300.1.programme_bid.individual_teams"}
+fixed = {"orders.300.0.programme_bid.depot_access.dispatch_loads.T03.trains" = 42, "orders.300.1.programme_bid.depot_access.dispatch_loads.T03.trains" = 108, "orders.300.1.programme_bid.depot_access.train_path_proved" = false}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/commercial-delivery.toml", "cities/Iraq/parallel.py", "cities/Iraq/reserve_reader.py", "cities/Iraq/reserve_publication.py", "cities/Iraq/reserve_funding.py", "cities/Iraq/brief.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+required = ['Site B on T02', '400 kV line', 'three depot leads', 'Check the spare trains by depot', '108 trains from km']
+
+[[spec]]
+id = "iraq-baghdad-stop-trial"
+source = "engineering/operating-reserves.toml"
+key = "trials.baghdad_dwell_s.T02"
+unit = "s"
+
+[[spec.code]]
+path = "engineering/operating_reserves.py"
+symbol = "TRIALS"
+reference = 'POLICY["trials"]'
+
+[[spec.code]]
+path = "cities/Iraq/reserve_experiments.py"
+uses = ["reserve.TRIALS"]
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/basis.json"
+keys = ["assumptions.reserve.trials.baghdad_dwell_s.T02"]
+external = {path = "engineering/operating-reserves.toml", matches = {"assumptions.reserve.trials.baghdad_dwell_s" = "trials.baghdad_dwell_s"}}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["engineering/operating-reserves.toml", "engineering/operating_reserves.py", "cities/Iraq/reserve_experiments.py", "cities/Iraq/reserve_reader.py", "cities/Iraq/reserve_pages.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/PRODUCTION.md"
+values = ['T02 (?P<value>[0-9]+) s']
+required = ['longer stop trial', 'M09 42 s', 'T01 42 s', 'T03 45 s', 'regenerative braking']
 
 [[spec]]
 id = "iraq-optimised-prices"
@@ -3350,3 +3468,248 @@ dependencies = ["cities/Iraq/commercial-delivery.toml", "cities/Iraq/parallel.py
 [[spec.reader]]
 path = "cities/Iraq/Baghdad-stages/PRODUCTION.md"
 values = ['Starting series work in month (?P<value>[0-9,]+)']
+
+[[spec]]
+id = "iraq-independent-first-contracts"
+source = "cities/Iraq/raises.toml"
+key = "vision.defer"
+
+[[spec.code]]
+path = "cities/Iraq/founding.py"
+symbol = "DEFER"
+reference = 'raises.RULES["vision"]["defer"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.vision.defer","founding.deferred_ring"]
+matches = {"founding.alternatives.Ready.codes" = "founding.alternatives.TwoLines.codes", "founding.alternatives.ThreeLines.codes" = "guidance.vision.previous", "founding.alternatives.Order1.ids.finance" = "first.facilities.0.finance_evaluation", "founding.alternatives.Order1.equity_m" = "first.terms.equity", "founding.alternatives.Ready.bays" = "founding.alternatives.ThreeLines.bays"}
+fixed = {"founding.proposal" = "Order1", "founding.financing_committed" = false, "founding.award_authorised" = false, "founding.alternatives.Ready.codes" = ["M09", "T03"]}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/founding.py", "cities/Iraq/reserve_publication.py", "cities/Iraq/stage_access.py", "cities/Iraq/stage_orders.py", "cities/Iraq/Baghdad-stages/walks.json", "cities/Iraq/reserve_orders.py", "cities/Iraq/reserve_system.py", "cities/Iraq/feeder_finance.py", "cities/Iraq/feeder_inputs.py", "cities/Iraq/feeder_geography.py", "cities/Iraq/data/catchments.json.gz", "cities/Iraq/raises.py", "cities/Iraq/reserve_reader.py", "cities/Iraq/brief.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+required = ['Funding two lines alone', 'Deferring {value} saves', '29 December three-line proposal']
+
+[[spec.reader]]
+path = "README.md"
+required = ['T03 and M09 together','three-line comparison adds {value}']
+
+[[spec]]
+id = "iraq-comparison-workshops"
+source = "cities/Iraq/commercial-delivery.toml"
+key = "smaller.ring_yard"
+
+[[spec.code]]
+path = "cities/Iraq/parallel.py"
+symbol = "T"
+reference = 'tomllib.loads(SPEC.read_text())'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.calendar.smaller.ring_yard", "founding.alternatives.Ready.yards.1", "founding.alternatives.ThreeLines.yards.1"]
+external = {path = "cities/Iraq/commercial-delivery.toml", matches = {"guidance.calendar.smaller" = "smaller"}}
+matches = {"founding.alternatives.Ready.ids.candidate" = "guidance.calendar.smaller.TwoLines.candidate", "founding.alternatives.ThreeLines.ids.candidate" = "guidance.calendar.smaller.ThreeLines.candidate"}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/commercial-delivery.toml", "cities/Iraq/parallel.py", "cities/Iraq/reserve_system.py", "cities/Iraq/founding.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+required = ['two suburban sites on T03', 'assembly bays of the three-line factory']
+
+[[spec]]
+id = "iraq-passenger-time"
+source = "cities/Iraq/raises.toml"
+key = "journey.walk_m_s"
+
+[[spec.code]]
+path = "cities/Iraq/founding.py"
+symbol = "JOURNEY"
+reference = 'raises.RULES["journey"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.journey.walk_m_s", "founding.journeys.peak.assumptions.walk_m_s"]
+external = {path = "cities/Iraq/raises.toml", matches = {"guidance.journey" = "journey"}}
+matches = {"guidance.journey.slow_m_s" = "founding.journeys.slower.walk_m_s", "guidance.journey.transfer_walk_s" = "founding.journeys.peak.assumptions.transfer_walk_s", "guidance.journey.station_access_s" = "founding.journeys.peak.assumptions.station_access_s", "guidance.journey.comparison_minutes" = "founding.journeys.road_comparator_min", "founding.journeys.peak.cases.phase1.candidate" = "orders.300.0.candidate"}
+fixed = {"founding.journeys.road_observed" = false, "founding.journeys.peak.physical_acceptance" = false}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/founding.py", "cities/Iraq/journey_geography.py", "cities/Iraq/journeys.py", "cities/Iraq/Baghdad-stages/walks.json", "cities/Iraq/data/journey-walks.json.gz", "cities/Iraq/brief.py", "cities/Iraq/reserve_reader.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['Walk at (?P<value>[0-9.]+) m/s']
+required = ['Imamain Al-Kadhimain Medical City', 'No road time has been measured', 'Slower walk']
+
+[[spec]]
+id = "iraq-site-b-approach"
+source = "cities/Iraq/commercial-delivery.toml"
+key = "site_b.span.way"
+
+[[spec.code]]
+path = "cities/Iraq/parallel.py"
+symbol = "T"
+reference = 'tomllib.loads(SPEC.read_text())'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.calendar.site_b.span.way","founding.land.site_b.other_way"]
+external = {path = "cities/Iraq/commercial-delivery.toml", matches = {"guidance.calendar.site_b" = "site_b"}}
+matches = {"founding.land.physical" = "orders.300.0.reserve_id", "founding.land.site_b.supply_way" = "guidance.calendar.site_b.edge.way"}
+fixed = {"founding.land.granted" = [], "founding.land.boundary_survey" = false, "founding.land.safety_clearance" = false}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/commercial-delivery.toml", "cities/Iraq/parallel.py", "cities/Iraq/stage_publication.py", "cities/Iraq/brief.py", "cities/Iraq/reserve_reader.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+required = ['openstreetmap.org/way/{value}', 'No title, cadastral boundary or clearance has been confirmed']
+
+[[spec]]
+id = "iraq-founders-fares"
+source = "cities/Iraq/raises.toml"
+key = "founders.fares.1"
+
+[[spec.code]]
+path = "cities/Iraq/founding.py"
+symbol = "POLICY"
+reference = 'raises.RULES["founders"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.founders.fares.1","founding.fare_review.fixed.fares.1.net_usd","founding.fare_review.historical.fares.1.net_usd","founding.response.trials.1.ticket"]
+external = {path = "cities/Iraq/raises.toml", matches = {"guidance.founders" = "founders"}}
+matches = {"founding.fare_review.fixed.fares.0.net_usd" = "normal_fare", "founding.fare_review.fixed.fares.0.revenue_m" = "first.annual.4.receipts"}
+fixed = {"founding.response.calibrated" = false, "founding.delayed_draw.committed" = false}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/plan.toml", "cities/Iraq/opening.toml", "cities/Iraq/founding.py", "cities/Iraq/raises.py", "cities/Iraq/brief.py", "cities/Iraq/fronts.py", "cities/Iraq/stage_chapter.py", "cities/Iraq/test_reserves.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/FUNDING.md"
+required = ['\| \${value}0 \|', 'Fare review', 'both lenders pay a full quarter late', 'quarter 17']
+
+[[spec]]
+id = "iraq-factory-import-discount"
+source = "cities/Baghdad/system.toml"
+key = "discount_rate_real"
+
+[[spec.code]]
+path = "cities/Iraq/factory.py"
+symbol = "SYSTEM"
+reference = 'iraq_power.read_toml("system.toml")'
+
+[[spec.code]]
+path = "cities/Iraq/factory_comparison.py"
+uses = ['factory.SYSTEM']
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["founding.manufacturing.contracts.Order1.life.real_discount","founding.manufacturing.contracts.Ready.life.real_discount","founding.manufacturing.contracts.ThreeLines.life.real_discount","founding.manufacturing.contracts.TwoLines.life.real_discount"]
+fixed = {"founding.manufacturing.quotes_received" = false, "founding.manufacturing.approval" = false}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Baghdad/system.toml", "cities/Iraq/plan.toml", "cities/Iraq/factory_comparison.py", "cities/Iraq/factory.py", "cities/Iraq/founding.py", "cities/Iraq/reserve_reader.py", "cities/Iraq/stage_chapter.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/PRODUCTION.md"
+values = ['Use a (?P<value>[0-9]+)% real discount rate']
+scale = 0.01
+required = ['No supplier has quoted them','What would it cost to add M15 later']
+
+[[spec]]
+id = "iraq-empty-train-window"
+source = "cities/Iraq/commercial-delivery.toml"
+key = "overnight.empty_separation_s"
+unit = "seconds"
+
+[[spec.code]]
+path = "cities/Iraq/depot_window.py"
+symbol = "NIGHT"
+reference = 'parallel.T["overnight"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.calendar.overnight.empty_separation_s","founding.overnight.assumptions.empty_separation_s"]
+external = {path = "cities/Iraq/commercial-delivery.toml", matches = {"guidance.calendar.overnight" = "overnight"}}
+matches = {"guidance.calendar.overnight" = "founding.overnight.assumptions", "founding.overnight.bids.Order1.physical" = "orders.300.0.reserve_id", "founding.overnight.bids.Order2.physical" = "orders.300.1.reserve_id", "founding.overnight.bids.Ready.physical" = "founding.alternatives.Ready.ids.physical", "founding.overnight.bids.ThreeLines.physical" = "founding.alternatives.ThreeLines.ids.physical"}
+fixed = {"founding.overnight.bids.Order1.train_path_proved" = false}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/commercial-delivery.toml", "cities/Iraq/depot_window.py", "cities/Iraq/parallel.py", "cities/Iraq/energy.py", "cities/Iraq/reserve_reader.py", "cities/Iraq/brief.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/Baghdad-stages/README.md"
+values = ['Allow (?P<value>[0-9]+) seconds between empty trains as a trial']
+required = ['Require a 24-hour timetable before committing capital']
+
+[[spec]]
+id = "iraq-founder-sale"
+source = "cities/Iraq/raises.toml"
+key = "listing.example_year"
+
+[[spec.code]]
+path = "cities/Iraq/founding.py"
+symbol = "LISTING"
+reference = 'raises.RULES["listing"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["guidance.listing.example_year","founding.share_sale.year"]
+external = {path = "cities/Iraq/raises.toml", matches = {"guidance.listing" = "listing"}}
+matches = {"guidance.listing.stake" = "founding.share_sale.initial_stake", "founding.share_sale.initial_stake" = "founding.share_sale.full.sold"}
+fixed = {"founding.share_sale.admission_confirmed" = false, "founding.share_sale.price_assumed" = false, "founding.share_sale.sale_in_cashflow" = false}
+
+[[spec.record]]
+path = "cities/Iraq/data/manifest.json"
+provenance = ["inputs"]
+dependencies = ["cities/Iraq/raises.toml", "cities/Iraq/founding.py", "cities/Iraq/brief.py", "cities/Iraq/stage_chapter.py", "cities/Iraq/fronts.py", "cities/Iraq/test_stages.py", "cities/Iraq/test_reserves.py"]
+
+[[spec.reader]]
+path = "cities/Iraq/FUNDING.md"
+values = ['cumulative dividends just after year (?P<value>[0-9]+) ends']
+required = ['Iraq Stock Exchange','Partial exit','Full exit','No sale proceeds','6aa699a52914f.pdf']
+
+[[spec.reader]]
+path = "cities/Iraq/Iraqi-Railway-Company/README.md"
+required = ['Investor-brief.pdf#page=26','Iraq Stock Exchange']
+
+[[spec.reader]]
+path = "README.md"
+required = ['Iraq Stock Exchange listing','assumes no sale']
+
+[[spec]]
+id = "iraq-share-sale-return-target"
+source = "cities/Iraq/plan.toml"
+key = "hurdle"
+
+[[spec.code]]
+path = "cities/Iraq/raises.py"
+symbol = "HURDLE"
+reference = 'P["hurdle"]'
+
+[[spec.record]]
+path = "cities/Iraq/Baghdad-stages/plan.json"
+keys = ["founding.share_sale.hurdle"]
+
+[[spec.reader]]
+path = "cities/Iraq/FUNDING.md"
+values = ['Earn (?P<value>[0-9]+)% a year on shares sold']
+scale = 0.01

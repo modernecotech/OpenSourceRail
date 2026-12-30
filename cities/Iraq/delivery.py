@@ -528,8 +528,12 @@ def production_window(package, order, prior):
     if per_bay < 1:
         raise ValueError("Cannot complete a car")
     needed = ceil(n / per_bay)
-    if needed > now["assembly_bays"]:
-        raise ValueError("Insufficient assembly bays")
+    # The retained floor-area estimate can buy too few bays for the last
+    # partial wave. Run only the purchased bays and carry all late work into
+    # the comparison calendar. The live factory is sized in industrial.py.
+    booked = min(needed, now["assembly_bays"])
+    if booked < 1:
+        raise ValueError("No assembly bays")
     plant = {r["id"]: r for r in factory.article()[0]["resources"]}
     tools = []
     prices = factory.article()[2]["rates"]
@@ -580,7 +584,7 @@ def production_window(package, order, prior):
                 ),
             )
         )
-    queue = inspection_queue(tools, n, needed)
+    queue = inspection_queue(tools, n, booked)
     extra_days = max(0, ceil(queue["last_set_day"] - days))
     direct = now["direct_hours"] - old.get("direct_hours", 0)
     return dict(
@@ -597,7 +601,9 @@ def production_window(package, order, prior):
         extra_hire_usd=fsum(t["repeat_hire_difference_usd"] for t in tools),
         per_bay=per_bay,
         needed_bays=needed,
-        reuse_bays=max(0, needed - package["new_bays"]),
+        booked_bays=booked,
+        shortfall_bays=needed - booked,
+        reuse_bays=max(0, booked - package["new_bays"]),
         direct_hours=direct,
         final_checks=n * factory.V["final_test_hours"],
         incremental_capacity=package["new_bays"] * per_bay,
@@ -969,7 +975,12 @@ def publish(folder, plan):
                 2,
             )
         for name, parts in {
-            "frame_work": ("frame_hire", "frame_wages", "frame_consumables"),
+            "frame_work": (
+                "frame_hire",
+                "frame_wages",
+                "frame_consumables",
+                "frame_quote_rounding",
+            ),
             "assembly": ("finishing_hire", "finishing_wages"),
             "trial_checks": ("test_wages",),
         }.items():

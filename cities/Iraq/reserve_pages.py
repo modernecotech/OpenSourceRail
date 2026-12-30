@@ -71,66 +71,77 @@ def access_page(b, review):
     access = p["depot_access"]
     leads = access["sites"]
     b.p(
-        "The passenger interchanges are useful places to start a survey. Each ring needs a connecting curve with protected points, signalling and space clear of the platforms. The two proposed yards connect to ground-level T03.",
+        "Three outer depots would serve four lines. Each through route needs its own ground-level lead. M09 would share two of the depots using separate connecting curves. A passenger interchange alone cannot transfer a train.",
         11.4,
     )
     top = b.y
-    b.box(43, top, 509, 128, MIST)
-    b.txt(
-        54,
-        top + 17,
-        "LOOKING TOWARDS KHAN BANI SAAD     /     DISTANCES FROM AL NASR WAL SALAM",
-        8.8,
-        INK,
-        True,
-    )
-    b.box(55, top + 73, 481, 4, RUST)
-    b.txt(56, top + 66, "T03", 10, RUST, True)
-    for j, (name, km, desc) in enumerate(
-        [
-            ("M15", access["contacts"]["M15"]["trunk_km"], "Elevated ring"),
-            ("M09", access["contacts"]["M09"]["trunk_km"], "Elevated ring"),
-            ("Yard A", leads[0]["turnout_km"], "Ring trains"),
-            ("Yard B", leads[1]["turnout_km"], "Through trains"),
-        ]
-    ):
-        x = 104 + 110 * j
-        c = BLUE if j < 2 else SEA
-        b.box(x, top + 32, 91, 26, c)
-        b.txt(x + 9, top + 49, name, 10.7, WHITE, True)
-        b.box(x + 41, top + 58, 4, 16, c)
-        b.txt(x + 3, top + 94, f"km {km:.2f}", 10, INK, True)
-        b.txt(x + 3, top + 111, desc, 9.6, SLATE)
-    b.y += 140
+    b.box(43, top, 509, 143, MIST)
+    for x, title in [(54, "YARD"), (157, "THROUGH SERVICE"), (325, "ADDITIONAL DUTY")]:
+        b.txt(x, top + 17, title, 9, INK, True)
+    for j, s in enumerate(leads):
+        y = top + 27 + 36 * j
+        group = [x for x in access["movements"] if x["depot"] == s["id"]]
+        (home,) = [x for x in group if not x["station"]]
+        b.box(55, y, 81, 26, INK)
+        b.txt(64, y + 17, f"{s['id']}   {s['assigned']} trains", 10, WHITE, True)
+        b.box(136, y + 12, 20, 3, BLUE)
+        b.box(156, y, 149, 26, BLUE)
+        b.txt(
+            166,
+            y + 17,
+            f"{home['line']}    {home['assigned']} incl. spares",
+            10.6,
+            WHITE,
+            True,
+        )
+        path = next((x for x in group if x["station"]), None)
+        if path:
+            where = access["contacts"][path["station"]]
+            b.box(305, y + 12, 20, 3, SEA)
+            b.box(325, y, 217, 26, SEA)
+            b.txt(
+                335,
+                y + 17,
+                f"M09    {path['assigned']} via curve at km {where['trunk_km']:.2f}",
+                10.6,
+                WHITE,
+                True,
+            )
+        else:
+            b.txt(335, y + 17, "Dedicated to T02", 10.5, SLATE, True)
+    b.y += 151
     b.p(
-        "Schematic only. The diagram marks junction enquiries along T03. The chosen branch lengths and the ability of trains to use them remain open.",
-        10.5,
+        "Proposed fleet allocation. Distances refer to the through line serving each yard. Neither the track layout nor permission to use these sites is established.",
+        10.3,
     )
     b.table(
-        ["Outer yard enquiry", "Approximate centre", "Area to inspect"],
+        ["Lead", "Turnout", "Plot centre to inspect", "Plot size", "Bays", "Road"],
         [
             [
-                name,
-                f"{x['latitude']:.3f}° N, {x['longitude']:.3f}° E",
+                x["id"] + "   " + x["trunk"],
+                f"km {x['turnout_km']:.2f}",
+                f"{x['latitude']:.4f}° N, {x['longitude']:.4f}° E",
                 f"{x['length_m']} × {x['width_m']} m",
+                str(x["bays"]),
+                f"{x['road_m']} m",
             ]
-            for name, x in zip(["A", "B"], leads, strict=True)
+            for x in leads
         ],
-        [155, 203, 151],
-        21.6,
-        10.5,
+        [65, 68, 175, 94, 49, 58],
+        21,
+        10.3,
     )
     b.p(
-        f"Budget {money(access['direct_m'])} for {access['approach_m']/1000:.1f} km of connections, six main-line turnouts and signalling. Obtain protected routes through the throat of each depot. Check the road approach, ownership, existing homes, water, drainage and soil.",
-        11,
+        f"Allow {money(access['direct_m'])} for {access['approach_m']/1000:.1f} km of leads and curves with {access['connection_points']} turnouts including {access['crossovers']} crossovers and signalling, plus {money(access['road_cost_m'])} for roads before project allowances. Seek {access['enquiry_m2']/10000:.2f} ha including plot margins and access. Check title, occupation, water and soil.",
+        10.9,
     )
     b.h("Getting trains into position each morning")
     b.p(
-        f"One daily return movement per working train adds {num(access['empty_km_year'])} train-km a year. Allow half the T03 trains to start from each end. For the rings, include the run along T03, the yard lead and the transfer curve. Price {money(a['rates']['optimised']['upkeep']['depot_movements'])} a year in running costs, electricity and upkeep.",
+        f"One return trip per working train adds {num(access['empty_km_year'])} empty train-km a year. Start half the through trains from each end and run 21 each way on M09. Allow for the run along T01 or T03 to reach M09. Budget {money(a['rates']['optimised']['upkeep']['depot_movements'])} a year for power, running costs and upkeep.",
         10.8,
     )
     b.call(
-        "Reserve and time every movement, including charging and rescue. Confirm capacity before the first departure and after the last return. Release neither ring without T03 and a working depot path."
+        "Time the departures, returns, charging and rescue movements. Prove each depot can clear its trains before the first fare and receive them after the last service."
     )
     b.link("Access assumptions and route dates", URL + "README.md")
 
@@ -157,7 +168,7 @@ def site_page(b, review):
     )
     b.h("Construction resources included")
     b.table(
-        ["Equipment or space", "Stage 1"],
+        ["Equipment or space", "Phase 1"],
         [
             [name, fmt(p[key])]
             for name, key, fmt in (
@@ -447,7 +458,7 @@ def continuity(b, review):
         (f"{r['covered']/r['trials']:.1%}", "Share covered"),
     )
     b.table(
-        ["At the start of a two-hour outage", "Stage 1"],
+        ["At the start of a two-hour outage", "Phase 1"],
         [
             ["Stationary batteries", f"{r['stationary_mwh']:.1f} MWh"],
             ["Converter capacity", f"{r['converter_mw']:.1f} MW"],
@@ -490,7 +501,7 @@ def vehicles(b, review):
         11.6,
     )
     b.table(
-        ["Stage 1 stop pattern", "Pack¹", "Extra kg²", "Margin³", "Sets", "Add (4)"],
+        ["Phase 1 stop pattern", "Pack¹", "Extra kg²", "Margin³", "Sets", "Add (4)"],
         [
             [
                 x["timetable"].title(),
@@ -512,7 +523,7 @@ def vehicles(b, review):
     )
     b.h("Where the train needs more time")
     b.p(
-        "The heavier options can miss a charge on the present stop pattern. The longer trial uses 42 seconds on both rings and 45 on T03, with an additional second lost at the interface. Buy one extra train if that timetable is adopted. Loss of regenerative braking remains unresolved.",
+        "The heavier options can miss a charge on the present stop pattern. Try 42 seconds on M09 and T01 and 45 on T02 and T03. Allow a second lost at the interface. This timetable needs three extra trains. Loss of regenerative braking remains unresolved.",
         10.8,
     )
     line = data["mechanical"][-1]
@@ -591,7 +602,7 @@ def pages(b, review):
         ("Solar generation and the grid", sunshine),
         ("Heavier batteries and longer stops", vehicles),
     ):
-        b.page("Baghdad Stage 1   /   Delivery and operations", heading)
+        b.page("Baghdad Phase 1   /   Delivery and operations", heading)
         fn(b, review)
     if b.n != start + COUNT or b.y > 784:
         raise ValueError(("Reserve pages", b.n, b.y))

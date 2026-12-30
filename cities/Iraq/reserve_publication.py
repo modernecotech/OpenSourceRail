@@ -10,8 +10,10 @@ from engineering.station_rail.common import identity
 from . import (
     factory,
     feeder_publication as feeder,
+    founding,
     industrial,
     installation,
+    journeys,
     parallel,
     raises,
     reserve_cases,
@@ -26,6 +28,7 @@ from .inputs import ROOT, HERE
 
 SOURCES = [
     industrial.SPEC,
+    journeys.SNAPSHOT,
     installation.SPEC,
     parallel.SPEC,
     BUS,
@@ -116,7 +119,9 @@ def record(folder, review):
         target.write_bytes(raw)
         tall[name] = len(rows)
     core = {
-        k: v for k, v in review.items() if k not in ("pair", "alone", "both", "tables")
+        k: v
+        for k, v in review.items()
+        if k not in ("pair", "alone", "both", "tables", "founding")
     }
     core["tables"] = tall
     core["study"] = identity(plain(core))
@@ -175,7 +180,7 @@ def replace_primary(root, review):
         (name / item).replace(old / item)
     (old / "README.md").write_text(
         "# Earlier engineering account\n\n"
-        "Use the [Stage 1 account](../README.md) for the current budget. "
+        "Use the [Phase 1 account](../README.md) for the current budget. "
         "The files here reproduce the earlier sequence and supplier allowances used for "
         "[component comparisons](../DELIVERY.md). They exclude the later changes to labour, "
         "plant, reserves and working in parallel. Keep this [plan](plan.json), its [tests](tests.csv) "
@@ -257,6 +262,7 @@ def replace_primary(root, review):
             orders={raises.PEAK: pair},
             investment_case="first",
             first=compact(first),
+            founding=review["founding"],
             with_extension=compact(full),
             issue=pricing,
             scenarios="finance-tests.csv",
@@ -294,6 +300,7 @@ def publish(root, rows, first, stages, results, sources):
     reserve_funding.hourly(tables, available[rs.PREFERRED][0][0])
     reserve_experiments.enquiries(tables, first, cases, available)
     review = organise(tables, cases, available)
+    review["founding"] = founding.review(review, available[rs.PREFERRED][1][0][0])
     sources.update(SOURCES)
     path = root / "Baghdad-stages"
     replace_primary(root, review)

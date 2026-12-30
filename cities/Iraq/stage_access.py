@@ -11,7 +11,7 @@ import numpy as np
 
 from engineering.performance import run_reserved_command
 from engineering.station_rail.common import digest, identity
-from .corridors import pack, validate
+from .corridors import pack, route_graph, validate
 from .geography import Area
 from .survey import HERE, ROOT, A, WORK, verify_layers
 from .first_routes import OPEN
@@ -20,6 +20,7 @@ from .inputs import study
 SPEC = HERE / "raises.toml"
 RULES = tomllib.loads(SPEC.read_text())
 NETWORK = RULES["network"]
+VISION = RULES["vision"]
 ORDER = NETWORK["first"] + NETWORK["next"]
 OUT = HERE / "Baghdad-stages"
 WALKS = OUT / "walks.json"
@@ -37,69 +38,138 @@ def choices():
             if low <= km <= high:
                 alternatives.append(list(group))
     selected = NETWORK["next"]
-    if selected not in alternatives:
-        raise ValueError("Review stage two shortlist")
+    if sorted(selected) != pool or not set(NETWORK["reserve"]) < set(pool):
+        raise ValueError("Keep the complete Baghdad concession in the vision")
     return (
-        [selected] + [x for x in alternatives if x != selected] + [NETWORK["reserve"]]
+        [selected]
+        + [x for x in alternatives if x not in (selected, NETWORK["reserve"])]
+        + [NETWORK["reserve"]]
     )
 
 
-def stages(all_options=False):
+def layout(codes):
+    """Use the parent's exact line geometry, stops and future crossing allowances."""
     parent = study("Baghdad")
     g = parent["geography"]
     active = g["cases"]["extended"]
     n = active["net"]
-    if len(set(ORDER)) != len(ORDER) or not set(ORDER) <= set(n["lines"]):
+    if len(set(codes)) != len(codes) or not set(codes) <= set(n["lines"]):
         raise ValueError("Count a complete service once")
-    options = choices() if all_options else [NETWORK["next"]]
-    for extra in [[], *options]:
-        codes = NETWORK["first"] + extra
-        items = []
-        for k in codes:
-            line = n["lines"][k]
-            ids = line["station_ids"]
-            items.append(
-                dict(
-                    code=k,
-                    geometry=line["geometry"],
-                    stops=[
-                        {
-                            key: v
-                            for key, v in n["stations"][s].items()
-                            if key != "lines"
-                        }
-                        for s in ids
-                    ],
-                    km=[line["station_chainage_km"][s] for s in ids],
-                    role=line["service_role"],
-                    loop=line["loop"],
-                    one_way_km=line["one_way_km"],
-                )
+    items = []
+    for k in codes:
+        line = n["lines"][k]
+        ids = line["station_ids"]
+        items.append(
+            dict(
+                code=k,
+                geometry=line["geometry"],
+                stops=[
+                    {key: v for key, v in n["stations"][s].items() if key != "lines"}
+                    for s in ids
+                ],
+                km=[line["station_chainage_km"][s] for s in ids],
+                role=line["service_role"],
+                loop=line["loop"],
+                one_way_km=line["one_way_km"],
             )
-        net = pack(items)
-        checks = validate(net, g["scale"])
-        if net["lines"] != {k: n["lines"][k] for k in codes}:
-            raise ValueError("Repriced routes drifted from the parent")
-        # Retain the full-network allowances for protecting later interfaces,
-        # including the charged side of future crossings on these routes.
-        profile = {
-            k: dict(active["profile"][k], candidate=net["candidate_id"]) for k in codes
-        }
-        yield dict(
-            city="Baghdad",
-            parent=parent["study_id"],
-            scale=g["scale"],
-            checks=checks,
-            net=net,
-            profile=profile,
         )
+    net = pack(items)
+    checks = validate(net, g["scale"])
+    if net["lines"] != {k: n["lines"][k] for k in codes}:
+        raise ValueError("Repriced routes drifted from the parent")
+    profile = {
+        k: dict(active["profile"][k], candidate=net["candidate_id"]) for k in codes
+    }
+    return dict(
+        city="Baghdad",
+        parent=parent["study_id"],
+        scale=g["scale"],
+        checks=checks,
+        net=net,
+        profile=profile,
+    )
+
+
+def stages(all_options=False):
+    selected = choices()
+    for extra in [[], *(selected if all_options else selected[:1])]:
+        yield layout(NETWORK["first"] + extra)
+
+
+def destinations():
+    """Use observed street paths to retained stations, never a city radius."""
+    active = study("Baghdad")["geography"]["cases"]["extended"]
+    net = active["net"]
+    airport = net["stations"][VISION["airport"]]
+    places = {p["osm"]: p for p in active["access"]["settlements"]}
+    result = {
+        "Airport": dict(
+            id=airport["id"],
+            coordinates=airport["coordinates"],
+            walk_m=0.0,
+            lines=airport["lines"],
+        )
+    }
+    for name, key in VISION["towns"].items():
+        p = places[key]
+        if p["walk_m"] > A["walk_m"] or len(p["direct"]) != 1:
+            raise ValueError("Review street access to " + name)
+        result[name] = dict(
+            id=key, coordinates=p["coordinates"], walk_m=p["walk_m"], lines=p["direct"]
+        )
+    return result
+
+
+def opening_options():
+    """Require the four requested destinations on existing complete services.
+
+    Enumerate every connected single addition to those routes. Also price
+    the previous opening with and without all the required through routes.
+    """
+    net = study("Baghdad")["geography"]["cases"]["extended"]["net"]
+    required = set()
+    for d in destinations().values():
+        (line,) = d["lines"]
+        required.add(line)
+    if any(
+        set(net["lines"][k]["station_ids"]) & set(net["lines"][j]["station_ids"])
+        for k, j in combinations(required, 2)
+    ):
+        raise ValueError("Revisit the minimum connected opening")
+    choices = [VISION["previous"]]
+    for code in sorted(set(net["lines"]) - required):
+        stops = set(net["lines"][code]["station_ids"])
+        if all(stops.intersection(net["lines"][k]["station_ids"]) for k in required):
+            choices.append(sorted(required | {code}))
+    choices.append(sorted(required | set(VISION["previous"])))
+    if NETWORK["first"] not in choices[1:-1]:
+        raise ValueError("Phase 1 needs a complete connection to each required line")
+    return choices
+
+
+def smaller_scopes():
+    """FAY comparison. Postpone only the central ring in the 29 December plan."""
+    old, later = VISION["previous"], VISION["defer"]
+    pair = [k for k in old if k != later]
+    if len(old) != 3 or len(set(pair)) != 2 or later not in NETWORK["next"]:
+        raise ValueError("Compare the connected pair with the previous three lines")
+    return {"TwoLines": pair, "ThreeLines": old}
+
+
+def surveys():
+    yield from stages(True)
+    yield layout(smaller_scopes()["TwoLines"])
+    for codes in opening_options():
+        if codes != NETWORK["first"]:
+            yield layout(codes)
 
 
 def stamp():
     return dict(
         parent=study("Baghdad")["study_id"],
         builder=digest(Path(__file__)),
-        routes=[s["net"]["candidate_id"] for s in stages(True)],
+        routes=[s["net"]["candidate_id"] for s in surveys()],
+        destinations=destinations(),
         walking_m=[OPEN["selection"]["short_walk_m"], A["walk_m"]],
     )
 
@@ -108,7 +178,7 @@ def survey(folder):
     verify_layers(folder)
     g = Area("Baghdad", folder)
     population = len(g.pop)
-    cases = list(stages(True))
+    cases = list(surveys())
     net = study("Baghdad")["geography"]["cases"]["extended"]["net"]
     walk = {
         k: g.walk(
@@ -135,6 +205,26 @@ def survey(folder):
         for label, key in [("near", "people_800m"), ("reached", "people")]:
             if abs(sum(x[label] for x in lines.values()) - access[key]) > 0.051:
                 raise ValueError("Street union mismatch")
+        access_by_place = {}
+        via = route_graph(n)
+        for label, d in destinations().items():
+            lines_here = sorted(set(d["lines"]) & set(n["lines"]))
+            if not lines_here:
+                continue
+            distance = 0 if label == "Airport" else access["settlement_walk_m"][d["id"]]
+            if not np.isclose(distance, d["walk_m"], atol=0.051):
+                raise ValueError("Changed access to " + label)
+            changes = next(
+                (
+                    j
+                    for j in range(len(n["lines"]))
+                    if set(destinations()["Airport"]["lines"]) & via(lines_here, j)
+                ),
+                None,
+            )
+            access_by_place[label] = dict(
+                line=lines_here[0], walk_m=d["walk_m"], changes_to_airport=changes
+            )
         records.append(
             dict(
                 candidate=n["candidate_id"],
@@ -145,6 +235,7 @@ def survey(folder):
                 near=access["people_800m"],
                 reached=access["people"],
                 places=access["near"],
+                destinations=access_by_place,
                 by_use=access["by_use"],
                 lines=lines,
             )
@@ -158,7 +249,22 @@ def load():
     mark = packet.pop("survey_id")
     if packet["inputs"] != stamp() or mark != identity(packet):
         raise ValueError("Recalculate stage access")
-    return packet["stages"]
+    if [r["candidate"] for r in packet["stages"]] != packet["inputs"]["routes"]:
+        raise ValueError("Mismatched stage walks")
+    return packet["stages"][: 1 + len(choices())]
+
+
+def smaller_reviews():
+    load()
+    by_route = {tuple(r["codes"]): r for r in json.loads(WALKS.read_bytes())["stages"]}
+    return {key: by_route[tuple(codes)] for key, codes in smaller_scopes().items()}
+
+
+def opening_review():
+    """Comparison of route footprints before detailed engineering and financing."""
+    load()
+    by_route = {tuple(r["codes"]): r for r in json.loads(WALKS.read_bytes())["stages"]}
+    return [by_route[tuple(codes)] for codes in opening_options()]
 
 
 def main():

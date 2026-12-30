@@ -1,9 +1,9 @@
-"""Stage 1 programme, production and financial risks for the shared brief."""
+"""Phase 1 programme, production and financial risks for the shared brief."""
 
 from .book import money, num, price, INK, SEA, SLATE, MIST, WHITE, GOLD
 from reportlab.lib.utils import simpleSplit
 from .stage_publication import URL
-from . import raises, installation, industrial, reserve_system as rs
+from . import raises, installation, reserve_system as rs
 from math import fsum
 
 RUST = "#a14625"
@@ -92,12 +92,12 @@ def timeline(b, s):
     top = b.y
     x0 = 192
     step = 355 / 54
-    b.box(43, top, 509, 206, WHITE)
+    b.box(43, top, 509, 230, WHITE)
     b.txt(52, top + 18, "MONTH FROM CLOSE", 9, SLATE, True)
     for k in range(0, 55, 6):
         x = x0 + k * step
         b.txt(x - 4.7, top + 18, str(k), 9, SLATE, True)
-        b.box(x, top + 24, 0.5, 171, MIST)
+        b.box(x, top + 24, 0.5, 195, MIST)
 
     def task(row, label, spans):
         y = top + 30 + row * 24
@@ -123,7 +123,7 @@ def timeline(b, s):
                 (r["earn_month"], 54, INK),
             ],
         )
-    b.y += 216
+    b.y += 240
     for j, (caption, c) in enumerate(
         [
             ("Construction", SEA),
@@ -137,7 +137,7 @@ def timeline(b, s):
         b.txt(left + 15, b.y + 8, caption, 9.9, INK, True)
     b.y += 27
     b.table(
-        ["Service milestone", "M09", "T03", "M15"],
+        ["Service milestone", *[r["line"] for r in s["routes"]]],
         [
             [
                 "Trains ready for integration",
@@ -148,7 +148,7 @@ def timeline(b, s):
                 *[f"Month {r['integrated_start']}" for r in s["routes"]],
             ],
         ],
-        [219, 97, 97, 96],
+        [177, 83, 83, 83, 83],
         20.5,
         10.1,
     )
@@ -229,7 +229,7 @@ def wages_page(b, review):
         f"¹ Proposed daily average before individual deductions. Double the October 2026 Baghdad rate. Add {t['retention']:.0%} of basic pay for staying through agreed milestones and {t['extra_shift_premium']:.0%} extra on {t['unsocial_share']:.0%} of shifts. Verify local terms in each city. Standard hours and rest still apply.",
         10.6,
     )
-    b.h("What Stage 1 pays for")
+    b.h("What Phase 1 pays for")
     b.table(
         ["Identified work", "USD millions"],
         [
@@ -277,26 +277,55 @@ def wages_page(b, review):
 def factory_page(b, review):
     o = review["pair"][0]
     works = o["delivery"]["vehicle"]["works"]
-    s, z, bill = works["plan"], works["site"], works["bill"]
-    v = industrial.T
+    s, z = works["plan"], works["site"]
+    options = review["founding"]["manufacturing"]["contracts"]
+    company = options["Order1"]
+    factory = company["items"]["works"]["installed_m"]
+    offer = company["life"]["prices"]["local_proof_and_service"]["delivered_unit_usd"]
     b.kpis(
         (num(s["assembly_bays"]), "Assembly bays"),
         (f"{z['land_m2']/10000:.1f} ha", "Site with expansion"),
-        (money(bill["direct_m"]), "Direct works allowance"),
+        (money(factory), "Fixed factory setup"),
     )
     campus_diagram(b, z)
-    b.h("Buy the plant once. Order trains as needed.")
-    b.p(
-        f"The first {o['fleet']} trains need {o['cars']} cars. Staff and equip for {s['capacity_sets']} sets in two production years. At the proposed pace the order finishes on working day {s['order_day']:.0f}. The larger order would finish on day {s['final_day']:.0f} of {s['days']} with one assembly bay, one inspection lane and one set road unavailable.",
-        11,
+    b.h("What if the factory has fewer orders?")
+    b.table(
+        [
+            "First contract",
+            "Trains ordered",
+            "Works capacity",
+            "Fixed cost per car",
+            "At half order",
+        ],
+        [
+            [
+                title,
+                num(item["production"]["sets"]),
+                num(item["production"]["capacity_sets"]),
+                f"${num(item['per_car']['ordered']['fixed_setup_usd_car'])}",
+                f"${num(item['per_car']['half_order']['fixed_setup_usd_car'])}",
+            ]
+            for title, item in (
+                ("Two lines", options["Ready"]),
+                ("Three lines", options["ThreeLines"]),
+                ("Phase 1", company),
+            )
+        ],
+        [100, 98, 98, 121, 92],
+        20.5,
+        9.85,
     )
     b.p(
-        f"Hold {z['storage_cars']} full car kits and {z['frame_buffer']} coated frames. Keep {z['storage_sets']} complete trains clear of inspection tracks. Allow {z['carriers']} internal carriers, {z['pack_docks']} battery work positions and a separate {v['trial_track_m']/1000:.1f} km proving strip. Obtain binding slots for machining, coating, cranes and inspections.",
-        11,
+        f"The {money(factory)} plant includes production equipment. Making {num(o['cars'])} cars adds {money(company['items']['manufacture']['installed_m'])} before spares and delivery. The two-line option keeps the three-line factory to open sooner. Half orders round down to whole trains.",
+        10.9,
     )
     b.p(
-        f"The {z['installed_mva']:.0f} MVA connection must feed an estimated {z['estimated_peak_kw']/1000:.2f} MW peak. One block out leaves {z['remaining_kw']/1000:.1f} MW. Emergency sets provide {z['shutdown_kw']/1000:.1f} MW for safe shutdown. The construction bill buys {z['production_kwh']/1e6:.1f} GWh independently of future railway solar power.",
-        11,
+        f"Plan for {s['capacity_sets']} trains in {s['days']} working days. The {o['fleet']}-train order finishes near day {s['order_day']:.0f}. Store {z['storage_cars']} car kits and {z['storage_sets']} trains. Seek {z['installed_mva']:.0f} MVA. One block out leaves {z['remaining_kw']/1000:.1f} MW against {z['estimated_peak_kw']/1000:.2f} MW peak. Verify power and factory output before signing.",
+        10.9,
+    )
+    b.p(
+        f"An imported six-car train would have to cost about ${offer/1e6:.2f}m delivered with initial spares to match local costs over the term. This assumes equal performance and upkeep, with testing and service equipment retained in Iraq. Ask for binding quotes.",
+        10.9,
     )
     b.link(
         "Inspect the plant quantities, crew capacity and power calculation",
@@ -327,7 +356,7 @@ def bill(b, review):
         "Design, tests, freight, sourcing and risk": "Design, freight and risk",
     }
     if set(bill) != keys.keys():
-        raise ValueError("Label every Stage 1 budget item")
+        raise ValueError("Label every Phase 1 budget item")
     groups = sorted(
         (
             (label, bill[k], SEA if i % 2 == 0 else BLUE)
@@ -343,7 +372,7 @@ def bill(b, review):
     b.h("What the depot connections cost")
     access = a["programme_bid"]["depot_access"]
     b.p(
-        f"The depot budget includes {money(access['direct_m'])} for four track connections, switches and signals. The actual length, construction method and land required could change this figure.",
+        f"The depot budget includes {money(access['direct_m'])} for {access['links']} track connections, switches and signals. The actual length, construction method and land required could change this figure.",
         10.9,
     )
     b.h("Capacity where a failure would stop the service")
@@ -351,13 +380,13 @@ def bill(b, review):
         f"Use {base['active']} trains at the peak in both directions. Provide a standby module at each of {base['faces']} charging faces and hold {pct(base['critical_fraction'])} spares on selected systems. Reserve depot land for {base['land_sets']} sets. The order does not build every future bay.",
         10.8,
     )
-    b.link("Check the Stage 1 bill of quantities", URL + "bills.csv")
+    b.link("Check the Phase 1 bill of quantities", URL + "bills.csv")
 
 
 def risks(b, review):
     swot(
         b,
-        "One local factory serves three lines. The company can train people once and share crews, parts and equipment.",
+        "One local factory serves all four lines. The company can train people once and share crews, parts and equipment.",
         "Equity falls due before fares arrive. Secure standby funds. Verify civil quantities, wage coverage and heat loads.",
         "Open each line with its minibuses. Increase shop hours when customer demand justifies the cost.",
         "Ground, power, import delays and safety holds can block the schedule. Keep a funded fallback.",
@@ -387,7 +416,21 @@ def risks(b, review):
         b.y += 17
         b.p(task, 10.9)
     b.call(
-        "Keep the company’s investment vote separate from the independent decision that the railway can carry passengers."
+        "A shareholder may bid to supply equipment. Require disclosure and abstention before the award vote. Independent reviewers should compare bids and publish reasons. The safety assessor decides separately."
+    )
+
+    b.h("Before a stock exchange exit")
+    b.p(
+        "Ask Iraqi counsel to check the company form, share transfers, any lock-ups and lender and concession limits on changes of control. Protect service obligations if a founder leaves.",
+        10.9,
+    )
+    b.p(
+        "Regular-market rules include at least 100 shareholders, equity at least equal to paid-in capital and distributable profits from operations in the preceding two financial years. A cash forecast cannot establish eligibility. Confirm current rules, approvals, audited accounts and buyer demand.",
+        10.9,
+    )
+    b.link(
+        "Iraqi Securities Commission   /   Regular market, Rule 6 (Arabic)",
+        raises.RULES["listing"]["rules"],
     )
 
 
@@ -409,7 +452,7 @@ def sensitivity(b, review):
     )
     b.h("2    Secure power and a reserve of cash")
     b.p(
-        f"With 10% fewer trips and 25% less solar generation, annual cover is {joint['cover']:.4f}× against a {raises.MIN_COVER:.2f}× minimum. The first six months give {joint['first_six_months_cover']:.3f}×. Keep cash for the {money(joint['second_payment_gap_m'])} shortfall in quarter 18. Confirm when the banks measure cover.",
+        f"With 10% fewer trips and 25% less solar generation, annual cover is {joint['cover']:.4f}× against a {raises.MIN_COVER:.2f}× minimum. The first six months give {joint['first_six_months_cover']:.3f}×. Retain the {money(joint['first_payment_surplus_m'])} quarter 17 surplus against quarter 18’s {money(joint['second_payment_gap_m'])} gap. Agree test dates and access to the {money(review['alone']['facilities'][0]['debt_reserve'])} reserve with lenders.",
         11.3,
     )
     b.h("3    Limit the cost of late delivery")
@@ -423,6 +466,6 @@ def sensitivity(b, review):
         11.1,
     )
     b.call(
-        f"A late change can put the return below the {raises.HURDLE:.0%} investment target. Agree who would fund extra costs and when the board should stop further spending."
+        f"A late change can put the return below the {raises.HURDLE:.0%} investment target. Set contractor liability for defects and delay. Cap the company’s contingency and seek a new vote for any excess."
     )
     b.link("Cash flow and supporting calculations", URL + "finance-tests.csv")

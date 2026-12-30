@@ -996,7 +996,7 @@ def publish(out, first, stages):
 
 
 def life_cost(stages):
-    """Stage 1 alone. Nominal cash paid to others, without principal or reserve deposits."""
+    """Phase 1 alone. Nominal cash paid to others, without principal or reserve deposits."""
     rows = stages["first"]["annual"]
     (f,) = stages["first"]["facilities"]
     if [r["year"] for r in rows] != list(range(1, first_cash.P["years"] + 1)):
@@ -1086,24 +1086,24 @@ In Baghdad the company could use the same moulds for thousands of concrete beams
 
 Each proposal uses one **{data['price_basis']} estimate** in **{data['price_year']} US dollars**. Optimisation here means reusing standard work, choosing ground or elevated construction by site, screening charging layouts and sizing service and workshops for the route. It does not establish the lowest achievable price. The published unit allowances assume repeat production, productive workshops, favourable foundations and volume purchases. Supplier offers, site investigations and independent review are still needed.
 
-## The first three Baghdad lines
+## The first four Baghdad lines
 
-M09, M15 and T03 would cover **{stage['km']:.1f} km** with {stage['stations']} stations and {stage['trains']} six-car trains. [Inspect the bill](Baghdad-stages/bills.csv) and [the construction programme](Baghdad-stages/construction.csv). The amounts include both tracks. Divide by route length once.
+M09, T01, T02 and T03 would cover **{stage['km']:.1f} km** with {stage['stations']} stations and {stage['trains']} six-car trains. [Inspect the bill](Baghdad-stages/bills.csv) and [the construction programme](Baghdad-stages/construction.csv). The amounts include both tracks. Divide by route length once.
 
 | Included in the first order | Installed | Share |
 |---|---:|---:|
 {table(stage['works_usd_m'])}
 | **Works before financing** | **{money(stage['installed_usd_m'])}** | **100%** |
 
-That is **${stage['usd_m_per_km']:.2f}m per route km**. The [funding plan](Baghdad-stages/README.md) needs **{money(stage['uses_usd_m'])}** through opening, including formation, interest, fees, working cash and debt reserves. The second order has its own closing. A separate 22 km start or a full city concession would replace these overlapping works.
+That is **${stage['usd_m_per_km']:.2f}m per route km**. The [funding plan](Baghdad-stages/README.md) needs **{money(stage['uses_usd_m'])}** through opening, including formation, interest, fees, working cash and debt reserves. The full Baghdad vision includes this work. Decide on the other four lines separately. The short survey alignments are contained in Phase 1.
 
 [Review the priced labour, machinery and vehicles](Baghdad-stages/PRODUCTION.md) and [earlier package checks](Baghdad-stages/DELIVERY.md). Guarantee double the Baghdad trade rate, with retention and shift premiums. Allow for installation, transport and simultaneous sites. Deduct the work already inside unit prices. The first order covers stations, trains, depot workshops and the train factory. Hired equipment and labour can sit inside fabrication or delivered prices. Check inclusions before adding payroll. The financial allowance for work can change only with a credible handover programme.
 
-Two depots outside the centre would reach M09 and M15 via T03. The depot budget includes {money(access['direct_m'])} for track access and switches. The yearly estimate includes {access['empty_km_year']:,.0f} empty train-km between the depots and service lines. Obtain a timed movement plan and surveyed connection prices before accepting the budget.
+Seek three outer depots on T01, T02 and T03. M09 would use the T01 and T03 depots. The depot budget includes {money(access['direct_m'])} for track access and switches, plus {money(access["road_cost_m"])} for road access. The yearly estimate includes {access['empty_km_year']:,.0f} empty train-km between the depots and service lines. Obtain a timed movement plan and surveyed connection prices before accepting the budget.
 
 ### What the company would spend over 35 years
 
-| Stage 1 alone | Nominal cash cost | Share |
+| Phase 1 alone | Nominal cash cost | Share |
 |---|---:|---:|
 {table(stage['concession_usd_m'])}
 | **Total across 35 years** | **{money(fsum(stage['concession_usd_m'].values()))}** | **100%** |
@@ -1192,13 +1192,13 @@ This engineering example assumes that trains rotate between lines to spread wear
 
 ## Legacy imported costs for comparison only
 
-Use the complete Stage 1 railway here, including two elevated rings and an outer line with ground sections. The two sections above have no stand-alone depot arrangement and are excluded as investment options.
+Use the complete Phase 1 railway here, including one ring and three through routes with ground sections. The two sections above have no stand-alone depot arrangement and are excluded as investment options.
 
 Lahore’s Orange Line is a historical example with [imported trains]({legacy['train_source']}) and local civil works. The [project description]({legacy['scope_source']}) lists {legacy['length_km']:.2f} km, including {legacy['cut_cover_km']:.2f} km of cut-and-cover construction, {legacy['stations']} stations and {legacy['sets']} five-car sets. The [April {legacy['year']} works estimate]({legacy['cost_source']}) combines {money(legacy['civil_usd']/1e6)} of civil work, {money(legacy['equipment_usd']/1e6)} of electrical and mechanical work, {money(legacy['premium_usd']/1e6)} of project premium and {money(legacy['contingency_usd']/1e6)} of contingency. Use the published total, which differs from its rounded rows by one dollar.
 
 | Works before financing | Year of estimate | Route km | All works | Per route km |
 |---|---:|---:|---:|---:|
-| OpenSourceRail, Baghdad Stage 1 | {data['price_year']} | {stage['km']:.2f} | {money(stage['installed_usd_m'])} | ${stage['usd_m_per_km']:.2f}m |
+| OpenSourceRail, Baghdad Phase 1 | {data['price_year']} | {stage['km']:.2f} | {money(stage['installed_usd_m'])} | ${stage['usd_m_per_km']:.2f}m |
 | Legacy imported example, Lahore | {legacy['year']} | {legacy['length_km']:.2f} | {money(legacy['total_usd']/1e6)} | ${legacy['usd_m_per_km']:.2f}m |
 
 Baghdad’s estimated installed cost per kilometre is **{legacy['gap_fraction']:.1%} below** that historical figure in original dollars. The gap describes scale. The routes, civil conditions, capacity, procurement, years and cost boundaries differ. The comparison supplies no price to the Iraqi estimates or financing. There is no matched imported operating or renewal offer.
@@ -1207,9 +1207,9 @@ A buyer can verify a saving by obtaining a delivered import offer against the sa
 
 ## What the estimate depends on
 
-For Stage 1, allow {girders['straight_bays']:,} straight spans, {girders['special_bays']:,} special spans and {girders['reserved_bays']:,} reserved spans. This includes {girders['budget_girders']:,} girders and {girders['bearings']:,} bearing positions. Confirm construction methods for {girders['held_bays']:,} spans on hold.
+For Phase 1, allow {girders['straight_bays']:,} straight spans, {girders['special_bays']:,} special spans and {girders['reserved_bays']:,} reserved spans. This includes {girders['budget_girders']:,} girders and {girders['bearings']:,} bearing positions. Confirm construction methods for {girders['held_bays']:,} spans on hold.
 
-Across Stage 1, the [foundation calculation](local_cost.py) allows for additional shafts at {foundation['affected_support_share']:.0%} of {foundation['route_supports']:,} route supports and rounds the same fraction separately on each of {foundation['elevated_platforms']} island platforms. That gives {foundation['extra_guideway_shafts']} route shafts and {foundation['extra_station_shafts']} platform shafts, each {foundation['bored_length_m']} m deep. Investigate soil, hydraulics and working space before relying on {foundation['bored_m']:,} m of drilling. These quantities assume favourable ground.
+Across Phase 1, the [foundation calculation](local_cost.py) allows for additional shafts at {foundation['affected_support_share']:.0%} of {foundation['route_supports']:,} route supports and rounds the same fraction separately on each of {foundation['elevated_platforms']} island platforms. That gives {foundation['extra_guideway_shafts']} route shafts and {foundation['extra_station_shafts']} platform shafts, each {foundation['bored_length_m']} m deep. Investigate soil, hydraulics and working space before relying on {foundation['bored_m']:,} m of drilling. These quantities assume favourable ground.
 
 The factory allows {pair['hours_per_car']:g} hours per car for final inspection. That adds {stage['final_test_hours']:,} hours across {stage['cars']} cars beyond assembly checks. Operations allow {pair['station_support_hours_day']:g} hours of daily station support per site in addition to security and shop staff. Verify the inspection plan, actual tasks, accessible assistance and emergency response. The estimate depends on efficient work as well as favourable unit prices. Reprice any missing people, equipment or time before ordering.
 

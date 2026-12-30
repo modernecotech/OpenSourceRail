@@ -697,6 +697,7 @@ def programme(
     locked=None,
     follow_volume=1.0,
     service_orders=None,
+    comparison=None,
     export_term=P["term"],
     calendar="original",
 ):
@@ -731,24 +732,46 @@ def programme(
         and len(locked) != count
     ):
         raise ValueError("Stage sensitivity")
+    if comparison and (
+        service_orders is None
+        or count != 1
+        or len(service_orders) != 1
+        or interval != PEAK
+        or calendar != "concurrent"
+        or level != "optimised"
+    ):
+        raise ValueError(
+            "Each smaller layout must stand alone on the same operating basis"
+        )
     series = orders()[interval] if service_orders is None else service_orders
     if service_orders is not None:
-        base = orders()[interval]
-        if len(series) <= option or any(
-            x[k] != base[j][k]
-            for j, x in enumerate(series)
-            for k in (
-                "candidate",
-                "assembly",
-                "evaluation",
-                "interval",
-                "codes",
-                "sites",
+        from .stage_orders import smaller_order
+
+        base = [smaller_order(comparison)] if comparison else orders()[interval]
+        if (
+            (not comparison and len(series) <= option)
+            or len(series) > len(base)
+            or any(
+                x[k] != base[j][k]
+                for j, x in enumerate(series)
+                for k in (
+                    "candidate",
+                    "assembly",
+                    "evaluation",
+                    "interval",
+                    "codes",
+                    "sites",
+                )
             )
         ):
             raise ValueError("Mismatched service alternative")
-    inputs = works(level, interval, option, series=series)[:count]
-    network = [series[0], series[option]][:count]
+    if comparison:
+        # A self-contained tender has no later assets to affect renewal dates.
+        inputs = [series[0]["rates"][level]]
+        network = [series[0]]
+    else:
+        inputs = works(level, interval, option, series=series)[:count]
+        network = [series[0], series[option]][:count]
     factor = (ticket / TICKET) ** P["commercial"]["elasticity"]
     prior = [0.0] * YEARS
     margin = [0.0] * YEARS
@@ -766,6 +789,11 @@ def programme(
     stacks = []
     contracts = []
     for j, (order, plan) in enumerate(zip(inputs, network, strict=True)):
+        # The seven-weight curve pays for building M16 in this tranche.
+        # An existing ring in the cumulative network does not require it again.
+        ring_order = "M16" in set(plan["codes"]).difference(
+            network[j - 1]["codes"] if j else ()
+        )
         move = advance
         if calendar != "original":
             from .parallel import T as targets
@@ -775,7 +803,7 @@ def programme(
             if calendar == "after batch proof":
                 duration += Q
             if calendar == "former dates":
-                duration = M["ring_build_quarters"] if j and plan["ring"] else BUILD
+                duration = M["ring_build_quarters"] if j and ring_order else BUILD
             # The funded year cannot start before handover in any configuration.
             # Keep the original fixed comparison window when the works fit it.
             start_month = j * STEP * 3
@@ -787,10 +815,8 @@ def programme(
                     necessary, max(z["wait_for_last"] for z in site["routes"])
                 )
             duration = max(duration, Q * ceil((necessary - start_month) / 12))
-            move = (
-                M["ring_build_quarters"] if j and plan["ring"] else BUILD
-            ) - duration
-        term = entry(order, j, delay, accepted, plan["ring"], advance=move)
+            move = (M["ring_build_quarters"] if j and ring_order else BUILD) - duration
+        term = entry(order, j, delay, accepted, ring_order, advance=move)
         term["subscriptions"] = SUBSCRIPTIONS["method"] if pooled else "historical"
         if calendar != "original":
             term["price_origin"] = duration if not j else contracts[0]["opening"]
@@ -1070,7 +1096,10 @@ def inflation_room(account):
     headroom is considered contracted cash.
     """
     use = total(account, "uses")
-    if use > TARGET or not any(x["work_after_deposit"] > 0 for x in account):
+    if use > TARGET:
+        # Even unchanged prices exceed this historical comparator.
+        return None
+    if not any(x["work_after_deposit"] > 0 for x in account):
         raise ValueError("No room for escalation")
 
     def cost(rate):
@@ -1210,14 +1239,15 @@ def price_second_issue(expanded, first, proposed=None):
     floor = next_cash * old / (first_cash * (both - old)) if both > old else None
     ceiling = (both * (1 + qrate) ** b["start"] - next_cash) / first_cash
     possible = floor is not None and floor <= ceiling
-    if proposed is None:
-        if not possible:
-            raise ValueError("No share price satisfies both groups")
+    # A route can be worth protecting without justifying a second issue.
+    # Preserve the failed price interval and the equal-price comparison. Do
+    # not invent a clearing price or abandon publication of the first order.
+    if proposed is None and possible:
         proposed = (floor + ceiling) / 2
-    if proposed <= 0:
+    if proposed is not None and proposed <= 0:
         raise ValueError("Subscription price must be positive")
     groups = []
-    for price in (1.0, proposed):
+    for price in ((1.0,) if proposed is None else (1.0, proposed)):
         first_group = len(groups)
         units = first_cash + next_cash / price
         for j, (accounts, basis) in enumerate(

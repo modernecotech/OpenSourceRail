@@ -73,7 +73,7 @@ bend('slow');
 
 const slider=el('speed'), last=trial.length-1, top=trial[last];
 slider.min=0;slider.max=last;slider.step=1;
-put('service','This engineering example uses '+number(data.opening.km,2)+' km of survey sections on M09 and T03 at '+data.peak+'-second intervals. The investment covers all three complete routes. Trains accelerate once per leg and slow for bends. Choose any of the '+trial.length+' tested ceilings. The concrete order stays the same.');
+put('service','This engineering example uses '+number(data.opening.km,2)+' km of survey sections on M09 and T03 at '+data.peak+'-second intervals. The investment covers all four complete routes. Trains accelerate once per leg and slow for bends. Choose any of the '+trial.length+' tested ceilings. The concrete order stays the same.');
 const grid=trial.map(row=>row.grid_gwh), low=Math.floor(Math.min(...grid)), high=Math.ceil(Math.max(...grid));
 function show(index){
   const r=trial[index], svg=el('chart');
@@ -120,5 +120,5 @@ for(const [name,cost] of works){
   el('works').append(row);
 }
 put('total',cash(stage.installed_usd_m)+' installed · '+cash(stage.usd_m_per_km,2)+' per route km');
-put('cash','With formation costs, finance and opening liquidity, Stage 1 needs '+cash(stage.uses_usd_m)+' through opening. Over 35 years it would spend '+cash(Object.values(stage.concession_usd_m).reduce((a,b)=>a+b,0))+' in nominal dollars on works, fees, operations, renewals, handback and interest. Loan repayments of principal are excluded to avoid counting the same purchase twice.');
+put('cash','With formation costs, finance and opening liquidity, Phase 1 needs '+cash(stage.uses_usd_m)+' through opening. Over 35 years it would spend '+cash(Object.values(stage.concession_usd_m).reduce((a,b)=>a+b,0))+' in nominal dollars on works, fees, operations, renewals, handback and interest. Loan repayments of principal are excluded to avoid counting the same purchase twice.');
 el('source').append('M09 and T03 route ',node('code',data.opening.candidate),node('br'),'Evaluation ',node('code',data.opening.evaluation));

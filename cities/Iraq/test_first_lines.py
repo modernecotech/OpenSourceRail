@@ -246,7 +246,7 @@ class FirstServices(unittest.TestCase):
         )
 
     def test_books(self):
-        """The short samples belong to the field survey of the three full lines."""
+        """The short samples belong to the field survey of the four full lines."""
 
         from .report import directory
         from .survey import NAMES
@@ -274,7 +274,7 @@ class FirstServices(unittest.TestCase):
         people = self.cases["Together"]["access"]["short_walk"]
         self.assertIn(f"{people:,.0f} residents", pages[1])
         self.assertIn("They cannot operate independently", pages[4])
-        self.assertIn("Repeat the count on M15", pages[5])
+        self.assertIn("Repeat the count on T01 and T02", pages[5])
 
         # Survey stop numbers restart at one. Check them against the complete
         # passenger lines so the two sample ends cannot become new terminals.

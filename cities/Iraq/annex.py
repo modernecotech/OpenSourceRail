@@ -110,7 +110,7 @@ def annex(b, files, review):
         [162, 347],
         28,
     )
-    b.h("Delivering Baghdad Stage 1")
+    b.h("Delivering Baghdad Phase 1")
     q = order["delivery"]["quantities"]
     fleet = order["programme_bid"]
     parent = study("Baghdad")["systems"]
@@ -401,7 +401,7 @@ def annex(b, files, review):
     )
     b.h("Financial model")
     b.p(
-        "For the full networks test 80% works debt, capitalised construction interest, a 15-year buyer annuity and a 20-year second loan with two smaller payments. See pages 20 to 27 for the separate three-line Stage 1 funding calculation."
+        "For the full networks test 80% works debt, capitalised construction interest, a 15-year buyer annuity and a 20-year second loan with two smaller payments. See pages 20 to 27 for the separate four-line Phase 1 funding calculation."
     )
     b.p(
         f"After opening, raise fares, trading income, costs and renewals by {P['inflation']:.0%} annually. Keep trips unchanged. Size rising deposits to cover every indexed bill. Release unused funds at expiry. Discount at 12% nominal and require 1.30 times loan cover."
