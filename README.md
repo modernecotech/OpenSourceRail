@@ -34,7 +34,7 @@ A city in a developing country can put scarce capital into more useful routes wh
 
 ## A private railway for Iraq
 
-**[Read the 30-page investor brief](cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf)** · [Follow the shareholder cash flow](cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Open the investment plan](cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf)
+**[Read the 30-page investor brief](cities/Iraq/Iraqi-Railway-Company/Investor-brief.pdf)** · **[موجز المستثمرين بالعربية](cities/Iraq/arabic/Investor-brief-ar.pdf)** · [Follow the shareholder cash flow](cities/Iraq/Iraqi-Railway-Company/Baghdad-capital.xlsx) · [Open the investment plan](cities/Iraq/Iraqi-Railway-Company/Investment-plan.pdf)
 
 We invite investors to form the **Iraqi Railway Company** and seek a 35-year concession to build and operate urban railways in Baghdad. The [full Baghdad vision](cities/Baghdad/concession/README.md) covers **455.9 km, 291 stations and eight lines**. Three rings, four through routes and a local line connect the city, its outer districts and nearby towns.
 
